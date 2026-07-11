@@ -1,0 +1,23 @@
+# Godot
+.godot/
+*.tmp
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+
+# Logs and local data
+*.log
+*.db
+*.sqlite
+*.sqlite3
+

@@ -1,5 +1,7 @@
 # Foundation and Headless Watch Loop Implementation Plan
 
+> **Status: DEFERRED.** Do not execute this plan until `docs/design/game-flow-spec.md` is reviewed and approved. The game flow specification is the upstream source of truth and may change the boundaries in this plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Establish the professional C# repository foundation and deliver a deterministic, content-driven voyage watch loop that can be played from the terminal.

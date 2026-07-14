@@ -73,10 +73,14 @@ Off instance; normal costs, branch/fallback, commit, and step-12 check still app
 10. [ ] Resolve player surrender order, then enemy action or exact fallback.
 11. [ ] Accepted terms; end triggers; surrender policy; rejection/expiry; normalize/report.
 12. [ ] Select the first true outcome below.
-13. [ ] Discard unretained hand; clear paid costs and expired per-turn state/markers.
-   If continuing, increment turn and deterministically select/bind the next
-   statically legal intent (or `combat.intent.hold_position` if none) before the
-   next reveal; otherwise record the outcome and close combat.
+13. [ ] **Terminal:** discard unretained hand by the same hand cleanup; preserve
+   paid-cost records and per-turn terminal final-state markers; record/close the
+   outcome and pass final state to aftermath. **Continue:** discard unretained
+   hand; clear paid and expired per-turn records/markers; increment turn; filter
+   statically legal intents, sort by stable intent ID, apply the enemy profile's
+   authored deterministic selection rule (using its bounded RNG variant only
+   where the rulebook permits), and bind the exact next intent before reveal.
+   If none is legal, bind `combat.intent.hold_position`.
 
 Damage is deterministic. Apply prevention before damage; it cannot make damage
 negative. Clamp every delta and record the actual delta. Position is -3..+3;

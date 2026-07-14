@@ -1,0 +1,9 @@
+- [ ] Product contract has no unresolved product decision.
+- [ ] Scope boundaries distinguish keep, cut, and defer.
+- [ ] Watch pacing contradiction is resolved in the flow spec.
+- [ ] Combat rulebook resolves a turn without an unstated rule.
+- [ ] Six fixtures cover capture, escape, surrender, enemy escape, sunk, and prize preservation.
+- [ ] Two independent paper sessions reproduce the fixture results.
+- [ ] All JSON parses and all stable IDs are unique.
+- [ ] Game Director, Technical Director, UX, QA, and Producer reviews are recorded.
+- [ ] No backend, Godot UI, or production content work entered the package.

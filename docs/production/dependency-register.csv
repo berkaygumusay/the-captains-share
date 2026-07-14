@@ -1,0 +1,11 @@
+work_id,deliverable,owner,reviewer,depends_on,blocks,milestone,estimated_person_days,status,cut_fallback
+M0W1-01,governance registers,Producer,Game Director,none,M0W1-02,M0,0.50,complete,Retain decision and scope registers as the minimum governance package
+M0W1-02,product contract,Game Director,Producer,M0W1-01,M0W1-03,M0,0.50,planned,Use accepted DEC-PRODUCT entries as the compact contract
+M0W1-03,scope boundaries,Producer,Game Director,M0W1-02,M0W1-04,M0,0.25,planned,Use the scope register as the authoritative boundary
+M0W1-04,run pacing contract,Systems/Combat Designer,Game Director,M0W1-03,M0W1-05,M0,1.00,planned,Retain the six-voyage twenty-four-Watch three-combat baseline
+M0W1-05,Watch flow correction,Game Director,UX Lead,M0W1-04,M0W1-06,M0,0.25,planned,Apply DEC-PACING-002 as the minimum flow correction
+M0W1-06,combat rulebook,Systems/Combat Designer,Technical Director,M0W1-05,M0W1-07,M0,2.00,planned,Retain deterministic turn timing and outcome rules only
+M0W1-07,combat prototype data,Technical Director,Systems/Combat Designer,M0W1-06,M0W1-08,M0,1.00,planned,Use paper tables from the rulebook
+M0W1-08,combat fixtures,QA reviewer,Technical Director,M0W1-07,M0W1-09,M0,1.00,planned,Keep one worked case for each required outcome
+M0W1-09,paper playtest,QA reviewer,Systems/Combat Designer,M0W1-08,M0W1-10,M0,1.00,planned,Run fixture reproduction as a desk audit
+M0W1-10,gate review,Producer,Game Director,M0W1-09,M1,M0,0.50,planned,Record gate rejection with the failed check and owner

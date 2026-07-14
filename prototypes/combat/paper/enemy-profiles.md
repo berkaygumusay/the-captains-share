@@ -81,11 +81,19 @@ Every illegal Merchant intent therefore produces exactly Enemy Escape +1.
   value, and holder remain exactly as recorded before acceptance, including an
   enemy holder or an empty inventory with holder `none`.
 
-Ordinary empty-slot pursuit at gun range reaches Enemy Escape 4 no earlier
-than turn 7 if no other terminal result occurs: turns 1/3/5/7 add 1, turns 2/6
-add 0, and turn 4 creates the offer. Its turn-5 rejection/expiry fallback
-damages Prize integrity instead of Escape. Illegal-intent and occupied-slot
-fallbacks remain Enemy Escape +1.
+From required `chase`, Position 0, and an empty offer slot, use Trim Sails on
+turn 1 to snapshot chase, reach Position +1/gun, and make Run Before Wind use
+its Escape +1 fallback. Stay at gun for the ordinary no-terminal line: Enemy
+Escape deltas on turns 1–7 are `1, 0, 1, 0, 1, 0, 1`, so Escape 4 first occurs
+on turn 7. The turn-4 offer's turn-5 rejection/expiry damages Prize instead of
+Escape. Illegal-intent and occupied-slot fallbacks remain Enemy Escape +1.
+
+Feasible six-turn capture worksheet: T1 Trim Sails; T2 Come About + Fire Round;
+T3 the second Fire Round; T4 no card/offer created; T5 Trim Sails gun→alongside;
+T6 Board and Seize. At T6 before boarding record Position +3, Merchant Hull
+12, Rigging 6/14, and free control. Board and Seize captures before Warning
+Shot's alongside fallback; capture outranks Enemy Escape if both are true at
+step 12.
 
 ## Privateer Sloop — equal pressure
 

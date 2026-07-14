@@ -233,16 +233,35 @@ or a non-integer operand invalidates the card definition. If a mutable scalar
 or scaled requirement appears with `class: static`, the same requirement must
 also appear with `class: dynamic`, with every other key and typed value exact.
 
+The player-card scalar requirement vocabulary is closed to this table. These
+are the only legal `state` paths, value types, and operators:
+
+| Scalar `state` | Exact `value` type | Legal operators |
+|---|---|---|
+| `combat.range` | enum `chase`, `gun`, or `alongside` | `equals` |
+| `combat.position` | integer from -3 through +3 | `equals`, `less_than`, `greater_than`, `greater_than_or_equal` |
+| `enemy.hull` | integer from 0 through setup-captured `enemy.hull_max` | `equals`, `less_than`, `greater_than`, `greater_than_or_equal` |
+| `enemy.sunk` | boolean | `equals` |
+| `enemy.control.controller` | enum `player`, `enemy`, or `none` | `equals` |
+| `enemy.control.status` | enum `free`, `submitted`, or `captured` | `equals` |
+
+The compiler rejects an unknown scalar path, an operator not listed for that
+path, a value of the wrong JSON type, or an out-of-domain integer/enum. In
+particular, `enemy.rigging` is not a scalar requirement path in M0: it is legal
+only as the left operand of the closed scaled comparison above, and
+`enemy.rigging_max` is legal only as that comparison's `value_state`.
+
 The starter deck uses these effect opcodes; no text is parsed as an effect:
 
 | `op` | Required fields | Exact resolution |
 |---|---|---|
 | `add` | `target`, integer `value`, `timing` | Add and clamp the named bounded state field. |
-| `conditional_add` | `target`, one typed `predicate`, integer `when_true`, integer `when_false`, `timing` | Evaluate the predicate when the effect resolves, then add and clamp exactly one branch value. |
+| `conditional_add` | `target`, one typed `predicate`, integer `when_true`, integer `when_false`, `timing` | Read the predicate at its declared snapshot, then add and clamp exactly one branch value. |
 | `damage` | `target`, nonnegative integer `value`, `timing` | Apply the value as deterministic damage to the named stat under section 9. |
 | `create_prevention_pool` | `kind`, ordered `targets`, positive integer `value`, integer `priority`, `duration`, `consumption`, `timing` | Create one shared pool with the declared priority, duration, and consumption rule. |
 | `emit_fact` | `fact_id`, `actor`, `subject`, integer `severity`, `interpretation`, `timing` | Emit that typed political fact; tags never imply it. |
 | `capture_ship` | `ship`, `controller`, `status`, `disposition`, one typed `fact`, `timing` | Validate the whole payload, then atomically set control, set disposition, and emit the fact; partial mutation is forbidden. M0 permits only enemy/player/captured/prize. |
+| `change_range` | `direction`, positive integer `steps`, boolean `forced`, `timing` | Move through the closed range order by the requested steps, clamp at the endpoint, and report start, request, actual steps, and final range. |
 
 The M0 `capture_ship` object has exactly those seven keys. Their exact values
 are `ship: enemy`, `controller: player`, `status: captured`, `disposition:
@@ -255,9 +274,24 @@ namespaced IDs before play. Any invalid field rejects the definition; runtime
 resolution never partially applies this opcode.
 
 Every starter-deck effect uses `timing: immediate`, meaning its exact queue
-phase and effect index determine when it resolves. A predicate uses `state`,
-`operator`, and a typed `value` and reads state after every prior effect in the
-queue. The only starter-deck prevention-pool kinds are:
+phase and effect index determine when it resolves. A predicate has exactly
+`state`, `operator`, and typed `value`, plus optional `read_at`. Without
+`read_at`, it reads current state after every prior effect in the queue. M0
+permits `read_at` only as `source_start`, which snapshots the named value after
+the card's dynamic gates pass and immediately before its first effect. The
+predicate vocabulary is closed to `combat.range equals` with a range enum and
+`combat.position less_than` with an integer -3..+3. Unknown keys, paths,
+operators, snapshots, or value types invalidate the card.
+
+The M0 player `change_range` object has exactly `op`, `direction`, `steps`,
+`forced`, and `timing`, with exact values `change_range`, `closer`, `1`,
+`false`, and `immediate`. It moves `chase -> gun -> alongside`; at alongside it
+remains alongside and reports actual steps 0. Because it is player-controlled
+and `forced: false`, forced-range prevention cannot cancel it. Its start range,
+requested and actual movement, final range, and any clamp are visible in the
+preview and resolution event.
+
+The only starter-deck prevention-pool kinds are:
 
 - `damage`: one shared pool across the listed damage targets. With
   `consumption: next_eligible_damage`, section 9 consumes it against the first
@@ -275,6 +309,22 @@ can add player escape progress. Consequently `AttemptEscape(source_id)` may
 queue Hold Course, Trim Sails, or Break Off when that exact instance is in hand
 and otherwise legal; it still follows each card's dynamic branch and never
 guarantees escape.
+
+`Trim Sails` resolves its ordered effects as one movement card: add Position
+1; add player Escape 1 only when its `source_start` range snapshot is `chase`;
+then apply the exact player-controlled one-step-closer `change_range`. Thus a
+start at chase still earns Escape before moving to gun, a start at gun moves to
+alongside without Escape, and a start at alongside clamps there without
+Escape. All three effects and both possible final ranges are visible before
+commit.
+
+`Fire Round` is the M0 fast/destructive setup card. In exact order it deals
+enemy Hull damage 4, deals enemy Rigging damage 4, then reduces Prize integrity
+by 2. Its two physical starter copies can satisfy Board and Seize's half-rigging
+gate quickly but cost 4 Prize integrity across two shots. `Chain Shot` remains
+the prize-preserving line: Rigging damage 4 and Position +1 with no Prize loss,
+but the starter deck contains only one physical copy. These tuning values are
+`[T]`; neither fire source rolls accuracy.
 
 `Board and Seize` is the sole M0 `capture_ship` source. It costs 2 Command and
 0 Powder and is legal only at `alongside`, Position at least +2, enemy Hull
@@ -787,12 +837,17 @@ until terms apply in step 11 and the outcome is selected in step 12.
 Scan only the locked card queue by ascending queue index. Resolve each card whose timing
 is `movement`; skip other timings without moving their queue indices. Apply
 effects immediately, then move the resolved instance to discard or exhaust.
+For Trim Sails, snapshot its source-start range before effect 1, then resolve
+Position +1, the snapshot-based chase Escape branch, and the one-step closer
+range change in that exact order.
 
 ### Step 8 — Resolve fire and command
 
 Scan only the remaining locked card queue by ascending original queue index. Resolve each
 `fire_command` card exactly as in step 7. Deterministic damage always applies
 its actual amount after prevention and clamps; there is no hit check.
+Fire Round resolves enemy Hull damage 4, enemy Rigging damage 4, then Prize
+integrity -2. Chain Shot resolves enemy Rigging damage 4, then Position +1.
 
 ### Step 9 — Resolve boarding and damage control
 
@@ -1038,14 +1093,31 @@ successful `Board and Seize` atomic effect also sets disposition `prize` and
 emits its explicit officer-credit fact before step 12. Boarding failure likewise
 uses its exact authored Readiness -2 fallback and cannot imply a loss.
 
-Merchant Snow's M0 pursuit-pressure contract distinguishes intent failure from
-offer handling. `Run Before Wind` and `Cut Loose Cargo` add Enemy Escape 1;
-every illegal-intent fallback and an occupied surrender-offer slot also add
-Enemy Escape 1. Rejecting or allowing its surrender offer to expire instead
-reduces Prize integrity by 1 and adds no Escape. Therefore the ordinary
-empty-slot gun-range cycle adds Escape on turns 1, 3, 5, and 7 and cannot reach
-the threshold before turn 7 unless another authored state path invokes an
-illegal-intent or occupied-slot fallback.
+Merchant Snow's M0 pursuit-pressure contract starts at `chase`, Position 0,
+with an empty offer slot. `Run Before Wind` and `Cut Loose Cargo` add Enemy
+Escape 1; every illegal-intent fallback and an occupied surrender-offer slot
+also add Enemy Escape 1. Rejecting or allowing its surrender offer to expire
+instead reduces Prize integrity by 1 and adds no Escape.
+
+On the exact ordinary pursuit line, turn 1 Trim Sails snapshots chase, moves
+Position to +1 and range to gun, and causes Run Before Wind's Escape +1
+fallback. Holding gun then produces Enemy Escape deltas `1, 0, 1, 0, 1, 0,
+1` on turns 1–7: Warning Shot is legal on turns 2 and 6, Cut Loose Cargo adds 1
+on turns 3 and 7, turn 4 creates the offer, and its turn-5 expiry damages Prize
+instead of Escape. Escape 4 is first possible on turn 7 on this line.
+
+A complete six-turn capture line is feasible from the same start with the
+required cards available in hand: turn 1 Trim Sails; turn 2 Come About then
+Fire Round; turn 3 the second Fire Round; turn 4 commit no card while the
+Merchant creates its offer; turn 5 Trim Sails from gun to alongside; turn 6
+Board and Seize. Before boarding, Position is +3, enemy Hull is 12, and enemy
+Rigging is 6 of 14, so every capture gate passes. Warning Shot's alongside
+fallback may raise Enemy Escape to 4 later in turn 6, but step-12 capture has
+higher priority and selects `capture`. This is inside the required 6–9-turn
+window. The two Fire Rounds cost Prize integrity 4 before shared Merchant
+consequences; a recycled Chain Shot setup can preserve at least 4 more Prize
+but requires a later draw/reshuffle, supplying the slower prize-preservation
+branch without changing the half-rigging gate.
 
 All resource expenditure, card-zone changes, damage, casualties, prize damage,
 facts, and RNG advancement committed before a non-loss outcome persist into

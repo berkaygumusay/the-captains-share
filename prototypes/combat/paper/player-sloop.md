@@ -51,9 +51,9 @@ fire/command, `D` = boarding/damage control.
 |---|---|---|
 | Hold Course | M · chase/gun · 0 | At resolution in chase: player Escape +1. Otherwise ignore the next forced enemy/condition/environment range change this turn. |
 | Board and Seize | D · alongside · 0 | Requires Position ≥+2, enemy Rigging ×2 ≤ captured max, Hull >0, not sunk, and control `(enemy, free)`. Success atomically captures enemy as player prize and emits Elias Mercer officer credit. Dynamic failure: Readiness -2; 2 Command stays paid. |
-| Trim Sails | M · all · 0 | Position +1; if range is chase at this effect, player Escape +1. |
+| Trim Sails | M · all · 0 | Snapshot source-start range; Position +1; if snapshot is chase, player Escape +1; then player-controlled range one step closer (chase→gun→alongside, clamped). |
 | Come About | M · all · 0 | Position +2, then Readiness -1. |
-| Fire Round | F · gun/alongside · 1 | Enemy Hull damage 4, then Prize integrity -1. |
+| Fire Round | F · gun/alongside · 1 | Enemy Hull damage 4, enemy Rigging damage 4, then Prize integrity -2. |
 | Chain Shot | F · gun · 1 | Enemy Rigging damage 4, then Position +1. |
 | Brace | D · all · 0 | Shared pool prevents up to 3 from the next eligible player Hull/Crew damage; remainder persists this turn. |
 | Rally Hands | F · all · 0 | Readiness +3 (max 10), then emit Elias Mercer officer-credit fact. |

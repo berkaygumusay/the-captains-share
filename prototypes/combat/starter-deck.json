@@ -182,10 +182,18 @@
           "predicate": {
             "state": "combat.range",
             "operator": "equals",
-            "value": "chase"
+            "value": "chase",
+            "read_at": "source_start"
           },
           "when_true": 1,
           "when_false": 0,
+          "timing": "immediate"
+        },
+        {
+          "op": "change_range",
+          "direction": "closer",
+          "steps": 1,
+          "forced": false,
           "timing": "immediate"
         }
       ],
@@ -237,9 +245,15 @@
           "timing": "immediate"
         },
         {
+          "op": "damage",
+          "target": "enemy.rigging",
+          "value": 4,
+          "timing": "immediate"
+        },
+        {
           "op": "add",
           "target": "combat.prize_integrity",
-          "value": -1,
+          "value": -2,
           "timing": "immediate"
         }
       ],

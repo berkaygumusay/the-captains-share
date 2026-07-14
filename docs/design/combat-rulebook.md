@@ -26,7 +26,7 @@ reward or result may not bypass the shared facts and resources required by the
 The accepted authorities are `DEC-COMBAT-001` (deterministic damage),
 `DEC-COMBAT-002` (atomic committed queue), `DEC-COMBAT-003` (non-loss escape
 and surrender), and the refinements `DEC-COMBAT-004` through
-`DEC-COMBAT-014` (including command, offer lifecycle, and enemy authoring refinements).
+`DEC-COMBAT-015` (including command, offer lifecycle, and enemy authoring refinements).
 `DEC-PRODUCT-002` remains the authority for exactly two run losses.
 
 ## 2. Normative words and integer rules
@@ -260,13 +260,15 @@ no-op. The profile declares whether its intent sequence loops, stops, or uses a
 seeded authored variant.
 
 At setup and after a continuing step 13, filter the candidate set to intents
-whose static requirements are true. Sort candidates by stable ID before any
-selection rule or RNG use. The rule selects one exact authored variant and
-stores that fully bound intent in state before step 1. If no authored intent is
-statically legal, select the system intent `combat.intent.hold_position`: main
-action `Hold Position`, target system `none`, no effects, no fallback effects,
-and no RNG use. Step 10 never rechecks static requirements; it checks only the
-selected intent's dynamic requirements.
+whose static requirements are true. Candidate ordering is owned by the
+selection policy. Specifically, `selection_policy.type=cycle` scans authored
+array/cursor order and replaces generic stable-ID sorting; all planned Task 7
+profiles use `cycle`. Stable-ID sorting applies only to another future accepted
+policy or to a fallback candidate set without authored order. The rule stores
+one fully bound intent before step 1. If no authored intent is statically legal,
+select system `combat.intent.hold_position`: main action `Hold Position`, target
+system `none`, no effects, no fallback effects, and no RNG use. Step 10 never
+rechecks static requirements; it checks only dynamic requirements.
 
 In short: filter the candidate set to intents whose static requirements are true;
 step 10 checks only the selected intent's dynamic requirements.
@@ -301,9 +303,11 @@ from the last display name.
 Every intent contains exactly `id`, `name`, `telegraph`, `target_system`,
 ordered `static_requirements`, ordered `dynamic_requirements`, ordered
 `effects`, and ordered `fallback_effects`. IDs are unique within the profile;
-name and telegraph are nonempty visible strings; `target_system` is one visible
-canonical state path or `none`. Empty requirement, effect, or fallback arrays
-are serialized explicitly.
+name and telegraph are nonempty visible strings. `target_system` is exactly one
+of `none`, `player.hull`, `player.rigging`, `player.crew`,
+`player.readiness`, `player.escape_progress`, `combat.range`,
+`combat.position`, `combat.surrender`, or `combat.prize_integrity`. Empty
+requirement, effect, or fallback arrays are serialized explicitly.
 
 Enemy requirements reuse the card requirement shape exactly:
 
@@ -319,10 +323,16 @@ Enemy requirements reuse the card requirement shape exactly:
 `class` must match the containing array. Allowed operators are `equals`,
 `not_equals`, `less_than`, `less_than_or_equal`, `greater_than`, and
 `greater_than_or_equal`; ordering operators require integer operands. Allowed
-state paths are the canonical player/enemy stats, both escape tracks,
-`combat.range`, `combat.position`, `combat.prize_integrity`, sink latches,
-control/disposition fields, and whether `PendingSurrenderOffer` is `null`.
-Unknown paths or type-mismatched comparisons invalidate the profile.
+state paths are exactly `player.hull`, `player.rigging`, `player.crew`,
+`player.readiness`, `player.powder`, `player.command`,
+`player.escape_progress`, `player.sunk`, `player.control.controller`,
+`player.control.status`, `player.disposition`, `enemy.hull`, `enemy.rigging`,
+`enemy.crew`, `enemy.resolve`, `enemy.escape_progress`, `enemy.sunk`,
+`enemy.control.controller`, `enemy.control.status`, `enemy.disposition`,
+`combat.range`, `combat.position`, `combat.prize_integrity`, and
+`combat.pending_surrender_offer`. The last path compares only with `null` by
+`equals` or `not_equals`. Unknown paths or type-mismatched comparisons
+invalidate the profile.
 
 #### 6.2.3 Enemy effect opcodes
 
@@ -346,6 +356,26 @@ only these opcodes. Every array resolves in authored order.
 Readiness changes use `add`. Effects have implicit `timing: immediate` inside step 10; a Task 7 JSON
 effect may not declare a different timing.
 
+Damage targets are exactly `player.hull`, `player.rigging`, `player.crew`,
+`enemy.hull`, `enemy.rigging`, or `enemy.crew`. `set_control` accepts only the
+ship/controller/status enum values printed in its table row. `set_disposition`
+accepts only the ship/disposition enum values printed in its table row. For
+every `emit_fact`, `fact_id` is a namespaced stable ID; `actor` and `subject`
+are one of `player`, `enemy`, `crew`, `company`, or a bound namespaced entity
+stable ID; and `interpretation` is exactly `officer_credit`, `officer_debt`,
+`grievance`, `courage`, `fortune`, `seamanship`, or `fairness`. A namespaced ID
+matches `^[a-z0-9_]+(\.[a-z0-9_]+)+$` and must resolve to a participant bound
+in this combat.
+
+`create_surrender_offer` is legal only in a normal intent's `effects` array or
+as the single create action inside `surrender_policy.resolve_threshold`. It is
+forbidden in intent `fallback_effects`, dynamic-requirement failure,
+`slot_occupied_fallback`, `rejection_expiry_fallback`, policy
+`no_slot_fallback`, and every nested fallback context. Fallback evaluation is
+nonrecursive: fallback opcodes cannot contain another effect or fallback array,
+cannot schedule an offer, and resolve once in authored order. The compiler
+recursively rejects any fallback graph containing `create_surrender_offer`.
+
 #### 6.2.4 `create_surrender_offer`
 
 The opcode serializes exactly:
@@ -360,7 +390,23 @@ The opcode serializes exactly:
     "terms_id": "prototype.terms.example",
     "result": "player_surrender",
     "material_effects": [
-      { "op": "add_company_debt", "company": "player", "value": 20 }
+      { "op": "add_company_debt", "company": "player", "value": 20 },
+      {
+        "op": "transfer_all",
+        "asset": "carried_prize",
+        "from": "player",
+        "to": "enemy"
+      },
+      {
+        "op": "set_ship_disposition",
+        "ship": "player",
+        "disposition": "disengaged"
+      },
+      {
+        "op": "set_ship_disposition",
+        "ship": "enemy",
+        "disposition": "disengaged"
+      }
     ],
     "political_effects": [
       {
@@ -391,7 +437,8 @@ in section 6.2.5. `expires_after_turns` is an integer at least 1 and
 `expires_step` is exactly `end_resolution`. At runtime, `created_turn` and
 `created_step` are copied from current state; expiry becomes
 `created_turn + expires_after_turns` at step 11. Both fallback arrays are
-present, immutable, ordered enemy opcode arrays.
+present, immutable, ordered enemy opcode arrays subject to section 6.2.3's
+nonrecursive no-offer fallback rule.
 
 If the single offer slot is empty, create `PendingSurrenderOffer` atomically.
 If occupied, do not replace or mutate it and resolve
@@ -420,7 +467,14 @@ Each political effect is exactly an `emit_fact` object with `fact_id`, `actor`,
 `carried_prize` disposition strings consistent with the material effects.
 Ship values use the `set_disposition` enum; carried-prize values are exactly
 `retained_by_player`, `forfeited_to_enemy`, `transferred_to_player`, or `none`.
-Section 11's nonzero-material and political-fact validation still applies.
+`postcombat_dispositions` is a validation summary only and never mutates state.
+Each `player_ship` and `enemy_ship` summary value must have a matching ordered
+`set_ship_disposition` material effect for that ship. The carried-prize summary
+must match ordered `transfer_all` or `preserve_prize_integrity` material
+effects. In step 11, simulate and validate all material effects and the summary,
+then atomically mutate from `material_effects` only; a mismatch invalidates the
+terms before any mutation. Section 11's nonzero-material and political-fact
+validation still applies.
 
 #### 6.2.6 Selection and surrender policy
 
@@ -703,10 +757,12 @@ planning opportunity.
 Step 11 is exactly this ordered sequence:
 
 1. **Accepted terms.** If an accepted-surrender record exists, validate every
-   material target and political fact in its already bound `SurrenderTerms`.
-   Compute all clamped material results from one pre-terms state, then apply
-   them atomically in target stable-ID order and buffer the typed political
-   facts in listed order. If validation fails, apply nothing and raise
+   material target, political fact, and validation-only
+   `postcombat_dispositions` summary in its already bound `SurrenderTerms`.
+   Simulate ordered `material_effects`, require each summary value to match that
+   simulation, compute all clamped material results from one pre-terms state,
+   then mutate from `material_effects` only and apply them atomically in target
+   stable-ID order. Buffer typed political facts in listed order. If validation fails, apply nothing and raise
    `COMBAT_INVALID_SURRENDER_TERMS`. Mark terms application complete.
 2. **Other end-resolution triggers.** Resolve every other `end_resolution`
    trigger using section 10 ordering. Expire `until_end_of_turn` prevention and

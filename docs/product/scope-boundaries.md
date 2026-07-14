@@ -11,12 +11,12 @@ Each boundary has a stable `SCOPE-P-###` identifier and an accepted decision lin
 |---|---|---|
 | `SCOPE-P-001` | Only `sunk_in_combat` and `deposed_by_vote` end a run as losses. | [`DEC-PRODUCT-002`](../production/decision-log.csv) |
 | `SCOPE-P-002` | Version 1.0 has exactly one active flagship. | [`DEC-PRODUCT-003`](../production/decision-log.csv) |
-| `SCOPE-P-003` | Version 1.0 has exactly five core political crew. | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-004` | Meta-progression unlocks horizontal options rather than permanent power. | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-005` | There is no permanent raw-stat meta grind. | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
+| `SCOPE-P-003` | Version 1.0 has exactly five core political crew. | [`DEC-PRODUCT-005`](../production/decision-log.csv) |
+| `SCOPE-P-004` | Meta-progression unlocks horizontal options rather than permanent power. | [`DEC-PRODUCT-005`](../production/decision-log.csv) |
+| `SCOPE-P-005` | There is no permanent raw-stat meta grind. | [`DEC-PRODUCT-005`](../production/decision-log.csv) |
 | `SCOPE-P-006` | Authored templates provide 100% narration coverage. | [`DEC-PRODUCT-004`](../production/decision-log.csv) |
-| `SCOPE-P-007` | AI-assisted visuals are pre-generated, then receive human cleanup and recorded provenance. | [`DEC-ART-001`](../production/decision-log.csv) |
-| `SCOPE-P-008` | Version 1.0 has no runtime-generated art, audio, localization, rules, or narrative. | [`DEC-PRODUCT-004`](../production/decision-log.csv), [`DEC-ART-001`](../production/decision-log.csv) |
+| `SCOPE-P-007` | AI-assisted visuals are pre-generated, then receive human cleanup and recorded provenance. | [`DEC-ART-002`](../production/decision-log.csv) |
+| `SCOPE-P-008` | Version 1.0 has no runtime-generated art, audio, localization, rules, or narrative. | [`DEC-ART-002`](../production/decision-log.csv) |
 
 The complete game works offline. Runtime generation is not a fallback for missing authored coverage.
 
@@ -24,16 +24,16 @@ The complete game works offline. Runtime generation is not a fallback for missin
 
 | Scope ID | Content | Target | Floor | Decision link |
 |---|---|---:|---:|---|
-| `SCOPE-P-009` | Regions | 3 | 2 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-010` | Ports | 6 | 4 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-011` | Voyage events | 144 | 108 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-012` | Event chains | 24 | 18 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-013` | Contacts | 20 | 16 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-014` | Combat cards | 108 | 84 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-015` | Enemies | 14 | 10 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-016` | Articles | 27 | 20 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-017` | Equipment | 32 | 24 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
-| `SCOPE-P-018` | Core crew | 5 | 5 | [`DEC-PRODUCT-001`](../production/decision-log.csv) |
+| `SCOPE-P-009` | Regions | 3 | 2 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-010` | Ports | 6 | 4 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-011` | Voyage events | 144 | 108 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-012` | Event chains | 24 | 18 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-013` | Contacts | 20 | 16 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-014` | Combat cards | 108 | 84 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-015` | Enemies | 14 | 10 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-016` | Articles | 27 | 20 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-017` | Equipment | 32 | 24 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
+| `SCOPE-P-018` | Core crew | 5 | 5 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
 
 At 90% of a target, further additions in that category are replacement-only. A target may be cut toward its floor at a milestone gate; dropping below the floor requires an accepted decision that changes this contract.
 

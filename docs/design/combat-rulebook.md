@@ -205,6 +205,50 @@ destination. Paid costs remain paid.
 
 Every such suppression moves the card without effects, fallback, or refund.
 
+#### 6.1.1 Starter-deck JSON vocabulary
+
+Task 6 card content uses this exact prototype shape. The root contains integer
+`schema_version` and ordered `cards`. Each card contains `id`, `name`, positive
+integer `copies`, nonnegative integer `command_cost` and `powder_cost`, one
+`timing`, ordered `legal_ranges`, ordered `requirements`, ordered `effects`,
+ordered `post_commit_fallback`, `destination`, and ordered `tags`. Requirement
+objects contain `class` (`static` or `dynamic`), `state`, `operator`, and a
+typed `value`. The starter deck uses only `equals` and `less_than`. Empty
+requirement and fallback arrays are explicit. Card destinations are exactly
+`discard` or `exhaust`.
+
+The starter deck uses these effect opcodes; no text is parsed as an effect:
+
+| `op` | Required fields | Exact resolution |
+|---|---|---|
+| `add` | `target`, integer `value`, `timing` | Add and clamp the named bounded state field. |
+| `conditional_add` | `target`, one typed `predicate`, integer `when_true`, integer `when_false`, `timing` | Evaluate the predicate when the effect resolves, then add and clamp exactly one branch value. |
+| `damage` | `target`, nonnegative integer `value`, `timing` | Apply the value as deterministic damage to the named stat under section 9. |
+| `create_prevention_pool` | `kind`, ordered `targets`, positive integer `value`, integer `priority`, `duration`, `consumption`, `timing` | Create one shared pool with the declared priority, duration, and consumption rule. |
+| `emit_fact` | `fact_id`, `actor`, `subject`, integer `severity`, `interpretation`, `timing` | Emit that typed political fact; tags never imply it. |
+
+Every starter-deck effect uses `timing: immediate`, meaning its exact queue
+phase and effect index determine when it resolves. A predicate uses `state`,
+`operator`, and a typed `value` and reads state after every prior effect in the
+queue. The only starter-deck prevention-pool kinds are:
+
+- `damage`: one shared pool across the listed damage targets. With
+  `consumption: next_eligible_damage`, section 9 consumes it against the first
+  eligible incoming damage effect and retains any remainder for later eligible
+  damage until expiry.
+- `forced_range_change`: the listed target must be `combat.range`. With
+  `consumption: next_forced_range_change`, it cancels and consumes one whole
+  range-change effect explicitly marked forced by an enemy, condition, or
+  environment source. It does not cancel a player card's own range change.
+
+`duration: until_end_of_turn` expires in step 11 after the last eligible
+trigger. The destination applies after either the normal effect list or the
+fallback list resolves. The `escape` tag marks every starter-deck source that
+can add player escape progress. Consequently `AttemptEscape(source_id)` may
+queue Hold Course, Trim Sails, or Break Off when that exact instance is in hand
+and otherwise legal; it still follows each card's dynamic branch and never
+guarantees escape.
+
 ### 6.2 Enemy interface
 
 An enemy profile must provide stable ID, initial/max stats, initial prize

@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "cards": [
+    {
+      "id": "prototype.combat.hold_course",
+      "name": "Hold Course",
+      "copies": 2,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun"],
+      "requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "chase"
+        }
+      ],
+      "effects": [
+        {
+          "op": "add",
+          "target": "player.escape_progress",
+          "value": 1,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [
+        {
+          "op": "create_prevention_pool",
+          "kind": "forced_range_change",
+          "targets": ["combat.range"],
+          "value": 1,
+          "priority": 100,
+          "duration": "until_end_of_turn",
+          "consumption": "next_forced_range_change",
+          "timing": "immediate"
+        }
+      ],
+      "destination": "discard",
+      "tags": ["escape", "maneuver"]
+    },
+    {
+      "id": "prototype.combat.trim_sails",
+      "name": "Trim Sails",
+      "copies": 2,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": 1,
+          "timing": "immediate"
+        },
+        {
+          "op": "conditional_add",
+          "target": "player.escape_progress",
+          "predicate": {
+            "state": "combat.range",
+            "operator": "equals",
+            "value": "chase"
+          },
+          "when_true": 1,
+          "when_false": 0,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["escape", "maneuver"]
+    },
+    {
+      "id": "prototype.combat.come_about",
+      "name": "Come About",
+      "copies": 1,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": 2,
+          "timing": "immediate"
+        },
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -1,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["maneuver"]
+    },
+    {
+      "id": "prototype.combat.fire_round",
+      "name": "Fire Round",
+      "copies": 2,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy.hull",
+          "value": 4,
+          "timing": "immediate"
+        },
+        {
+          "op": "add",
+          "target": "combat.prize_integrity",
+          "value": -1,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["fire"]
+    },
+    {
+      "id": "prototype.combat.chain_shot",
+      "name": "Chain Shot",
+      "copies": 1,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy.rigging",
+          "value": 4,
+          "timing": "immediate"
+        },
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": 1,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["fire", "maneuver"]
+    },
+    {
+      "id": "prototype.combat.brace",
+      "name": "Brace",
+      "copies": 2,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "create_prevention_pool",
+          "kind": "damage",
+          "targets": ["player.hull", "player.crew"],
+          "value": 3,
+          "priority": 100,
+          "duration": "until_end_of_turn",
+          "consumption": "next_eligible_damage",
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["defense"]
+    },
+    {
+      "id": "prototype.combat.rally_hands",
+      "name": "Rally Hands",
+      "copies": 1,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": 3,
+          "timing": "immediate"
+        },
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.elias_mercer_rallied_hands",
+          "actor": "prototype.officer.elias_mercer",
+          "subject": "player.crew",
+          "severity": 1,
+          "interpretation": "officer_credit",
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["command", "officer_method"]
+    },
+    {
+      "id": "prototype.combat.jury_rig",
+      "name": "Jury Rig",
+      "copies": 1,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "add",
+          "target": "player.rigging",
+          "value": 4,
+          "timing": "immediate"
+        },
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -1,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["damage_control"]
+    },
+    {
+      "id": "prototype.combat.break_off",
+      "name": "Break Off",
+      "copies": 1,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "conditional_add",
+          "target": "player.escape_progress",
+          "predicate": {
+            "state": "combat.position",
+            "operator": "less_than",
+            "value": 0
+          },
+          "when_true": 1,
+          "when_false": 2,
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "tags": ["escape", "maneuver"]
+    }
+  ]
+}

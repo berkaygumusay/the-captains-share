@@ -303,20 +303,26 @@ World response changes eligibility and cost. It does not become a universal mora
 flowchart TD
     Begin["Begin Watch"] --> Tick["Advance time and route progress"]
     Tick --> Upkeep["Consume provisions and update ship/crew conditions"]
-    Upkeep --> Observe["Generate observations<br/>weather, sail, rumor, damage, opportunity"]
-    Observe --> Eligible["Build eligible event set from state and route"]
-    Eligible --> Event["Select and instantiate one event card"]
+    Upkeep --> Conditions["Advance ongoing conditions"]
+    Conditions --> Facts["Generate facts visible to eligible crew"]
+    Facts --> Outcome{"Pacing scheduler selects<br/>exactly one Watch outcome"}
+    Outcome -->|QuietCommand| Quiet["Expose legal captain commands<br/>or EndWatch"]
+    Outcome -->|SystemicObservation| Observation["Present meaningful systemic state"]
+    Outcome -->|AuthoredEvent| Eligible["Build eligible authored-event set"]
+    Outcome -->|NavalContact| Contact["Naval contact flow"]
+    Outcome -->|CrewPolitics| Politics["Consequential crew-politics flow"]
+    Quiet --> Command{"Issue one command?"}
+    Command -->|yes| Resolve["Validate and apply consequences"]
+    Command -->|EndWatch| End["End Watch"]
+    Observation --> Resolve
+    Eligible --> Event["Select and instantiate one authored event"]
     Event --> Choice["Player chooses an authored option"]
-    Choice --> Resolve["Validate and apply mechanical effects"]
+    Choice --> Resolve
+    Contact --> Resolve
+    Politics --> Resolve
     Resolve --> Reactions["Crew members interpret the result"]
-    Reactions --> Followup{"Immediate branch?"}
-    Followup -->|combat| Combat["Naval combat flow"]
-    Followup -->|dialogue| Dialogue["Crew dialogue flow"]
-    Followup -->|event chain| Event
-    Followup -->|none| Command["Optional captain command action"]
-    Combat --> End["End Watch"]
-    Dialogue --> Command
-    Command --> End
+    Reactions --> Followup["Resolve triggered follow-up flows"]
+    Followup --> End
     End --> Checks["Check arrival, challenge, settlement, and loss states"]
     Checks -->|route continues| Begin
     Checks -->|arrived| Port["Port call"]
@@ -332,17 +338,17 @@ Each Watch resolves atomically in this order:
 2. Consume provisions and scheduled resources.
 3. Advance ongoing conditions: wounds, repairs, weather, pursuit, promises, and grievances.
 4. Generate facts visible to eligible crew members.
-5. Select one primary event; linked events may follow immediately.
-6. Present valid authored choices.
-7. Apply choice consequences.
-8. Allow relevant characters to interpret and react.
-9. Resolve any triggered combat, dialogue, petition, or prize flow.
-10. Allow one meaningful captain command action when the state permits it.
+5. Have the pacing scheduler select exactly one outcome type: `QuietCommand`, `SystemicObservation`, `AuthoredEvent`, `NavalContact`, or `CrewPolitics`.
+6. Instantiate the selected outcome from current state and route context.
+7. Present the outcome's required interaction. `AuthoredEvent`, `NavalContact`, and consequential `CrewPolitics` require a major decision; `SystemicObservation` does not. `QuietCommand` exposes legal captain command actions or `EndWatch`.
+8. Validate and apply the selected action or outcome consequences.
+9. Allow relevant characters to interpret and react.
+10. Resolve any triggered combat, dialogue, petition, prize, or event-chain flow.
 11. Record the completed Watch and check transitions.
 
 ### 9.2 Captain Command Actions
 
-The player may deliberately create opportunities rather than only react to random cards:
+When the pacing scheduler selects `QuietCommand`, the player may deliberately create opportunities rather than only react to authored events:
 
 - Search for a sail
 - Shadow a trade route
@@ -355,9 +361,11 @@ The player may deliberately create opportunities rather than only react to rando
 - Address a known grievance
 - Inspect stores or accounts
 
-Mechanically consequential command actions are bounded per Watch to prevent infinite relationship or resource farming. Viewing records and non-mechanical dialogue history is unrestricted.
+The player may execute one legal command or choose `EndWatch`. Mechanically consequential command actions are bounded to that one `QuietCommand` outcome to prevent infinite relationship or resource farming. Viewing records and non-mechanical dialogue history is unrestricted.
 
 ### 9.3 Event Selection Contract
+
+The event selector runs only after the pacing scheduler selects `AuthoredEvent`. It selects authored content for that outcome and does not require an event every Watch.
 
 An event is eligible based on structured requirements:
 
@@ -749,7 +757,7 @@ flowchart TD
 - Characters may refuse, evade, expose contradictions, or end a conversation.
 - Free text is not required for the core game.
 - LLM narration, if later enabled, may phrase responses and reference memories but cannot add undisclosed effects.
-- A mechanically consequential conversation uses the available captain command action; browsing prior conversations does not.
+- A consequential conversation is a `CrewPolitics` outcome, while a purely informational, non-consequential conversation is a `SystemicObservation`; conversation presentation never creates a separate Watch outcome. Browsing prior conversations is unrestricted.
 
 ## 19. Mutiny and Deposition Flow
 
@@ -1024,7 +1032,7 @@ Before production UI or LLM work begins, a headless build must support this comp
 2. Resolve the procedural origin and adopt Articles.
 3. Enter Nassau and buy supplies.
 4. Select a route and leave port.
-5. Resolve several Watch events.
+5. Resolve several Watch outcomes across the authoritative outcome types.
 6. Initiate a crew conversation.
 7. Sight, pursue, and fight a ship with combat cards.
 8. Survive and capture a prize.
@@ -1047,7 +1055,7 @@ The flow is complete, but these tuning and scope decisions remain deliberately o
 
 1. Target duration of a successful run.
 2. Number and geographic extent of regions in the first release.
-3. Exact captain-action allowance per Watch and port call.
+3. Exact captain-action allowance per port call.
 4. Whether captured vessels can form a fleet or only replace the flagship.
 5. Exact meta-progression model and difficulty ladder.
 6. Visibility of numerical relationship and vote information.

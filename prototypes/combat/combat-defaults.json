@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "player_sloop": {
+    "hull": 30,
+    "rigging": 18,
+    "readiness": 10,
+    "crew": 48,
+    "powder": 12
+  },
+  "hand_size": 5,
+  "command_per_turn": 3,
+  "starter_deck_size": 13,
+  "healthy_end_run_deck": { "min": 18, "max": 22 },
+  "deck_hard_cap": 26,
+  "position": { "min": -3, "max": 3, "start": 0 },
+  "range_order": ["chase", "gun", "alongside"],
+  "ordinary_turns": { "min": 6, "max": 9 },
+  "escape_progress_required": 4
+}

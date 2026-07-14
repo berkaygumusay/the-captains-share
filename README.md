@@ -1,5 +1,5 @@
 # The Captain's Share
 
-An AI-optional, card-driven pirate command roguelite set in a grounded fictional version of the 1716–1718 Atlantic world. Command a sloop, hunt prizes, divide the company account, and keep a politically active crew from removing you.
+The Captain's Share is a single-player, card-driven pirate-company command roguelite set in a grounded fictional 1716–1718 Atlantic world. Combat, prize economy, and crew politics consume the same facts and resources.
 
-The project is in pre-production. Game rules, production scope, simulation architecture, and art direction are being locked before implementation begins.
+The project is in rule-lock pre-production. The [product contract](docs/product/product-contract.md) and [scope boundaries](docs/product/scope-boundaries.md) govern feature acceptance and cuts before implementation begins.

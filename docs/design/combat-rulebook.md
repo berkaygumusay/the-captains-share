@@ -26,7 +26,7 @@ reward or result may not bypass the shared facts and resources required by the
 The accepted authorities are `DEC-COMBAT-001` (deterministic damage),
 `DEC-COMBAT-002` (atomic committed queue), `DEC-COMBAT-003` (non-loss escape
 and surrender), and the refinements `DEC-COMBAT-004` through
-`DEC-COMBAT-015` (including command, offer lifecycle, and enemy authoring refinements).
+`DEC-COMBAT-016` (including command, offer lifecycle, and enemy authoring refinements).
 `DEC-PRODUCT-002` remains the authority for exactly two run losses.
 
 ## 2. Normative words and integer rules
@@ -313,10 +313,22 @@ Enemy requirements reuse the card requirement shape exactly:
 
 ```json
 {
-  "class": "static",
+  "class": "dynamic",
   "state": "combat.range",
   "operator": "equals",
   "value": "gun"
+}
+```
+
+Range can change during steps 7–9, so a step-10 range predicate is dynamic. A
+valid immutable selection-only predicate is:
+
+```json
+{
+  "class": "static",
+  "state": "enemy.profile_id",
+  "operator": "equals",
+  "value": "prototype.enemy.example"
 }
 ```
 
@@ -330,9 +342,18 @@ state paths are exactly `player.hull`, `player.rigging`, `player.crew`,
 `enemy.crew`, `enemy.resolve`, `enemy.escape_progress`, `enemy.sunk`,
 `enemy.control.controller`, `enemy.control.status`, `enemy.disposition`,
 `combat.range`, `combat.position`, `combat.prize_integrity`, and
-`combat.pending_surrender_offer`. The last path compares only with `null` by
+`combat.pending_surrender_offer`, plus immutable `enemy.profile_id` and
+`combat.environment_id`. The pending-offer path compares only with `null` by
 `equals` or `not_equals`. Unknown paths or type-mismatched comparisons
 invalidate the profile.
+
+Only `enemy.profile_id` and `combat.environment_id` are immutable between
+selection and step 10. If any other path appears in `static_requirements`, the
+intent must contain an equivalent `dynamic_requirements` object with the same
+`state`, `operator`, and typed `value`, differing only in `class`. This keeps
+the selection filter useful without assuming a mutable fact remains true.
+The selection compiler normalizes and validates this one-for-one duplication;
+a missing or non-equivalent dynamic predicate invalidates the profile.
 
 #### 6.2.3 Enemy effect opcodes
 
@@ -352,9 +373,15 @@ only these opcodes. Every array resolves in authored order.
 `add` targets are limited to `player.hull`, `player.rigging`, `player.crew`,
 `player.readiness`, `player.escape_progress`, `enemy.hull`, `enemy.rigging`,
 `enemy.crew`, `enemy.resolve`, `enemy.escape_progress`, `combat.position`, and
-`combat.prize_integrity`. Damage targets only Hull, Rigging, or Crew paths;
-Readiness changes use `add`. Effects have implicit `timing: immediate` inside step 10; a Task 7 JSON
-effect may not declare a different timing.
+`combat.prize_integrity`. For any Hull, Rigging, or Crew target, `add.value`
+must be nonnegative and represents repair/recovery only. Every reduction of
+Hull, Rigging, or Crew uses `damage`, including the planned fallback phrase
+“player Rigging -2,” which serializes as `damage` targeting `player.rigging`
+with `value: 2` and therefore uses prevention semantics. Readiness changes use
+`add`. Effects have implicit `timing: immediate` in whichever lifecycle step
+invokes their containing array (including step 10 intent resolution and step 11
+fallback/policy resolution); a Task 7 JSON effect may not declare a different
+timing.
 
 Damage targets are exactly `player.hull`, `player.rigging`, `player.crew`,
 `enemy.hull`, `enemy.rigging`, or `enemy.crew`. `set_control` accepts only the
@@ -470,8 +497,18 @@ Ship values use the `set_disposition` enum; carried-prize values are exactly
 `postcombat_dispositions` is a validation summary only and never mutates state.
 Each `player_ship` and `enemy_ship` summary value must have a matching ordered
 `set_ship_disposition` material effect for that ship. The carried-prize summary
-must match ordered `transfer_all` or `preserve_prize_integrity` material
-effects. In step 11, simulate and validate all material effects and the summary,
+must satisfy this exact ownership table; `preserve_prize_integrity` never
+changes carried-prize ownership and cannot satisfy a transfer row:
+
+| `carried_prize` summary | Required ordered material operation | Precondition before terms |
+|---|---|---|
+| `retained_by_player` | No `transfer_all` whose `asset` is `carried_prize`; such an operation is forbidden for this summary. | Player is the recorded holder of all carried prize. |
+| `forfeited_to_enemy` | Exactly one `transfer_all` with `asset: carried_prize`, `from: player`, `to: enemy`. | Player is the recorded holder of all carried prize. |
+| `transferred_to_player` | Exactly one `transfer_all` with `asset: carried_prize`, `from: enemy`, `to: player`. | Enemy is the recorded holder of all carried prize; this is the executable enemy-surrender path. |
+| `none` | No `transfer_all` whose `asset` is `carried_prize`; such an operation is forbidden for this summary. | Recorded carried-prize inventory is empty. |
+
+Any extra, reversed, repeated, or precondition-failing carried-prize transfer
+invalidates the terms. In step 11, simulate and validate all material effects and the summary,
 then atomically mutate from `material_effects` only; a mismatch invalidates the
 terms before any mutation. Section 11's nonzero-material and political-fact
 validation still applies.

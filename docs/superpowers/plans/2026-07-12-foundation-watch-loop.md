@@ -1,6 +1,6 @@
 # Foundation and Headless Watch Loop Implementation Plan
 
-> **Status: DEFERRED.** Do not execute this plan until `docs/design/game-flow-spec.md` is reviewed and approved. The game flow specification is the upstream source of truth and may change the boundaries in this plan.
+> **Status: SUPERSEDED — DO NOT EXECUTE.** Technical review found that RNG ownership, command rejection, state modelling, content compilation, save/replay, and .NET 10 solution commands conflict with the upstream contracts. Replace this plan after Milestone M0 in `docs/production/game-development-master-plan.md` is approved.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

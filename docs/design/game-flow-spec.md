@@ -1,12 +1,12 @@
 # The Captain's Share — Game Flow Specification
 
 **Version:** 0.1  
-**Status:** Design foundation; implementation is blocked until this document is approved.  
+**Status:** Upstream flow draft. Implementation remains blocked until the design contracts listed in `docs/production/game-development-master-plan.md` are approved.
 **Scope:** Game rules and player flow only. UI, visual composition, LLM providers, balancing algorithms, storage format, and engine-specific implementation are downstream concerns.
 
 ## 1. Purpose
 
-This document is the source of truth for what the game does from the start of a run to its conclusion. Every later system must implement or present this flow without becoming its owner:
+This document is the source of truth for the intended states and transitions from the start of a run to its conclusion. It is not yet a complete balance or mathematical rules specification. Every later system must implement or present this flow without becoming its owner:
 
 - UI presents available commands and resulting events.
 - Algorithms select and score valid content within these rules.

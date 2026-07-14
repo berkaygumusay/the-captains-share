@@ -1,5 +1,5 @@
 # The Captain's Share
 
-An indie cargo-ship management game about commanding a vessel, managing its crew, and making difficult decisions under commercial and operational pressure.
+An AI-optional, card-driven pirate command roguelite set in a grounded fictional version of the 1716–1718 Atlantic world. Command a sloop, hunt prizes, divide the company account, and keep a politically active crew from removing you.
 
-The project is in pre-production. Its simulation and agent architecture will be documented before implementation begins.
+The project is in pre-production. Game rules, production scope, simulation architecture, and art direction are being locked before implementation begins.

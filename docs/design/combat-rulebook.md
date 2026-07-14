@@ -26,7 +26,7 @@ reward or result may not bypass the shared facts and resources required by the
 The accepted authorities are `DEC-COMBAT-001` (deterministic damage),
 `DEC-COMBAT-002` (atomic committed queue), `DEC-COMBAT-003` (non-loss escape
 and surrender), and the refinements `DEC-COMBAT-004` through
-`DEC-COMBAT-016` (including command, offer lifecycle, and enemy authoring refinements).
+`DEC-COMBAT-017` (including command, offer lifecycle, and enemy authoring refinements).
 `DEC-PRODUCT-002` remains the authority for exactly two run losses.
 
 ## 2. Normative words and integer rules
@@ -448,7 +448,7 @@ The opcode serializes exactly:
     "postcombat_dispositions": {
       "player_ship": "disengaged",
       "enemy_ship": "disengaged",
-      "carried_prize": "forfeited_to_enemy"
+      "carried_prize": "forfeited_to_enemy_if_present"
     }
   },
   "expires_after_turns": 1,
@@ -482,7 +482,7 @@ ordered `material_effects`, ordered `political_effects`, and
 
 | Material `op` | Required fields and resolution |
 |---|---|
-| `transfer_all` | `asset` (`carried_prize` or `carried_cargo`), `from` and `to` (`player` or `enemy`); transfer the complete recorded amount/inventory atomically. |
+| `transfer_all` | `asset` (`carried_prize` or `carried_cargo`), `from` and `to` (`player` or `enemy`); transfer the complete recorded amount/inventory atomically. For nonempty inventory, `from` must be its recorded holder and `to` becomes holder. Empty inventory is an explicit successful no-op with actual transferred count/value 0 and holder remaining `none`; this applies to carried cargo as well as carried prize. |
 | `add_company_debt` | `company` (`player`), positive integer `value`; add the exact debt and report actual delta. |
 | `set_ship_disposition` | `ship` and `disposition` using the opcode enums above. |
 | `set_control` | `ship`, `controller`, and `status` using the opcode enums above. |
@@ -493,7 +493,8 @@ Each political effect is exactly an `emit_fact` object with `fact_id`, `actor`,
 `postcombat_dispositions` object contains exact `player_ship`, `enemy_ship`, and
 `carried_prize` disposition strings consistent with the material effects.
 Ship values use the `set_disposition` enum; carried-prize values are exactly
-`retained_by_player`, `forfeited_to_enemy`, `transferred_to_player`, or `none`.
+`retained_by_player`, `forfeited_to_enemy`, `transferred_to_player`, `none`,
+`preserved_in_place`, or `forfeited_to_enemy_if_present`.
 `postcombat_dispositions` is a validation summary only and never mutates state.
 Each `player_ship` and `enemy_ship` summary value must have a matching ordered
 `set_ship_disposition` material effect for that ship. The carried-prize summary
@@ -506,6 +507,8 @@ changes carried-prize ownership and cannot satisfy a transfer row:
 | `forfeited_to_enemy` | Exactly one `transfer_all` with `asset: carried_prize`, `from: player`, `to: enemy`. | Player is the recorded holder of all carried prize. |
 | `transferred_to_player` | Exactly one `transfer_all` with `asset: carried_prize`, `from: enemy`, `to: player`. | Enemy is the recorded holder of all carried prize; this is the executable enemy-surrender path. |
 | `none` | No `transfer_all` whose `asset` is `carried_prize`; such an operation is forbidden for this summary. | Recorded carried-prize inventory is empty. |
+| `preserved_in_place` | No `transfer_all` whose `asset` is `carried_prize`; such an operation is forbidden for this summary. | Holder may be `player`, `enemy`, or `none`; inventory and holder remain exactly unchanged. |
+| `forfeited_to_enemy_if_present` | Exactly one `transfer_all` with `asset: carried_prize`, `from: player`, `to: enemy`. | Holder is `player` or `none`. If player holds nonempty prize, final holder is enemy. If holder is none, transfer is an explicit actual-0 no-op and final holder remains none. |
 
 Any extra, reversed, repeated, or precondition-failing carried-prize transfer
 invalidates the terms. In step 11, simulate and validate all material effects and the summary,
@@ -960,11 +963,14 @@ or enemy content:
 - `combat.terms.player_full_concession`: transfer all carried prize and cargo
   to the enemy, add company debt 20, set both ships to disengaged, and emit
   `combat.fact.player_surrendered` with player as actor, crew as subject,
-  severity 2, and interpretation `grievance`;
+  severity 2, and interpretation `grievance`; its carried-prize summary is
+  `forfeited_to_enemy_if_present`, so it is legal for empty or player-held
+  combat-entry prize inventory;
 - `combat.terms.enemy_submit`: set enemy control to `submitted`, preserve its
   current prize integrity for aftermath, set both ships to disengaged, and emit
   `combat.fact.enemy_surrendered` with player as actor, crew as subject,
-  severity 1, and interpretation `officer_credit`.
+  severity 1, and interpretation `officer_credit`; its carried-prize summary is
+  `preserved_in_place`, so existing carried-prize ownership is unchanged.
 
 Both use an explicit empty rejection fallback unless an authored modifier
 replaces it before commit. `OfferSurrender` defaults to the first template and

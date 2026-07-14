@@ -26,7 +26,7 @@ reward or result may not bypass the shared facts and resources required by the
 The accepted authorities are `DEC-COMBAT-001` (deterministic damage),
 `DEC-COMBAT-002` (atomic committed queue), `DEC-COMBAT-003` (non-loss escape
 and surrender), and the refinements `DEC-COMBAT-004` through
-`DEC-COMBAT-012` (including command and offer lifecycle refinements).
+`DEC-COMBAT-013` (including command and offer lifecycle refinements).
 `DEC-PRODUCT-002` remains the authority for exactly two run losses.
 
 ## 2. Normative words and integer rules
@@ -279,6 +279,16 @@ card-queue entry. Its kinds are `OfferSurrender`, `DemandSurrender`,
 mutually exclusive with a nonempty card queue. Setting one while cards are
 queued, or queueing a card while one is set, is rejected without mutation.
 
+Every successful set or legal replacement of `planning_system_order`, including
+scheduling `AcceptSurrender` or `RejectSurrender`, is an Accepted canonical
+planning transition. It increments revision exactly once and appends an audit
+entry containing command ID, system-order ID, complete before value, and
+complete after value. It spends no Command, Powder, turn, or RNG. Replacement
+is legal only when the replacement passes current offer, payload, expiry, and
+card-queue exclusivity validation. An invalid exclusivity or offer command is
+Rejected and changes no state, revision, RNG, or audit. Commit always validates
+against the latest resulting revision.
+
 Commit revalidates either the complete card queue or the
 `planning_system_order` against the latest planning revision. If any instance,
 static requirement, range, aggregate cost, exclusive-order rule, system-order
@@ -298,13 +308,24 @@ command vocabulary:
 | `ReorderCombatQueue(ordered_instance_ids)` | Rulebook refinement: replace only queue order after exact membership validation. |
 | `CommitCombatTurn` | Commit either the card queue or the optional `planning_system_order`, never both. |
 | `AttemptEscape(source_id)` | Convenience planning command: select that exact currently available `escape`-tag source and perform its normal queue operation. Reject if the ID is absent, not in hand, lacks the tag, or is illegal. It does not guarantee escape; later `CommitCombatTurn`, normal costs/effects/fallbacks, and step 12 decide the result. |
-| `OfferOrDemandSurrender(mode, terms, fallback)` | With `mode=offer`, set `planning_system_order=OfferSurrender`; with `mode=demand`, set `planning_system_order=DemandSurrender`. A pending offer makes either mode illegal. |
-| `ConcedeBattle` | If an enemy demand is pending, set `planning_system_order=AcceptSurrender` for that offer. Otherwise set the same field to a voluntary-concession order that binds the default `combat.terms.player_full_concession` as Offer+Accept atomically at commit. |
+| `OfferOrDemandSurrender(mode, terms, fallback)` | With `mode=offer`, set `planning_system_order=OfferSurrender`; with `mode=demand`, set `planning_system_order=DemandSurrender`. A pending offer makes either mode illegal. With `mode=accept_enemy_offer`, require a live pending offer whose proposer is `enemy` and whose terms result is `enemy_surrender`, then set typed `planning_system_order=AcceptSurrender` for that offer. |
+| `ConcedeBattle` | Exclusively requests player surrender. If a live enemy-proposed demand has result `player_surrender`, set `planning_system_order=AcceptSurrender` for it. If no offer is pending, set a voluntary-concession order that binds `combat.terms.player_full_concession` as Offer+Accept atomically at commit. It never accepts an `enemy_surrender` result. |
 
 Explicit rejection uses `OfferOrDemandSurrender(mode=reject_pending,
 offer_id, fallback)`, which sets `planning_system_order=RejectSurrender` for the
 one matching pending offer. The fallback must equal the immutable fallback in
 that offer. No other command or internal synonym is introduced.
+
+Offer validation rejects with stable reason `COMBAT_OFFER_WRONG_PROPOSER` when
+the required proposer is not `enemy`, `COMBAT_OFFER_WRONG_RESULT` when the
+required result differs, and `COMBAT_OFFER_EXPIRED` when the offer has reached
+or passed expiry. These Rejected commands leave state, revision, RNG, and audit
+unchanged. `accept_enemy_offer` is not `ConcedeBattle`.
+
+After planning-start expiry cleanup, the ordered audit retains the cleared
+offer ID and expiry reason. A later acceptance command naming that ID therefore
+returns `COMBAT_OFFER_EXPIRED`; it does not degrade to a generic missing-offer
+error.
 
 ### 7.3 Atomic payment and locked queue
 
@@ -385,8 +406,9 @@ section 7.2; they occupy `planning_system_order`, not the card queue:
   terms and an exact fallback applied if the enemy rejects them;
 - `OfferSurrender(terms, rejection_fallback)` voluntarily offers exact
   player-surrender terms and an exact fallback applied if the enemy rejects;
-- `AcceptSurrender(offer_id)` accepts a pending enemy demand using that offer's
-  immutable terms; this is the upstream concede command.
+- `AcceptSurrender(offer_id)` accepts the exact pending terms. It is scheduled
+  by `accept_enemy_offer` only for enemy surrender, or by `ConcedeBattle` only
+  for player surrender.
 
 Each `terms` value is the typed `SurrenderTerms` structure in section 11. The
 enemy profile's visible deterministic surrender policy evaluates player offers
@@ -686,6 +708,9 @@ paper session and record the first applicable error code:
 - `COMBAT_INVALID_COMMIT`: accepted queue exceeded cost or failed static rules;
 - `COMBAT_INVALID_SURRENDER_TERMS`: terms are incomplete, mistyped, or cannot
   produce both a material consequence and political fact;
+- `COMBAT_OFFER_WRONG_PROPOSER`: acceptance mode does not match proposer;
+- `COMBAT_OFFER_WRONG_RESULT`: acceptance mode does not match terms result;
+- `COMBAT_OFFER_EXPIRED`: named offer reached or passed exact expiry;
 - `COMBAT_FIXTURE_DRAW_EXHAUSTED`: prescribed draw order is invalid or lacks a
   required draw;
 - `COMBAT_UNRESOLVED_QUEUE`: a committed card survived step 9;

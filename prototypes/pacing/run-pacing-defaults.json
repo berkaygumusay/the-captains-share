@@ -12,6 +12,7 @@
     "crew_politics": 10
   },
   "contacts_per_run": { "min": 3, "max": 5 },
+  "target_full_combats": 3,
   "full_combats_per_run": { "min": 2, "max": 4 },
   "ordinary_combat_turns": { "min": 6, "max": 9 },
   "ordinary_combat_minutes_target": 8,

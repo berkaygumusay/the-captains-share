@@ -23,12 +23,17 @@ content, combat, and playtest budgets. The machine-readable defaults are in
   trend, warning, or consequence without opening a full authored event.
 - **contact:** An encounter with another vessel or force that may lead to
   avoidance, pursuit, negotiation, surrender, escape, or combat.
-- **conversation:** A focused crew or character exchange that exposes
-  information, relationships, grievances, or a political choice.
+- **conversation:** A presentation form for a crew or character exchange, not a
+  separate primary outcome or budget bucket. A consequential or mechanical
+  crew conversation counts as crew politics; a purely informational,
+  non-consequential conversation counts as a systemic observation. Any other
+  consequential conversation inherits its owning authored-event or contact
+  outcome.
 
 The one-primary-outcome rule does not mean that every Watch receives a major
-authored event. Quiet Watches, observations, contacts, conversations, and major
-authored events are distinct pacing outcomes `[P]`.
+authored event. Major authored events, quiet Watches, systemic observations,
+contacts, and crew politics are mutually exclusive primary outcomes `[P]`.
+Conversation presentation never creates a sixth outcome or budget bucket.
 
 ## Numeric Defaults
 
@@ -38,7 +43,8 @@ All values in the JSON defaults are tunable baseline values `[T]`:
 - The baseline run has 6 voyages and 24 Watches, with 3–5 Watches per voyage.
 - The Watch mix is 50% major event or contact, 25% quiet command, 15% systemic
   observation, and 10% crew politics.
-- A run has 3–5 contacts and 2–4 full combats.
+- A run has 3–5 contacts and targets 3 full combats within a 2–4 full-combat
+  validation band.
 - An ordinary combat has 6–9 turns and targets 8 minutes.
 - A run has at most one formal captaincy challenge.
 - A major decision has a maximum idle-time target of 90 seconds.

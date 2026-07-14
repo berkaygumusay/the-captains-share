@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "successful_run_minutes": { "min": 75, "max": 110 },
+  "target_voyages": 6,
+  "successful_voyages": { "min": 5, "max": 7 },
+  "target_watches": 24,
+  "watches_per_voyage": { "min": 3, "max": 5 },
+  "watch_mix_percent": {
+    "major_event_or_contact": 50,
+    "quiet_command": 25,
+    "systemic_observation": 15,
+    "crew_politics": 10
+  },
+  "contacts_per_run": { "min": 3, "max": 5 },
+  "full_combats_per_run": { "min": 2, "max": 4 },
+  "ordinary_combat_turns": { "min": 6, "max": 9 },
+  "ordinary_combat_minutes_target": 8,
+  "formal_challenges_per_run_max": 1,
+  "major_decision_idle_seconds_max": 90
+}

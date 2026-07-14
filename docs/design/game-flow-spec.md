@@ -19,7 +19,7 @@ This document is the source of truth for the intended states and transitions fro
 1. The game is a single-player, card-driven pirate roguelite set in a grounded fictional version of the 1716–1718 Atlantic world.
 2. The player is the captain of a medium armed sloop and manages both the ship and a politically active crew.
 3. The run is procedural. Historical context creates pressure and opportunities, not a fixed linear plot.
-4. Voyage decisions arrive as event cards; they are not drawn from a player-built deck.
+4. `AuthoredEvent` voyage decisions arrive as event cards that are not drawn from a player-built deck; `NavalContact` and `CrewPolitics` decisions use their own flows.
 5. Naval combat is turn-based and uses a player-built combat deck.
 6. Important crew conversations use contextual authored choices; they do not use a dialogue deck.
 7. Articles are persistent constitutional cards that alter rules for the current run.
@@ -305,7 +305,9 @@ flowchart TD
     Tick --> Upkeep["Consume provisions and update ship/crew conditions"]
     Upkeep --> Conditions["Advance ongoing conditions"]
     Conditions --> Facts["Generate facts visible to eligible crew"]
-    Facts --> Outcome{"Pacing scheduler selects<br/>exactly one Watch outcome"}
+    Facts --> Pending{"Pending CrewPolitics?"}
+    Pending -->|yes| Politics
+    Pending -->|no| Outcome{"Weighted pacing scheduler selects<br/>exactly one Watch outcome"}
     Outcome -->|QuietCommand| Quiet["Expose legal captain commands<br/>or EndWatch"]
     Outcome -->|SystemicObservation| Observation["Present meaningful systemic state"]
     Outcome -->|AuthoredEvent| Eligible["Build eligible authored-event set"]
@@ -321,12 +323,11 @@ flowchart TD
     Contact --> Resolve
     Politics --> Resolve
     Resolve --> Reactions["Crew members interpret the result"]
-    Reactions --> Followup["Resolve triggered follow-up flows"]
+    Reactions --> Followup["Resolve only subordinate same-outcome flows<br/>schedule any triggered CrewPolitics"]
     Followup --> End
-    End --> Checks["Check arrival, challenge, settlement, and loss states"]
+    End --> Checks["Check arrival, settlement, and loss states"]
     Checks -->|route continues| Begin
     Checks -->|arrived| Port["Port call"]
-    Checks -->|formal challenge| Mutiny["Mutiny flow"]
     Checks -->|final transition| Final["Final-voyage flow"]
 ```
 
@@ -338,15 +339,23 @@ Each Watch resolves atomically in this order:
 2. Consume provisions and scheduled resources.
 3. Advance ongoing conditions: wounds, repairs, weather, pursuit, promises, and grievances.
 4. Generate facts visible to eligible crew members.
-5. Have the pacing scheduler select exactly one outcome type: `QuietCommand`, `SystemicObservation`, `AuthoredEvent`, `NavalContact`, or `CrewPolitics`.
+5. If consequential crew politics is pending, select `CrewPolitics`; otherwise have the weighted pacing scheduler select exactly one outcome type: `QuietCommand`, `SystemicObservation`, `AuthoredEvent`, `NavalContact`, or `CrewPolitics`.
 6. Instantiate the selected outcome from current state and route context.
 7. Present the outcome's required interaction. `AuthoredEvent`, `NavalContact`, and consequential `CrewPolitics` require a major decision; `SystemicObservation` does not. `QuietCommand` exposes legal captain command actions or `EndWatch`.
 8. Validate and apply the selected action or outcome consequences.
 9. Allow relevant characters to interpret and react.
-10. Resolve any triggered combat, dialogue, petition, prize, or event-chain flow.
+10. Resolve only subordinate flows belonging to the selected outcome, such as combat and prize resolution within `NavalContact` or authored follow-up content within `AuthoredEvent`. Schedule any triggered petition or consequential/mechanical dialogue as pending `CrewPolitics` rather than resolving it in this Watch.
 11. Record the completed Watch and check transitions.
 
-### 9.2 Captain Command Actions
+### 9.2 Exactly-One-Outcome Boundary
+
+A Watch resolves only its selected primary outcome; no primary Watch outcome can be nested inside another. Outcome-specific subordinate steps, such as authored branches within `AuthoredEvent` or combat and prize resolution within `NavalContact`, remain part of the selected outcome. Any follow-up that qualifies as another primary outcome is scheduled for a later eligible Watch.
+
+`QuietCommand`, `SystemicObservation`, `AuthoredEvent`, and `NavalContact` can never resolve consequential `CrewPolitics` inside themselves. If crew reactions or another selected outcome trigger a petition, formal challenge, or consequential/mechanical dialogue, the game records pending `CrewPolitics`; the next eligible Watch selects that primary outcome before normal weighted scheduling.
+
+A conversation presented or inspected during another Watch outcome must be strictly non-consequential. It cannot change resources, facts, relationships, grievances, promises, votes, commands, or time. It may only present information already available to the player.
+
+### 9.3 Captain Command Actions
 
 When the pacing scheduler selects `QuietCommand`, the player may deliberately create opportunities rather than only react to authored events:
 
@@ -357,13 +366,13 @@ When the pacing scheduler selects `QuietCommand`, the player may deliberately cr
 - Change pace or heading
 - Drill gun crews
 - Rest exhausted hands
-- Call a named crew member to the cabin
-- Address a known grievance
+- Schedule a conversation with a named crew member
+- Schedule a response to a known grievance
 - Inspect stores or accounts
 
-The player may execute one legal command or choose `EndWatch`. Mechanically consequential command actions are bounded to that one `QuietCommand` outcome to prevent infinite relationship or resource farming. Viewing records and non-mechanical dialogue history is unrestricted.
+The player may execute one legal command or choose `EndWatch`. During `QuietCommand`, `InitiateCrewConversation` schedules pending `CrewPolitics`; it does not resolve consequential dialogue in the current Watch. Mechanically consequential command actions are bounded to that one `QuietCommand` outcome to prevent infinite relationship or resource farming. Viewing records and non-mechanical dialogue history is unrestricted and non-consequential.
 
-### 9.3 Event Selection Contract
+### 9.4 Event Selection Contract
 
 The event selector runs only after the pacing scheduler selects `AuthoredEvent`. It selects authored content for that outcome and does not require an event every Watch.
 
@@ -409,7 +418,7 @@ Resolution flow:
 6. Validate choice again against current state.
 7. Apply effects.
 8. Emit domain events.
-9. Schedule follow-up content.
+9. Schedule follow-up content; never resolve a second primary Watch outcome inside this `AuthoredEvent`.
 
 ## 11. Naval Contact Flow
 
@@ -726,18 +735,20 @@ flowchart TD
     Influence --> Standing["Recalculate legitimacy summary"]
     Standing --> Trigger{"Political threshold crossed?"}
     Trigger -->|no| Continue["Continue normal flow"]
-    Trigger -->|private issue| Dialogue["Private confrontation"]
-    Trigger -->|shared grievance| Petition["Quartermaster petition"]
-    Trigger -->|organized opposition| Challenge["Captaincy challenge"]
+    Trigger -->|private issue| Dialogue["Schedule private confrontation"]
+    Trigger -->|shared grievance| Petition["Schedule quartermaster petition"]
+    Trigger -->|organized opposition| Challenge["Schedule captaincy challenge"]
 ```
 
-Character reactions occur after facts are mechanically resolved. A narration system may explain those reactions but does not decide their mechanical truth.
+Character reactions occur after facts are mechanically resolved. During a Watch, political thresholds schedule pending `CrewPolitics`; they do not open dialogue, petitions, or challenges inside the current outcome. A narration system may explain reactions but does not decide their mechanical truth.
 
 ## 18. Dialogue Flow
 
+The mechanical dialogue flow runs only as the selected `CrewPolitics` outcome or as a port political flow. It never runs consequentially inside another Watch outcome.
+
 ```mermaid
 flowchart TD
-    Start["Player initiates talk or event triggers conversation"] --> Context["Collect shared facts, relationship, role, grievance, and current intent"]
+    Start["Begin CrewPolitics outcome or port political flow"] --> Context["Collect shared facts, relationship, role, grievance, and current intent"]
     Context --> Options["Select valid authored dialogue intents"]
     Options --> Present["Present 2–5 contextual choices"]
     Present --> Choose["Player chooses"]
@@ -757,7 +768,9 @@ flowchart TD
 - Characters may refuse, evade, expose contradictions, or end a conversation.
 - Free text is not required for the core game.
 - LLM narration, if later enabled, may phrase responses and reference memories but cannot add undisclosed effects.
-- A consequential conversation is a `CrewPolitics` outcome, while a purely informational, non-consequential conversation is a `SystemicObservation`; conversation presentation never creates a separate Watch outcome. Browsing prior conversations is unrestricted.
+- A consequential or otherwise mechanical conversation is a `CrewPolitics` outcome. A purely informational, non-consequential conversation selected as a primary presentation is a `SystemicObservation`; a nested inspection only presents information already available and creates no additional outcome.
+- If `InitiateCrewConversation`, a crew reaction, or another outcome triggers consequential dialogue or a petition during a Watch, schedule it as pending `CrewPolitics` for the next eligible Watch before normal weighted scheduling.
+- A same-Watch nested or inspection conversation outside `CrewPolitics` cannot change resources, facts, relationships, grievances, promises, votes, commands, or time. Browsing prior conversations is unrestricted and non-consequential.
 
 ## 19. Mutiny and Deposition Flow
 
@@ -947,6 +960,8 @@ Future UI, AI, CLI, and tests issue the same conceptual commands.
 
 Commands request a transition. They do not guarantee success. Invalid commands return explicit rejection reasons and do not partially mutate state.
 
+During a `QuietCommand` Watch, `InitiateCrewConversation` can schedule pending `CrewPolitics` but cannot open or resolve consequential dialogue in that Watch.
+
 ## 25. Domain Event Contract
 
 Every successful transition emits facts that downstream systems can consume.
@@ -1033,14 +1048,15 @@ Before production UI or LLM work begins, a headless build must support this comp
 3. Enter Nassau and buy supplies.
 4. Select a route and leave port.
 5. Resolve several Watch outcomes across the authoritative outcome types.
-6. Initiate a crew conversation.
-7. Sight, pursue, and fight a ship with combat cards.
-8. Survive and capture a prize.
-9. Return to port, sell cargo, and divide shares.
-10. Observe crew reactions and resolve a petition.
-11. Repeat voyages until `Settle Accounts` unlocks.
-12. Commit and complete a final voyage.
-13. Produce a structured run summary.
+6. During `QuietCommand`, initiate a crew conversation and verify that it schedules pending `CrewPolitics` without resolving dialogue.
+7. On the next eligible Watch, resolve that `CrewPolitics` outcome before normal weighted scheduling.
+8. Sight, pursue, and fight a ship with combat cards.
+9. Survive and capture a prize.
+10. Return to port, sell cargo, and divide shares.
+11. Observe a crew reaction schedule a petition, then resolve it as the next eligible Watch's `CrewPolitics` outcome.
+12. Repeat voyages until `Settle Accounts` unlocks.
+13. Commit and complete a final voyage.
+14. Produce a structured run summary.
 
 Alternate automated scenarios must prove:
 

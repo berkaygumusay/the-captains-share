@@ -65,13 +65,18 @@ Off instance; normal costs, branch/fallback, commit, and step-12 check still app
 1. [ ] Reveal the already selected enemy intent and exact sink risk.
 2. [ ] Resolve start conditions by priority, source ID, instance ID.
 3. [ ] Refresh Command to 3.  4. [ ] Draw **to** 5 (reshuffle only if empty).
-5. [ ] Clear any expired offer; plan/reorder/withdraw cards; preview costs and branches.
+5. [ ] If an offer is already expired, atomically apply its exact expiry/rejection
+   fallback, emit actual deltas/facts, then clear it; plan/reorder/withdraw cards.
 6. [ ] Revalidate and atomically pay/lock the queue or one system order.
 7. [ ] Resolve M cards in queue order.  8. [ ] Resolve F cards in queue order.
 9. [ ] Resolve D cards in queue order; queue must now be empty.
 10. [ ] Resolve player surrender order, then enemy action or exact fallback.
 11. [ ] Accepted terms; end triggers; surrender policy; rejection/expiry; normalize/report.
-12. [ ] Select the first true outcome below.  13. [ ] Discard unretained hand; close or continue.
+12. [ ] Select the first true outcome below.
+13. [ ] Discard unretained hand; clear paid costs and expired per-turn state/markers.
+   If continuing, increment turn and deterministically select/bind the next
+   statically legal intent (or `combat.intent.hold_position` if none) before the
+   next reveal; otherwise record the outcome and close combat.
 
 Damage is deterministic. Apply prevention before damage; it cannot make damage
 negative. Clamp every delta and record the actual delta. Position is -3..+3;

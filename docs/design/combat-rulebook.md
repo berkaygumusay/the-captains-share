@@ -63,6 +63,7 @@ same fields.
 | Ongoing state | condition instances, environment rules, prevention pools, and retained-card markers |
 | Exit state | player and enemy escape progress; surrender state; boarding/control state |
 | Value | prize integrity `0..initial_prize_integrity` |
+| Concession ledger | carried prize/cargo/equipment and company debt snapshot used by exact surrender transfers |
 | Latches | `player_sunk`, `enemy_sunk`, and accepted terminal outcome |
 | Audit | ordered events and emitted aftermath/political facts |
 
@@ -90,8 +91,14 @@ Combat setup must, in order:
    latches false;
 6. instantiate every card with a unique instance ID, put all instances in the
    deck zone, and deterministically shuffle with the combat RNG;
-7. select the first enemy intent by the profile's authored deterministic rule;
+7. filter enemy intents by static requirements, then select the first intent
+   under the profile's authored deterministic rule in section 6.2;
 8. begin turn 1 at step 1.
+
+A fixture `draw_order` replaces only setup/reshuffle ordering: instantiate the
+deck in the prescribed next-draw order and consume no combat RNG for that
+ordering. A fixture `rng_state` follows normal setup shuffle. Supplying both or
+neither is invalid fixture input.
 
 If the assembled inventory exceeds 26 instances, setup is invalid; it does not
 silently remove cards. Temporary damage or fatigue cards count toward the
@@ -148,6 +155,9 @@ entered them.
   queue to discard, or to exhaust if its definition says `exhaust`.
 - A failed requirement does not strand a card: its fallback resolves, then the
   same discard/exhaust rule applies.
+- When `player_sunk` suppresses a committed card, move that instance from queue
+  to its declared discard/exhaust destination without effects, fallback, or
+  refund. Repeat at its normal phase so the queue is empty after step 9.
 - At step 13, every unretained hand instance moves to discard in current hand
   order. A retained instance remains in hand and its retain marker expires.
 
@@ -187,6 +197,13 @@ in content. A failed system requirement suppresses the source entirely and
 does not invoke an authored fallback. Fallbacks cover committed, still-active
 sources whose authored content requirements later fail.
 
+At every phase scan, if `player_sunk` is true, do not resolve a remaining card
+or its fallback. Move it from queue to its declared normal discard/exhaust
+destination and emit `CombatCardSuppressedBySinking` with its instance ID and
+destination. Paid costs remain paid.
+
+Every such suppression moves the card without effects, fallback, or refund.
+
 ### 6.2 Enemy interface
 
 An enemy profile must provide stable ID, initial/max stats, initial prize
@@ -197,14 +214,42 @@ effects, and ordered exact fallback effects. A fallback may be an explicit
 no-op. The profile declares whether its intent sequence loops, stops, or uses a
 seeded authored variant.
 
+At setup and after a continuing step 13, filter the candidate set to intents
+whose static requirements are true. Sort candidates by stable ID before any
+selection rule or RNG use. The rule selects one exact authored variant and
+stores that fully bound intent in state before step 1. If no authored intent is
+statically legal, select the system intent `combat.intent.hold_position`: main
+action `Hold Position`, target system `none`, no effects, no fallback effects,
+and no RNG use. Step 10 never rechecks static requirements; it checks only the
+selected intent's dynamic requirements.
+
+In short: filter the candidate set to intents whose static requirements are true;
+step 10 checks only the selected intent's dynamic requirements.
+
+An intent that demands player surrender must contain a typed `SurrenderTerms`
+value. On resolution in step 10 it creates one exact pending enemy offer with
+offer ID, terms, and expiry. It cannot directly mark the player surrendered.
+
 ### 6.3 Fixture interface
 
 A fixture must provide schema version, stable ID, enemy ID, complete initial
-overrides, exact initial inventory and draw order or RNG state, exact intent
-order or authored selection input, each committed player queue, expected
+overrides, exact initial inventory and exactly one of `draw_order` or
+`rng_state`, exact intent order or authored selection input, each committed
+player queue, expected
 ordered events, expected end state after each turn, and one expected terminal
 outcome. A fixture may branch only by declaring each branch as a complete input
 and expectation; it may not say that the paper player chooses optimally.
+
+`draw_order` and `rng_state` are mutually exclusive. With `draw_order`, setup
+does not shuffle, prescribed instance IDs are consumed in listed order for
+every initial draw, later draw, and post-reshuffle draw, and those draws consume
+zero combat RNG. If the list names an unavailable instance or is exhausted
+before a required draw, fail with `COMBAT_FIXTURE_DRAW_EXHAUSTED`; do not fall
+back to RNG. With `rng_state`, setup and reshuffles use the normal combat RNG,
+and the fixture records every resulting drawn instance in expected events.
+
+Thus prescribed draws consume zero combat RNG; an ordinary draw removes the
+already ordered top card and consumes no RNG.
 
 ## 7. Costs, legality, and commit
 
@@ -218,12 +263,17 @@ At step 5, a card is queueable only when:
 4. total queued Powder cost including it does not exceed current Powder; and
 5. no exclusive-order rule on it conflicts with another queued order.
 
-Planning is reversible and free. Queueing reserves no state and emits no
-gameplay fact. Withdrawal and reordering are legal until commit. The UI and
-paper record show aggregate remaining Command and Powder as previews, not as
-already spent resources.
+The upstream combat commands are `PlayCombatCard(instance_id, queue_index)`,
+`WithdrawCombatCard(instance_id)`, and
+`ReorderCombatQueue(ordered_instance_ids)`. Each valid command is an accepted
+canonical state transition: it changes zones/order, increments revision once,
+and appends an audit event. It spends no Command, Powder, combat turn, or RNG.
+The transitions are gameplay-reversible before commit, although prior revision
+and audit history remain recorded. A rejected planning command changes neither
+state, revision, audit, nor RNG. The UI and paper record show aggregate
+remaining Command and Powder as previews, not already-spent resources.
 
-Commit revalidates the complete queue against one unchanged state. If any
+Commit revalidates the complete queue against the latest planning revision. If any
 instance, static requirement, range, aggregate cost, or exclusive-order rule is
 invalid, commit is rejected: state, revision, zones, RNG, and event sequence do
 not change. An empty queue is legal.
@@ -252,8 +302,9 @@ defined outcome check.
 ### Step 1 — Reveal enemy intent
 
 Make the already selected intent's stable ID, main action, target system,
-requirements the player can evaluate, exact effects or bounded visible values,
-and exact illegal-intent fallback visible. Reveal means information only; it
+all static and dynamic requirements, exact ordered effects, exact ordered
+fallback effects, and fully bound authored variant visible. Show the exact
+immediate sink risk implied by current state. Reveal means information only; it
 does not resolve the intent or advance RNG. Select the next intent only after a
 continuing turn completes step 13.
 
@@ -284,17 +335,31 @@ the drawing instance enters hand, in draw order.
 ### Step 5 — Plan the queue
 
 Queue, withdraw, and reorder cards under section 7. Show all legal options and
-why an option is illegal. If an enemy surrender offer is pending, the player
-may instead choose the zero-cost system order `AcceptEnemySurrender`; it must be
-the sole order. If an enemy concession demand is pending, the player may choose
-`AcceptPlayerSurrender` under the same sole-order rule. Declining either offer
-requires no system order and leaves it subject to its authored expiry.
+why an option is illegal. The following zero-cost system orders are always
+reachable while the player is afloat and must be the sole queued order:
+
+- `DemandSurrender(terms, rejection_fallback)` offers exact enemy-surrender
+  terms and an exact fallback applied if the enemy rejects them;
+- `OfferSurrender(terms, rejection_fallback)` voluntarily offers exact
+  player-surrender terms and an exact fallback applied if the enemy rejects;
+- `AcceptSurrender(offer_id)` accepts a pending enemy demand using that offer's
+  immutable terms; this is the upstream concede command.
+
+Each `terms` value is the typed `SurrenderTerms` structure in section 11. The
+enemy profile's visible deterministic surrender policy evaluates player offers
+and demands at step 10. An enemy demand intent creates its pending offer only
+when that intent resolves at step 10. A pending offer never blocks the player
+from making a different legal plan; its authored expiry remains exact and
+visible.
 
 ### Step 6 — Commit atomically
 
-Revalidate, pay, and lock under section 7. A surrender acceptance system order
-sets the corresponding acceptance state at commit and has no card instance or
-zone transition. It is still not terminal until step 12.
+Revalidate, pay, and lock under section 7. `AcceptSurrender` binds the pending
+enemy offer's immutable terms to `accepted_player_surrender` at commit.
+`DemandSurrender` or `OfferSurrender` binds its exact terms and rejection
+fallback for the enemy response at step 10. System orders have no card instance
+or zone transition. Acceptance is not terminal until terms apply in step 11
+and the outcome is selected in step 12.
 
 ### Step 7 — Resolve movement
 
@@ -327,6 +392,16 @@ and does not invoke a fallback. An effect recorded as `independent` before the
 sink remains an environment or condition source and resolves at its recorded
 timing, not as part of the sunk ship's intent.
 
+Before the intent, resolve a committed player surrender offer or demand against
+the enemy profile's visible policy. Acceptance binds the offered terms and
+sets `accepted_player_surrender` for `OfferSurrender` or
+`accepted_enemy_surrender` for `DemandSurrender`, then suppresses the enemy
+intent. Rejection applies the system order's exact ordered fallback, then the
+selected enemy intent resolves normally. If the player committed
+`AcceptSurrender`, the enemy intent is suppressed because player surrender is
+already accepted. A resolved enemy demand effect creates its pending offer for
+a later planning step; it does not receive a same-step player response.
+
 ### Step 11 — Apply and finalize damage, conditions, facts, and prize
 
 Resolve `end_resolution` triggers in section 10 ordering. Expire
@@ -341,6 +416,16 @@ irreversible for this combat; later repair cannot clear it. Enemy Resolve at or
 below its profile's surrender threshold applies the profile's exact surrender
 policy here. It does not override a sunk latch.
 
+Before other `end_resolution` triggers, apply the bound accepted
+`SurrenderTerms` atomically. Validate every material target and political fact,
+compute all clamped material results from the pre-terms state, apply them in
+target stable-ID order, then append the typed political facts in their listed
+order. If validation fails, apply nothing and raise
+`COMBAT_INVALID_SURRENDER_TERMS`. After application, emit the material and
+political surrender events, then continue normal step-11 facts and clamps.
+Step 12 may select a surrender outcome only when this atomic application is
+recorded as complete.
+
 ### Step 12 — Select exactly one outcome
 
 Evaluate the first true predicate in this fixed order and ignore all later
@@ -349,8 +434,10 @@ predicates:
 1. `sunk_in_combat`: player `player_sunk` latch is true. This ends the run.
 2. `enemy_sunk`: enemy `enemy_sunk` latch is true. Limited salvage may exist;
    the intact ship is not a prize.
-3. `player_surrender`: player surrender is accepted.
-4. `enemy_surrender`: enemy surrender is accepted.
+3. `player_surrender`: player surrender is accepted and its terms-application
+   record is complete.
+4. `enemy_surrender`: enemy surrender is accepted and its terms-application
+   record is complete.
 5. `capture`: player control of the enemy is `captured` from a resolved exact
    boarding/control effect.
 6. `player_escape`: player escape progress is at least 4.
@@ -416,11 +503,12 @@ Queue order is stronger than this tie-breaker. Outcome priority is stronger
 than every source priority. Event sequence numbers are assigned after final
 ordering and increase by one; equal sequence numbers are invalid.
 
-Seeded combat RNG may only shuffle/draw or choose among authored intent variants
-at an explicitly named selection point `[P]`. Record the stream state before
-and after each use and candidates in stable-ID order. RNG never chooses whether
-damage hits, breaks a deterministic tie, supplies a missing fallback, or
-selects an outcome.
+Seeded combat RNG may only shuffle at setup, reshuffle discard into deck, or
+select an authored enemy-intent variant from the statically legal stable-sorted
+candidate set `[P]`. Record stream state before and after each use. An ordinary
+draw removes the already ordered top card and consumes no RNG. RNG never
+chooses whether damage hits, breaks a deterministic tie, supplies a missing
+fallback, selects surrender terms, or selects an outcome.
 
 ## 11. Escape, surrender, capture, and conservation of consequences
 
@@ -429,12 +517,50 @@ effects change them. Progress does not decay, convert between sides, or receive
 a position bonus unless an exact effect says so. Four progress succeeds at
 step 12 `[T]`; excess is clamped to 4 for this prototype.
 
-Surrender state is exactly one of `none`, `enemy_offer`, `player_offer`,
-`enemy_accepted`, or `player_accepted`. An offer names proposer, recipient,
-terms, expiry, and exact material/political effects. Acceptance is explicit
-except when an enemy profile's visible deterministic surrender policy says it
-auto-accepts at a threshold. Player surrender applies its exact concession
-effects and continues the run. It cannot set `deposed_by_vote`.
+Surrender state is exactly one of `none`, `pending_enemy_demand`,
+`pending_player_demand`, `pending_player_offer`,
+`accepted_enemy_surrender`, or `accepted_player_surrender`. An offer names a
+stable offer ID, proposer, recipient, immutable typed terms, exact expiry turn
+and step, and exact ordered rejection fallback.
+
+`SurrenderTerms` contains:
+
+1. `terms_id` and resulting outcome (`enemy_surrender` or `player_surrender`);
+2. a nonempty ordered `material_effects` list of typed integer deltas or exact
+   transfers targeting cargo, equipment, Powder, Crew, company debt, prize
+   integrity, or control;
+3. a nonempty ordered `political_effects` list of typed fact IDs with actor,
+   subject, integer severity, and named downstream interpretation; and
+4. the exact post-combat disposition of both ships and carried prize.
+
+At least one material effect must have a nonzero actual result in the state in
+which terms are accepted, and at least one political fact must be emitted.
+Terms that cannot satisfy both requirements are illegal and cannot be offered
+or accepted. Consequently, no surrender can be consequence-free.
+
+Two system term templates make both voluntary commands reachable without card
+or enemy content:
+
+- `combat.terms.player_full_concession`: transfer all carried prize and cargo
+  to the enemy, add company debt 20, set both ships to disengaged, and emit
+  `combat.fact.player_surrendered` with player as actor, crew as subject,
+  severity 2, and interpretation `grievance`;
+- `combat.terms.enemy_submit`: set enemy control to `submitted`, preserve its
+  current prize integrity for aftermath, set both ships to disengaged, and emit
+  `combat.fact.enemy_surrendered` with player as actor, crew as subject,
+  severity 1, and interpretation `officer_credit`.
+
+Both use an explicit empty rejection fallback unless an authored modifier
+replaces it before commit. `OfferSurrender` defaults to the first template and
+`DemandSurrender` to the second; therefore each is legal in every planning step
+while the player is afloat. An authored visible term may replace a default only
+if it satisfies the same typed validation.
+
+Acceptance is explicit except when the enemy profile's revealed deterministic
+policy accepts a player demand/offer at step 10. The player can voluntarily
+offer surrender through `OfferSurrender` without waiting for an enemy action,
+or concede an enemy demand through `AcceptSurrender`. Player surrender applies
+its exact terms and continues the run. It cannot set `deposed_by_vote`.
 
 Capture requires an exact effect to set enemy control to `captured`; range,
 position, zero Crew, or zero Resolve alone never implies capture. Boarding
@@ -453,7 +579,8 @@ The following are exact and continuously visible before commit `[P]`:
 - hand, queue order, each queued cost, aggregate cost, legal ranges,
   requirements, normal effects, fallback effects, and destination zone;
 - revealed enemy main action, target system, evaluable requirements, visible
-  effect values, fallback, and surrender offer or policy;
+  exact ordered effects, exact ordered fallback, bound intent variant, and
+  surrender offer or deterministic policy;
 - all active conditions, prevention pools, durations, priorities, and the
   predicted immediate sink latch or terminal outcome when fully derivable;
 - the fixed phase order, tie-breaker, outcome order, and reason any action is
@@ -463,10 +590,11 @@ The UI may label a preview as conditional when a prior queued effect determines
 a later requirement, but must show both the normal and fallback branch. It may
 not replace exact state with color alone.
 
-Enemy reserve cards/resources, later unrevealed intent, hidden authored intent
-variant, and final port sale value may be estimated. An estimate must show a
-bounded range or `unknown`; it cannot present a false exact value. Hidden data
-cannot change the already revealed intent except through its visible fallback.
+Only enemy reserve cards/resources, later unrevealed intent, and final port sale
+value may be hidden or estimated. An estimate must show a bounded range or
+`unknown`; it cannot present a false exact value. Intent variant selection
+finishes before reveal; the current variant, exact effects and fallbacks, and
+immediate sink risk are never hidden, bounded, or estimated.
 
 ## 13. Invalid state and paper arbitration
 
@@ -478,6 +606,10 @@ paper session and record the first applicable error code:
 - `COMBAT_INVALID_DEFINITION`: missing timing, target, requirement class,
   effect value, fallback, destination, surrender policy, or stable ID;
 - `COMBAT_INVALID_COMMIT`: accepted queue exceeded cost or failed static rules;
+- `COMBAT_INVALID_SURRENDER_TERMS`: terms are incomplete, mistyped, or cannot
+  produce both a material consequence and political fact;
+- `COMBAT_FIXTURE_DRAW_EXHAUSTED`: prescribed draw order is invalid or lacks a
+  required draw;
 - `COMBAT_UNRESOLVED_QUEUE`: a committed card survived step 9;
 - `COMBAT_NONDETERMINISTIC_TIE`: stable ordering still was not unique;
 - `COMBAT_ILLEGAL_RNG`: RNG was used outside an allowed selection point.

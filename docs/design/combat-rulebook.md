@@ -26,8 +26,8 @@ reward or result may not bypass the shared facts and resources required by the
 The accepted authorities are `DEC-COMBAT-001` (deterministic damage),
 `DEC-COMBAT-002` (atomic committed queue), `DEC-COMBAT-003` (non-loss escape
 and surrender), and the refinements `DEC-COMBAT-004` through
-`DEC-COMBAT-007`. `DEC-PRODUCT-002` remains the authority for exactly two run
-losses.
+`DEC-COMBAT-012` (including command and offer lifecycle refinements).
+`DEC-PRODUCT-002` remains the authority for exactly two run losses.
 
 ## 2. Normative words and integer rules
 
@@ -58,10 +58,10 @@ same fields.
 | Player ship | Hull `0..max`, Rigging `0..max`, Crew `0..max`, Readiness `0..10`, Powder `0..max`, Command `0..3` |
 | Enemy ship | Hull `0..max`, Rigging `0..max`, Crew `0..max`, Resolve `0..max` |
 | Geometry | one shared `range`; one player-relative `position` |
-| Plans | revealed enemy intent; ordered player queue; paid-cost record |
+| Plans | revealed enemy intent; ordered card queue; optional `planning_system_order`; optional committed system-resolution record; paid-cost record |
 | Cards | inventory manifest and the five zones `deck`, `hand`, `queue`, `discard`, `exhaust` |
 | Ongoing state | condition instances, environment rules, prevention pools, and retained-card markers |
-| Exit state | player and enemy escape progress; surrender state; boarding/control state |
+| Exit state | player and enemy escape progress; optional `PendingSurrenderOffer`; optional accepted-surrender record; boarding/control state |
 | Value | prize integrity `0..initial_prize_integrity` |
 | Concession ledger | carried prize/cargo/equipment and company debt snapshot used by exact surrender transfers |
 | Latches | `player_sunk`, `enemy_sunk`, and accepted terminal outcome |
@@ -87,8 +87,9 @@ Combat setup must, in order:
 3. set enemy stats and initial prize integrity from the enemy profile;
 4. set the authored starting range and position, or use `chase` and `0` when no
    override exists;
-5. set both escape tracks to 0, Command to 0, surrender to `none`, and all
-   latches false;
+5. set both escape tracks to 0 and Command to 0; clear the card queue,
+   `planning_system_order`, committed system-resolution record,
+   `PendingSurrenderOffer`, and accepted-surrender record; set all latches false;
 6. instantiate every card with a unique instance ID, put all instances in the
    deck zone, and deterministically shuffle with the combat RNG;
 7. filter enemy intents by static requirements, then select the first intent
@@ -263,28 +264,63 @@ At step 5, a card is queueable only when:
 4. total queued Powder cost including it does not exceed current Powder; and
 5. no exclusive-order rule on it conflicts with another queued order.
 
-The upstream combat commands are `PlayCombatCard(instance_id, queue_index)`,
-`WithdrawCombatCard(instance_id)`, and
-`ReorderCombatQueue(ordered_instance_ids)`. Each valid command is an accepted
-canonical state transition: it changes zones/order, increments revision once,
-and appends an audit event. It spends no Command, Powder, combat turn, or RNG.
-The transitions are gameplay-reversible before commit, although prior revision
-and audit history remain recorded. A rejected planning command changes neither
-state, revision, audit, nor RNG. The UI and paper record show aggregate
-remaining Command and Powder as previews, not already-spent resources.
+`PlayCombatCard` and the rulebook-refined operations `WithdrawCombatCard` and
+`ReorderCombatQueue` are accepted canonical state transitions: each changes
+zones/order, increments revision once, and appends an audit event. Each spends
+no Command, Powder, combat turn, or RNG. The transitions are
+gameplay-reversible before commit, although prior revision and audit history
+remain recorded. A rejected planning command changes neither state, revision,
+audit, nor RNG. The UI and paper record show aggregate remaining Command and
+Powder as previews, not already-spent resources.
 
-Commit revalidates the complete queue against the latest planning revision. If any
-instance, static requirement, range, aggregate cost, or exclusive-order rule is
-invalid, commit is rejected: state, revision, zones, RNG, and event sequence do
-not change. An empty queue is legal.
+`planning_system_order` is a separate optional record, never a card and never a
+card-queue entry. Its kinds are `OfferSurrender`, `DemandSurrender`,
+`AcceptSurrender`, and `RejectSurrender`, each with its exact payload. It is
+mutually exclusive with a nonempty card queue. Setting one while cards are
+queued, or queueing a card while one is set, is rejected without mutation.
 
-### 7.2 Atomic payment and locked queue
+Commit revalidates either the complete card queue or the
+`planning_system_order` against the latest planning revision. If any instance,
+static requirement, range, aggregate cost, exclusive-order rule, system-order
+payload, or exclusivity rule is invalid, commit is rejected: state, revision,
+zones, RNG, and event sequence do not change. An empty card queue with no
+system order is legal.
+
+### 7.2 Authoritative combat command mapping
+
+These are mappings for the authoritative flow commands, not a second public
+command vocabulary:
+
+| Flow command | Exact rulebook mapping |
+|---|---|
+| `PlayCombatCard(instance_id, queue_index)` | Queue that exact legal card instance. |
+| `WithdrawCombatCard(instance_id)` | Rulebook refinement: return that uncommitted instance to its recorded hand index. |
+| `ReorderCombatQueue(ordered_instance_ids)` | Rulebook refinement: replace only queue order after exact membership validation. |
+| `CommitCombatTurn` | Commit either the card queue or the optional `planning_system_order`, never both. |
+| `AttemptEscape(source_id)` | Convenience planning command: select that exact currently available `escape`-tag source and perform its normal queue operation. Reject if the ID is absent, not in hand, lacks the tag, or is illegal. It does not guarantee escape; later `CommitCombatTurn`, normal costs/effects/fallbacks, and step 12 decide the result. |
+| `OfferOrDemandSurrender(mode, terms, fallback)` | With `mode=offer`, set `planning_system_order=OfferSurrender`; with `mode=demand`, set `planning_system_order=DemandSurrender`. A pending offer makes either mode illegal. |
+| `ConcedeBattle` | If an enemy demand is pending, set `planning_system_order=AcceptSurrender` for that offer. Otherwise set the same field to a voluntary-concession order that binds the default `combat.terms.player_full_concession` as Offer+Accept atomically at commit. |
+
+Explicit rejection uses `OfferOrDemandSurrender(mode=reject_pending,
+offer_id, fallback)`, which sets `planning_system_order=RejectSurrender` for the
+one matching pending offer. The fallback must equal the immutable fallback in
+that offer. No other command or internal synonym is introduced.
+
+### 7.3 Atomic payment and locked queue
 
 On accepted commit, subtract the aggregate Command and Powder costs once,
 record each card's paid costs, lock queue indices, and increment the enclosing
 state revision once `[P]`. Payment follows queue order for audit events, but all
 payment is one atomic state transition. No card, effect, or later failure can
 spend those costs a second time.
+
+For a system-order commit, validate and copy its payload into the committed
+system-resolution record, then clear `planning_system_order` in the same atomic
+transition. `AcceptSurrender` also clears the matching pending offer and binds
+its terms as accepted. `RejectSurrender` marks the matching offer rejected for
+step-11 fallback and clears the pending slot. A voluntary `ConcedeBattle`
+without a pending demand binds the default player-concession terms as accepted
+in this transition. System-order commit pays zero Command and Powder.
 
 After commit, the player cannot add, withdraw, cancel, replace, or reorder a
 card. A dynamic requirement is rechecked immediately before that card's
@@ -334,9 +370,16 @@ the drawing instance enters hand, in draw order.
 
 ### Step 5 — Plan the queue
 
+First inspect `PendingSurrenderOffer`. If its expiry is already before this
+planning boundary, atomically apply its exact expiry/rejection fallback, emit
+actual deltas, clear it, and only then accept a planning action. This is the
+load/recovery guard for an offer whose normal expiry processing at step 11 was
+interrupted.
+
 Queue, withdraw, and reorder cards under section 7. Show all legal options and
 why an option is illegal. The following zero-cost system orders are always
-reachable while the player is afloat and must be the sole queued order:
+reachable while the player is afloat through the authoritative mappings in
+section 7.2; they occupy `planning_system_order`, not the card queue:
 
 - `DemandSurrender(terms, rejection_fallback)` offers exact enemy-surrender
   terms and an exact fallback applied if the enemy rejects them;
@@ -348,34 +391,37 @@ reachable while the player is afloat and must be the sole queued order:
 Each `terms` value is the typed `SurrenderTerms` structure in section 11. The
 enemy profile's visible deterministic surrender policy evaluates player offers
 and demands at step 10. An enemy demand intent creates its pending offer only
-when that intent resolves at step 10. A pending offer never blocks the player
-from making a different legal plan; its authored expiry remains exact and
-visible.
+when that intent resolves at step 10. While one offer is pending, cards remain
+legal and committing a card turn leaves it pending, but a new offer or demand
+is rejected until the player accepts, explicitly rejects, or reaches expiry.
+Acceptance or explicit rejection clears the pending slot at commit. Expiry
+clears it in step 11 after applying its exact fallback.
 
 ### Step 6 — Commit atomically
 
-Revalidate, pay, and lock under section 7. `AcceptSurrender` binds the pending
-enemy offer's immutable terms to `accepted_player_surrender` at commit.
-`DemandSurrender` or `OfferSurrender` binds its exact terms and rejection
-fallback for the enemy response at step 10. System orders have no card instance
-or zone transition. Acceptance is not terminal until terms apply in step 11
-and the outcome is selected in step 12.
+Revalidate, pay, bind, consume, and lock under section 7.3.
+`AcceptSurrender` binds the pending enemy offer's immutable terms to the
+accepted-surrender record at commit. `DemandSurrender` or `OfferSurrender`
+binds its exact terms and rejection fallback for the enemy response at step 10.
+The commit clears `planning_system_order`. System orders have no card instance,
+card-queue membership, or card-zone transition. Acceptance is not terminal
+until terms apply in step 11 and the outcome is selected in step 12.
 
 ### Step 7 — Resolve movement
 
-Scan the locked queue by ascending queue index. Resolve each card whose timing
+Scan only the locked card queue by ascending queue index. Resolve each card whose timing
 is `movement`; skip other timings without moving their queue indices. Apply
 effects immediately, then move the resolved instance to discard or exhaust.
 
 ### Step 8 — Resolve fire and command
 
-Scan the remaining locked queue by ascending original queue index. Resolve each
+Scan only the remaining locked card queue by ascending original queue index. Resolve each
 `fire_command` card exactly as in step 7. Deterministic damage always applies
 its actual amount after prevention and clamps; there is no hit check.
 
 ### Step 9 — Resolve boarding and damage control
 
-Scan the remaining locked queue by ascending original queue index. Resolve each
+Scan only the remaining locked card queue by ascending original queue index. Resolve each
 `boarding_damage_control` card exactly as in step 7. Boarding success or
 failure must be an exact requirement/effect result. Failure may change state or
 control and may force concession or disengagement, but never creates a run
@@ -394,37 +440,59 @@ timing, not as part of the sunk ship's intent.
 
 Before the intent, resolve a committed player surrender offer or demand against
 the enemy profile's visible policy. Acceptance binds the offered terms and
-sets `accepted_player_surrender` for `OfferSurrender` or
-`accepted_enemy_surrender` for `DemandSurrender`, then suppresses the enemy
-intent. Rejection applies the system order's exact ordered fallback, then the
+sets accepted-surrender side to `player` for `OfferSurrender` or `enemy` for
+`DemandSurrender`, then suppresses the enemy intent. Rejection records the
+exact rejection fallback for step 11, then the
 selected enemy intent resolves normally. If the player committed
 `AcceptSurrender`, the enemy intent is suppressed because player surrender is
 already accepted. A resolved enemy demand effect creates its pending offer for
 a later planning step; it does not receive a same-step player response.
 
+An enemy demand may create `PendingSurrenderOffer` only when the slot is empty;
+otherwise that intent's dynamic requirement fails and its authored fallback
+resolves. A demand created on turn N at step 10 must expire no earlier than turn
+N+1 step 11, so turn N+1 step 5 is always an actionable planning opportunity.
+
 ### Step 11 — Apply and finalize damage, conditions, facts, and prize
 
-Resolve `end_resolution` triggers in section 10 ordering. Expire
-`until_end_of_turn` prevention and conditions after their last eligible
-trigger. Clamp every bounded value, assert conservation, and emit ordered facts
-for all actual damage, casualties, expenditure, repairs, escape, surrender,
-control, officer method, and prize changes. Do not infer a political fact from
-a tag alone: the effect must name the fact and officer stable ID.
+Step 11 is exactly this ordered sequence:
 
-When Hull first reaches 0, set that ship's sunk latch immediately. A latch is
-irreversible for this combat; later repair cannot clear it. Enemy Resolve at or
-below its profile's surrender threshold applies the profile's exact surrender
-policy here. It does not override a sunk latch.
+1. **Accepted terms.** If an accepted-surrender record exists, validate every
+   material target and political fact in its already bound `SurrenderTerms`.
+   Compute all clamped material results from one pre-terms state, then apply
+   them atomically in target stable-ID order and buffer the typed political
+   facts in listed order. If validation fails, apply nothing and raise
+   `COMBAT_INVALID_SURRENDER_TERMS`. Mark terms application complete.
+2. **Other end-resolution triggers.** Resolve every other `end_resolution`
+   trigger using section 10 ordering. Expire `until_end_of_turn` prevention and
+   conditions after their last eligible trigger.
+3. **Resolve-threshold surrender policy.** Evaluate the enemy's visible exact
+   Resolve-threshold policy if neither sink latch nor accepted-surrender record
+   is set. It may only create a future
+   `PendingSurrenderOffer` in an empty slot, with exact terms, fallback, and an
+   expiry no earlier than the following turn's step 11. It never directly
+   accepts surrender or changes the current turn's outcome. If the slot is
+   occupied, use the policy's exact declared no-slot fallback.
+4. **Offer rejection or expiry.** If the committed system-resolution record
+   contains a rejected player offer/demand or explicit rejection of a pending
+   offer, atomically apply its exact immutable fallback. If the remaining
+   `PendingSurrenderOffer` exact `(turn, step)` expiry is now reached, atomically
+   apply its immutable expiry fallback and clear it. Clear every consumed
+   system-resolution record after application. A nonexpired unhandled pending
+   offer remains.
+5. **Normalize and report.** Clamp every bounded value, assert card
+   conservation and the single-offer invariant, clear any other consumed
+   system-resolution record, report every actual delta, and
+   emit all buffered events and material/political facts in deterministic order
+   for damage, casualties, expenditure, repairs, escape, surrender, control,
+   officer method, prize changes, offer creation, rejection, and expiry. Do not
+   infer a political fact from a tag alone: the effect names the fact and
+   officer stable ID.
 
-Before other `end_resolution` triggers, apply the bound accepted
-`SurrenderTerms` atomically. Validate every material target and political fact,
-compute all clamped material results from the pre-terms state, apply them in
-target stable-ID order, then append the typed political facts in their listed
-order. If validation fails, apply nothing and raise
-`COMBAT_INVALID_SURRENDER_TERMS`. After application, emit the material and
-political surrender events, then continue normal step-11 facts and clamps.
-Step 12 may select a surrender outcome only when this atomic application is
-recorded as complete.
+When Hull first reaches 0 during any step, set that ship's sunk latch
+immediately. A latch is irreversible for this combat; later repair cannot clear
+it. Step 12 may select a surrender outcome only when the accepted terms record
+is marked application-complete.
 
 ### Step 12 — Select exactly one outcome
 
@@ -517,11 +585,21 @@ effects change them. Progress does not decay, convert between sides, or receive
 a position bonus unless an exact effect says so. Four progress succeeds at
 step 12 `[T]`; excess is clamped to 4 for this prototype.
 
-Surrender state is exactly one of `none`, `pending_enemy_demand`,
-`pending_player_demand`, `pending_player_offer`,
-`accepted_enemy_surrender`, or `accepted_player_surrender`. An offer names a
-stable offer ID, proposer, recipient, immutable typed terms, exact expiry turn
-and step, and exact ordered rejection fallback.
+There is exactly one offer slot: optional `PendingSurrenderOffer`. The record
+contains stable `offer_id`, proposer, recipient, immutable typed terms,
+`created_turn`, `created_step`, exact `expires_turn`, exact `expires_step`, and
+one exact ordered rejection/expiry fallback. No list, second pending field, or
+pending-state enum exists. Accepted surrender uses a separate optional record
+containing side, bound terms, and `terms_application_complete`; it is not a
+pending offer.
+
+At planning start, the recovery guard applies and clears an already-expired
+record before accepting commands. Otherwise a pending record coexists with a
+card plan and survives a committed card turn until its exact expiry. It blocks
+only a new offer/demand. Acceptance or explicit rejection must name its
+`offer_id`, clears the slot at commit, and binds respectively the accepted terms
+or immutable fallback into the committed system-resolution record. Normal
+expiry applies the same fallback atomically in step 11 and clears the slot.
 
 `SurrenderTerms` contains:
 

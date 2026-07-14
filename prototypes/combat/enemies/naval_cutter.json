@@ -172,7 +172,7 @@
             "postcombat_dispositions": {
               "player_ship": "disengaged",
               "enemy_ship": "disengaged",
-              "carried_prize": "forfeited_to_enemy"
+              "carried_prize": "forfeited_to_enemy_if_present"
             }
           },
           "expires_after_turns": 1,

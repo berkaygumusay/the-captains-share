@@ -165,7 +165,7 @@
             "postcombat_dispositions": {
               "player_ship": "disengaged",
               "enemy_ship": "submitted",
-              "carried_prize": "retained_by_player"
+              "carried_prize": "preserved_in_place"
             }
           },
           "expires_after_turns": 1,

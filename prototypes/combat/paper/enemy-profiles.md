@@ -19,6 +19,22 @@ Pending offer ID/result/expiry: ______________________________________________
 
 Selected intent ID: __________________________  Selected index: ___
 
+### Surrender ledger — snapshot before validation
+
+Carried prize before: inventory __________________  value ___  holder **player / enemy / none**
+
+Carried cargo before: inventory __________________  value ___  holder **player / enemy / none**
+
+Company debt before: ___
+
+### Surrender ledger — actual state after atomic terms
+
+Carried prize after: inventory ___________________  value ___  holder **player / enemy / none**
+
+Carried cargo after: inventory ___________________  value ___  holder **player / enemy / none**
+
+Company debt after: ___
+
 At setup set cursor to 0. At each selection, scan the profile's intent rows
 from the cursor, wrapping once, and choose the first row whose static
 requirements pass. Every row here has an empty static list. Bind and reveal the
@@ -60,7 +76,9 @@ Every illegal Merchant intent therefore produces exactly Enemy Escape +1.
 - Acceptance fact: emit `prototype.fact.merchant_snow_surrendered`, actor
   player, subject crew, severity 1, interpretation `fairness`.
 - Postcombat summary: player ship `disengaged`; enemy ship `submitted`; carried
-  prize `retained_by_player` (no carried-prize transfer).
+  prize `preserved_in_place`. There is no carried-prize transfer: inventory,
+  value, and holder remain exactly as recorded before acceptance, including an
+  enemy holder or an empty inventory with holder `none`.
 
 ## Privateer Sloop — equal pressure
 
@@ -107,7 +125,10 @@ Every illegal Naval Cutter intent therefore produces exactly Player Readiness
   `prototype.fact.player_surrendered_to_naval_cutter`, actor player, subject
   crew, severity 2, interpretation `grievance`.
 - Postcombat summary: player ship `disengaged`; enemy ship `disengaged`;
-  carried prize `forfeited_to_enemy`.
+  carried prize `forfeited_to_enemy_if_present`. If the player holds nonempty
+  prize, inventory and value remain exact while holder changes to enemy. If
+  inventory is empty with holder `none`, transferred count/value are 0 and
+  holder remains `none`.
 
 ## Visible deterministic surrender policies
 
@@ -130,7 +151,24 @@ Offer created turn ___ step 10 · expires turn ___ (= created +1) step 11
 Player response next planning step: Accept [ ]  Reject [ ]  Leave pending [ ]
 
 If accepted, bind the immutable terms at commit and apply all material effects
-atomically at step 11, then emit the listed fact. If explicitly rejected or
-expired, apply the printed rejection/expiry fallback once and clear the offer.
-If a demand resolves while another offer is pending, preserve the existing
-offer and apply the printed occupied-slot fallback once.
+atomically at step 11, then emit the listed fact. Copy every before field before
+validation. Compute every after field from that one snapshot and validate every
+material effect and postcombat summary before changing state. If any operation,
+holder, or summary is invalid, change nothing and record
+`COMBAT_INVALID_SURRENDER_TERMS`.
+
+For Merchant acceptance, copy carried-prize inventory, value, and holder
+unchanged; carried cargo and company debt are also unchanged because no term
+targets them. For Cutter acceptance, carried prize must be player-held or empty
+with holder `none`; carried cargo must be player-held when nonempty or holder
+`none` when empty. Transfer each complete nonempty inventory without changing
+its value, set its holder to enemy, and record an empty transfer as actual
+count/value 0 with holder still `none`. Set Company debt after to Company debt
+before +20. Apply these ledger results together with all printed control and
+ship-disposition changes as one atomic mutation.
+
+Explicit rejection names the offer and clears the pending slot at commit; step
+11 then applies the bound rejection fallback once. Expiry applies the same
+fallback once at step 11 and then clears the slot. If a demand resolves while
+another offer is pending, preserve the existing offer and apply the printed
+occupied-slot fallback once.

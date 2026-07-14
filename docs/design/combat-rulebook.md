@@ -26,7 +26,7 @@ reward or result may not bypass the shared facts and resources required by the
 The accepted authorities are `DEC-COMBAT-001` (deterministic damage),
 `DEC-COMBAT-002` (atomic committed queue), `DEC-COMBAT-003` (non-loss escape
 and surrender), and the refinements `DEC-COMBAT-004` through
-`DEC-COMBAT-013` (including command and offer lifecycle refinements).
+`DEC-COMBAT-014` (including command, offer lifecycle, and enemy authoring refinements).
 `DEC-PRODUCT-002` remains the authority for exactly two run losses.
 
 ## 2. Normative words and integer rules
@@ -275,6 +275,183 @@ An intent that demands player surrender must contain a typed `SurrenderTerms`
 value. On resolution in step 10 it creates one exact pending enemy offer with
 offer ID, terms, and expiry. It cannot directly mark the player surrendered.
 
+#### 6.2.1 Enemy profile JSON root
+
+Task 7 enemy content uses one strict JSON object with exactly these required
+root fields:
+
+| Field | Type and contract |
+|---|---|
+| `schema_version` | Positive integer; Task 7 writes `1`. |
+| `id` | Unique namespaced stable ID. |
+| `name` | Nonempty display string; never used for ordering. |
+| `behavior` | Nonempty `snake_case` authored behavior label; descriptive only and never parsed as a rule. |
+| `stats` | Object containing positive integer `hull`, `rigging`, `crew`, and `resolve`, plus nonnegative integer `prize_integrity`. These are both initial and M0 maximum values. |
+| `selection_policy` | Object `{ "type": "cycle", "initial_cursor": 0 }`; no other Task 7 selection type is legal. |
+| `intents` | Nonempty ordered array of intent definitions. Array order is the authored cycle and intent IDs are unique. |
+| `surrender_policy` | The visible deterministic object in section 6.2.6. |
+
+The runtime battle state owns canonical integer `enemy.intent_cursor`,
+initialized from `selection_policy.initial_cursor` and constrained to
+`0..intents.length-1`. Cursor is state, not mutable content and not derived
+from the last display name.
+
+#### 6.2.2 Intent and requirement objects
+
+Every intent contains exactly `id`, `name`, `telegraph`, `target_system`,
+ordered `static_requirements`, ordered `dynamic_requirements`, ordered
+`effects`, and ordered `fallback_effects`. IDs are unique within the profile;
+name and telegraph are nonempty visible strings; `target_system` is one visible
+canonical state path or `none`. Empty requirement, effect, or fallback arrays
+are serialized explicitly.
+
+Enemy requirements reuse the card requirement shape exactly:
+
+```json
+{
+  "class": "static",
+  "state": "combat.range",
+  "operator": "equals",
+  "value": "gun"
+}
+```
+
+`class` must match the containing array. Allowed operators are `equals`,
+`not_equals`, `less_than`, `less_than_or_equal`, `greater_than`, and
+`greater_than_or_equal`; ordering operators require integer operands. Allowed
+state paths are the canonical player/enemy stats, both escape tracks,
+`combat.range`, `combat.position`, `combat.prize_integrity`, sink latches,
+control/disposition fields, and whether `PendingSurrenderOffer` is `null`.
+Unknown paths or type-mismatched comparisons invalidate the profile.
+
+#### 6.2.3 Enemy effect opcodes
+
+Enemy `effects`, `fallback_effects`, policy fallbacks, and offer fallbacks use
+only these opcodes. Every array resolves in authored order.
+
+| `op` | Required JSON fields | Exact behavior |
+|---|---|---|
+| `damage` | `target`, nonnegative integer `value` | Apply deterministic damage under section 9; no hit/accuracy field is legal. |
+| `add` | `target`, integer `value` | Add and clamp a canonical integer, reporting requested and actual delta. |
+| `change_range` | `direction` (`closer` or `farther`), positive integer `steps`, boolean `forced` | Move exactly `steps` through `chase`, `gun`, `alongside`, clamp at the endpoint, and report start, requested direction/steps, actual steps, and final range. |
+| `emit_fact` | `fact_id`, `actor`, `subject`, integer `severity`, `interpretation` | Buffer one typed fact; no tag implies a fact. |
+| `set_control` | `ship` (`player` or `enemy`), `controller` (`player`, `enemy`, or `none`), `status` (`free`, `submitted`, or `captured`) | Atomically set and report the exact control tuple. |
+| `set_disposition` | `ship` (`player` or `enemy`), `disposition` (`engaged`, `disengaged`, `submitted`, `released`, or `prize`) | Set and report ship disposition; this does not itself select an outcome. |
+| `create_surrender_offer` | Fields in section 6.2.4 | Create one immutable pending offer or resolve its exact occupied-slot fallback. |
+
+`add` targets are limited to `player.hull`, `player.rigging`, `player.crew`,
+`player.readiness`, `player.escape_progress`, `enemy.hull`, `enemy.rigging`,
+`enemy.crew`, `enemy.resolve`, `enemy.escape_progress`, `combat.position`, and
+`combat.prize_integrity`. Damage targets only Hull, Rigging, or Crew paths;
+Readiness changes use `add`. Effects have implicit `timing: immediate` inside step 10; a Task 7 JSON
+effect may not declare a different timing.
+
+#### 6.2.4 `create_surrender_offer`
+
+The opcode serializes exactly:
+
+```json
+{
+  "op": "create_surrender_offer",
+  "offer_id": "prototype.offer.example",
+  "proposer": "enemy",
+  "recipient": "player",
+  "terms": {
+    "terms_id": "prototype.terms.example",
+    "result": "player_surrender",
+    "material_effects": [
+      { "op": "add_company_debt", "company": "player", "value": 20 }
+    ],
+    "political_effects": [
+      {
+        "op": "emit_fact",
+        "fact_id": "prototype.fact.example_surrender",
+        "actor": "player",
+        "subject": "crew",
+        "severity": 2,
+        "interpretation": "grievance"
+      }
+    ],
+    "postcombat_dispositions": {
+      "player_ship": "disengaged",
+      "enemy_ship": "disengaged",
+      "carried_prize": "forfeited_to_enemy"
+    }
+  },
+  "expires_after_turns": 1,
+  "expires_step": "end_resolution",
+  "rejection_expiry_fallback": [],
+  "slot_occupied_fallback": []
+}
+```
+
+`offer_id` is stable and unique within the profile. Task 7 enemy offers require
+the exact proposer/recipient values shown. `terms` is the complete typed object
+in section 6.2.5. `expires_after_turns` is an integer at least 1 and
+`expires_step` is exactly `end_resolution`. At runtime, `created_turn` and
+`created_step` are copied from current state; expiry becomes
+`created_turn + expires_after_turns` at step 11. Both fallback arrays are
+present, immutable, ordered enemy opcode arrays.
+
+If the single offer slot is empty, create `PendingSurrenderOffer` atomically.
+If occupied, do not replace or mutate it and resolve
+`slot_occupied_fallback`. Rejection or expiry resolves the immutable
+`rejection_expiry_fallback` under step 11. Invalid terms resolve the containing
+intent's `fallback_effects`; they never create a partial offer.
+
+#### 6.2.5 Serialized `SurrenderTerms`
+
+Enemy JSON serializes the rulebook type as exactly `terms_id`, `result`,
+ordered `material_effects`, ordered `political_effects`, and
+`postcombat_dispositions`. `result` is `player_surrender` or
+`enemy_surrender`. The material arrays use only:
+
+| Material `op` | Required fields and resolution |
+|---|---|
+| `transfer_all` | `asset` (`carried_prize` or `carried_cargo`), `from` and `to` (`player` or `enemy`); transfer the complete recorded amount/inventory atomically. |
+| `add_company_debt` | `company` (`player`), positive integer `value`; add the exact debt and report actual delta. |
+| `set_ship_disposition` | `ship` and `disposition` using the opcode enums above. |
+| `set_control` | `ship`, `controller`, and `status` using the opcode enums above. |
+| `preserve_prize_integrity` | `ship` (`enemy`); snapshot current exact prize integrity for aftermath and make no implicit increase. |
+
+Each political effect is exactly an `emit_fact` object with `fact_id`, `actor`,
+`subject`, integer `severity`, and `interpretation`. The
+`postcombat_dispositions` object contains exact `player_ship`, `enemy_ship`, and
+`carried_prize` disposition strings consistent with the material effects.
+Ship values use the `set_disposition` enum; carried-prize values are exactly
+`retained_by_player`, `forfeited_to_enemy`, `transferred_to_player`, or `none`.
+Section 11's nonzero-material and political-fact validation still applies.
+
+#### 6.2.6 Selection and surrender policy
+
+Cycle selection scans authored `intents` from `enemy.intent_cursor`, wrapping
+once, and chooses the first intent whose `static_requirements` all pass. Bind
+that exact definition as the fully visible current intent, then set cursor to
+`(selected_index + 1) mod intents.length`. Dynamic requirements are not tested
+until step 10. If no intent is statically legal, bind system
+`combat.intent.hold_position` and leave cursor unchanged; do not invent content
+or consume RNG.
+
+`surrender_policy` contains exactly:
+
+- `player_offer_response` and `player_demand_response`, each an ordered `rules`
+  array plus `default_response`. A rule has ordered `requirements` and
+  `response` (`accept` or `reject`); first matching rule wins. Default response
+  is mandatory. Every response requirement has `class: dynamic`. These exact
+  rules and response are visible before commit.
+- `resolve_threshold`, with boolean `enabled`, nonnegative integer
+  `at_or_below`, complete `create_surrender_offer` payload when enabled, and
+  ordered `no_slot_fallback`. At step 11 it may create only a future offer and
+  never directly accept surrender. When disabled, offer is `null` and fallback
+  is an explicit empty array. When enabled, `no_slot_fallback` must equal the
+  offer payload's `slot_occupied_fallback`; disagreement invalidates content.
+
+All policy requirements use section 6.2.2's shape and are evaluated in authored
+order without RNG. A response accepts or rejects the player's already exact
+terms; it cannot rewrite them. The selected intent, response rules relevant to
+the current system order, Resolve threshold, offer terms, and every fallback
+are exact visible data under section 12.
+
 ### 6.3 Fixture interface
 
 A fixture must provide schema version, stable ID, enemy ID, complete initial
@@ -514,10 +691,12 @@ selected enemy intent resolves normally. If the player committed
 already accepted. A resolved enemy demand effect creates its pending offer for
 a later planning step; it does not receive a same-step player response.
 
-An enemy demand may create `PendingSurrenderOffer` only when the slot is empty;
-otherwise that intent's dynamic requirement fails and its authored fallback
-resolves. A demand created on turn N at step 10 must expire no earlier than turn
-N+1 step 11, so turn N+1 step 5 is always an actionable planning opportunity.
+An enemy demand's `create_surrender_offer` creates `PendingSurrenderOffer` only
+when the slot is empty. When occupied, the opcode leaves the existing offer
+unchanged and resolves its exact `slot_occupied_fallback`; the resolver does not
+invent a requirement failure. A demand created on turn N at step 10 must expire
+no earlier than turn N+1 step 11, so turn N+1 step 5 is always an actionable
+planning opportunity.
 
 ### Step 11 — Apply and finalize damage, conditions, facts, and prize
 

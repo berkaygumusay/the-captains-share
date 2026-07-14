@@ -77,9 +77,9 @@ Off instance; normal costs, branch/fallback, commit, and step-12 check still app
    paid-cost records and per-turn terminal final-state markers; record/close the
    outcome and pass final state to aftermath. **Continue:** discard unretained
    hand; clear paid and expired per-turn records/markers; increment turn; filter
-   statically legal intents, sort by stable intent ID, apply the enemy profile's
-   authored deterministic selection rule (using its bounded RNG variant only
-   where the rulebook permits), and bind the exact next intent before reveal.
+   statically legal intents and apply the enemy profile's authored deterministic
+   selection rule. For Task 7 `cycle`, scan authored array/cursor order without stable-ID
+   sorting or RNG, then bind the exact next intent before reveal.
    If none is legal, bind `combat.intent.hold_position`.
 
 Damage is deterministic. Apply prevention before damage; it cannot make damage

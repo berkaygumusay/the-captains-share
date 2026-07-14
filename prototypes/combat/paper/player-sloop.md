@@ -24,8 +24,9 @@ _______________________________________________________________________________
 
 ## Cards and zones
 
-Starter instances: Hold Course ×2; Trim Sails ×2; Come About ×1; Fire Round ×2;
-Chain Shot ×1; Brace ×2; Rally Hands ×1; Jury Rig ×1; Break Off ×1. Total = 13.
+Starter instances: Hold Course ×1; Board and Seize ×1; Trim Sails ×2;
+Come About ×1; Fire Round ×2; Chain Shot ×1; Brace ×2; Rally Hands ×1;
+Jury Rig ×1; Break Off ×1. Total = 13.
 
 Deck (top first): ____________________  Hand (ordered): _________________________
 
@@ -42,12 +43,14 @@ discard them. Empty deck on draw: shuffle the whole discard once, then draw.
 
 ## Starter card reference
 
-All cards cost 1 Command and discard. Powder costs are additional. `M` =
-movement, `F` = fire/command, `D` = boarding/damage control.
+Cards discard after resolution. All cost 1 Command except Board and Seize,
+which costs 2. Powder costs are additional. `M` = movement, `F` =
+fire/command, `D` = boarding/damage control.
 
 | Card | Phase · range · Powder | Exact effect / fallback |
 |---|---|---|
 | Hold Course | M · chase/gun · 0 | At resolution in chase: player Escape +1. Otherwise ignore the next forced enemy/condition/environment range change this turn. |
+| Board and Seize | D · alongside · 0 | Requires Position ≥+2, enemy Rigging ×2 ≤ captured max, Hull >0, not sunk, and control `(enemy, free)`. Success atomically captures enemy as player prize and emits Elias Mercer officer credit. Dynamic failure: Readiness -2; 2 Command stays paid. |
 | Trim Sails | M · all · 0 | Position +1; if range is chase at this effect, player Escape +1. |
 | Come About | M · all · 0 | Position +2, then Readiness -1. |
 | Fire Round | F · gun/alongside · 1 | Enemy Hull damage 4, then Prize integrity -1. |

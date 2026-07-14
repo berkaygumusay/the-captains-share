@@ -33,7 +33,7 @@
         {
           "op": "add",
           "target": "enemy.escape_progress",
-          "value": 2
+          "value": 1
         }
       ],
       "fallback_effects": [
@@ -96,7 +96,7 @@
         {
           "op": "add",
           "target": "enemy.escape_progress",
-          "value": 2
+          "value": 1
         }
       ],
       "fallback_effects": [
@@ -173,8 +173,8 @@
           "rejection_expiry_fallback": [
             {
               "op": "add",
-              "target": "enemy.escape_progress",
-              "value": 1
+              "target": "combat.prize_integrity",
+              "value": -1
             }
           ],
           "slot_occupied_fallback": [

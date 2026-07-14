@@ -4,7 +4,7 @@
     {
       "id": "prototype.combat.hold_course",
       "name": "Hold Course",
-      "copies": 2,
+      "copies": 1,
       "command_cost": 1,
       "powder_cost": 0,
       "timing": "movement",
@@ -39,6 +39,126 @@
       ],
       "destination": "discard",
       "tags": ["escape", "maneuver"]
+    },
+    {
+      "id": "prototype.combat.board_and_seize",
+      "name": "Board and Seize",
+      "copies": 1,
+      "command_cost": 2,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["alongside"],
+      "requirements": [
+        {
+          "class": "static",
+          "state": "combat.position",
+          "operator": "greater_than_or_equal",
+          "value": 2
+        },
+        {
+          "class": "dynamic",
+          "state": "combat.position",
+          "operator": "greater_than_or_equal",
+          "value": 2
+        },
+        {
+          "class": "static",
+          "state": "enemy.rigging",
+          "operator": "scaled_less_than_or_equal_state",
+          "state_multiplier": 2,
+          "value_state": "enemy.rigging_max",
+          "value_state_multiplier": 1
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.rigging",
+          "operator": "scaled_less_than_or_equal_state",
+          "state_multiplier": 2,
+          "value_state": "enemy.rigging_max",
+          "value_state_multiplier": 1
+        },
+        {
+          "class": "static",
+          "state": "enemy.hull",
+          "operator": "greater_than",
+          "value": 0
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.hull",
+          "operator": "greater_than",
+          "value": 0
+        },
+        {
+          "class": "static",
+          "state": "enemy.sunk",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.sunk",
+          "operator": "equals",
+          "value": false
+        },
+        {
+          "class": "static",
+          "state": "enemy.control.controller",
+          "operator": "equals",
+          "value": "enemy"
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.control.controller",
+          "operator": "equals",
+          "value": "enemy"
+        },
+        {
+          "class": "static",
+          "state": "enemy.control.status",
+          "operator": "equals",
+          "value": "free"
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.control.status",
+          "operator": "equals",
+          "value": "free"
+        },
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "alongside"
+        }
+      ],
+      "effects": [
+        {
+          "op": "capture_ship",
+          "ship": "enemy",
+          "controller": "player",
+          "status": "captured",
+          "disposition": "prize",
+          "fact": {
+            "fact_id": "combat.fact.elias_mercer_boarded_and_seized",
+            "actor": "prototype.officer.elias_mercer",
+            "subject": "enemy",
+            "severity": 1,
+            "interpretation": "officer_credit"
+          },
+          "timing": "immediate"
+        }
+      ],
+      "post_commit_fallback": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -2,
+          "timing": "immediate"
+        }
+      ],
+      "destination": "discard",
+      "tags": ["boarding", "capture", "officer_method"]
     },
     {
       "id": "prototype.combat.trim_sails",

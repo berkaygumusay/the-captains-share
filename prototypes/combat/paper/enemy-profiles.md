@@ -56,9 +56,9 @@ Hull 20 · Rigging 14 · Crew 30 · Resolve 8 · Prize integrity 12.
 
 | Index · intent | Telegraph · target | Dynamic requirements | Ordered effects | Ordered fallback |
 |---|---|---|---|---|
-| 0 · `prototype.enemy.merchant_snow.intent.01_run_before_wind` · **Run Before Wind** | Crowds on sail for open water · player escape pressure | Range equals chase | Enemy Escape +2 | Enemy Escape +1 |
+| 0 · `prototype.enemy.merchant_snow.intent.01_run_before_wind` · **Run Before Wind** | Crowds on sail for open water · player escape pressure | Range equals chase | Enemy Escape +1 | Enemy Escape +1 |
 | 1 · `prototype.enemy.merchant_snow.intent.02_warning_shot` · **Warning Shot** | Runs out a stern chaser · player Readiness | Range equals gun | Player Readiness -2 | Enemy Escape +1 |
-| 2 · `prototype.enemy.merchant_snow.intent.03_cut_loose_cargo` · **Cut Loose Cargo** | Rolls cargo overboard · Prize integrity | Prize integrity ≥2 | Prize integrity -2; then Enemy Escape +2 | Enemy Escape +1 |
+| 2 · `prototype.enemy.merchant_snow.intent.03_cut_loose_cargo` · **Cut Loose Cargo** | Rolls cargo overboard · Prize integrity | Prize integrity ≥2 | Prize integrity -2; then Enemy Escape +1 | Enemy Escape +1 |
 | 3 · `prototype.enemy.merchant_snow.intent.04_surrender` · **Surrender** | Strikes colors and offers the intact prize · surrender | Pending surrender offer equals null | Create `prototype.offer.merchant_snow_submission` using the exact offer below | Enemy Escape +1 |
 
 Every illegal Merchant intent therefore produces exactly Enemy Escape +1.
@@ -68,7 +68,8 @@ Every illegal Merchant intent therefore produces exactly Enemy Escape +1.
 - Proposer enemy; recipient player; terms
   `prototype.terms.merchant_snow_submission`; result `enemy_surrender`.
 - Created at step 10; expires after 1 turn at `end_resolution` (step 11).
-- On occupied slot: Enemy Escape +1. On rejection or expiry: Enemy Escape +1.
+- On occupied slot: Enemy Escape +1. On rejection or expiry: Prize integrity
+  -1 as more cargo goes overboard; this is not an illegal-intent fallback.
 - Acceptance material, in order: set enemy control to
   `(controller=player, status=submitted)`; preserve current enemy Prize
   integrity for aftermath; set player disposition `disengaged`; set enemy
@@ -79,6 +80,12 @@ Every illegal Merchant intent therefore produces exactly Enemy Escape +1.
   prize `preserved_in_place`. There is no carried-prize transfer: inventory,
   value, and holder remain exactly as recorded before acceptance, including an
   enemy holder or an empty inventory with holder `none`.
+
+Ordinary empty-slot pursuit at gun range reaches Enemy Escape 4 no earlier
+than turn 7 if no other terminal result occurs: turns 1/3/5/7 add 1, turns 2/6
+add 0, and turn 4 creates the offer. Its turn-5 rejection/expiry fallback
+damages Prize integrity instead of Escape. Illegal-intent and occupied-slot
+fallbacks remain Enemy Escape +1.
 
 ## Privateer Sloop — equal pressure
 

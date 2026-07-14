@@ -207,15 +207,31 @@ Every such suppression moves the card without effects, fallback, or refund.
 
 #### 6.1.1 Starter-deck JSON vocabulary
 
-Task 6 card content uses this exact prototype shape. The root contains integer
+M0 starter-deck content uses this exact prototype shape. The root contains integer
 `schema_version` and ordered `cards`. Each card contains `id`, `name`, positive
 integer `copies`, nonnegative integer `command_cost` and `powder_cost`, one
 `timing`, ordered `legal_ranges`, ordered `requirements`, ordered `effects`,
 ordered `post_commit_fallback`, `destination`, and ordered `tags`. Requirement
-objects contain `class` (`static` or `dynamic`), `state`, `operator`, and a
-typed `value`. The starter deck uses only `equals` and `less_than`. Empty
-requirement and fallback arrays are explicit. Card destinations are exactly
-`discard` or `exhaust`.
+objects use one of two closed shapes. A scalar requirement contains exactly
+`class` (`static` or `dynamic`), `state`, `operator`, and typed `value`; its
+operators are `equals`, `less_than`, `greater_than`, or
+`greater_than_or_equal`. The integer-ratio requirement contains exactly
+`class`, `state`, `operator: scaled_less_than_or_equal_state`, positive integer
+`state_multiplier`, `value_state`, and positive integer
+`value_state_multiplier`. It compares
+`state * state_multiplier <= value_state * value_state_multiplier` using
+integers only. `enemy.rigging_max` is the setup-captured maximum and is a legal
+`value_state`; it cannot change during combat. Empty requirement and fallback
+arrays are explicit. Card destinations are exactly `discard` or `exhaust`.
+
+For M0, the scaled shape is closed further: `state` must be
+`enemy.rigging`, `state_multiplier` must be integer `2`, `value_state` must be
+`enemy.rigging_max`, and `value_state_multiplier` must be integer `1`.
+`enemy.rigging` is a nonnegative current integer and `enemy.rigging_max` is the
+positive integer captured at setup. Unknown keys, any other path or multiplier,
+or a non-integer operand invalidates the card definition. If a mutable scalar
+or scaled requirement appears with `class: static`, the same requirement must
+also appear with `class: dynamic`, with every other key and typed value exact.
 
 The starter deck uses these effect opcodes; no text is parsed as an effect:
 
@@ -226,6 +242,17 @@ The starter deck uses these effect opcodes; no text is parsed as an effect:
 | `damage` | `target`, nonnegative integer `value`, `timing` | Apply the value as deterministic damage to the named stat under section 9. |
 | `create_prevention_pool` | `kind`, ordered `targets`, positive integer `value`, integer `priority`, `duration`, `consumption`, `timing` | Create one shared pool with the declared priority, duration, and consumption rule. |
 | `emit_fact` | `fact_id`, `actor`, `subject`, integer `severity`, `interpretation`, `timing` | Emit that typed political fact; tags never imply it. |
+| `capture_ship` | `ship`, `controller`, `status`, `disposition`, one typed `fact`, `timing` | Validate the whole payload, then atomically set control, set disposition, and emit the fact; partial mutation is forbidden. M0 permits only enemy/player/captured/prize. |
+
+The M0 `capture_ship` object has exactly those seven keys. Their exact values
+are `ship: enemy`, `controller: player`, `status: captured`, `disposition:
+prize`, and `timing: immediate`. `fact` contains exactly `fact_id`, `actor`,
+`subject`, integer `severity`, and `interpretation`; the starter card binds
+them to `combat.fact.elias_mercer_boarded_and_seized`,
+`prototype.officer.elias_mercer`, `enemy`, `1`, and `officer_credit`.
+The compiler validates all keys, enum values, participant bindings, and the
+namespaced IDs before play. Any invalid field rejects the definition; runtime
+resolution never partially applies this opcode.
 
 Every starter-deck effect uses `timing: immediate`, meaning its exact queue
 phase and effect index determine when it resolves. A predicate uses `state`,
@@ -248,6 +275,17 @@ can add player escape progress. Consequently `AttemptEscape(source_id)` may
 queue Hold Course, Trim Sails, or Break Off when that exact instance is in hand
 and otherwise legal; it still follows each card's dynamic branch and never
 guarantees escape.
+
+`Board and Seize` is the sole M0 `capture_ship` source. It costs 2 Command and
+0 Powder and is legal only at `alongside`, Position at least +2, enemy Hull
+above 0, enemy not sunk, enemy control exactly `(controller=enemy,
+status=free)`, and enemy Rigging at or below half its setup maximum. The last
+test is serialized as `enemy.rigging * 2 <= enemy.rigging_max`, so odd maxima
+have no rounding ambiguity. Every mutable planning requirement is repeated as
+an equivalent dynamic requirement; range is also rechecked dynamically. If
+any dynamic requirement fails after commit, paid costs remain paid, no control
+or disposition changes, no credit fact is emitted, and the exact fallback is
+player Readiness -2.
 
 ### 6.2 Enemy interface
 
@@ -309,7 +347,7 @@ of `none`, `player.hull`, `player.rigging`, `player.crew`,
 `combat.position`, `combat.surrender`, or `combat.prize_integrity`. Empty
 requirement, effect, or fallback arrays are serialized explicitly.
 
-Enemy requirements reuse the card requirement shape exactly:
+Enemy requirements reuse the scalar card requirement shape exactly:
 
 ```json
 {
@@ -765,6 +803,16 @@ control and may force concession or disengagement, but never creates a run
 loss. After this scan, a nonempty queue is invalid content because every card
 must have exactly one recognized timing.
 
+For `Board and Seize`, recheck its full dynamic requirement set immediately
+before resolution. On success, its one `capture_ship` opcode atomically changes
+enemy control to `(controller=player, status=captured)`, changes enemy
+disposition to `prize`, and emits
+`combat.fact.elias_mercer_boarded_and_seized` with Elias Mercer as actor, enemy
+as subject, severity 1, and interpretation `officer_credit`. On failure, apply
+only player Readiness -2. In both branches the 2 Command remains spent and the
+card proceeds to discard. The successful control state is visible immediately,
+but no outcome is selected until step 12.
+
 ### Step 10 — Resolve enemy action or fallback
 
 Recheck the revealed intent's dynamic requirements against current state. If
@@ -848,7 +896,7 @@ predicates:
 4. `enemy_surrender`: enemy surrender is accepted and its terms-application
    record is complete.
 5. `capture`: player control of the enemy is `captured` from a resolved exact
-   boarding/control effect.
+   boarding/control effect; M0 reaches this through `Board and Seize` in step 9.
 6. `player_escape`: player escape progress is at least 4.
 7. `enemy_escape`: enemy escape progress is at least 4.
 8. `continue`: no terminal predicate is true.
@@ -985,8 +1033,19 @@ or concede an enemy demand through `AcceptSurrender`. Player surrender applies
 its exact terms and continues the run. It cannot set `deposed_by_vote`.
 
 Capture requires an exact effect to set enemy control to `captured`; range,
-position, zero Crew, or zero Resolve alone never implies capture. Boarding
-failure likewise uses exact authored effects and cannot imply a loss.
+position, zero Crew, or zero Resolve alone never implies capture. In M0 the
+successful `Board and Seize` atomic effect also sets disposition `prize` and
+emits its explicit officer-credit fact before step 12. Boarding failure likewise
+uses its exact authored Readiness -2 fallback and cannot imply a loss.
+
+Merchant Snow's M0 pursuit-pressure contract distinguishes intent failure from
+offer handling. `Run Before Wind` and `Cut Loose Cargo` add Enemy Escape 1;
+every illegal-intent fallback and an occupied surrender-offer slot also add
+Enemy Escape 1. Rejecting or allowing its surrender offer to expire instead
+reduces Prize integrity by 1 and adds no Escape. Therefore the ordinary
+empty-slot gun-range cycle adds Escape on turns 1, 3, 5, and 7 and cannot reach
+the threshold before turn 7 unless another authored state path invokes an
+illegal-intent or occupied-slot fallback.
 
 All resource expenditure, card-zone changes, damage, casualties, prize damage,
 facts, and RNG advancement committed before a non-loss outcome persist into

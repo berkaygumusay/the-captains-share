@@ -24,11 +24,10 @@ content, combat, and playtest budgets. The machine-readable defaults are in
 - **contact:** An encounter with another vessel or force that may lead to
   avoidance, pursuit, negotiation, surrender, escape, or combat.
 - **conversation:** A presentation form for a crew or character exchange, not a
-  separate primary outcome or budget bucket. A consequential or mechanical
-  crew conversation counts as crew politics; a purely informational,
-  non-consequential conversation counts as a systemic observation. Any other
-  consequential conversation inherits its owning authored-event or contact
-  outcome.
+  separate primary outcome or budget bucket. Every consequential conversation,
+  regardless of participant, counts as crew politics; every purely
+  informational, non-consequential conversation counts as a systemic
+  observation.
 
 The one-primary-outcome rule does not mean that every Watch receives a major
 authored event. Major authored events, quiet Watches, systemic observations,
@@ -85,7 +84,9 @@ decision and consequence depth. Never add filler Watches `[P]`.
 ## Decision Authority
 
 - `DEC-PACING-001` governs the 75–110 minute and 5–7 voyage target `[T/E]`.
-- `DEC-PACING-002` governs exactly one primary outcome per Watch `[P]`.
+- `DEC-PACING-002` is the original one-primary-outcome decision `[P]`.
 - `DEC-PACING-003` governs the numeric pacing and segment defaults `[T]`.
 - `DEC-PACING-004` governs measured-duration adjustment `[T/E]`.
 - `DEC-PACING-005` governs protected content and the no-filler rule `[P]`.
+- `DEC-PACING-006` refines `DEC-PACING-002` with the mutually exclusive,
+  two-way conversation taxonomy `[P]`.

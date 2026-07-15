@@ -1,41 +1,4115 @@
 {
   "fixture_version": 1,
   "id": "prototype.fixture.preserve_prize_tradeoff",
-  "purpose": "Compare a fast destructive Fire capture with a slower prize-preserving Chain capture from identical state.",
+  "purpose": "Compare faster destructive fire with slower prize-preserving chain fire from byte-equivalent initial input.",
   "enemy_id": "prototype.enemy.privateer_sloop",
   "initial_state_hash_basis": {
-    "range": "alongside", "position": 3,
-    "player": {"hull": 30, "rigging": 18, "crew": 48, "readiness": 10, "powder": 12, "escape_progress": 0},
-    "enemy": {"hull": 26, "rigging": 18, "crew": 42, "resolve": 12, "escape_progress": 0},
-    "prize_integrity": 10, "intent_cursor": 0
+    "range": "gun",
+    "position": 3,
+    "player": {
+      "hull": 30,
+      "rigging": 18,
+      "crew": 48,
+      "readiness": 10,
+      "powder": 12,
+      "escape_progress": 0
+    },
+    "enemy": {
+      "hull": 26,
+      "rigging": 18,
+      "crew": 42,
+      "resolve": 12,
+      "escape_progress": 0
+    },
+    "prize_integrity": 10,
+    "intent_cursor": 1,
+    "inventory_manifest": [
+      "hold_course#1",
+      "board_and_seize#1",
+      "trim_sails#1",
+      "trim_sails#2",
+      "come_about#1",
+      "fire_round#1",
+      "fire_round#2",
+      "chain_shot#1",
+      "brace#1",
+      "brace#2",
+      "rally_hands#1",
+      "jury_rig#1",
+      "break_off#1"
+    ],
+    "deck_top_first": [
+      "fire_round#1",
+      "chain_shot#1",
+      "board_and_seize#1",
+      "brace#1",
+      "hold_course#1",
+      "trim_sails#1",
+      "come_about#1",
+      "fire_round#2",
+      "trim_sails#2",
+      "rally_hands#1",
+      "jury_rig#1",
+      "brace#2",
+      "break_off#1"
+    ]
   },
-  "initial_overrides": {"turn": 1, "range": "alongside", "position": 3, "player": {"hull": 30, "hull_max": 30, "rigging": 18, "rigging_max": 18, "crew": 48, "crew_max": 48, "readiness": 10, "powder": 12, "command": 0, "escape_progress": 0, "sunk": false, "control": {"controller": "player", "status": "free"}, "disposition": "engaged"}, "enemy": {"hull": 26, "hull_max": 26, "rigging": 18, "rigging_max": 18, "crew": 42, "resolve": 12, "escape_progress": 0, "sunk": false, "control": {"controller": "enemy", "status": "free"}, "disposition": "engaged"}, "prize_integrity": 10, "pending_surrender_offer": null, "ledger": {"carried_prize": {"holder": "none", "value": 0}, "cargo": {"holder": "none", "value": 0}, "company_debt": 0}, "facts": [], "outcome": null},
-  "initial_inventory": {"manifest": ["hold_course#1", "board_and_seize#1", "trim_sails#1", "trim_sails#2", "come_about#1", "fire_round#1", "fire_round#2", "chain_shot#1", "brace#1", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1"], "zones": {"deck": ["fire_round#1", "fire_round#2", "board_and_seize#1", "brace#1", "trim_sails#1", "hold_course#1", "trim_sails#2", "come_about#1", "chain_shot#1", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1"], "hand": [], "queue": [], "discard": [], "exhaust": []}},
-  "draw_order": ["fire_round#1", "fire_round#2", "board_and_seize#1", "brace#1", "trim_sails#1", "hold_course#1", "trim_sails#2", "come_about#1", "chain_shot#1", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1", "fire_round#1", "board_and_seize#1", "fire_round#2", "brace#1", "trim_sails#1"],
-  "enemy_intent_order": ["prototype.enemy.privateer_sloop.intent.01_chain_broadside", "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge", "prototype.enemy.privateer_sloop.intent.03_round_shot", "prototype.enemy.privateer_sloop.intent.04_close_for_boarding"],
+  "initial_overrides": {
+    "turn": 1,
+    "step": 1,
+    "revision": 0,
+    "rng_state": null,
+    "player": {
+      "hull": 30,
+      "hull_max": 30,
+      "rigging": 18,
+      "rigging_max": 18,
+      "crew": 48,
+      "crew_max": 48,
+      "readiness": 10,
+      "readiness_max": 10,
+      "powder": 12,
+      "powder_max": 12,
+      "command": 0,
+      "command_max": 3,
+      "escape_progress": 0,
+      "control": {
+        "controller": "player",
+        "status": "free"
+      },
+      "disposition": "engaged"
+    },
+    "enemy": {
+      "hull": 26,
+      "hull_max": 26,
+      "rigging": 18,
+      "rigging_max": 18,
+      "crew": 42,
+      "crew_max": 42,
+      "resolve": 12,
+      "resolve_max": 12,
+      "escape_progress": 0,
+      "control": {
+        "controller": "enemy",
+        "status": "free"
+      },
+      "disposition": "engaged"
+    },
+    "combat": {
+      "range": "gun",
+      "position": 3,
+      "prize_integrity": 10,
+      "prize_integrity_max": 10,
+      "pending_surrender_offer": null,
+      "accepted_surrender": null
+    },
+    "carried_prize": {
+      "holder": "none",
+      "value": 0
+    },
+    "carried_cargo": {
+      "holder": "none",
+      "value": 0
+    },
+    "company_debt": 0,
+    "facts": [],
+    "conditions": [],
+    "prevention_pools": [],
+    "latches": {
+      "player_sunk": false,
+      "enemy_sunk": false
+    },
+    "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+    "enemy_intent_cursor": 1,
+    "planning_system_order": null,
+    "committed_system_resolution": null,
+    "paid_costs": [],
+    "outcome": null
+  },
+  "initial_inventory": {
+    "manifest": [
+      "hold_course#1",
+      "board_and_seize#1",
+      "trim_sails#1",
+      "trim_sails#2",
+      "come_about#1",
+      "fire_round#1",
+      "fire_round#2",
+      "chain_shot#1",
+      "brace#1",
+      "brace#2",
+      "rally_hands#1",
+      "jury_rig#1",
+      "break_off#1"
+    ],
+    "zones": {
+      "deck": [
+        "fire_round#1",
+        "chain_shot#1",
+        "board_and_seize#1",
+        "brace#1",
+        "hold_course#1",
+        "trim_sails#1",
+        "come_about#1",
+        "fire_round#2",
+        "trim_sails#2",
+        "rally_hands#1",
+        "jury_rig#1",
+        "brace#2",
+        "break_off#1"
+      ],
+      "hand": [],
+      "queue": [],
+      "discard": [],
+      "exhaust": []
+    }
+  },
+  "draw_order": [
+    "fire_round#1",
+    "chain_shot#1",
+    "board_and_seize#1",
+    "brace#1",
+    "hold_course#1",
+    "trim_sails#1",
+    "come_about#1",
+    "fire_round#2",
+    "trim_sails#2",
+    "rally_hands#1",
+    "jury_rig#1",
+    "brace#2",
+    "break_off#1",
+    "fire_round#2",
+    "chain_shot#1",
+    "trim_sails#1",
+    "board_and_seize#1",
+    "hold_course#1",
+    "brace#1",
+    "come_about#1",
+    "fire_round#1",
+    "trim_sails#2",
+    "rally_hands#1",
+    "chain_shot#1",
+    "fire_round#2",
+    "trim_sails#1",
+    "board_and_seize#1",
+    "hold_course#1",
+    "brace#1",
+    "come_about#1",
+    "jury_rig#1",
+    "brace#2",
+    "break_off#1"
+  ],
+  "enemy_intent_order": [
+    "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+    "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+    "prototype.enemy.privateer_sloop.intent.03_round_shot",
+    "prototype.enemy.privateer_sloop.intent.04_close_for_boarding"
+  ],
   "turns": [
-    {"turn": 1, "intent_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside", "intent_cursor_before": 0, "player_queue": ["fire_round#1", "fire_round#2"], "system_order": null, "expected_events": [{"seq": 1, "step": 8, "type": "FireRoundResolved", "data": {"instance_id": "fire_round#1", "enemy_hull_after": 22, "enemy_rigging_after": 14, "prize_after": 8}}, {"seq": 2, "step": 8, "type": "FireRoundResolved", "data": {"instance_id": "fire_round#2", "enemy_hull_after": 18, "enemy_rigging_after": 10, "prize_after": 6}}, {"seq": 3, "step": 10, "type": "DamageApplied", "data": {"target": "player.rigging", "before": 18, "actual": 4, "after": 14}}], "expected_end_state": {"turn": 1, "enemy_hull": 18, "enemy_rigging": 10, "prize_integrity": 6, "player_rigging": 14, "outcome": null}},
-    {"turn": 2, "intent_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge", "intent_cursor_before": 1, "player_queue": [], "system_order": null, "expected_events": [{"seq": 1, "step": 10, "type": "PositionChanged", "data": {"before": 3, "actual": -1, "after": 2}}], "expected_end_state": {"turn": 2, "position": 2, "enemy_hull": 18, "enemy_rigging": 10, "prize_integrity": 6, "player_rigging": 14, "outcome": null}},
-    {"turn": 3, "intent_id": "prototype.enemy.privateer_sloop.intent.03_round_shot", "intent_cursor_before": 2, "player_queue": ["fire_round#1"], "system_order": null, "expected_events": [{"seq": 1, "step": 4, "type": "CardsReshuffled", "data": {"epoch": 2}}, {"seq": 2, "step": 8, "type": "FireRoundResolved", "data": {"instance_id": "fire_round#1", "enemy_hull_after": 14, "enemy_rigging_after": 6, "prize_after": 4}}, {"seq": 3, "step": 10, "type": "DamageApplied", "data": {"target": "player.hull", "before": 30, "actual": 4, "after": 26}}], "expected_end_state": {"turn": 3, "position": 2, "enemy_hull": 14, "enemy_rigging": 6, "prize_integrity": 4, "player_hull": 26, "player_rigging": 14, "outcome": null}},
-    {"turn": 4, "intent_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding", "intent_cursor_before": 3, "player_queue": ["board_and_seize#1"], "system_order": null, "expected_events": [{"seq": 1, "step": 9, "type": "ShipCaptured", "data": {"controller": "player", "status": "captured", "disposition": "prize"}}, {"seq": 2, "step": 9, "type": "FactEmitted", "data": {"fact_id": "combat.fact.elias_mercer_boarded_and_seized", "interpretation": "officer_credit"}}, {"seq": 3, "step": 12, "type": "OutcomeSelected", "data": {"outcome": "capture"}}], "expected_end_state": {"turn": 4, "player": {"hull": 26, "rigging": 14, "crew": 48, "readiness": 10, "powder": 9, "escape_progress": 0, "sunk": false}, "enemy": {"hull": 14, "rigging": 6, "crew": 42, "resolve": 12, "escape_progress": 0, "sunk": false, "control": {"controller": "player", "status": "captured"}, "disposition": "prize"}, "range": "alongside", "position": 2, "prize_integrity": 4, "facts": ["combat.fact.elias_mercer_boarded_and_seized"], "zones": {"deck": [], "hand": [], "queue": [], "discard": ["hold_course#1", "board_and_seize#1", "trim_sails#1", "trim_sails#2", "come_about#1", "fire_round#1", "fire_round#2", "chain_shot#1", "brace#1", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1"], "exhaust": []}, "outcome": "capture"}}
+    {
+      "turn": 1,
+      "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+      "enemy_intent_cursor_before_reveal": 0,
+      "player_queue": [
+        "fire_round#1",
+        "chain_shot#1"
+      ],
+      "system_order": null,
+      "expected_events": [
+        {
+          "seq": 1,
+          "step": 1,
+          "type": "EnemyIntentRevealed",
+          "source_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+          "data": {
+            "target_system": "player.rigging",
+            "dynamic_requirements_met_at_reveal": true
+          }
+        },
+        {
+          "seq": 2,
+          "step": 3,
+          "type": "ResourceSet",
+          "source_id": "combat.command_refresh",
+          "data": {
+            "target": "player.command",
+            "before": 0,
+            "requested": 3,
+            "actual": 3,
+            "after": 3
+          }
+        },
+        {
+          "seq": 3,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "fire_round#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 0
+          }
+        },
+        {
+          "seq": 4,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "chain_shot#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 1
+          }
+        },
+        {
+          "seq": 5,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "board_and_seize#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 2
+          }
+        },
+        {
+          "seq": 6,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "brace#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 3
+          }
+        },
+        {
+          "seq": 7,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "hold_course#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 8,
+          "step": 5,
+          "type": "CardQueued",
+          "instance_id": "fire_round#1",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "from": "hand",
+            "to": "queue",
+            "queue_index": 0
+          }
+        },
+        {
+          "seq": 9,
+          "step": 5,
+          "type": "CardQueued",
+          "instance_id": "chain_shot#1",
+          "source_id": "prototype.combat.chain_shot",
+          "data": {
+            "from": "hand",
+            "to": "queue",
+            "queue_index": 1
+          }
+        },
+        {
+          "seq": 10,
+          "step": 6,
+          "type": "CommitAccepted",
+          "data": {
+            "command_before": 3,
+            "command_paid": 2,
+            "command_after": 1,
+            "powder_before": 12,
+            "powder_paid": 2,
+            "powder_after": 10,
+            "paid_cards": [
+              {
+                "instance_id": "fire_round#1",
+                "command": 1,
+                "powder": 1
+              },
+              {
+                "instance_id": "chain_shot#1",
+                "command": 1,
+                "powder": 1
+              }
+            ],
+            "locked_queue": [
+              "fire_round#1",
+              "chain_shot#1"
+            ],
+            "revision_before": 2,
+            "revision_after": 3,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 11,
+          "step": 8,
+          "type": "DamageApplied",
+          "instance_id": "fire_round#1",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "target": "enemy.hull",
+            "before": 26,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 22
+          }
+        },
+        {
+          "seq": 12,
+          "step": 8,
+          "type": "DamageApplied",
+          "instance_id": "fire_round#1",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "target": "enemy.rigging",
+            "before": 18,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 14
+          }
+        },
+        {
+          "seq": 13,
+          "step": 8,
+          "type": "ValueChanged",
+          "instance_id": "fire_round#1",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "target": "combat.prize_integrity",
+            "before": 10,
+            "requested_delta": -2,
+            "actual_delta": -2,
+            "after": 8
+          }
+        },
+        {
+          "seq": 14,
+          "step": 8,
+          "type": "CardMoved",
+          "instance_id": "fire_round#1",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "from": "queue",
+            "to": "discard",
+            "queue_index": 0
+          }
+        },
+        {
+          "seq": 15,
+          "step": 8,
+          "type": "DamageApplied",
+          "instance_id": "chain_shot#1",
+          "source_id": "prototype.combat.chain_shot",
+          "data": {
+            "target": "enemy.rigging",
+            "before": 14,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 10
+          }
+        },
+        {
+          "seq": 16,
+          "step": 8,
+          "type": "PositionChanged",
+          "instance_id": "chain_shot#1",
+          "source_id": "prototype.combat.chain_shot",
+          "data": {
+            "before": 3,
+            "requested_delta": 1,
+            "actual_delta": 0,
+            "after": 3
+          }
+        },
+        {
+          "seq": 17,
+          "step": 8,
+          "type": "CardMoved",
+          "instance_id": "chain_shot#1",
+          "source_id": "prototype.combat.chain_shot",
+          "data": {
+            "from": "queue",
+            "to": "discard",
+            "queue_index": 1
+          }
+        },
+        {
+          "seq": 18,
+          "step": 10,
+          "type": "DamageApplied",
+          "source_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+          "data": {
+            "target": "player.rigging",
+            "before": 18,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 14
+          }
+        },
+        {
+          "seq": 19,
+          "step": 12,
+          "type": "OutcomeSelected",
+          "data": {
+            "outcome": "continue",
+            "winning_priority": 8
+          }
+        },
+        {
+          "seq": 20,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "board_and_seize#1",
+          "source_id": "prototype.combat.board_and_seize",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 21,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "brace#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 22,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "hold_course#1",
+          "source_id": "prototype.combat.hold_course",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup",
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 23,
+          "step": 13,
+          "type": "TurnAdvanced",
+          "data": {
+            "before": 1,
+            "after": 2,
+            "next_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+            "next_cursor": 2,
+            "stable_boundary": true
+          }
+        }
+      ],
+      "expected_end_state": {
+        "turn": 2,
+        "step": 1,
+        "revision": 3,
+        "player": {
+          "hull": 30,
+          "hull_max": 30,
+          "rigging": 14,
+          "rigging_max": 18,
+          "crew": 48,
+          "crew_max": 48,
+          "readiness": 10,
+          "readiness_max": 10,
+          "powder": 10,
+          "powder_max": 12,
+          "command": 1,
+          "command_max": 3,
+          "escape_progress": 0,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "enemy": {
+          "hull": 22,
+          "hull_max": 26,
+          "rigging": 10,
+          "rigging_max": 18,
+          "crew": 42,
+          "crew_max": 42,
+          "resolve": 12,
+          "resolve_max": 12,
+          "escape_progress": 0,
+          "control": {
+            "controller": "enemy",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "combat": {
+          "range": "gun",
+          "position": 3,
+          "prize_integrity": 8,
+          "prize_integrity_max": 10,
+          "pending_surrender_offer": null,
+          "accepted_surrender": null
+        },
+        "facts": [],
+        "conditions": [],
+        "prevention_pools": [],
+        "zones": {
+          "deck": [
+            "trim_sails#1",
+            "come_about#1",
+            "fire_round#2",
+            "trim_sails#2",
+            "rally_hands#1",
+            "jury_rig#1",
+            "brace#2",
+            "break_off#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [
+            "fire_round#1",
+            "chain_shot#1",
+            "board_and_seize#1",
+            "brace#1",
+            "hold_course#1"
+          ],
+          "exhaust": []
+        },
+        "paid_costs": [],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+        "enemy_intent_cursor": 2,
+        "outcome": null,
+        "combat_closed": false,
+        "rng_state": null,
+        "player_ship_disposition": "engaged",
+        "carried_prize": {
+          "holder": "none",
+          "value": 0
+        },
+        "carried_cargo": {
+          "holder": "none",
+          "value": 0
+        },
+        "company_debt": 0,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "run_loss": false
+      }
+    },
+    {
+      "turn": 2,
+      "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+      "enemy_intent_cursor_before_reveal": 1,
+      "player_queue": [],
+      "system_order": null,
+      "expected_events": [
+        {
+          "seq": 24,
+          "step": 1,
+          "type": "EnemyIntentRevealed",
+          "source_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+          "data": {
+            "target_system": "combat.position",
+            "dynamic_requirements_met_at_reveal": true
+          }
+        },
+        {
+          "seq": 25,
+          "step": 3,
+          "type": "ResourceSet",
+          "source_id": "combat.command_refresh",
+          "data": {
+            "target": "player.command",
+            "before": 1,
+            "requested": 3,
+            "actual": 2,
+            "after": 3
+          }
+        },
+        {
+          "seq": 26,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "trim_sails#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 0
+          }
+        },
+        {
+          "seq": 27,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "come_about#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 1
+          }
+        },
+        {
+          "seq": 28,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "fire_round#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 2
+          }
+        },
+        {
+          "seq": 29,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "trim_sails#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 3
+          }
+        },
+        {
+          "seq": 30,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "rally_hands#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 31,
+          "step": 6,
+          "type": "CommitAccepted",
+          "data": {
+            "command_before": 3,
+            "command_paid": 0,
+            "command_after": 3,
+            "powder_before": 10,
+            "powder_paid": 0,
+            "powder_after": 10,
+            "paid_cards": [],
+            "locked_queue": [],
+            "revision_before": 3,
+            "revision_after": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 32,
+          "step": 10,
+          "type": "PositionChanged",
+          "source_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+          "data": {
+            "before": 3,
+            "requested_delta": -2,
+            "actual_delta": -2,
+            "after": 1
+          }
+        },
+        {
+          "seq": 33,
+          "step": 12,
+          "type": "OutcomeSelected",
+          "data": {
+            "outcome": "continue",
+            "winning_priority": 8
+          }
+        },
+        {
+          "seq": 34,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "trim_sails#1",
+          "source_id": "prototype.combat.trim_sails",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 35,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "come_about#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 36,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "fire_round#2",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 37,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "trim_sails#2",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 38,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "rally_hands#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup",
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 39,
+          "step": 13,
+          "type": "TurnAdvanced",
+          "data": {
+            "before": 2,
+            "after": 3,
+            "next_intent": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+            "next_cursor": 3,
+            "stable_boundary": true
+          }
+        }
+      ],
+      "expected_end_state": {
+        "turn": 3,
+        "step": 1,
+        "player": {
+          "hull": 30,
+          "rigging": 14,
+          "crew": 48,
+          "readiness": 10,
+          "powder": 10,
+          "command": 3,
+          "escape_progress": 0,
+          "hull_max": 30,
+          "rigging_max": 18,
+          "crew_max": 48,
+          "readiness_max": 10,
+          "powder_max": 12,
+          "command_max": 3,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "enemy": {
+          "hull": 22,
+          "rigging": 10,
+          "crew": 42,
+          "resolve": 12,
+          "escape_progress": 0,
+          "control": {
+            "controller": "enemy",
+            "status": "free"
+          },
+          "disposition": "engaged",
+          "hull_max": 26,
+          "rigging_max": 18,
+          "crew_max": 42,
+          "resolve_max": 12
+        },
+        "combat": {
+          "range": "gun",
+          "position": 1,
+          "prize_integrity": 8,
+          "pending_surrender_offer": null,
+          "accepted_surrender": null,
+          "prize_integrity_max": 10
+        },
+        "facts": [],
+        "conditions": [],
+        "prevention_pools": [],
+        "zones": {
+          "deck": [
+            "jury_rig#1",
+            "brace#2",
+            "break_off#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [
+            "fire_round#1",
+            "chain_shot#1",
+            "board_and_seize#1",
+            "brace#1",
+            "hold_course#1",
+            "trim_sails#1",
+            "come_about#1",
+            "fire_round#2",
+            "trim_sails#2",
+            "rally_hands#1"
+          ],
+          "exhaust": []
+        },
+        "paid_costs": [],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+        "enemy_intent_cursor": 3,
+        "outcome": null,
+        "combat_closed": false,
+        "revision": 4,
+        "rng_state": null,
+        "player_ship_disposition": "engaged",
+        "carried_prize": {
+          "holder": "none",
+          "value": 0
+        },
+        "carried_cargo": {
+          "holder": "none",
+          "value": 0
+        },
+        "company_debt": 0,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "run_loss": false
+      }
+    },
+    {
+      "turn": 3,
+      "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+      "enemy_intent_cursor_before_reveal": 2,
+      "player_queue": [
+        "fire_round#2"
+      ],
+      "system_order": null,
+      "expected_events": [
+        {
+          "seq": 40,
+          "step": 1,
+          "type": "EnemyIntentRevealed",
+          "source_id": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+          "data": {
+            "target_system": "player.hull",
+            "dynamic_requirements_met_at_reveal": true
+          }
+        },
+        {
+          "seq": 41,
+          "step": 3,
+          "type": "ResourceSet",
+          "source_id": "combat.command_refresh",
+          "data": {
+            "target": "player.command",
+            "before": 3,
+            "requested": 3,
+            "actual": 0,
+            "after": 3
+          }
+        },
+        {
+          "seq": 42,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "jury_rig#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 0
+          }
+        },
+        {
+          "seq": 43,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "brace#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 1
+          }
+        },
+        {
+          "seq": 44,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "break_off#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 2
+          }
+        },
+        {
+          "seq": 45,
+          "step": 4,
+          "type": "CardsReshuffled",
+          "data": {
+            "epoch": 2,
+            "cards": [
+              "fire_round#2",
+              "chain_shot#1",
+              "trim_sails#1",
+              "board_and_seize#1",
+              "hold_course#1",
+              "brace#1",
+              "come_about#1",
+              "fire_round#1",
+              "trim_sails#2",
+              "rally_hands#1"
+            ]
+          }
+        },
+        {
+          "seq": 46,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "fire_round#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 3
+          }
+        },
+        {
+          "seq": 47,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "chain_shot#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 48,
+          "step": 5,
+          "type": "CardQueued",
+          "instance_id": "fire_round#2",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "from": "hand",
+            "to": "queue",
+            "queue_index": 0
+          }
+        },
+        {
+          "seq": 49,
+          "step": 6,
+          "type": "CommitAccepted",
+          "data": {
+            "command_before": 3,
+            "command_paid": 1,
+            "command_after": 2,
+            "powder_before": 10,
+            "powder_paid": 1,
+            "powder_after": 9,
+            "paid_cards": [
+              {
+                "instance_id": "fire_round#2",
+                "command": 1,
+                "powder": 1
+              }
+            ],
+            "locked_queue": [
+              "fire_round#2"
+            ],
+            "revision_before": 5,
+            "revision_after": 6,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 50,
+          "step": 8,
+          "type": "DamageApplied",
+          "instance_id": "fire_round#2",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "target": "enemy.hull",
+            "before": 22,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 18
+          }
+        },
+        {
+          "seq": 51,
+          "step": 8,
+          "type": "DamageApplied",
+          "instance_id": "fire_round#2",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "target": "enemy.rigging",
+            "before": 10,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 6
+          }
+        },
+        {
+          "seq": 52,
+          "step": 8,
+          "type": "ValueChanged",
+          "instance_id": "fire_round#2",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "target": "combat.prize_integrity",
+            "before": 8,
+            "requested_delta": -2,
+            "actual_delta": -2,
+            "after": 6
+          }
+        },
+        {
+          "seq": 53,
+          "step": 8,
+          "type": "CardMoved",
+          "instance_id": "fire_round#2",
+          "source_id": "prototype.combat.fire_round",
+          "data": {
+            "from": "queue",
+            "to": "discard",
+            "queue_index": 0
+          }
+        },
+        {
+          "seq": 54,
+          "step": 10,
+          "type": "DamageApplied",
+          "source_id": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+          "data": {
+            "target": "player.hull",
+            "before": 30,
+            "requested_damage": 4,
+            "prevented": 0,
+            "actual_damage": 4,
+            "after": 26
+          }
+        },
+        {
+          "seq": 55,
+          "step": 12,
+          "type": "OutcomeSelected",
+          "data": {
+            "outcome": "continue",
+            "winning_priority": 8
+          }
+        },
+        {
+          "seq": 56,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "jury_rig#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 57,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "brace#2",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 58,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "break_off#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 59,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "chain_shot#1",
+          "source_id": "prototype.combat.chain_shot",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup",
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 60,
+          "step": 13,
+          "type": "TurnAdvanced",
+          "data": {
+            "before": 3,
+            "after": 4,
+            "next_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+            "next_cursor": 0,
+            "stable_boundary": true
+          }
+        }
+      ],
+      "expected_end_state": {
+        "turn": 4,
+        "step": 1,
+        "player": {
+          "hull": 26,
+          "rigging": 14,
+          "crew": 48,
+          "readiness": 10,
+          "powder": 9,
+          "command": 2,
+          "escape_progress": 0,
+          "hull_max": 30,
+          "rigging_max": 18,
+          "crew_max": 48,
+          "readiness_max": 10,
+          "powder_max": 12,
+          "command_max": 3,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "enemy": {
+          "hull": 18,
+          "rigging": 6,
+          "crew": 42,
+          "resolve": 12,
+          "escape_progress": 0,
+          "control": {
+            "controller": "enemy",
+            "status": "free"
+          },
+          "disposition": "engaged",
+          "hull_max": 26,
+          "rigging_max": 18,
+          "crew_max": 42,
+          "resolve_max": 12
+        },
+        "combat": {
+          "range": "gun",
+          "position": 1,
+          "prize_integrity": 6,
+          "pending_surrender_offer": null,
+          "accepted_surrender": null,
+          "prize_integrity_max": 10
+        },
+        "facts": [],
+        "conditions": [],
+        "prevention_pools": [],
+        "zones": {
+          "deck": [
+            "trim_sails#1",
+            "board_and_seize#1",
+            "hold_course#1",
+            "brace#1",
+            "come_about#1",
+            "fire_round#1",
+            "trim_sails#2",
+            "rally_hands#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [
+            "fire_round#2",
+            "jury_rig#1",
+            "brace#2",
+            "break_off#1",
+            "chain_shot#1"
+          ],
+          "exhaust": []
+        },
+        "paid_costs": [],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+        "enemy_intent_cursor": 0,
+        "outcome": null,
+        "combat_closed": false,
+        "revision": 6,
+        "rng_state": null,
+        "player_ship_disposition": "engaged",
+        "carried_prize": {
+          "holder": "none",
+          "value": 0
+        },
+        "carried_cargo": {
+          "holder": "none",
+          "value": 0
+        },
+        "company_debt": 0,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "run_loss": false
+      }
+    },
+    {
+      "turn": 4,
+      "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+      "enemy_intent_cursor_before_reveal": 3,
+      "player_queue": [
+        "trim_sails#1",
+        "board_and_seize#1"
+      ],
+      "system_order": null,
+      "expected_events": [
+        {
+          "seq": 61,
+          "step": 1,
+          "type": "EnemyIntentRevealed",
+          "source_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+          "data": {
+            "target_system": "combat.range",
+            "dynamic_requirements_met_at_reveal": true
+          }
+        },
+        {
+          "seq": 62,
+          "step": 3,
+          "type": "ResourceSet",
+          "source_id": "combat.command_refresh",
+          "data": {
+            "target": "player.command",
+            "before": 2,
+            "requested": 3,
+            "actual": 1,
+            "after": 3
+          }
+        },
+        {
+          "seq": 63,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "trim_sails#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 0
+          }
+        },
+        {
+          "seq": 64,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "board_and_seize#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 1
+          }
+        },
+        {
+          "seq": 65,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "hold_course#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 2
+          }
+        },
+        {
+          "seq": 66,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "brace#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 3
+          }
+        },
+        {
+          "seq": 67,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "come_about#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 68,
+          "step": 5,
+          "type": "CardQueued",
+          "instance_id": "trim_sails#1",
+          "source_id": "prototype.combat.trim_sails",
+          "data": {
+            "from": "hand",
+            "to": "queue",
+            "queue_index": 0
+          }
+        },
+        {
+          "seq": 69,
+          "step": 5,
+          "type": "CardQueued",
+          "instance_id": "board_and_seize#1",
+          "source_id": "prototype.combat.board_and_seize",
+          "data": {
+            "from": "hand",
+            "to": "queue",
+            "queue_index": 1
+          }
+        },
+        {
+          "seq": 70,
+          "step": 6,
+          "type": "CommitAccepted",
+          "data": {
+            "command_before": 3,
+            "command_paid": 3,
+            "command_after": 0,
+            "powder_before": 9,
+            "powder_paid": 0,
+            "powder_after": 9,
+            "paid_cards": [
+              {
+                "instance_id": "trim_sails#1",
+                "command": 1,
+                "powder": 0
+              },
+              {
+                "instance_id": "board_and_seize#1",
+                "command": 2,
+                "powder": 0
+              }
+            ],
+            "locked_queue": [
+              "trim_sails#1",
+              "board_and_seize#1"
+            ],
+            "revision_before": 8,
+            "revision_after": 9,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 71,
+          "step": 7,
+          "type": "PositionChanged",
+          "instance_id": "trim_sails#1",
+          "source_id": "prototype.combat.trim_sails",
+          "data": {
+            "before": 1,
+            "requested_delta": 1,
+            "actual_delta": 1,
+            "after": 2
+          }
+        },
+        {
+          "seq": 72,
+          "step": 7,
+          "type": "ValueChanged",
+          "instance_id": "trim_sails#1",
+          "source_id": "prototype.combat.trim_sails",
+          "data": {
+            "target": "player.escape_progress",
+            "source_start_range": "gun",
+            "before": 0,
+            "requested_delta": 0,
+            "actual_delta": 0,
+            "after": 0
+          }
+        },
+        {
+          "seq": 73,
+          "step": 7,
+          "type": "RangeChanged",
+          "instance_id": "trim_sails#1",
+          "source_id": "prototype.combat.trim_sails",
+          "data": {
+            "before": "gun",
+            "direction": "closer",
+            "requested_steps": 1,
+            "actual_steps": 1,
+            "after": "alongside",
+            "forced": false
+          }
+        },
+        {
+          "seq": 74,
+          "step": 7,
+          "type": "CardMoved",
+          "instance_id": "trim_sails#1",
+          "source_id": "prototype.combat.trim_sails",
+          "data": {
+            "from": "queue",
+            "to": "discard",
+            "queue_index": 0
+          }
+        },
+        {
+          "seq": 75,
+          "step": 9,
+          "type": "ControlChanged",
+          "instance_id": "board_and_seize#1",
+          "source_id": "prototype.combat.board_and_seize",
+          "data": {
+            "ship": "enemy",
+            "controller_before": "enemy",
+            "status_before": "free",
+            "controller_after": "player",
+            "status_after": "captured"
+          }
+        },
+        {
+          "seq": 76,
+          "step": 9,
+          "type": "DispositionChanged",
+          "instance_id": "board_and_seize#1",
+          "source_id": "prototype.combat.board_and_seize",
+          "data": {
+            "ship": "enemy",
+            "before": "engaged",
+            "after": "prize"
+          }
+        },
+        {
+          "seq": 77,
+          "step": 9,
+          "type": "FactEmitted",
+          "instance_id": "board_and_seize#1",
+          "source_id": "prototype.combat.board_and_seize",
+          "data": {
+            "fact_id": "combat.fact.elias_mercer_boarded_and_seized",
+            "actor": "prototype.officer.elias_mercer",
+            "subject": "enemy",
+            "severity": 1,
+            "interpretation": "officer_credit"
+          }
+        },
+        {
+          "seq": 78,
+          "step": 9,
+          "type": "CardMoved",
+          "instance_id": "board_and_seize#1",
+          "source_id": "prototype.combat.board_and_seize",
+          "data": {
+            "from": "queue",
+            "to": "discard",
+            "queue_index": 1
+          }
+        },
+        {
+          "seq": 79,
+          "step": 10,
+          "type": "EnemyIntentFallbackResolved",
+          "source_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+          "data": {
+            "failed_requirement": "combat.range equals gun",
+            "capture_does_not_suppress_intent": true
+          }
+        },
+        {
+          "seq": 80,
+          "step": 10,
+          "type": "PositionChanged",
+          "source_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+          "data": {
+            "before": 2,
+            "requested_delta": -1,
+            "actual_delta": -1,
+            "after": 1
+          }
+        },
+        {
+          "seq": 81,
+          "step": 12,
+          "type": "OutcomeSelected",
+          "data": {
+            "outcome": "capture",
+            "winning_priority": 5,
+            "run_loss": false
+          }
+        },
+        {
+          "seq": 82,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "hold_course#1",
+          "source_id": "prototype.combat.hold_course",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup"
+          }
+        },
+        {
+          "seq": 83,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "brace#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup"
+          }
+        },
+        {
+          "seq": 84,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "come_about#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup",
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 85,
+          "step": 13,
+          "type": "CombatClosed",
+          "data": {
+            "outcome": "capture",
+            "run_loss": false,
+            "stable_boundary": true
+          }
+        }
+      ],
+      "expected_end_state": {
+        "turn": 4,
+        "step": 13,
+        "player": {
+          "hull": 26,
+          "rigging": 14,
+          "crew": 48,
+          "readiness": 10,
+          "powder": 9,
+          "command": 0,
+          "escape_progress": 0,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "engaged",
+          "hull_max": 30,
+          "rigging_max": 18,
+          "crew_max": 48,
+          "readiness_max": 10,
+          "powder_max": 12,
+          "command_max": 3
+        },
+        "enemy": {
+          "hull": 18,
+          "rigging": 6,
+          "crew": 42,
+          "resolve": 12,
+          "escape_progress": 0,
+          "control": {
+            "controller": "player",
+            "status": "captured"
+          },
+          "disposition": "prize",
+          "hull_max": 26,
+          "rigging_max": 18,
+          "crew_max": 42,
+          "resolve_max": 12
+        },
+        "combat": {
+          "range": "alongside",
+          "position": 1,
+          "prize_integrity": 6,
+          "pending_surrender_offer": null,
+          "accepted_surrender": null,
+          "prize_integrity_max": 10
+        },
+        "facts": [
+          "combat.fact.elias_mercer_boarded_and_seized"
+        ],
+        "conditions": [],
+        "prevention_pools": [],
+        "zones": {
+          "deck": [
+            "fire_round#1",
+            "trim_sails#2",
+            "rally_hands#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [
+            "fire_round#2",
+            "jury_rig#1",
+            "brace#2",
+            "break_off#1",
+            "chain_shot#1",
+            "trim_sails#1",
+            "board_and_seize#1",
+            "hold_course#1",
+            "brace#1",
+            "come_about#1"
+          ],
+          "exhaust": []
+        },
+        "paid_costs": [
+          {
+            "instance_id": "trim_sails#1",
+            "command": 1,
+            "powder": 0
+          },
+          {
+            "instance_id": "board_and_seize#1",
+            "command": 2,
+            "powder": 0
+          }
+        ],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "outcome": "capture",
+        "combat_closed": true,
+        "run_loss": false,
+        "revision": 9,
+        "rng_state": null,
+        "player_ship_disposition": "engaged",
+        "carried_prize": {
+          "holder": "none",
+          "value": 0
+        },
+        "carried_cargo": {
+          "holder": "none",
+          "value": 0
+        },
+        "company_debt": 0,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+        "enemy_intent_cursor": 0
+      }
+    }
   ],
   "expected_outcome": "capture",
-  "alternate_branches": [{
-    "branch_id": "chain_preserve",
-    "initial_state_hash_basis": {"range": "alongside", "position": 3, "player": {"hull": 30, "rigging": 18, "crew": 48, "readiness": 10, "powder": 12, "escape_progress": 0}, "enemy": {"hull": 26, "rigging": 18, "crew": 42, "resolve": 12, "escape_progress": 0}, "prize_integrity": 10, "intent_cursor": 0},
-    "initial_overrides": {"turn": 1, "range": "alongside", "position": 3, "player": {"hull": 30, "hull_max": 30, "rigging": 18, "rigging_max": 18, "crew": 48, "crew_max": 48, "readiness": 10, "powder": 12, "command": 0, "escape_progress": 0, "sunk": false, "control": {"controller": "player", "status": "free"}, "disposition": "engaged"}, "enemy": {"hull": 26, "hull_max": 26, "rigging": 18, "rigging_max": 18, "crew": 42, "resolve": 12, "escape_progress": 0, "sunk": false, "control": {"controller": "enemy", "status": "free"}, "disposition": "engaged"}, "prize_integrity": 10, "pending_surrender_offer": null, "ledger": {"carried_prize": {"holder": "none", "value": 0}, "cargo": {"holder": "none", "value": 0}, "company_debt": 0}, "facts": [], "outcome": null},
-    "initial_inventory": {"manifest": ["hold_course#1", "board_and_seize#1", "trim_sails#1", "trim_sails#2", "come_about#1", "fire_round#1", "fire_round#2", "chain_shot#1", "brace#1", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1"], "zones": {"deck": ["chain_shot#1", "board_and_seize#1", "brace#1", "trim_sails#1", "hold_course#1", "trim_sails#2", "come_about#1", "fire_round#1", "fire_round#2", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1"], "hand": [], "queue": [], "discard": [], "exhaust": []}},
-    "draw_order": ["chain_shot#1", "board_and_seize#1", "brace#1", "trim_sails#1", "hold_course#1", "trim_sails#2", "come_about#1", "fire_round#1", "fire_round#2", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1", "chain_shot#1", "brace#1", "trim_sails#1", "board_and_seize#1", "hold_course#1", "chain_shot#1", "board_and_seize#1"],
-    "enemy_intent_order": ["prototype.enemy.privateer_sloop.intent.01_chain_broadside", "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge", "prototype.enemy.privateer_sloop.intent.03_round_shot", "prototype.enemy.privateer_sloop.intent.04_close_for_boarding", "prototype.enemy.privateer_sloop.intent.01_chain_broadside", "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge"],
-    "turns": [
-      {"turn": 1, "intent_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside", "player_queue": ["chain_shot#1"], "expected_events": [{"seq": 1, "step": 8, "type": "DamageApplied", "data": {"target": "enemy.rigging", "after": 14}}, {"seq": 2, "step": 10, "type": "DamageApplied", "data": {"target": "player.rigging", "after": 14}}], "expected_end_state": {"enemy_rigging": 14, "player_rigging": 14, "prize_integrity": 10, "outcome": null}},
-      {"turn": 2, "intent_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge", "player_queue": [], "expected_events": [{"seq": 1, "step": 10, "type": "PositionChanged", "data": {"after": 2}}], "expected_end_state": {"enemy_rigging": 14, "player_rigging": 14, "prize_integrity": 10, "outcome": null}},
-      {"turn": 3, "intent_id": "prototype.enemy.privateer_sloop.intent.03_round_shot", "player_queue": ["chain_shot#1"], "expected_events": [{"seq": 1, "step": 8, "type": "DamageApplied", "data": {"target": "enemy.rigging", "after": 10}}, {"seq": 2, "step": 10, "type": "DamageApplied", "data": {"target": "player.hull", "after": 26}}], "expected_end_state": {"enemy_rigging": 10, "player_hull": 26, "player_rigging": 14, "prize_integrity": 10, "outcome": null}},
-      {"turn": 4, "intent_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding", "player_queue": [], "expected_events": [{"seq": 1, "step": 10, "type": "PositionChanged", "data": {"after": 2}}], "expected_end_state": {"enemy_rigging": 10, "player_hull": 26, "player_rigging": 14, "prize_integrity": 10, "outcome": null}},
-      {"turn": 5, "intent_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside", "player_queue": ["chain_shot#1"], "expected_events": [{"seq": 1, "step": 8, "type": "DamageApplied", "data": {"target": "enemy.rigging", "after": 6}}, {"seq": 2, "step": 10, "type": "DamageApplied", "data": {"target": "player.rigging", "requested": 2, "actual": 2, "after": 12}}], "expected_end_state": {"enemy_rigging": 6, "player_hull": 26, "player_rigging": 12, "prize_integrity": 10, "outcome": null}},
-      {"turn": 6, "intent_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge", "player_queue": ["board_and_seize#1"], "expected_events": [{"seq": 1, "step": 9, "type": "ShipCaptured", "data": {"controller": "player", "status": "captured"}}, {"seq": 2, "step": 9, "type": "FactEmitted", "data": {"fact_id": "combat.fact.elias_mercer_boarded_and_seized"}}, {"seq": 3, "step": 12, "type": "OutcomeSelected", "data": {"outcome": "capture"}}], "expected_end_state": {"turn": 6, "player": {"hull": 26, "rigging": 12, "powder": 9, "sunk": false}, "enemy": {"hull": 26, "rigging": 6, "control": {"controller": "player", "status": "captured"}, "disposition": "prize"}, "range": "alongside", "position": 2, "prize_integrity": 10, "facts": ["combat.fact.elias_mercer_boarded_and_seized"], "zones": {"deck": [], "hand": [], "queue": [], "discard": ["hold_course#1", "board_and_seize#1", "trim_sails#1", "trim_sails#2", "come_about#1", "fire_round#1", "fire_round#2", "chain_shot#1", "brace#1", "brace#2", "rally_hands#1", "jury_rig#1", "break_off#1"], "exhaust": []}, "outcome": "capture"}}
-    ],
-    "expected_outcome": "capture"
-  }],
-  "branch_comparison": {"primary_branch": "fire_fast", "alternate_branch": "chain_preserve", "capture_turn_delta": 2, "prize_preserved_delta": 6, "additional_player_rigging_damage_in_chain": 2, "shared_fact_id": "combat.fact.elias_mercer_boarded_and_seized"}
+  "alternate_branches": [
+    {
+      "branch_id": "chain_preserve",
+      "initial_state_hash_basis": {
+        "range": "gun",
+        "position": 3,
+        "player": {
+          "hull": 30,
+          "rigging": 18,
+          "crew": 48,
+          "readiness": 10,
+          "powder": 12,
+          "escape_progress": 0
+        },
+        "enemy": {
+          "hull": 26,
+          "rigging": 18,
+          "crew": 42,
+          "resolve": 12,
+          "escape_progress": 0
+        },
+        "prize_integrity": 10,
+        "intent_cursor": 1,
+        "inventory_manifest": [
+          "hold_course#1",
+          "board_and_seize#1",
+          "trim_sails#1",
+          "trim_sails#2",
+          "come_about#1",
+          "fire_round#1",
+          "fire_round#2",
+          "chain_shot#1",
+          "brace#1",
+          "brace#2",
+          "rally_hands#1",
+          "jury_rig#1",
+          "break_off#1"
+        ],
+        "deck_top_first": [
+          "fire_round#1",
+          "chain_shot#1",
+          "board_and_seize#1",
+          "brace#1",
+          "hold_course#1",
+          "trim_sails#1",
+          "come_about#1",
+          "fire_round#2",
+          "trim_sails#2",
+          "rally_hands#1",
+          "jury_rig#1",
+          "brace#2",
+          "break_off#1"
+        ]
+      },
+      "initial_overrides": {
+        "turn": 1,
+        "step": 1,
+        "revision": 0,
+        "rng_state": null,
+        "player": {
+          "hull": 30,
+          "hull_max": 30,
+          "rigging": 18,
+          "rigging_max": 18,
+          "crew": 48,
+          "crew_max": 48,
+          "readiness": 10,
+          "readiness_max": 10,
+          "powder": 12,
+          "powder_max": 12,
+          "command": 0,
+          "command_max": 3,
+          "escape_progress": 0,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "enemy": {
+          "hull": 26,
+          "hull_max": 26,
+          "rigging": 18,
+          "rigging_max": 18,
+          "crew": 42,
+          "crew_max": 42,
+          "resolve": 12,
+          "resolve_max": 12,
+          "escape_progress": 0,
+          "control": {
+            "controller": "enemy",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "combat": {
+          "range": "gun",
+          "position": 3,
+          "prize_integrity": 10,
+          "prize_integrity_max": 10,
+          "pending_surrender_offer": null,
+          "accepted_surrender": null
+        },
+        "carried_prize": {
+          "holder": "none",
+          "value": 0
+        },
+        "carried_cargo": {
+          "holder": "none",
+          "value": 0
+        },
+        "company_debt": 0,
+        "facts": [],
+        "conditions": [],
+        "prevention_pools": [],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+        "enemy_intent_cursor": 1,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "paid_costs": [],
+        "outcome": null
+      },
+      "initial_inventory": {
+        "manifest": [
+          "hold_course#1",
+          "board_and_seize#1",
+          "trim_sails#1",
+          "trim_sails#2",
+          "come_about#1",
+          "fire_round#1",
+          "fire_round#2",
+          "chain_shot#1",
+          "brace#1",
+          "brace#2",
+          "rally_hands#1",
+          "jury_rig#1",
+          "break_off#1"
+        ],
+        "zones": {
+          "deck": [
+            "fire_round#1",
+            "chain_shot#1",
+            "board_and_seize#1",
+            "brace#1",
+            "hold_course#1",
+            "trim_sails#1",
+            "come_about#1",
+            "fire_round#2",
+            "trim_sails#2",
+            "rally_hands#1",
+            "jury_rig#1",
+            "brace#2",
+            "break_off#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [],
+          "exhaust": []
+        }
+      },
+      "draw_order": [
+        "fire_round#1",
+        "chain_shot#1",
+        "board_and_seize#1",
+        "brace#1",
+        "hold_course#1",
+        "trim_sails#1",
+        "come_about#1",
+        "fire_round#2",
+        "trim_sails#2",
+        "rally_hands#1",
+        "jury_rig#1",
+        "brace#2",
+        "break_off#1",
+        "fire_round#2",
+        "chain_shot#1",
+        "trim_sails#1",
+        "board_and_seize#1",
+        "hold_course#1",
+        "brace#1",
+        "come_about#1",
+        "fire_round#1",
+        "trim_sails#2",
+        "rally_hands#1",
+        "chain_shot#1",
+        "fire_round#2",
+        "trim_sails#1",
+        "board_and_seize#1",
+        "hold_course#1",
+        "brace#1",
+        "come_about#1",
+        "jury_rig#1",
+        "brace#2",
+        "break_off#1"
+      ],
+      "enemy_intent_order": [
+        "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+        "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+        "prototype.enemy.privateer_sloop.intent.03_round_shot",
+        "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+        "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+        "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+          "enemy_intent_cursor_before_reveal": 0,
+          "player_queue": [
+            "chain_shot#1"
+          ],
+          "system_order": null,
+          "expected_events": [
+            {
+              "seq": 1,
+              "step": 1,
+              "type": "EnemyIntentRevealed",
+              "source_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+              "data": {
+                "target_system": "player.rigging",
+                "dynamic_requirements_met_at_reveal": true
+              }
+            },
+            {
+              "seq": 2,
+              "step": 3,
+              "type": "ResourceSet",
+              "source_id": "combat.command_refresh",
+              "data": {
+                "target": "player.command",
+                "before": 0,
+                "requested": 3,
+                "actual": 3,
+                "after": 3
+              }
+            },
+            {
+              "seq": 3,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "fire_round#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 0
+              }
+            },
+            {
+              "seq": 4,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "chain_shot#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 1
+              }
+            },
+            {
+              "seq": 5,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "board_and_seize#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 2
+              }
+            },
+            {
+              "seq": 6,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "brace#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 3
+              }
+            },
+            {
+              "seq": 7,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "hold_course#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 4,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 8,
+              "step": 5,
+              "type": "CardQueued",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "from": "hand",
+                "to": "queue",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 9,
+              "step": 6,
+              "type": "CommitAccepted",
+              "data": {
+                "command_before": 3,
+                "command_paid": 1,
+                "command_after": 2,
+                "powder_before": 12,
+                "powder_paid": 1,
+                "powder_after": 11,
+                "paid_cards": [
+                  {
+                    "instance_id": "chain_shot#1",
+                    "command": 1,
+                    "powder": 1
+                  }
+                ],
+                "locked_queue": [
+                  "chain_shot#1"
+                ],
+                "revision_before": 1,
+                "revision_after": 2,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 10,
+              "step": 8,
+              "type": "DamageApplied",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "target": "enemy.rigging",
+                "before": 18,
+                "requested_damage": 4,
+                "prevented": 0,
+                "actual_damage": 4,
+                "after": 14
+              }
+            },
+            {
+              "seq": 11,
+              "step": 8,
+              "type": "PositionChanged",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "before": 3,
+                "requested_delta": 1,
+                "actual_delta": 0,
+                "after": 3
+              }
+            },
+            {
+              "seq": 12,
+              "step": 8,
+              "type": "CardMoved",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "from": "queue",
+                "to": "discard",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 13,
+              "step": 10,
+              "type": "DamageApplied",
+              "source_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+              "data": {
+                "target": "player.rigging",
+                "before": 18,
+                "requested_damage": 4,
+                "prevented": 0,
+                "actual_damage": 4,
+                "after": 14
+              }
+            },
+            {
+              "seq": 14,
+              "step": 12,
+              "type": "OutcomeSelected",
+              "data": {
+                "outcome": "continue",
+                "winning_priority": 8
+              }
+            },
+            {
+              "seq": 15,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "fire_round#1",
+              "source_id": "prototype.combat.fire_round",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 16,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 17,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "brace#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 18,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "hold_course#1",
+              "source_id": "prototype.combat.hold_course",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup",
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 19,
+              "step": 13,
+              "type": "TurnAdvanced",
+              "data": {
+                "before": 1,
+                "after": 2,
+                "next_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+                "next_cursor": 2,
+                "stable_boundary": true
+              }
+            }
+          ],
+          "expected_end_state": {
+            "turn": 2,
+            "step": 1,
+            "player": {
+              "hull": 30,
+              "rigging": 14,
+              "crew": 48,
+              "readiness": 10,
+              "powder": 11,
+              "command": 2,
+              "escape_progress": 0,
+              "hull_max": 30,
+              "rigging_max": 18,
+              "crew_max": 48,
+              "readiness_max": 10,
+              "powder_max": 12,
+              "command_max": 3,
+              "control": {
+                "controller": "player",
+                "status": "free"
+              },
+              "disposition": "engaged"
+            },
+            "enemy": {
+              "hull": 26,
+              "rigging": 14,
+              "crew": 42,
+              "resolve": 12,
+              "escape_progress": 0,
+              "control": {
+                "controller": "enemy",
+                "status": "free"
+              },
+              "disposition": "engaged",
+              "hull_max": 26,
+              "rigging_max": 18,
+              "crew_max": 42,
+              "resolve_max": 12
+            },
+            "combat": {
+              "range": "gun",
+              "position": 3,
+              "prize_integrity": 10,
+              "pending_surrender_offer": null,
+              "accepted_surrender": null,
+              "prize_integrity_max": 10
+            },
+            "facts": [],
+            "conditions": [],
+            "prevention_pools": [],
+            "zones": {
+              "deck": [
+                "trim_sails#1",
+                "come_about#1",
+                "fire_round#2",
+                "trim_sails#2",
+                "rally_hands#1",
+                "jury_rig#1",
+                "brace#2",
+                "break_off#1"
+              ],
+              "hand": [],
+              "queue": [],
+              "discard": [
+                "chain_shot#1",
+                "fire_round#1",
+                "board_and_seize#1",
+                "brace#1",
+                "hold_course#1"
+              ],
+              "exhaust": []
+            },
+            "paid_costs": [],
+            "latches": {
+              "player_sunk": false,
+              "enemy_sunk": false
+            },
+            "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+            "enemy_intent_cursor": 2,
+            "outcome": null,
+            "revision": 2,
+            "rng_state": null,
+            "player_ship_disposition": "engaged",
+            "carried_prize": {
+              "holder": "none",
+              "value": 0
+            },
+            "carried_cargo": {
+              "holder": "none",
+              "value": 0
+            },
+            "company_debt": 0,
+            "planning_system_order": null,
+            "committed_system_resolution": null,
+            "run_loss": false,
+            "combat_closed": false
+          }
+        },
+        {
+          "turn": 2,
+          "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+          "enemy_intent_cursor_before_reveal": 1,
+          "player_queue": [],
+          "system_order": null,
+          "expected_events": [
+            {
+              "seq": 20,
+              "step": 1,
+              "type": "EnemyIntentRevealed",
+              "source_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+              "data": {
+                "target_system": "combat.position",
+                "dynamic_requirements_met_at_reveal": true
+              }
+            },
+            {
+              "seq": 21,
+              "step": 3,
+              "type": "ResourceSet",
+              "source_id": "combat.command_refresh",
+              "data": {
+                "target": "player.command",
+                "before": 2,
+                "requested": 3,
+                "actual": 1,
+                "after": 3
+              }
+            },
+            {
+              "seq": 22,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "trim_sails#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 0
+              }
+            },
+            {
+              "seq": 23,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "come_about#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 1
+              }
+            },
+            {
+              "seq": 24,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "fire_round#2",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 2
+              }
+            },
+            {
+              "seq": 25,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "trim_sails#2",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 3
+              }
+            },
+            {
+              "seq": 26,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "rally_hands#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 4,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 27,
+              "step": 6,
+              "type": "CommitAccepted",
+              "data": {
+                "command_before": 3,
+                "command_paid": 0,
+                "command_after": 3,
+                "powder_before": 11,
+                "powder_paid": 0,
+                "powder_after": 11,
+                "paid_cards": [],
+                "locked_queue": [],
+                "revision_before": 2,
+                "revision_after": 3,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 28,
+              "step": 10,
+              "type": "PositionChanged",
+              "source_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+              "data": {
+                "before": 3,
+                "requested_delta": -2,
+                "actual_delta": -2,
+                "after": 1
+              }
+            },
+            {
+              "seq": 29,
+              "step": 12,
+              "type": "OutcomeSelected",
+              "data": {
+                "outcome": "continue",
+                "winning_priority": 8
+              }
+            },
+            {
+              "seq": 30,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 31,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "come_about#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 32,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "fire_round#2",
+              "source_id": "prototype.combat.fire_round",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 33,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "trim_sails#2",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 34,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "rally_hands#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup",
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 35,
+              "step": 13,
+              "type": "TurnAdvanced",
+              "data": {
+                "before": 2,
+                "after": 3,
+                "next_intent": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+                "next_cursor": 3,
+                "stable_boundary": true
+              }
+            }
+          ],
+          "expected_end_state": {
+            "turn": 3,
+            "step": 1,
+            "player": {
+              "hull": 30,
+              "rigging": 14,
+              "crew": 48,
+              "readiness": 10,
+              "powder": 11,
+              "command": 3,
+              "escape_progress": 0,
+              "hull_max": 30,
+              "rigging_max": 18,
+              "crew_max": 48,
+              "readiness_max": 10,
+              "powder_max": 12,
+              "command_max": 3,
+              "control": {
+                "controller": "player",
+                "status": "free"
+              },
+              "disposition": "engaged"
+            },
+            "enemy": {
+              "hull": 26,
+              "rigging": 14,
+              "crew": 42,
+              "resolve": 12,
+              "escape_progress": 0,
+              "control": {
+                "controller": "enemy",
+                "status": "free"
+              },
+              "disposition": "engaged",
+              "hull_max": 26,
+              "rigging_max": 18,
+              "crew_max": 42,
+              "resolve_max": 12
+            },
+            "combat": {
+              "range": "gun",
+              "position": 1,
+              "prize_integrity": 10,
+              "pending_surrender_offer": null,
+              "accepted_surrender": null,
+              "prize_integrity_max": 10
+            },
+            "facts": [],
+            "conditions": [],
+            "prevention_pools": [],
+            "zones": {
+              "deck": [
+                "jury_rig#1",
+                "brace#2",
+                "break_off#1"
+              ],
+              "hand": [],
+              "queue": [],
+              "discard": [
+                "chain_shot#1",
+                "fire_round#1",
+                "board_and_seize#1",
+                "brace#1",
+                "hold_course#1",
+                "trim_sails#1",
+                "come_about#1",
+                "fire_round#2",
+                "trim_sails#2",
+                "rally_hands#1"
+              ],
+              "exhaust": []
+            },
+            "paid_costs": [],
+            "latches": {
+              "player_sunk": false,
+              "enemy_sunk": false
+            },
+            "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+            "enemy_intent_cursor": 3,
+            "outcome": null,
+            "revision": 3,
+            "rng_state": null,
+            "player_ship_disposition": "engaged",
+            "carried_prize": {
+              "holder": "none",
+              "value": 0
+            },
+            "carried_cargo": {
+              "holder": "none",
+              "value": 0
+            },
+            "company_debt": 0,
+            "planning_system_order": null,
+            "committed_system_resolution": null,
+            "run_loss": false,
+            "combat_closed": false
+          }
+        },
+        {
+          "turn": 3,
+          "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+          "enemy_intent_cursor_before_reveal": 2,
+          "player_queue": [
+            "chain_shot#1"
+          ],
+          "system_order": null,
+          "expected_events": [
+            {
+              "seq": 36,
+              "step": 1,
+              "type": "EnemyIntentRevealed",
+              "source_id": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+              "data": {
+                "target_system": "player.hull",
+                "dynamic_requirements_met_at_reveal": true
+              }
+            },
+            {
+              "seq": 37,
+              "step": 3,
+              "type": "ResourceSet",
+              "source_id": "combat.command_refresh",
+              "data": {
+                "target": "player.command",
+                "before": 3,
+                "requested": 3,
+                "actual": 0,
+                "after": 3
+              }
+            },
+            {
+              "seq": 38,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "jury_rig#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 0
+              }
+            },
+            {
+              "seq": 39,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "brace#2",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 1
+              }
+            },
+            {
+              "seq": 40,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "break_off#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 2
+              }
+            },
+            {
+              "seq": 41,
+              "step": 4,
+              "type": "CardsReshuffled",
+              "data": {
+                "epoch": 2,
+                "cards": [
+                  "fire_round#2",
+                  "chain_shot#1",
+                  "trim_sails#1",
+                  "board_and_seize#1",
+                  "hold_course#1",
+                  "brace#1",
+                  "come_about#1",
+                  "fire_round#1",
+                  "trim_sails#2",
+                  "rally_hands#1"
+                ]
+              }
+            },
+            {
+              "seq": 42,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "fire_round#2",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 3
+              }
+            },
+            {
+              "seq": 43,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "chain_shot#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 4,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 44,
+              "step": 5,
+              "type": "CardQueued",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "from": "hand",
+                "to": "queue",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 45,
+              "step": 6,
+              "type": "CommitAccepted",
+              "data": {
+                "command_before": 3,
+                "command_paid": 1,
+                "command_after": 2,
+                "powder_before": 11,
+                "powder_paid": 1,
+                "powder_after": 10,
+                "paid_cards": [
+                  {
+                    "instance_id": "chain_shot#1",
+                    "command": 1,
+                    "powder": 1
+                  }
+                ],
+                "locked_queue": [
+                  "chain_shot#1"
+                ],
+                "revision_before": 4,
+                "revision_after": 5,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 46,
+              "step": 8,
+              "type": "DamageApplied",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "target": "enemy.rigging",
+                "before": 14,
+                "requested_damage": 4,
+                "prevented": 0,
+                "actual_damage": 4,
+                "after": 10
+              }
+            },
+            {
+              "seq": 47,
+              "step": 8,
+              "type": "PositionChanged",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "before": 1,
+                "requested_delta": 1,
+                "actual_delta": 1,
+                "after": 2
+              }
+            },
+            {
+              "seq": 48,
+              "step": 8,
+              "type": "CardMoved",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "from": "queue",
+                "to": "discard",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 49,
+              "step": 10,
+              "type": "DamageApplied",
+              "source_id": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+              "data": {
+                "target": "player.hull",
+                "before": 30,
+                "requested_damage": 4,
+                "prevented": 0,
+                "actual_damage": 4,
+                "after": 26
+              }
+            },
+            {
+              "seq": 50,
+              "step": 12,
+              "type": "OutcomeSelected",
+              "data": {
+                "outcome": "continue",
+                "winning_priority": 8
+              }
+            },
+            {
+              "seq": 51,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "jury_rig#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 52,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "brace#2",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 53,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "break_off#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 54,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "fire_round#2",
+              "source_id": "prototype.combat.fire_round",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup",
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 55,
+              "step": 13,
+              "type": "TurnAdvanced",
+              "data": {
+                "before": 3,
+                "after": 4,
+                "next_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+                "next_cursor": 0,
+                "stable_boundary": true
+              }
+            }
+          ],
+          "expected_end_state": {
+            "turn": 4,
+            "step": 1,
+            "player": {
+              "hull": 26,
+              "rigging": 14,
+              "crew": 48,
+              "readiness": 10,
+              "powder": 10,
+              "command": 2,
+              "escape_progress": 0,
+              "hull_max": 30,
+              "rigging_max": 18,
+              "crew_max": 48,
+              "readiness_max": 10,
+              "powder_max": 12,
+              "command_max": 3,
+              "control": {
+                "controller": "player",
+                "status": "free"
+              },
+              "disposition": "engaged"
+            },
+            "enemy": {
+              "hull": 26,
+              "rigging": 10,
+              "crew": 42,
+              "resolve": 12,
+              "escape_progress": 0,
+              "control": {
+                "controller": "enemy",
+                "status": "free"
+              },
+              "disposition": "engaged",
+              "hull_max": 26,
+              "rigging_max": 18,
+              "crew_max": 42,
+              "resolve_max": 12
+            },
+            "combat": {
+              "range": "gun",
+              "position": 2,
+              "prize_integrity": 10,
+              "pending_surrender_offer": null,
+              "accepted_surrender": null,
+              "prize_integrity_max": 10
+            },
+            "facts": [],
+            "conditions": [],
+            "prevention_pools": [],
+            "zones": {
+              "deck": [
+                "trim_sails#1",
+                "board_and_seize#1",
+                "hold_course#1",
+                "brace#1",
+                "come_about#1",
+                "fire_round#1",
+                "trim_sails#2",
+                "rally_hands#1"
+              ],
+              "hand": [],
+              "queue": [],
+              "discard": [
+                "chain_shot#1",
+                "jury_rig#1",
+                "brace#2",
+                "break_off#1",
+                "fire_round#2"
+              ],
+              "exhaust": []
+            },
+            "paid_costs": [],
+            "latches": {
+              "player_sunk": false,
+              "enemy_sunk": false
+            },
+            "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+            "enemy_intent_cursor": 0,
+            "outcome": null,
+            "revision": 5,
+            "rng_state": null,
+            "player_ship_disposition": "engaged",
+            "carried_prize": {
+              "holder": "none",
+              "value": 0
+            },
+            "carried_cargo": {
+              "holder": "none",
+              "value": 0
+            },
+            "company_debt": 0,
+            "planning_system_order": null,
+            "committed_system_resolution": null,
+            "run_loss": false,
+            "combat_closed": false
+          }
+        },
+        {
+          "turn": 4,
+          "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+          "enemy_intent_cursor_before_reveal": 3,
+          "player_queue": [
+            "hold_course#1"
+          ],
+          "system_order": null,
+          "expected_events": [
+            {
+              "seq": 56,
+              "step": 1,
+              "type": "EnemyIntentRevealed",
+              "source_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+              "data": {
+                "target_system": "combat.range",
+                "dynamic_requirements_met_at_reveal": true
+              }
+            },
+            {
+              "seq": 57,
+              "step": 3,
+              "type": "ResourceSet",
+              "source_id": "combat.command_refresh",
+              "data": {
+                "target": "player.command",
+                "before": 2,
+                "requested": 3,
+                "actual": 1,
+                "after": 3
+              }
+            },
+            {
+              "seq": 58,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "trim_sails#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 0
+              }
+            },
+            {
+              "seq": 59,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "board_and_seize#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 1
+              }
+            },
+            {
+              "seq": 60,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "hold_course#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 2
+              }
+            },
+            {
+              "seq": 61,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "brace#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 3
+              }
+            },
+            {
+              "seq": 62,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "come_about#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 4,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 63,
+              "step": 5,
+              "type": "CardQueued",
+              "instance_id": "hold_course#1",
+              "source_id": "prototype.combat.hold_course",
+              "data": {
+                "from": "hand",
+                "to": "queue",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 64,
+              "step": 6,
+              "type": "CommitAccepted",
+              "data": {
+                "command_before": 3,
+                "command_paid": 1,
+                "command_after": 2,
+                "powder_before": 10,
+                "powder_paid": 0,
+                "powder_after": 10,
+                "paid_cards": [
+                  {
+                    "instance_id": "hold_course#1",
+                    "command": 1,
+                    "powder": 0
+                  }
+                ],
+                "locked_queue": [
+                  "hold_course#1"
+                ],
+                "revision_before": 6,
+                "revision_after": 7,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 65,
+              "step": 7,
+              "type": "PreventionPoolCreated",
+              "instance_id": "hold_course#1",
+              "source_id": "prototype.combat.hold_course",
+              "data": {
+                "kind": "forced_range_change",
+                "targets": [
+                  "combat.range"
+                ],
+                "value": 1,
+                "priority": 100,
+                "duration": "until_end_of_turn",
+                "consumption": "next_forced_range_change"
+              }
+            },
+            {
+              "seq": 66,
+              "step": 7,
+              "type": "CardMoved",
+              "instance_id": "hold_course#1",
+              "source_id": "prototype.combat.hold_course",
+              "data": {
+                "from": "queue",
+                "to": "discard",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 67,
+              "step": 10,
+              "type": "RangeChanged",
+              "source_id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+              "data": {
+                "before": "gun",
+                "direction": "closer",
+                "requested_steps": 1,
+                "prevented_steps": 1,
+                "actual_steps": 0,
+                "after": "gun",
+                "forced": true
+              }
+            },
+            {
+              "seq": 68,
+              "step": 10,
+              "type": "PreventionPoolConsumed",
+              "instance_id": "hold_course#1",
+              "source_id": "prototype.combat.hold_course",
+              "data": {
+                "kind": "forced_range_change",
+                "remaining_before": 1,
+                "consumed": 1,
+                "remaining_after": 0
+              }
+            },
+            {
+              "seq": 69,
+              "step": 12,
+              "type": "OutcomeSelected",
+              "data": {
+                "outcome": "continue",
+                "winning_priority": 8
+              }
+            },
+            {
+              "seq": 70,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 71,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 72,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "brace#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 73,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "come_about#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup",
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 74,
+              "step": 13,
+              "type": "TurnAdvanced",
+              "data": {
+                "before": 4,
+                "after": 5,
+                "next_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+                "next_cursor": 1,
+                "stable_boundary": true
+              }
+            }
+          ],
+          "expected_end_state": {
+            "turn": 5,
+            "step": 1,
+            "player": {
+              "hull": 26,
+              "rigging": 14,
+              "crew": 48,
+              "readiness": 10,
+              "powder": 10,
+              "command": 2,
+              "escape_progress": 0,
+              "hull_max": 30,
+              "rigging_max": 18,
+              "crew_max": 48,
+              "readiness_max": 10,
+              "powder_max": 12,
+              "command_max": 3,
+              "control": {
+                "controller": "player",
+                "status": "free"
+              },
+              "disposition": "engaged"
+            },
+            "enemy": {
+              "hull": 26,
+              "rigging": 10,
+              "crew": 42,
+              "resolve": 12,
+              "escape_progress": 0,
+              "control": {
+                "controller": "enemy",
+                "status": "free"
+              },
+              "disposition": "engaged",
+              "hull_max": 26,
+              "rigging_max": 18,
+              "crew_max": 42,
+              "resolve_max": 12
+            },
+            "combat": {
+              "range": "gun",
+              "position": 2,
+              "prize_integrity": 10,
+              "pending_surrender_offer": null,
+              "accepted_surrender": null,
+              "prize_integrity_max": 10
+            },
+            "facts": [],
+            "conditions": [],
+            "prevention_pools": [],
+            "zones": {
+              "deck": [
+                "fire_round#1",
+                "trim_sails#2",
+                "rally_hands#1"
+              ],
+              "hand": [],
+              "queue": [],
+              "discard": [
+                "chain_shot#1",
+                "jury_rig#1",
+                "brace#2",
+                "break_off#1",
+                "fire_round#2",
+                "hold_course#1",
+                "trim_sails#1",
+                "board_and_seize#1",
+                "brace#1",
+                "come_about#1"
+              ],
+              "exhaust": []
+            },
+            "paid_costs": [],
+            "latches": {
+              "player_sunk": false,
+              "enemy_sunk": false
+            },
+            "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+            "enemy_intent_cursor": 1,
+            "outcome": null,
+            "revision": 7,
+            "rng_state": null,
+            "player_ship_disposition": "engaged",
+            "carried_prize": {
+              "holder": "none",
+              "value": 0
+            },
+            "carried_cargo": {
+              "holder": "none",
+              "value": 0
+            },
+            "company_debt": 0,
+            "planning_system_order": null,
+            "committed_system_resolution": null,
+            "run_loss": false,
+            "combat_closed": false
+          }
+        },
+        {
+          "turn": 5,
+          "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+          "enemy_intent_cursor_before_reveal": 0,
+          "player_queue": [
+            "chain_shot#1"
+          ],
+          "system_order": null,
+          "expected_events": [
+            {
+              "seq": 75,
+              "step": 1,
+              "type": "EnemyIntentRevealed",
+              "source_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+              "data": {
+                "target_system": "player.rigging",
+                "dynamic_requirements_met_at_reveal": true
+              }
+            },
+            {
+              "seq": 76,
+              "step": 3,
+              "type": "ResourceSet",
+              "source_id": "combat.command_refresh",
+              "data": {
+                "target": "player.command",
+                "before": 2,
+                "requested": 3,
+                "actual": 1,
+                "after": 3
+              }
+            },
+            {
+              "seq": 77,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "fire_round#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 0
+              }
+            },
+            {
+              "seq": 78,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "trim_sails#2",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 1
+              }
+            },
+            {
+              "seq": 79,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "rally_hands#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 2
+              }
+            },
+            {
+              "seq": 80,
+              "step": 4,
+              "type": "CardsReshuffled",
+              "data": {
+                "epoch": 3,
+                "cards": [
+                  "chain_shot#1",
+                  "fire_round#2",
+                  "trim_sails#1",
+                  "board_and_seize#1",
+                  "hold_course#1",
+                  "brace#1",
+                  "come_about#1",
+                  "jury_rig#1",
+                  "brace#2",
+                  "break_off#1"
+                ]
+              }
+            },
+            {
+              "seq": 81,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "chain_shot#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 3
+              }
+            },
+            {
+              "seq": 82,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "fire_round#2",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 4,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 83,
+              "step": 5,
+              "type": "CardQueued",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "from": "hand",
+                "to": "queue",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 84,
+              "step": 6,
+              "type": "CommitAccepted",
+              "data": {
+                "command_before": 3,
+                "command_paid": 1,
+                "command_after": 2,
+                "powder_before": 10,
+                "powder_paid": 1,
+                "powder_after": 9,
+                "paid_cards": [
+                  {
+                    "instance_id": "chain_shot#1",
+                    "command": 1,
+                    "powder": 1
+                  }
+                ],
+                "locked_queue": [
+                  "chain_shot#1"
+                ],
+                "revision_before": 8,
+                "revision_after": 9,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 85,
+              "step": 8,
+              "type": "DamageApplied",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "target": "enemy.rigging",
+                "before": 10,
+                "requested_damage": 4,
+                "prevented": 0,
+                "actual_damage": 4,
+                "after": 6
+              }
+            },
+            {
+              "seq": 86,
+              "step": 8,
+              "type": "PositionChanged",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "before": 2,
+                "requested_delta": 1,
+                "actual_delta": 1,
+                "after": 3
+              }
+            },
+            {
+              "seq": 87,
+              "step": 8,
+              "type": "CardMoved",
+              "instance_id": "chain_shot#1",
+              "source_id": "prototype.combat.chain_shot",
+              "data": {
+                "from": "queue",
+                "to": "discard",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 88,
+              "step": 10,
+              "type": "DamageApplied",
+              "source_id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+              "data": {
+                "target": "player.rigging",
+                "before": 14,
+                "requested_damage": 4,
+                "prevented": 0,
+                "actual_damage": 4,
+                "after": 10
+              }
+            },
+            {
+              "seq": 89,
+              "step": 12,
+              "type": "OutcomeSelected",
+              "data": {
+                "outcome": "continue",
+                "winning_priority": 8
+              }
+            },
+            {
+              "seq": 90,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "fire_round#1",
+              "source_id": "prototype.combat.fire_round",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 91,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "trim_sails#2",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 92,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "rally_hands#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup"
+              }
+            },
+            {
+              "seq": 93,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "fire_round#2",
+              "source_id": "prototype.combat.fire_round",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "hand_cleanup",
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 94,
+              "step": 13,
+              "type": "TurnAdvanced",
+              "data": {
+                "before": 5,
+                "after": 6,
+                "next_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+                "next_cursor": 2,
+                "stable_boundary": true
+              }
+            }
+          ],
+          "expected_end_state": {
+            "turn": 6,
+            "step": 1,
+            "player": {
+              "hull": 26,
+              "rigging": 10,
+              "crew": 48,
+              "readiness": 10,
+              "powder": 9,
+              "command": 2,
+              "escape_progress": 0,
+              "hull_max": 30,
+              "rigging_max": 18,
+              "crew_max": 48,
+              "readiness_max": 10,
+              "powder_max": 12,
+              "command_max": 3,
+              "control": {
+                "controller": "player",
+                "status": "free"
+              },
+              "disposition": "engaged"
+            },
+            "enemy": {
+              "hull": 26,
+              "rigging": 6,
+              "crew": 42,
+              "resolve": 12,
+              "escape_progress": 0,
+              "control": {
+                "controller": "enemy",
+                "status": "free"
+              },
+              "disposition": "engaged",
+              "hull_max": 26,
+              "rigging_max": 18,
+              "crew_max": 42,
+              "resolve_max": 12
+            },
+            "combat": {
+              "range": "gun",
+              "position": 3,
+              "prize_integrity": 10,
+              "pending_surrender_offer": null,
+              "accepted_surrender": null,
+              "prize_integrity_max": 10
+            },
+            "facts": [],
+            "conditions": [],
+            "prevention_pools": [],
+            "zones": {
+              "deck": [
+                "trim_sails#1",
+                "board_and_seize#1",
+                "hold_course#1",
+                "brace#1",
+                "come_about#1",
+                "jury_rig#1",
+                "brace#2",
+                "break_off#1"
+              ],
+              "hand": [],
+              "queue": [],
+              "discard": [
+                "chain_shot#1",
+                "fire_round#1",
+                "trim_sails#2",
+                "rally_hands#1",
+                "fire_round#2"
+              ],
+              "exhaust": []
+            },
+            "paid_costs": [],
+            "latches": {
+              "player_sunk": false,
+              "enemy_sunk": false
+            },
+            "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+            "enemy_intent_cursor": 2,
+            "outcome": null,
+            "revision": 9,
+            "rng_state": null,
+            "player_ship_disposition": "engaged",
+            "carried_prize": {
+              "holder": "none",
+              "value": 0
+            },
+            "carried_cargo": {
+              "holder": "none",
+              "value": 0
+            },
+            "company_debt": 0,
+            "planning_system_order": null,
+            "committed_system_resolution": null,
+            "run_loss": false,
+            "combat_closed": false
+          }
+        },
+        {
+          "turn": 6,
+          "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+          "enemy_intent_cursor_before_reveal": 1,
+          "player_queue": [
+            "trim_sails#1",
+            "board_and_seize#1"
+          ],
+          "system_order": null,
+          "expected_events": [
+            {
+              "seq": 95,
+              "step": 1,
+              "type": "EnemyIntentRevealed",
+              "source_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+              "data": {
+                "target_system": "combat.position",
+                "dynamic_requirements_met_at_reveal": true
+              }
+            },
+            {
+              "seq": 96,
+              "step": 3,
+              "type": "ResourceSet",
+              "source_id": "combat.command_refresh",
+              "data": {
+                "target": "player.command",
+                "before": 2,
+                "requested": 3,
+                "actual": 1,
+                "after": 3
+              }
+            },
+            {
+              "seq": 97,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "trim_sails#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 0
+              }
+            },
+            {
+              "seq": 98,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "board_and_seize#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 1
+              }
+            },
+            {
+              "seq": 99,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "hold_course#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 2
+              }
+            },
+            {
+              "seq": 100,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "brace#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 3
+              }
+            },
+            {
+              "seq": 101,
+              "step": 4,
+              "type": "CardDrawn",
+              "instance_id": "come_about#1",
+              "data": {
+                "from": "deck",
+                "to": "hand",
+                "hand_index": 4,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 102,
+              "step": 5,
+              "type": "CardQueued",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "from": "hand",
+                "to": "queue",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 103,
+              "step": 5,
+              "type": "CardQueued",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "from": "hand",
+                "to": "queue",
+                "queue_index": 1
+              }
+            },
+            {
+              "seq": 104,
+              "step": 6,
+              "type": "CommitAccepted",
+              "data": {
+                "command_before": 3,
+                "command_paid": 3,
+                "command_after": 0,
+                "powder_before": 9,
+                "powder_paid": 0,
+                "powder_after": 9,
+                "paid_cards": [
+                  {
+                    "instance_id": "trim_sails#1",
+                    "command": 1,
+                    "powder": 0
+                  },
+                  {
+                    "instance_id": "board_and_seize#1",
+                    "command": 2,
+                    "powder": 0
+                  }
+                ],
+                "locked_queue": [
+                  "trim_sails#1",
+                  "board_and_seize#1"
+                ],
+                "revision_before": 11,
+                "revision_after": 12,
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 105,
+              "step": 7,
+              "type": "PositionChanged",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "before": 3,
+                "requested_delta": 1,
+                "actual_delta": 0,
+                "after": 3
+              }
+            },
+            {
+              "seq": 106,
+              "step": 7,
+              "type": "ValueChanged",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "target": "player.escape_progress",
+                "source_start_range": "gun",
+                "before": 0,
+                "requested_delta": 0,
+                "actual_delta": 0,
+                "after": 0
+              }
+            },
+            {
+              "seq": 107,
+              "step": 7,
+              "type": "RangeChanged",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "before": "gun",
+                "direction": "closer",
+                "requested_steps": 1,
+                "actual_steps": 1,
+                "after": "alongside",
+                "forced": false
+              }
+            },
+            {
+              "seq": 108,
+              "step": 7,
+              "type": "CardMoved",
+              "instance_id": "trim_sails#1",
+              "source_id": "prototype.combat.trim_sails",
+              "data": {
+                "from": "queue",
+                "to": "discard",
+                "queue_index": 0
+              }
+            },
+            {
+              "seq": 109,
+              "step": 9,
+              "type": "ControlChanged",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "ship": "enemy",
+                "controller_before": "enemy",
+                "status_before": "free",
+                "controller_after": "player",
+                "status_after": "captured"
+              }
+            },
+            {
+              "seq": 110,
+              "step": 9,
+              "type": "DispositionChanged",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "ship": "enemy",
+                "before": "engaged",
+                "after": "prize"
+              }
+            },
+            {
+              "seq": 111,
+              "step": 9,
+              "type": "FactEmitted",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "fact_id": "combat.fact.elias_mercer_boarded_and_seized",
+                "actor": "prototype.officer.elias_mercer",
+                "subject": "enemy",
+                "severity": 1,
+                "interpretation": "officer_credit"
+              }
+            },
+            {
+              "seq": 112,
+              "step": 9,
+              "type": "CardMoved",
+              "instance_id": "board_and_seize#1",
+              "source_id": "prototype.combat.board_and_seize",
+              "data": {
+                "from": "queue",
+                "to": "discard",
+                "queue_index": 1
+              }
+            },
+            {
+              "seq": 113,
+              "step": 10,
+              "type": "PositionChanged",
+              "source_id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+              "data": {
+                "before": 3,
+                "requested_delta": -2,
+                "actual_delta": -2,
+                "after": 1
+              }
+            },
+            {
+              "seq": 114,
+              "step": 12,
+              "type": "OutcomeSelected",
+              "data": {
+                "outcome": "capture",
+                "winning_priority": 5,
+                "run_loss": false
+              }
+            },
+            {
+              "seq": 115,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "hold_course#1",
+              "source_id": "prototype.combat.hold_course",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "terminal_hand_cleanup"
+              }
+            },
+            {
+              "seq": 116,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "brace#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "terminal_hand_cleanup"
+              }
+            },
+            {
+              "seq": 117,
+              "step": 13,
+              "type": "CardMoved",
+              "instance_id": "come_about#1",
+              "data": {
+                "from": "hand",
+                "to": "discard",
+                "reason": "terminal_hand_cleanup",
+                "stable_boundary": true
+              }
+            },
+            {
+              "seq": 118,
+              "step": 13,
+              "type": "CombatClosed",
+              "data": {
+                "outcome": "capture",
+                "run_loss": false,
+                "stable_boundary": true
+              }
+            }
+          ],
+          "expected_end_state": {
+            "turn": 6,
+            "step": 13,
+            "player": {
+              "hull": 26,
+              "rigging": 10,
+              "crew": 48,
+              "readiness": 10,
+              "powder": 9,
+              "command": 0,
+              "escape_progress": 0,
+              "control": {
+                "controller": "player",
+                "status": "free"
+              },
+              "disposition": "engaged",
+              "hull_max": 30,
+              "rigging_max": 18,
+              "crew_max": 48,
+              "readiness_max": 10,
+              "powder_max": 12,
+              "command_max": 3
+            },
+            "enemy": {
+              "hull": 26,
+              "rigging": 6,
+              "crew": 42,
+              "resolve": 12,
+              "escape_progress": 0,
+              "control": {
+                "controller": "player",
+                "status": "captured"
+              },
+              "disposition": "prize",
+              "hull_max": 26,
+              "rigging_max": 18,
+              "crew_max": 42,
+              "resolve_max": 12
+            },
+            "combat": {
+              "range": "alongside",
+              "position": 1,
+              "prize_integrity": 10,
+              "pending_surrender_offer": null,
+              "accepted_surrender": null,
+              "prize_integrity_max": 10
+            },
+            "facts": [
+              "combat.fact.elias_mercer_boarded_and_seized"
+            ],
+            "conditions": [],
+            "prevention_pools": [],
+            "zones": {
+              "deck": [
+                "jury_rig#1",
+                "brace#2",
+                "break_off#1"
+              ],
+              "hand": [],
+              "queue": [],
+              "discard": [
+                "chain_shot#1",
+                "fire_round#1",
+                "trim_sails#2",
+                "rally_hands#1",
+                "fire_round#2",
+                "trim_sails#1",
+                "board_and_seize#1",
+                "hold_course#1",
+                "brace#1",
+                "come_about#1"
+              ],
+              "exhaust": []
+            },
+            "paid_costs": [
+              {
+                "instance_id": "trim_sails#1",
+                "command": 1,
+                "powder": 0
+              },
+              {
+                "instance_id": "board_and_seize#1",
+                "command": 2,
+                "powder": 0
+              }
+            ],
+            "latches": {
+              "player_sunk": false,
+              "enemy_sunk": false
+            },
+            "outcome": "capture",
+            "combat_closed": true,
+            "run_loss": false,
+            "revision": 12,
+            "rng_state": null,
+            "player_ship_disposition": "engaged",
+            "carried_prize": {
+              "holder": "none",
+              "value": 0
+            },
+            "carried_cargo": {
+              "holder": "none",
+              "value": 0
+            },
+            "company_debt": 0,
+            "planning_system_order": null,
+            "committed_system_resolution": null,
+            "bound_enemy_intent": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+            "enemy_intent_cursor": 2
+          }
+        }
+      ],
+      "expected_outcome": "capture"
+    }
+  ],
+  "branch_comparison": {
+    "primary_branch": "fire_fast",
+    "alternate_branch": "chain_preserve",
+    "capture_turn_delta": 2,
+    "prize_preserved_delta": 4,
+    "additional_player_rigging_damage_in_chain": 4,
+    "shared_fact_id": "combat.fact.elias_mercer_boarded_and_seized"
+  }
 }

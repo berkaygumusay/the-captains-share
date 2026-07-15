@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "id": "prototype.enemy.naval_cutter",
+  "name": "Naval Cutter",
+  "behavior": "suppress_and_demand_surrender",
+  "stats": {
+    "hull": 34,
+    "rigging": 22,
+    "crew": 55,
+    "resolve": 16,
+    "prize_integrity": 8
+  },
+  "selection_policy": {
+    "type": "cycle",
+    "initial_cursor": 0
+  },
+  "intents": [
+    {
+      "id": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+      "name": "Raking Fire",
+      "telegraph": "The cutter crosses the stern and runs out every gun.",
+      "target_system": "player.hull",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "alongside"
+        }
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "player.hull",
+          "value": 5
+        },
+        {
+          "op": "damage",
+          "target": "player.crew",
+          "value": 3
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -2
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.naval_cutter.intent.02_hold_escape_line",
+      "name": "Hold Escape Line",
+      "telegraph": "The cutter blocks the safest water and holds her advantage.",
+      "target_system": "combat.position",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.position",
+          "operator": "greater_than",
+          "value": -3
+        }
+      ],
+      "effects": [
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": -2
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -2
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.naval_cutter.intent.03_marine_volley",
+      "name": "Marine Volley",
+      "telegraph": "Marines level muskets from the cutter's fighting tops.",
+      "target_system": "player.crew",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "alongside"
+        }
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "player.crew",
+          "value": 4
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -2
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.naval_cutter.intent.04_demand_surrender",
+      "name": "Demand Surrender",
+      "telegraph": "A naval lieutenant demands the flagship strike her colors.",
+      "target_system": "combat.surrender",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.pending_surrender_offer",
+          "operator": "equals",
+          "value": null
+        }
+      ],
+      "effects": [
+        {
+          "op": "create_surrender_offer",
+          "offer_id": "prototype.offer.naval_cutter_full_concession",
+          "proposer": "enemy",
+          "recipient": "player",
+          "terms": {
+            "terms_id": "prototype.terms.naval_cutter_full_concession",
+            "result": "player_surrender",
+            "material_effects": [
+              {
+                "op": "transfer_all",
+                "asset": "carried_prize",
+                "from": "player",
+                "to": "enemy"
+              },
+              {
+                "op": "transfer_all",
+                "asset": "carried_cargo",
+                "from": "player",
+                "to": "enemy"
+              },
+              {
+                "op": "add_company_debt",
+                "company": "player",
+                "value": 20
+              },
+              {
+                "op": "set_ship_disposition",
+                "ship": "player",
+                "disposition": "disengaged"
+              },
+              {
+                "op": "set_ship_disposition",
+                "ship": "enemy",
+                "disposition": "disengaged"
+              }
+            ],
+            "political_effects": [
+              {
+                "op": "emit_fact",
+                "fact_id": "prototype.fact.player_surrendered_to_naval_cutter",
+                "actor": "player",
+                "subject": "crew",
+                "severity": 2,
+                "interpretation": "grievance"
+              }
+            ],
+            "postcombat_dispositions": {
+              "player_ship": "disengaged",
+              "enemy_ship": "disengaged",
+              "carried_prize": "forfeited_to_enemy_if_present"
+            }
+          },
+          "expires_after_turns": 1,
+          "expires_step": "end_resolution",
+          "rejection_expiry_fallback": [
+            {
+              "op": "add",
+              "target": "player.readiness",
+              "value": -2
+            }
+          ],
+          "slot_occupied_fallback": [
+            {
+              "op": "add",
+              "target": "player.readiness",
+              "value": -2
+            }
+          ]
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -2
+        }
+      ]
+    }
+  ],
+  "surrender_policy": {
+    "player_offer_response": {
+      "rules": [],
+      "default_response": "accept"
+    },
+    "player_demand_response": {
+      "rules": [
+        {
+          "requirements": [
+            {
+              "class": "dynamic",
+              "state": "enemy.resolve",
+              "operator": "less_than_or_equal",
+              "value": 2
+            }
+          ],
+          "response": "accept"
+        }
+      ],
+      "default_response": "reject"
+    },
+    "resolve_threshold": {
+      "enabled": false,
+      "at_or_below": 0,
+      "offer": null,
+      "no_slot_fallback": []
+    }
+  }
+}

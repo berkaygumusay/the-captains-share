@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "prototype.enemy.privateer_sloop",
+  "name": "Privateer Sloop",
+  "behavior": "damage_rigging_then_close",
+  "stats": {
+    "hull": 26,
+    "rigging": 18,
+    "crew": 42,
+    "resolve": 12,
+    "prize_integrity": 10
+  },
+  "selection_policy": {
+    "type": "cycle",
+    "initial_cursor": 0
+  },
+  "intents": [
+    {
+      "id": "prototype.enemy.privateer_sloop.intent.01_chain_broadside",
+      "name": "Chain Broadside",
+      "telegraph": "Chain shot is loaded into the privateer's broadside.",
+      "target_system": "player.rigging",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "gun"
+        }
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "player.rigging",
+          "value": 4
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "damage",
+          "target": "player.rigging",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.privateer_sloop.intent.02_take_weather_gauge",
+      "name": "Take Weather Gauge",
+      "telegraph": "The privateer trims hard to seize the weather gauge.",
+      "target_system": "combat.position",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.position",
+          "operator": "greater_than",
+          "value": -3
+        }
+      ],
+      "effects": [
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": -2
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.privateer_sloop.intent.03_round_shot",
+      "name": "Round Shot",
+      "telegraph": "The gun crews run out a hull-smashing broadside.",
+      "target_system": "player.hull",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "gun"
+        }
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "target": "player.hull",
+          "value": 4
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "damage",
+          "target": "player.rigging",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.privateer_sloop.intent.04_close_for_boarding",
+      "name": "Close for Boarding",
+      "telegraph": "Boarders crowd the rail as the sloop bears down.",
+      "target_system": "combat.range",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "gun"
+        }
+      ],
+      "effects": [
+        {
+          "op": "change_range",
+          "direction": "closer",
+          "steps": 1,
+          "forced": true
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "combat.position",
+          "value": -1
+        }
+      ]
+    }
+  ],
+  "surrender_policy": {
+    "player_offer_response": {
+      "rules": [],
+      "default_response": "accept"
+    },
+    "player_demand_response": {
+      "rules": [
+        {
+          "requirements": [
+            {
+              "class": "dynamic",
+              "state": "enemy.resolve",
+              "operator": "less_than_or_equal",
+              "value": 3
+            }
+          ],
+          "response": "accept"
+        }
+      ],
+      "default_response": "reject"
+    },
+    "resolve_threshold": {
+      "enabled": false,
+      "at_or_below": 0,
+      "offer": null,
+      "no_slot_fallback": []
+    }
+  }
+}

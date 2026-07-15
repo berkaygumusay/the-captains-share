@@ -1,0 +1,16 @@
+work_id,deliverable,owner,reviewer,depends_on,blocks,milestone,estimated_person_days,status,cut_fallback
+M0W1-01,governance registers,Producer,Game Director,none,M0W1-02,M0,0.50,complete,Retain decision and scope registers as the minimum governance package
+M0W1-02,product contract,Game Director,Producer,M0W1-01,M0W1-03,M0,0.50,complete,Use accepted DEC-PRODUCT entries as the compact contract
+M0W1-03,scope boundaries,Producer,Game Director,M0W1-02,M0W1-04,M0,0.25,complete,Use the scope register as the authoritative boundary
+M0W1-04,run pacing contract,Systems/Combat Designer,Game Director,M0W1-03,M0W1-05,M0,1.00,complete,Retain the six-voyage twenty-four-Watch three-combat baseline
+M0W1-05,Watch flow correction,Game Director,UX Lead,M0W1-04,M0W1-06,M0,0.25,complete,Apply DEC-PACING-002 as the minimum flow correction
+M0W1-06,combat rulebook,Systems/Combat Designer,Technical Director,M0W1-05,M0W1-07,M0,2.00,complete,Retain deterministic turn timing and outcome rules only
+M0W1-07,combat prototype data,Technical Director,Systems/Combat Designer,M0W1-06,M0W1-08,M0,1.00,complete,Use paper tables from the rulebook
+M0W1-08,combat fixtures,QA reviewer,Technical Director,M0W1-07,M0W1-09,M0,1.00,complete,Keep one worked case for each required outcome
+M0W1-09,paper playtest,QA reviewer,Systems/Combat Designer,M0W1-08,M0W1-10,M0,1.00,complete,Run fixture reproduction as a desk audit
+M0W1-10,gate review,Producer,Game Director,M0W1-09,M0W2-01|M0W2-03,M0,0.50,complete,Record gate rejection with the failed check and owner
+M0W2-01,economy ledger contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-02,M0,1.00,planned,Retain one explicit gross-prize-to-Captain's-Share conservation path
+M0W2-02,ten ledger fixtures,QA reviewer,Systems/Combat Designer,M0W2-01,none,M0,1.00,planned,Use ten deterministic tabular cases with no presentation dependency
+M0W2-03,crew politics contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-04|M0W2-05,M0,1.50,planned,Retain visible facts beliefs grievances intents and deterministic vote evidence
+M0W2-04,five grievance fixtures,QA reviewer,Systems/Combat Designer,M0W2-03,none,M0,0.75,planned,Keep five deterministic cases covering the required grievance lifecycle
+M0W2-05,five vote fixtures,QA reviewer,Game Director,M0W2-03,none,M0,0.75,planned,Keep five deterministic visible-evidence vote cases

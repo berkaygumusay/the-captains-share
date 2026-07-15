@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "validation_milestone": "M5",
+  "validation_gate": "content_alpha_scope_feasibility",
+  "owner": "Game Director",
+  "reviewer": "Producer",
+  "replacement_only_threshold_percent": 90,
+  "content": {
+    "regions": { "target": 3, "floor": 2 },
+    "ports": { "target": 6, "floor": 4 },
+    "voyage_events": { "target": 144, "floor": 108 },
+    "event_chains": { "target": 24, "floor": 18 },
+    "contacts": { "target": 20, "floor": 16 },
+    "combat_cards": { "target": 108, "floor": 84 },
+    "enemies": { "target": 14, "floor": 10 },
+    "articles": { "target": 27, "floor": 20 },
+    "equipment": { "target": 32, "floor": 24 },
+    "core_crew": { "target": 5, "floor": 5 }
+  }
+}

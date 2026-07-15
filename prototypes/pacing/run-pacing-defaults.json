@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "successful_run_minutes": { "min": 75, "max": 110 },
+  "target_voyages": 6,
+  "successful_voyages": { "min": 5, "max": 7 },
+  "target_watches": 24,
+  "watches_per_voyage": { "min": 3, "max": 5 },
+  "watch_mix_percent": {
+    "major_event_or_contact": 50,
+    "quiet_command": 25,
+    "systemic_observation": 15,
+    "crew_politics": 10
+  },
+  "contacts_per_run": { "min": 3, "max": 5 },
+  "target_contacts": 4,
+  "target_full_combats": 3,
+  "full_combats_per_run": { "min": 2, "max": 4 },
+  "ordinary_combat_turns": { "min": 6, "max": 9 },
+  "ordinary_combat_minutes_target": 8,
+  "formal_challenges_per_run_max": 1,
+  "major_decision_idle_seconds_max": 90,
+  "segment_minutes": {
+    "origin_and_articles": { "min": 8, "max": 12 },
+    "learning_voyage": { "min": 12, "max": 18 },
+    "development": { "min": 25, "max": 35 },
+    "pressure": { "min": 20, "max": 30 },
+    "settlement": { "min": 5, "max": 10 },
+    "final_voyage": { "min": 10, "max": 15 }
+  },
+  "successful_run_median_gate": {
+    "validation_milestone": "M4",
+    "owner": "Systems/Combat Designer",
+    "reviewer": "Game Director",
+    "minutes": { "min": 75, "max": 110 },
+    "above_max_adjustments_in_order": [
+      { "target": "target_watches", "from": 24, "to": 20 },
+      { "target": "target_contacts", "from": 4, "to": 3 },
+      { "target": "segment_minutes.final_voyage.max", "from": 15, "to": 10 },
+      { "target": "animation_time", "operation": "shorten", "numeric_target": null }
+    ],
+    "below_min_adjustment": {
+      "threshold_minutes": 75,
+      "operation": "add_missing_decision_and_consequence_depth",
+      "filler_watches_allowed": false
+    }
+  }
+}

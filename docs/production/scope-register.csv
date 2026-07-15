@@ -1,0 +1,33 @@
+scope_id,status,item,release,reason,replacement_required,owner,reviewer,decision_id
+SCOPE-KEEP-001,keep,integrated loop,1.0,The command fantasy requires voyage combat prize economy and crew politics to share consequences,no,Game Director,Producer,DEC-PRODUCT-001
+SCOPE-KEEP-002,keep,five core crew,1.0,Five named political crew provide sufficient relationship and role coverage within the art-safe ceiling,no,Game Director,Producer,DEC-PRODUCT-001
+SCOPE-KEEP-003,keep,one flagship,1.0,A single active ship contains asset state and save complexity,no,Game Director,Producer,DEC-PRODUCT-003
+SCOPE-KEEP-004,keep,two losses,1.0,The two-loss rule preserves costly fail-forward recovery outside sinking and deposition,no,Game Director,QA reviewer,DEC-PRODUCT-002
+SCOPE-KEEP-005,keep,template narration,1.0,Authored templates guarantee complete offline narrative coverage,no,Game Director,UX Lead,DEC-PRODUCT-004
+SCOPE-KEEP-006,keep,deterministic headless core,1.0,Headless deterministic rules are required for replay simulation and cross-platform verification,no,Technical Director,QA reviewer,DEC-COMBAT-001
+SCOPE-DEFER-001,defer_post_1_0,permanent fleet,post_1.0,Fleet state multiplies ship content save and interface complexity,yes,Game Director,Producer,DEC-PRODUCT-003
+SCOPE-DEFER-002,defer_post_1_0,full VO,post_1.0,Full voice production exceeds the content-safe release scope,yes,Game Director,Producer,DEC-PRODUCT-004
+SCOPE-DEFER-003,defer_post_1_0,full-body crew animation,post_1.0,Full-body animation creates an avoidable character asset burden,yes,Game Director,Producer,DEC-ART-001
+SCOPE-DEFER-004,defer_post_1_0,free-text dialogue,post_1.0,Authored choices preserve testability localization and narrative coverage,yes,Game Director,UX Lead,DEC-PRODUCT-004
+SCOPE-DEFER-005,defer_post_1_0,runtime LLM dependency,post_1.0,The complete game must run offline without generated narration,yes,Technical Director,Game Director,DEC-PRODUCT-004
+SCOPE-DEFER-006,defer_post_1_0,script mods,post_1.0,Arbitrary scripts expand security compatibility and support risk,yes,Technical Director,Producer,DEC-CONTENT-001
+SCOPE-DEFER-007,defer_post_1_0,cinematic boss,post_1.0,A systemic final voyage better tests the integrated product contract,yes,Game Director,Producer,DEC-PRODUCT-001
+SCOPE-DEFER-008,defer_post_1_0,unique kit per port,post_1.0,Shared modular environment families protect the art-safe content ceiling,yes,Game Director,Producer,DEC-ART-001
+SCOPE-P-001,keep,exactly two run-ending losses,1.0,Only sinking and deposition are run-ending losses,no,Game Director,QA reviewer,DEC-PRODUCT-002
+SCOPE-P-002,keep,exactly one active flagship,1.0,A single flagship contains asset state and save complexity,no,Game Director,Producer,DEC-PRODUCT-003
+SCOPE-P-003,keep,exactly five core political crew,1.0,Five political crew provide complete role and relationship coverage,no,Game Director,Producer,DEC-PRODUCT-005
+SCOPE-P-004,keep,horizontal meta-progression,1.0,Unlocks add options without permanent power,no,Systems/Combat Designer,Game Director,DEC-PRODUCT-005
+SCOPE-P-005,keep,no permanent raw-stat meta grind,1.0,Permanent stat gains would undermine run decisions,no,Systems/Combat Designer,Game Director,DEC-PRODUCT-005
+SCOPE-P-006,keep,100 percent authored template narration coverage,1.0,Complete authored coverage preserves offline operation and testability,no,Game Director,UX Lead,DEC-PRODUCT-004
+SCOPE-P-007,keep,pre-generated AI-assisted visuals with cleanup and provenance,1.0,Human finishing and provenance are required for every assisted visual,no,Game Director,Producer,DEC-ART-002
+SCOPE-P-008,keep,no runtime-generated art audio localization rules or narrative,1.0,Runtime generation cannot substitute for complete authored release content,no,Technical Director,Game Director,DEC-ART-002
+SCOPE-P-009,keep,3 target and 2 floor regions,1.0,Region scope preserves route variety within the content ceiling,yes,Game Director,Producer,DEC-SCOPE-001
+SCOPE-P-010,keep,6 target and 4 floor ports,1.0,Port scope preserves settlement choices within the environment budget,yes,Game Director,Producer,DEC-SCOPE-001
+SCOPE-P-011,keep,144 target and 108 floor voyage events,1.0,Event scope supports voyage variety across the target run count,yes,Game Director,UX Lead,DEC-SCOPE-001
+SCOPE-P-012,keep,24 target and 18 floor event chains,1.0,Chain scope supports persistent consequences without exhausting content,yes,Game Director,UX Lead,DEC-SCOPE-001
+SCOPE-P-013,keep,20 target and 16 floor contacts,1.0,Contact scope supports social and political variety,yes,Game Director,UX Lead,DEC-SCOPE-001
+SCOPE-P-014,keep,108 target and 84 floor combat cards,1.0,Card scope supports tactical variety within the hard deck rules,yes,Systems/Combat Designer,Game Director,DEC-SCOPE-001
+SCOPE-P-015,keep,14 target and 10 floor enemies,1.0,Enemy scope supports encounter variety without bespoke asset sprawl,yes,Systems/Combat Designer,Game Director,DEC-SCOPE-001
+SCOPE-P-016,keep,27 target and 20 floor Articles,1.0,Article scope supports political rule variety within test capacity,yes,Game Director,QA reviewer,DEC-SCOPE-001
+SCOPE-P-017,keep,32 target and 24 floor equipment items,1.0,Equipment scope supports horizontal build options without raw-stat grind,yes,Systems/Combat Designer,Game Director,DEC-SCOPE-001
+SCOPE-P-018,keep,exactly 5 core crew,1.0,The target and release floor both require all five political crew,yes,Game Director,Producer,DEC-SCOPE-001

@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "id": "prototype.enemy.merchant_snow",
+  "name": "Merchant Snow",
+  "behavior": "flee_preserve_crew",
+  "stats": {
+    "hull": 20,
+    "rigging": 14,
+    "crew": 30,
+    "resolve": 8,
+    "prize_integrity": 12
+  },
+  "selection_policy": {
+    "type": "cycle",
+    "initial_cursor": 0
+  },
+  "intents": [
+    {
+      "id": "prototype.enemy.merchant_snow.intent.01_run_before_wind",
+      "name": "Run Before Wind",
+      "telegraph": "The snow crowds on sail and turns for open water.",
+      "target_system": "player.escape_progress",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "chase"
+        }
+      ],
+      "effects": [
+        {
+          "op": "add",
+          "target": "enemy.escape_progress",
+          "value": 1
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "enemy.escape_progress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.merchant_snow.intent.02_warning_shot",
+      "name": "Warning Shot",
+      "telegraph": "A stern chaser runs out while the crew keeps clear of the rails.",
+      "target_system": "player.readiness",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.range",
+          "operator": "equals",
+          "value": "gun"
+        }
+      ],
+      "effects": [
+        {
+          "op": "add",
+          "target": "player.readiness",
+          "value": -2
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "enemy.escape_progress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.merchant_snow.intent.03_cut_loose_cargo",
+      "name": "Cut Loose Cargo",
+      "telegraph": "Hands roll cargo overboard to lighten the fleeing snow.",
+      "target_system": "combat.prize_integrity",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.prize_integrity",
+          "operator": "greater_than_or_equal",
+          "value": 2
+        }
+      ],
+      "effects": [
+        {
+          "op": "add",
+          "target": "combat.prize_integrity",
+          "value": -2
+        },
+        {
+          "op": "add",
+          "target": "enemy.escape_progress",
+          "value": 1
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "enemy.escape_progress",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "prototype.enemy.merchant_snow.intent.04_surrender",
+      "name": "Surrender",
+      "telegraph": "The merchant strikes her colors and offers the intact prize.",
+      "target_system": "combat.surrender",
+      "static_requirements": [],
+      "dynamic_requirements": [
+        {
+          "class": "dynamic",
+          "state": "combat.pending_surrender_offer",
+          "operator": "equals",
+          "value": null
+        }
+      ],
+      "effects": [
+        {
+          "op": "create_surrender_offer",
+          "offer_id": "prototype.offer.merchant_snow_submission",
+          "proposer": "enemy",
+          "recipient": "player",
+          "terms": {
+            "terms_id": "prototype.terms.merchant_snow_submission",
+            "result": "enemy_surrender",
+            "material_effects": [
+              {
+                "op": "set_control",
+                "ship": "enemy",
+                "controller": "player",
+                "status": "submitted"
+              },
+              {
+                "op": "preserve_prize_integrity",
+                "ship": "enemy"
+              },
+              {
+                "op": "set_ship_disposition",
+                "ship": "player",
+                "disposition": "disengaged"
+              },
+              {
+                "op": "set_ship_disposition",
+                "ship": "enemy",
+                "disposition": "submitted"
+              }
+            ],
+            "political_effects": [
+              {
+                "op": "emit_fact",
+                "fact_id": "prototype.fact.merchant_snow_surrendered",
+                "actor": "player",
+                "subject": "crew",
+                "severity": 1,
+                "interpretation": "fairness"
+              }
+            ],
+            "postcombat_dispositions": {
+              "player_ship": "disengaged",
+              "enemy_ship": "submitted",
+              "carried_prize": "preserved_in_place"
+            }
+          },
+          "expires_after_turns": 1,
+          "expires_step": "end_resolution",
+          "rejection_expiry_fallback": [
+            {
+              "op": "add",
+              "target": "combat.prize_integrity",
+              "value": -1
+            }
+          ],
+          "slot_occupied_fallback": [
+            {
+              "op": "add",
+              "target": "enemy.escape_progress",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "fallback_effects": [
+        {
+          "op": "add",
+          "target": "enemy.escape_progress",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "surrender_policy": {
+    "player_offer_response": {
+      "rules": [],
+      "default_response": "accept"
+    },
+    "player_demand_response": {
+      "rules": [
+        {
+          "requirements": [
+            {
+              "class": "dynamic",
+              "state": "enemy.resolve",
+              "operator": "less_than_or_equal",
+              "value": 4
+            }
+          ],
+          "response": "accept"
+        }
+      ],
+      "default_response": "reject"
+    },
+    "resolve_threshold": {
+      "enabled": false,
+      "at_or_below": 0,
+      "offer": null,
+      "no_slot_fallback": []
+    }
+  }
+}

@@ -1,0 +1,809 @@
+{
+  "fixture_version": 1,
+  "id": "prototype.fixture.player_surrender",
+  "purpose": "Prove a live Cutter demand can be accepted on the next planning step with positive Hull and exact concessions.",
+  "enemy_id": "prototype.enemy.naval_cutter",
+  "initial_overrides": {
+    "turn": 1,
+    "step": 1,
+    "revision": 0,
+    "rng_state": null,
+    "player": {
+      "hull": 9,
+      "hull_max": 30,
+      "rigging": 8,
+      "rigging_max": 18,
+      "crew": 30,
+      "crew_max": 48,
+      "readiness": 4,
+      "readiness_max": 10,
+      "powder": 7,
+      "powder_max": 12,
+      "command": 0,
+      "command_max": 3,
+      "escape_progress": 0,
+      "control": {
+        "controller": "player",
+        "status": "free"
+      },
+      "disposition": "engaged"
+    },
+    "enemy": {
+      "hull": 34,
+      "hull_max": 34,
+      "rigging": 22,
+      "rigging_max": 22,
+      "crew": 55,
+      "crew_max": 55,
+      "resolve": 16,
+      "resolve_max": 16,
+      "escape_progress": 0,
+      "control": {
+        "controller": "enemy",
+        "status": "free"
+      },
+      "disposition": "engaged"
+    },
+    "combat": {
+      "range": "alongside",
+      "position": -2,
+      "prize_integrity": 8,
+      "prize_integrity_max": 8,
+      "pending_surrender_offer": null,
+      "accepted_surrender": null
+    },
+    "carried_prize": {
+      "holder": "player",
+      "value": 7
+    },
+    "carried_cargo": {
+      "holder": "player",
+      "value": 5
+    },
+    "company_debt": 3,
+    "facts": [],
+    "conditions": [],
+    "prevention_pools": [],
+    "latches": {
+      "player_sunk": false,
+      "enemy_sunk": false
+    },
+    "bound_enemy_intent": "prototype.enemy.naval_cutter.intent.04_demand_surrender",
+    "enemy_intent_cursor": 0,
+    "planning_system_order": null,
+    "committed_system_resolution": null,
+    "paid_costs": [],
+    "outcome": null,
+    "player_ship_disposition": "engaged"
+  },
+  "initial_inventory": {
+    "manifest": [
+      "hold_course#1",
+      "board_and_seize#1",
+      "trim_sails#1",
+      "trim_sails#2",
+      "come_about#1",
+      "fire_round#1",
+      "fire_round#2",
+      "chain_shot#1",
+      "brace#1",
+      "brace#2",
+      "rally_hands#1",
+      "jury_rig#1",
+      "break_off#1"
+    ],
+    "zones": {
+      "deck": [
+        "brace#1",
+        "hold_course#1",
+        "trim_sails#1",
+        "trim_sails#2",
+        "come_about#1",
+        "fire_round#1",
+        "fire_round#2",
+        "chain_shot#1",
+        "brace#2",
+        "rally_hands#1",
+        "jury_rig#1",
+        "break_off#1",
+        "board_and_seize#1"
+      ],
+      "hand": [],
+      "queue": [],
+      "discard": [],
+      "exhaust": []
+    }
+  },
+  "draw_order": [
+    "brace#1",
+    "hold_course#1",
+    "trim_sails#1",
+    "trim_sails#2",
+    "come_about#1",
+    "fire_round#1",
+    "fire_round#2",
+    "chain_shot#1",
+    "brace#2",
+    "rally_hands#1",
+    "jury_rig#1",
+    "break_off#1",
+    "board_and_seize#1"
+  ],
+  "enemy_intent_order": [
+    "prototype.enemy.naval_cutter.intent.04_demand_surrender",
+    "prototype.enemy.naval_cutter.intent.01_raking_fire"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "bound_enemy_intent": "prototype.enemy.naval_cutter.intent.04_demand_surrender",
+      "enemy_intent_cursor_before_reveal": 3,
+      "player_queue": [],
+      "system_order": null,
+      "expected_events": [
+        {
+          "seq": 1,
+          "step": 1,
+          "type": "EnemyIntentRevealed",
+          "source_id": "prototype.enemy.naval_cutter.intent.04_demand_surrender",
+          "data": {
+            "target_system": "combat.surrender"
+          }
+        },
+        {
+          "seq": 2,
+          "step": 3,
+          "type": "ResourceSet",
+          "source_id": "combat.command_refresh",
+          "data": {
+            "target": "player.command",
+            "before": 0,
+            "requested": 3,
+            "actual": 3,
+            "after": 3
+          }
+        },
+        {
+          "seq": 3,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "brace#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 0
+          }
+        },
+        {
+          "seq": 4,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "hold_course#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 1
+          }
+        },
+        {
+          "seq": 5,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "trim_sails#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 2
+          }
+        },
+        {
+          "seq": 6,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "trim_sails#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 3
+          }
+        },
+        {
+          "seq": 7,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "come_about#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 8,
+          "step": 6,
+          "type": "CommitAccepted",
+          "data": {
+            "command_before": 3,
+            "command_paid": 0,
+            "command_after": 3,
+            "powder_before": 7,
+            "powder_paid": 0,
+            "powder_after": 7,
+            "paid_cards": [],
+            "locked_queue": [],
+            "revision_before": 0,
+            "revision_after": 1,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 9,
+          "step": 10,
+          "type": "SurrenderOfferCreated",
+          "source_id": "prototype.enemy.naval_cutter.intent.04_demand_surrender",
+          "data": {
+            "offer_id": "prototype.offer.naval_cutter_full_concession",
+            "proposer": "enemy",
+            "recipient": "player",
+            "expires_turn": 2,
+            "expires_step": 11
+          }
+        },
+        {
+          "seq": 10,
+          "step": 12,
+          "type": "OutcomeSelected",
+          "data": {
+            "outcome": "continue",
+            "winning_priority": 8
+          }
+        },
+        {
+          "seq": 11,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "brace#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 12,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "hold_course#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 13,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "trim_sails#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 14,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "trim_sails#2",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 15,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "come_about#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "hand_cleanup"
+          }
+        },
+        {
+          "seq": 16,
+          "step": 13,
+          "type": "TurnAdvanced",
+          "data": {
+            "before": 1,
+            "after": 2,
+            "next_intent": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+            "next_cursor": 0,
+            "stable_boundary": true
+          }
+        }
+      ],
+      "expected_end_state": {
+        "turn": 2,
+        "step": 1,
+        "revision": 1,
+        "rng_state": null,
+        "player": {
+          "hull": 9,
+          "hull_max": 30,
+          "rigging": 8,
+          "rigging_max": 18,
+          "crew": 30,
+          "crew_max": 48,
+          "readiness": 4,
+          "readiness_max": 10,
+          "powder": 7,
+          "powder_max": 12,
+          "command": 3,
+          "command_max": 3,
+          "escape_progress": 0,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "enemy": {
+          "hull": 34,
+          "hull_max": 34,
+          "rigging": 22,
+          "rigging_max": 22,
+          "crew": 55,
+          "crew_max": 55,
+          "resolve": 16,
+          "resolve_max": 16,
+          "escape_progress": 0,
+          "control": {
+            "controller": "enemy",
+            "status": "free"
+          },
+          "disposition": "engaged"
+        },
+        "combat": {
+          "range": "alongside",
+          "position": -2,
+          "prize_integrity": 8,
+          "prize_integrity_max": 8,
+          "pending_surrender_offer": {
+            "offer_id": "prototype.offer.naval_cutter_full_concession",
+            "proposer": "enemy",
+            "recipient": "player",
+            "terms_id": "prototype.terms.naval_cutter_full_concession",
+            "result": "player_surrender",
+            "created_turn": 1,
+            "expires_turn": 2,
+            "expires_step": 11
+          },
+          "accepted_surrender": null
+        },
+        "carried_prize": {
+          "holder": "player",
+          "value": 7
+        },
+        "carried_cargo": {
+          "holder": "player",
+          "value": 5
+        },
+        "company_debt": 3,
+        "facts": [],
+        "conditions": [],
+        "prevention_pools": [],
+        "zones": {
+          "deck": [
+            "fire_round#1",
+            "fire_round#2",
+            "chain_shot#1",
+            "brace#2",
+            "rally_hands#1",
+            "jury_rig#1",
+            "break_off#1",
+            "board_and_seize#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [
+            "brace#1",
+            "hold_course#1",
+            "trim_sails#1",
+            "trim_sails#2",
+            "come_about#1"
+          ],
+          "exhaust": []
+        },
+        "paid_costs": [],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "bound_enemy_intent": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+        "enemy_intent_cursor": 1,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "outcome": null,
+        "combat_closed": false,
+        "run_loss": false,
+        "player_ship_disposition": "engaged"
+      }
+    },
+    {
+      "turn": 2,
+      "bound_enemy_intent": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+      "enemy_intent_cursor_before_reveal": 0,
+      "player_queue": [],
+      "system_order": {
+        "type": "AcceptSurrender",
+        "offer_id": "prototype.offer.naval_cutter_full_concession"
+      },
+      "expected_events": [
+        {
+          "seq": 17,
+          "step": 1,
+          "type": "EnemyIntentRevealed",
+          "source_id": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+          "data": {
+            "target_system": "player.hull",
+            "predicted_player_sink": false
+          }
+        },
+        {
+          "seq": 18,
+          "step": 3,
+          "type": "ResourceSet",
+          "source_id": "combat.command_refresh",
+          "data": {
+            "target": "player.command",
+            "before": 3,
+            "requested": 3,
+            "actual": 0,
+            "after": 3
+          }
+        },
+        {
+          "seq": 19,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "fire_round#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 0
+          }
+        },
+        {
+          "seq": 20,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "fire_round#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 1
+          }
+        },
+        {
+          "seq": 21,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "chain_shot#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 2
+          }
+        },
+        {
+          "seq": 22,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "brace#2",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 3
+          }
+        },
+        {
+          "seq": 23,
+          "step": 4,
+          "type": "CardDrawn",
+          "instance_id": "rally_hands#1",
+          "data": {
+            "from": "deck",
+            "to": "hand",
+            "hand_index": 4,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 24,
+          "step": 5,
+          "type": "SystemOrderPlanned",
+          "data": {
+            "type": "AcceptSurrender",
+            "offer_id": "prototype.offer.naval_cutter_full_concession",
+            "revision_before": 1,
+            "revision_after": 2
+          }
+        },
+        {
+          "seq": 25,
+          "step": 6,
+          "type": "SystemOrderCommitted",
+          "data": {
+            "type": "AcceptSurrender",
+            "offer_id": "prototype.offer.naval_cutter_full_concession",
+            "command_paid": 0,
+            "powder_paid": 0,
+            "revision_before": 2,
+            "revision_after": 3,
+            "pending_offer_cleared": true,
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 26,
+          "step": 10,
+          "type": "EnemyIntentSuppressed",
+          "source_id": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+          "data": {
+            "reason": "accepted_surrender_terms"
+          }
+        },
+        {
+          "seq": 27,
+          "step": 11,
+          "type": "InventoryTransferred",
+          "data": {
+            "kind": "carried_prize",
+            "from": "player",
+            "to": "enemy",
+            "value": 7
+          }
+        },
+        {
+          "seq": 28,
+          "step": 11,
+          "type": "InventoryTransferred",
+          "data": {
+            "kind": "carried_cargo",
+            "from": "player",
+            "to": "enemy",
+            "value": 5
+          }
+        },
+        {
+          "seq": 29,
+          "step": 11,
+          "type": "CompanyDebtChanged",
+          "data": {
+            "before": 3,
+            "requested": 20,
+            "actual": 20,
+            "after": 23
+          }
+        },
+        {
+          "seq": 30,
+          "step": 11,
+          "type": "ShipDispositionChanged",
+          "data": {
+            "ship": "player",
+            "before": "engaged",
+            "after": "disengaged"
+          }
+        },
+        {
+          "seq": 31,
+          "step": 11,
+          "type": "ShipDispositionChanged",
+          "data": {
+            "ship": "enemy",
+            "before": "engaged",
+            "after": "disengaged"
+          }
+        },
+        {
+          "seq": 32,
+          "step": 11,
+          "type": "FactEmitted",
+          "data": {
+            "fact_id": "prototype.fact.player_surrendered_to_naval_cutter",
+            "actor": "player",
+            "subject": "crew",
+            "severity": 2,
+            "interpretation": "grievance"
+          }
+        },
+        {
+          "seq": 33,
+          "step": 12,
+          "type": "OutcomeSelected",
+          "data": {
+            "outcome": "player_surrender",
+            "winning_priority": 3
+          }
+        },
+        {
+          "seq": 34,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "fire_round#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup"
+          }
+        },
+        {
+          "seq": 35,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "fire_round#2",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup"
+          }
+        },
+        {
+          "seq": 36,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "chain_shot#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup"
+          }
+        },
+        {
+          "seq": 37,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "brace#2",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup"
+          }
+        },
+        {
+          "seq": 38,
+          "step": 13,
+          "type": "CardMoved",
+          "instance_id": "rally_hands#1",
+          "data": {
+            "from": "hand",
+            "to": "discard",
+            "reason": "terminal_hand_cleanup",
+            "stable_boundary": true
+          }
+        },
+        {
+          "seq": 39,
+          "step": 13,
+          "type": "CombatClosed",
+          "data": {
+            "outcome": "player_surrender",
+            "run_loss": false,
+            "stable_boundary": true
+          }
+        }
+      ],
+      "expected_end_state": {
+        "turn": 2,
+        "step": 13,
+        "revision": 3,
+        "rng_state": null,
+        "player": {
+          "hull": 9,
+          "hull_max": 30,
+          "rigging": 8,
+          "rigging_max": 18,
+          "crew": 30,
+          "crew_max": 48,
+          "readiness": 4,
+          "readiness_max": 10,
+          "powder": 7,
+          "powder_max": 12,
+          "command": 3,
+          "command_max": 3,
+          "escape_progress": 0,
+          "control": {
+            "controller": "player",
+            "status": "free"
+          },
+          "disposition": "disengaged"
+        },
+        "enemy": {
+          "hull": 34,
+          "hull_max": 34,
+          "rigging": 22,
+          "rigging_max": 22,
+          "crew": 55,
+          "crew_max": 55,
+          "resolve": 16,
+          "resolve_max": 16,
+          "escape_progress": 0,
+          "control": {
+            "controller": "enemy",
+            "status": "free"
+          },
+          "disposition": "disengaged"
+        },
+        "combat": {
+          "range": "alongside",
+          "position": -2,
+          "prize_integrity": 8,
+          "prize_integrity_max": 8,
+          "pending_surrender_offer": null,
+          "accepted_surrender": {
+            "side": "player",
+            "offer_id": "prototype.offer.naval_cutter_full_concession",
+            "terms_id": "prototype.terms.naval_cutter_full_concession",
+            "applied": true
+          }
+        },
+        "carried_prize": {
+          "holder": "enemy",
+          "value": 7
+        },
+        "carried_cargo": {
+          "holder": "enemy",
+          "value": 5
+        },
+        "company_debt": 23,
+        "facts": [
+          "prototype.fact.player_surrendered_to_naval_cutter"
+        ],
+        "conditions": [],
+        "prevention_pools": [],
+        "zones": {
+          "deck": [
+            "jury_rig#1",
+            "break_off#1",
+            "board_and_seize#1"
+          ],
+          "hand": [],
+          "queue": [],
+          "discard": [
+            "brace#1",
+            "hold_course#1",
+            "trim_sails#1",
+            "trim_sails#2",
+            "come_about#1",
+            "fire_round#1",
+            "fire_round#2",
+            "chain_shot#1",
+            "brace#2",
+            "rally_hands#1"
+          ],
+          "exhaust": []
+        },
+        "paid_costs": [],
+        "latches": {
+          "player_sunk": false,
+          "enemy_sunk": false
+        },
+        "bound_enemy_intent": "prototype.enemy.naval_cutter.intent.01_raking_fire",
+        "enemy_intent_cursor": 1,
+        "planning_system_order": null,
+        "committed_system_resolution": null,
+        "outcome": "player_surrender",
+        "combat_closed": true,
+        "run_loss": false,
+        "player_ship_disposition": "disengaged"
+      }
+    }
+  ],
+  "expected_outcome": "player_surrender"
+}

@@ -604,6 +604,244 @@ class LedgerValidationTests(unittest.TestCase):
         self.assertTrue(any(error.startswith("[CLOSING_ASSETS_INVALID]") for error in errors), errors)
         self.assertTrue(any(error.startswith("[CLOSING_OBLIGATIONS_INVALID]") for error in errors), errors)
 
+    def test_division_must_consume_full_live_distributable_pool(self):
+        fixture = self.division_fixture()
+        transaction = fixture["transactions"][-1]
+        transaction["division"].update(
+            {"distributable_pool": 90, "unit_value": 18, "remainder": 0}
+        )
+        transaction["postings"] = [
+            {
+                "account_id": "company.distributable_pool",
+                "delta": -90,
+                "currency": "piece_of_eight",
+            },
+            {
+                "account_id": "crew.distributed_shares",
+                "delta": 54,
+                "currency": "piece_of_eight",
+            },
+            {
+                "account_id": "captain.personal_share",
+                "delta": 36,
+                "currency": "piece_of_eight",
+            },
+        ]
+        transaction["expected_in_flight_clearing"] = {
+            "company.distributable_pool": 2
+        }
+        fixture["facts"][-1]["payload"].update(
+            {"distributable_pool": 90, "remainder": 0}
+        )
+        fixture["expected_closing_state"]["accounts"][
+            "company.distributable_pool"
+        ] = 2
+        fixture["expected_closing_state"]["accounts"]["company.common_reserve"] = 8
+        fixture["expected_closing_state"]["in_flight_clearing"] = {
+            "company.distributable_pool": 2
+        }
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "DIVISION_POOL_NOT_FULL", fixture["id"], "tx.test.division"
+        )
+
+    def test_asset_consumption_requires_authorized_transaction_semantics(self):
+        fixture = self.liquidation_fixture()
+        transaction = fixture["transactions"][0]
+        transaction["kind"] = "revalue"
+        transaction.pop("liquidation_quote_id")
+        transaction["asset_mutations"][0]["final_status"] = "consumed"
+        transaction["postings"] = [
+            {
+                "account_id": "ship.carried_cargo",
+                "delta": -100,
+                "currency": "piece_of_eight",
+            },
+            {
+                "account_id": "external.market_variance",
+                "delta": 100,
+                "currency": "piece_of_eight",
+            },
+        ]
+        fixture.pop("liquidation_quotes")
+        fixture["expected_closing_state"]["accounts"] = {
+            "ship.carried_cargo": 0,
+            "external.market_variance": 100,
+        }
+        fixture["expected_closing_state"]["asset_lots"][0]["status"] = "consumed"
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors,
+            "ASSET_CONSUMPTION_UNAUTHORIZED",
+            fixture["id"],
+            "tx.test.liquidate",
+        )
+
+    def test_reserve_is_required_before_funding_pool_without_division(self):
+        fixture = self.division_fixture()
+        fixture["transactions"].pop()
+        fixture["transactions"].pop(1)
+        fixture["facts"].pop()
+        fixture["expected_closing_state"]["accounts"] = {
+            "external.prize_origin": -100,
+            "company.cash": 8,
+            "company.distributable_pool": 92,
+        }
+        fixture["expected_closing_state"]["in_flight_clearing"] = {
+            "company.distributable_pool": 92
+        }
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "RESERVE_REQUIRED", fixture["id"], "tx.test.fund"
+        )
+
+    def test_boolean_quote_and_allocation_numbers_are_rejected(self):
+        liquidation = self.liquidation_fixture()
+        quote = liquidation["liquidation_quotes"][0]
+        quote["carrying_appraisal"] = 1
+        quote["revaluation_items"][0]["amount"] = 0
+        quote["gross_cash_proceeds"] = True
+        liquidation["opening_state"]["accounts"]["ship.carried_cargo"] = 1
+        liquidation["opening_state"]["asset_lots"][0]["appraised_value"] = 1
+        liquidation["transactions"][0]["postings"][0]["delta"] = -1
+        liquidation["transactions"][0]["postings"][1]["delta"] = 1
+        liquidation["transactions"][0]["postings"][2]["delta"] = 0
+        liquidation["expected_closing_state"]["accounts"]["company.cash"] = 1
+        liquidation["expected_closing_state"]["accounts"][
+            "external.market_variance"
+        ] = 0
+
+        quote_errors = self.verify(liquidation)
+
+        self.assertTrue(
+            any(error.startswith("[QUOTE_ARITHMETIC_INVALID]") for error in quote_errors),
+            quote_errors,
+        )
+
+        division = self.division_fixture()
+        division["transactions"][-1]["division"]["allocations"][0][
+            "amount"
+        ] = True
+
+        division_errors = self.verify(division)
+
+        self.assertTrue(
+            any(error.startswith("[DIVISION_ARITHMETIC_INVALID]") for error in division_errors),
+            division_errors,
+        )
+
+    def test_malformed_claimant_units_return_diagnostics_without_raising(self):
+        fixture = self.division_fixture()
+        fixture["article_terms_snapshot"]["claimants"][0]["share_units"] = []
+        fixture["transactions"][1]["article_terms_snapshot"] = copy.deepcopy(
+            fixture["article_terms_snapshot"]
+        )
+        fixture["transactions"][-1]["article_terms_snapshot"] = copy.deepcopy(
+            fixture["article_terms_snapshot"]
+        )
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[NONNEGATIVE_INTEGER_REQUIRED]") for error in errors),
+            errors,
+        )
+
+    def test_malformed_obligation_priority_returns_diagnostics_without_raising(self):
+        fixture = self.fixture()
+        fixture["opening_state"]["accounts"]["company.debt_obligation"] = -20
+        fixture["opening_state"]["obligations"] = [
+            {
+                "id": "obligation.test.a",
+                "kind": "debt",
+                "claimant_id": "creditor.test.a",
+                "priority": [],
+                "maturity": "matured",
+                "mandatory": True,
+                "original_amount": 10,
+                "paid_amount": 0,
+                "remaining_amount": 10,
+                "source_fact_instance_id": "fact.test.prize",
+            },
+            {
+                "id": "obligation.test.b",
+                "kind": "debt",
+                "claimant_id": "creditor.test.b",
+                "priority": 20,
+                "maturity": "matured",
+                "mandatory": True,
+                "original_amount": 10,
+                "paid_amount": 0,
+                "remaining_amount": 10,
+                "source_fact_instance_id": "fact.test.prize",
+            },
+        ]
+        fixture["transactions"].append(
+            {
+                "id": "tx.test.repay",
+                "stage": "fees_and_debts",
+                "kind": "debt_repay",
+                "reason_fact_instance_id": "fact.test.prize",
+                "postings": [
+                    {
+                        "account_id": "company.cash",
+                        "delta": -5,
+                        "currency": "piece_of_eight",
+                    },
+                    {
+                        "account_id": "company.debt_obligation",
+                        "delta": 5,
+                        "currency": "piece_of_eight",
+                    },
+                ],
+                "obligation_mutations": [
+                    {
+                        "op": "repay",
+                        "obligation_id": "obligation.test.a",
+                        "amount": 5,
+                    }
+                ],
+            }
+        )
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[OBLIGATION_PRIORITY_INVALID]") for error in errors),
+            errors,
+        )
+
+    def test_malformed_obligation_amount_returns_diagnostics_without_raising(self):
+        fixture = self.fixture()
+        fixture["opening_state"]["accounts"]["company.debt_obligation"] = 0
+        fixture["opening_state"]["obligations"] = [
+            {
+                "id": "obligation.test.bad_amount",
+                "kind": "debt",
+                "claimant_id": "creditor.test",
+                "priority": 20,
+                "maturity": "matured",
+                "mandatory": True,
+                "original_amount": 10,
+                "paid_amount": 0,
+                "remaining_amount": [],
+                "source_fact_instance_id": "fact.test.prize",
+            }
+        ]
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[NONNEGATIVE_INTEGER_REQUIRED]") for error in errors),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

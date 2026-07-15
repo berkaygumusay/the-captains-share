@@ -617,6 +617,8 @@ def _account_state_errors(
     for account_id, kinds in rules.get("account_asset_kind_mapping", {}).items():
         expected = sum(
             lot.get("appraised_value", 0)
+            if _is_int(lot.get("appraised_value"))
+            else 0
             for lot in lots.values()
             if lot.get("holder_account_id") == account_id
             and lot.get("kind") in kinds
@@ -630,6 +632,8 @@ def _account_state_errors(
     for account_id, kinds in rules.get("account_obligation_kind_mapping", {}).items():
         remaining = sum(
             obligation.get("remaining_amount", 0)
+            if _is_int(obligation.get("remaining_amount"))
+            else 0
             for obligation in obligations.values()
             if obligation.get("kind") in kinds
         )
@@ -776,10 +780,36 @@ def _apply_obligation_mutations(
         if obligation_id is None:
             continue
         obligation = obligations.get(obligation_id)
-        if obligation is None or mutation["amount"] > obligation.get("remaining_amount", 0):
+        if (
+            obligation is None
+            or not _is_int(obligation.get("remaining_amount"))
+            or not _is_int(obligation.get("paid_amount"))
+            or mutation["amount"] > obligation.get("remaining_amount", 0)
+        ):
             errors.append(_diagnostic("OBLIGATION_REPAY_INVALID", fixture_id, tx_id, f"obligation={obligation_id}"))
             continue
-        matured = [item for item in obligations.values() if item.get("maturity") == "matured" and item.get("remaining_amount", 0) > 0]
+        matured = [
+            item
+            for item in obligations.values()
+            if item.get("maturity") == "matured"
+            and _is_int(item.get("remaining_amount"))
+            and item.get("remaining_amount", 0) > 0
+        ]
+        if any(
+            not _is_int(item.get("priority"))
+            or not isinstance(item.get("id"), str)
+            or not item.get("id")
+            for item in matured
+        ):
+            errors.append(
+                _diagnostic(
+                    "OBLIGATION_PRIORITY_INVALID",
+                    fixture_id,
+                    tx_id,
+                    "matured obligations require integer priority and stable ID",
+                )
+            )
+            continue
         matured.sort(key=lambda item: (item.get("priority"), item.get("id")))
         if matured and matured[0].get("id") != obligation_id:
             errors.append(_diagnostic("OBLIGATION_ORDER_INVALID", fixture_id, tx_id, f"expected={matured[0].get('id')} actual={obligation_id}"))
@@ -827,6 +857,16 @@ def _validate_quotes(
         if not _is_int(total) or total < 0:
             errors.append(_diagnostic("QUOTE_ARITHMETIC_INVALID", fixture_id, "opening", f"quote={quote_id}"))
             continue
+        gross = quote.get("gross_cash_proceeds")
+        if not _is_int(gross) or gross < 0:
+            errors.append(
+                _diagnostic(
+                    "QUOTE_ARITHMETIC_INVALID",
+                    fixture_id,
+                    "opening",
+                    f"quote={quote_id} gross_cash_proceeds must be nonnegative integer",
+                )
+            )
         for item_index, item in enumerate(items):
             if not isinstance(item, dict) or set(item) != {"kind", "amount", "source_id"} or not _is_int(item.get("amount")):
                 errors.append(_diagnostic("QUOTE_ITEM_INVALID", fixture_id, "opening", f"quote={quote_id} item={item_index}"))
@@ -1245,6 +1285,30 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             else:
                 reserve_funded += reserve_delta
 
+        if stage in {
+            "fund_distributable",
+            "divide_shares",
+            "close_settlement",
+        }:
+            if reserve_required and not reserve_seen:
+                errors.append(
+                    _diagnostic(
+                        "RESERVE_REQUIRED",
+                        fixture_id,
+                        str(tx_id),
+                        f"required={reserve_required}",
+                    )
+                )
+            elif reserve_required is not None and reserve_funded != reserve_required:
+                errors.append(
+                    _diagnostic(
+                        "RESERVE_UNDERFUNDED",
+                        fixture_id,
+                        str(tx_id),
+                        f"required={reserve_required} funded={reserve_funded}",
+                    )
+                )
+
         staged_accounts = copy.deepcopy(accounts)
         staged_lots = copy.deepcopy(lots)
         staged_obligations = copy.deepcopy(obligations)
@@ -1264,6 +1328,8 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                     staged_accounts[posting["account_id"]] = after
         lot_value_before = sum(
             lot.get("appraised_value", 0)
+            if _is_int(lot.get("appraised_value"))
+            else 0
             for lot in lots.values()
             if lot.get("status") in set(rules.get("live_asset_statuses", []))
         )
@@ -1271,9 +1337,17 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         _apply_obligation_mutations(transaction.get("obligation_mutations"), staged_obligations, rules, errors, fixture_id, str(tx_id))
 
         if kind == "revalue":
-            market_delta = sum(posting.get("delta", 0) for posting in postings if isinstance(posting, dict) and posting.get("account_id") == "external.market_variance")
+            market_delta = sum(
+                posting.get("delta", 0)
+                for posting in postings
+                if isinstance(posting, dict)
+                and posting.get("account_id") == "external.market_variance"
+                and _is_int(posting.get("delta"))
+            )
             lot_value_after = sum(
                 lot.get("appraised_value", 0)
+                if _is_int(lot.get("appraised_value"))
+                else 0
                 for lot in staged_lots.values()
                 if lot.get("status") in set(rules.get("live_asset_statuses", []))
             )
@@ -1301,6 +1375,29 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             for mutation in transaction.get("asset_mutations", [])
             if isinstance(mutation, dict) and mutation.get("op") == "consume"
         ] if isinstance(transaction.get("asset_mutations", []), list) else []
+        if consume_mutations:
+            liquidation_consumption = (
+                stage == "liquidate"
+                and kind == "transfer"
+                and len(consume_mutations) == 1
+                and consume_mutations[0].get("final_status") == "liquidated"
+            )
+            disposal_consumption = (
+                kind == "loss"
+                and len(consume_mutations) == 1
+                and isinstance(consume_mutations[0].get("final_status"), str)
+                and consume_mutations[0].get("final_status")
+                in {"lost", "forfeited"}
+            )
+            if not liquidation_consumption and not disposal_consumption:
+                errors.append(
+                    _diagnostic(
+                        "ASSET_CONSUMPTION_UNAUTHORIZED",
+                        fixture_id,
+                        str(tx_id),
+                        f"stage={stage} kind={kind}",
+                    )
+                )
 
         raw_quote_id = transaction.get("liquidation_quote_id")
         quote_id = None
@@ -1413,6 +1510,16 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                     )
                 else:
                     carrying = lot["appraised_value"]
+                    if not _is_int(carrying):
+                        errors.append(
+                            _diagnostic(
+                                "DISPOSAL_MISMATCH",
+                                fixture_id,
+                                str(tx_id),
+                                f"lot={lot_id} carrying value must be integer",
+                            )
+                        )
+                        carrying = 0
                     expected_disposal_deltas = {
                         lot["holder_account_id"]: -carrying,
                         counterparty: carrying,
@@ -1444,24 +1551,6 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         ):
             errors.append(_diagnostic("ARTICLE_SNAPSHOT_MISMATCH", fixture_id, str(tx_id), "transaction snapshot differs"))
         if kind == "division":
-            if reserve_required and not reserve_seen:
-                errors.append(
-                    _diagnostic(
-                        "RESERVE_REQUIRED",
-                        fixture_id,
-                        str(tx_id),
-                        f"required={reserve_required}",
-                    )
-                )
-            elif reserve_required is not None and reserve_funded != reserve_required:
-                errors.append(
-                    _diagnostic(
-                        "RESERVE_UNDERFUNDED",
-                        fixture_id,
-                        str(tx_id),
-                        f"required={reserve_required} funded={reserve_funded}",
-                    )
-                )
             division = transaction.get("division")
             if not _structurally_equal(
                 transaction_snapshot, fixture.get("article_terms_snapshot")
@@ -1470,15 +1559,48 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             else:
                 required = {"distributable_pool", "total_share_units", "unit_value", "allocations", "remainder"}
                 _closed_keys(division, required, set(), errors, fixture_id, str(tx_id), f"$.transactions[{index}].division")
-                total_units = sum(claimant.get("share_units", 0) for claimant in transaction_snapshot.get("claimants", []))
+                claimant_records = transaction_snapshot.get("claimants", [])
+                claimant_units_valid = (
+                    isinstance(claimant_records, list)
+                    and all(
+                        isinstance(claimant, dict)
+                        and _is_int(claimant.get("share_units"))
+                        and claimant.get("share_units") >= 0
+                        for claimant in claimant_records
+                    )
+                )
+                total_units = (
+                    sum(claimant["share_units"] for claimant in claimant_records)
+                    if claimant_units_valid
+                    else 0
+                )
                 pool = division.get("distributable_pool")
+                live_pool = accounts.get("company.distributable_pool", 0)
+                if _is_int(pool) and pool != live_pool:
+                    errors.append(
+                        _diagnostic(
+                            "DIVISION_POOL_NOT_FULL",
+                            fixture_id,
+                            str(tx_id),
+                            f"declared={pool} live={live_pool}",
+                        )
+                    )
                 audit_integer_fields = (
                     "distributable_pool",
                     "total_share_units",
                     "unit_value",
                     "remainder",
                 )
-                if any(
+                if not claimant_units_valid:
+                    errors.append(
+                        _diagnostic(
+                            "DIVISION_ARITHMETIC_INVALID",
+                            fixture_id,
+                            str(tx_id),
+                            "claimant share units must be nonnegative integers",
+                        )
+                    )
+                elif any(
                     not _is_int(division.get(field))
                     for field in audit_integer_fields
                 ):
@@ -1498,14 +1620,20 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                             "share_units": claimant["share_units"],
                             "amount": unit_value * claimant["share_units"],
                         }
-                        for claimant in transaction_snapshot["claimants"]
+                        for claimant in claimant_records
                     ]
                     if any(item["amount"] > MAX_I64 for item in allocations):
                         errors.append(_diagnostic("INTEGER_OVERFLOW", fixture_id, str(tx_id), "claimant allocation overflow"))
                     remainder = pool - sum(item["amount"] for item in allocations)
                     if not MIN_I64 <= remainder <= MAX_I64:
                         errors.append(_diagnostic("INTEGER_OVERFLOW", fixture_id, str(tx_id), f"remainder={remainder}"))
-                    if division.get("unit_value") != unit_value or division.get("allocations") != allocations or division.get("remainder") != remainder:
+                    if (
+                        division.get("unit_value") != unit_value
+                        or not _structurally_equal(
+                            division.get("allocations"), allocations
+                        )
+                        or division.get("remainder") != remainder
+                    ):
                         errors.append(_diagnostic("DIVISION_ARITHMETIC_INVALID", fixture_id, str(tx_id), f"unit_value={unit_value} remainder={remainder}"))
                     expected_recipient_deltas: Dict[str, int] = {}
                     for allocation in allocations:
@@ -1610,7 +1738,14 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             captain_out = sum(posting.get("delta", 0) for posting in postings if isinstance(posting, dict) and posting.get("account_id") == "captain.personal_share" and _is_int(posting.get("delta")) and posting.get("delta") < 0)
             if captain_out < 0:
                 errors.append(_diagnostic("CAPTAIN_SHARE_REDISTRIBUTED", fixture_id, str(tx_id), f"delta={captain_out}"))
-            unpaid = [obligation for obligation in staged_obligations.values() if obligation.get("mandatory") and obligation.get("maturity") == "matured" and obligation.get("remaining_amount", 0) > 0]
+            unpaid = [
+                obligation
+                for obligation in staged_obligations.values()
+                if obligation.get("mandatory")
+                and obligation.get("maturity") == "matured"
+                and _is_int(obligation.get("remaining_amount"))
+                and obligation.get("remaining_amount", 0) > 0
+            ]
             if unpaid:
                 errors.append(_diagnostic("MANDATORY_OBLIGATION_UNPAID", fixture_id, str(tx_id), f"obligation={sorted(item['id'] for item in unpaid)[0]}"))
 

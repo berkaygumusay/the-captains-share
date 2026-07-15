@@ -192,6 +192,13 @@ transferred, revalued, extracted, sold, lost, forfeited, or divided again.
 Extraction cannot duplicate value: it reduces residual prize value by exactly
 the extracted lot's appraisal.
 
+Terminal mutation is legal only on its exact semantic path in the closed
+journal: `liquidated` only for `liquidate × transfer` with the matching quote;
+`lost` or `forfeited` only for `kind: loss` with its matching external
+counterparty. The other terminal vocabulary values are reserved for a later
+closed transaction rule and therefore reject in Week 2 rather than authorizing
+generic consumption from an unrelated transaction kind.
+
 At opening and after every transaction, each mapped asset account equals the
 sum of `appraised_value` for its live lots held in that account. Reappraisal
 changes a lot's carrying value only in a `revalue` transaction that contains a
@@ -290,8 +297,10 @@ A fixed reserve requires exactly `amount`. A `percentage_floor` reserve uses
 basis_points / 10000)`. Safe quotient/remainder arithmetic preserves signed-64
 checks. A reserve transaction repeats the exact Article snapshot and posts an
 equal decrease from company cash and increase to common reserve. Underfunding
-may remain auditable only when no division follows; any omitted or cumulatively
-underfunded mandatory reserve rejects a later division.
+may remain auditable only while no distributable pool is funded or settled; any
+omitted or cumulatively mismatched mandatory reserve rejects
+`fund_distributable`, `divide_shares`, and `close_settlement`, including a
+fixture that never performs division.
 
 For a division, the exact snapshot claimant table determines:
 
@@ -310,6 +319,9 @@ The journal also matches that audit: distributable-pool decrease equals the
 full pool; each destination account's aggregate increase equals the sum of its
 claimant allocations; and common-reserve increase equals the remainder. No
 recipient posting can substitute for another merely while preserving balance.
+The audit's `distributable_pool` is exactly the complete live
+`company.distributable_pool` balance immediately before division; a fixture
+cannot author a smaller pool and leave value in flight.
 
 Remainder first passes through transient `company.rounding_remainder` and then
 closes at zero into `company.common_reserve`. `company.distributable_pool` also

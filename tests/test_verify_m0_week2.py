@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from tools.verify_m0_week2 import (
+    build_politics_source_catalog,
     verify_grievance_fixture,
     verify_ledger_fixture,
     verify_ledger_rules,
@@ -1289,7 +1290,11 @@ class PoliticsValidationTests(unittest.TestCase):
             "explanation": {
                 "visible_source_ids": ["receipt.fact.1.crew.anne"],
                 "contribution_lines": [],
-                "deadline_lines": ["grievance.1"],
+                "deadline_lines": [{
+                    "grievance_id": "grievance.1",
+                    "deadline_watch": 5,
+                    "resolution_paths": ["answered", "withdrawn", "escalated"],
+                }],
                 "forecast": None,
                 "electorate_exclusions": [],
                 "margin_provenance": [],
@@ -1332,8 +1337,8 @@ class PoliticsValidationTests(unittest.TestCase):
             "membership_proof": ["crew.anne", "crew.bob"],
         }
         fixture["contributions"] = [
-            {"id": "contribution.anne.base", "ballot_id": "ballot.anne", "rule_id": "appraisal.courage", "source_id": "fact.1", "value": 3, "repeat_stack_key": "courage:fact.1"},
-            {"id": "contribution.bob.base", "ballot_id": "ballot.bob", "rule_id": "appraisal.grievance", "source_id": "grievance.1", "value": -3, "repeat_stack_key": "grievance:grievance.1"},
+            {"id": "contribution.anne.base", "ballot_id": "ballot.anne", "rule_id": "appraisal.courage", "source_id": "fact.1", "value": 3, "repeat_stack_key": "appraisal.courage:fact.1:ballot.anne"},
+            {"id": "contribution.bob.base", "ballot_id": "ballot.bob", "rule_id": "appraisal.grievance", "source_id": "grievance.1", "value": -3, "repeat_stack_key": "appraisal.grievance:grievance.1:ballot.bob"},
         ]
         fixture["margins"] = []
         fixture["ballots"] = [
@@ -1368,6 +1373,7 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture = self.grievance_fixture()
         fixture["fact_instances"].append(self.fact("fact.2"))
         fixture["observation_receipts"].append(self.receipt("fact.2"))
+        fixture["explanation"]["visible_source_ids"].append("receipt.fact.2.crew.anne")
         self.assertEqual([], self.verify_grievance(fixture))
         fixture["observation_receipts"].append(copy.deepcopy(fixture["observation_receipts"][0]))
         self.assert_code(self.verify_grievance(fixture), "RECEIPT_PAIR_DUPLICATE")
@@ -1407,7 +1413,7 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture["electorate"]["named_voters"][0]["status"] = "dead"
         self.assert_code(self.verify_vote(fixture), "ELECTORATE_MEMBER_INELIGIBLE")
         fixture = self.vote_fixture()
-        fixture["electorate"]["cohorts"] = [{"id": "cohort.deck", "member_ids": ["crew.anne"], "eligible_count": 1, "weight_each": 1}]
+        fixture["electorate"]["cohorts"] = [{"id": "cohort.deck", "eligible_count": 1, "members": [{"id": "crew.anne", "status": "active", "article_eligible": True, "weight": 1}]}]
         self.assert_code(self.verify_vote(fixture), "ELECTORATE_MEMBERSHIP_OVERLAP")
 
     def test_margin_is_bounded_ordered_single_use_and_marginal_only(self):
@@ -1465,6 +1471,100 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture["run_loss"] = True
         fixture["loss_reason"] = "deposed_by_vote"
         self.assert_code(self.verify_vote(fixture), "POLITICS_LOSS_INVALID")
+
+    def test_repository_catalog_derives_combat_002_retreat_from_ordered_event(self):
+        catalog, errors = build_politics_source_catalog(ROOT, self.rules)
+        self.assertEqual([], errors)
+        fact = catalog["prototype.politics.fact.combat.002.player_escape"]
+        self.assertEqual("AftermathRetreatRecorded", fact["semantic_fact_id"])
+        self.assertEqual(55, fact["source_sequence"])
+        fixture = self.grievance_fixture()
+        fixture["fact_instances"] = [copy.deepcopy(fact)]
+        fixture["observation_receipts"][0]["fact_instance_id"] = fact["id"]
+        fixture["observation_receipts"][0]["id"] = "receipt.retreat.anne"
+        fixture["observation_receipts"][0]["source_id"] = fact["actor_id"]
+        fixture["observation_receipts"][0]["delivery_watch"] = fact["watch"]
+        fixture["grievances"][0]["evidence_receipt_ids"] = ["receipt.retreat.anne"]
+        fixture["grievances"][0]["history"][0]["fact_instance_id"] = fact["id"]
+        fixture["explanation"]["visible_source_ids"] = ["receipt.retreat.anne"]
+        self.assertEqual([], self.verify_grievance(fixture, catalog))
+        fixture["fact_instances"][0]["source_sequence"] = 54
+        self.assert_code(self.verify_grievance(fixture, catalog), "SOURCE_CATALOG_MISMATCH")
+        fixture["fact_instances"][0] = copy.deepcopy(fact)
+        fixture["fact_instances"][0]["source_event_id"] = "forged.event"
+        self.assert_code(self.verify_grievance(fixture, catalog), "SOURCE_CATALOG_MISMATCH")
+
+    def test_lifecycle_histories_require_exact_initial_states_and_full_vote_path(self):
+        fixture = self.vote_fixture()
+        fixture["challenge"]["history"] = [{"from": None, "to": "resolved", "watch": 5}]
+        self.assert_code(self.verify_vote(fixture), "CHALLENGE_TRANSITION_INVALID")
+        fixture = self.grievance_fixture()
+        fixture["grievances"][0]["history"] = [{"from": None, "to": "presented", "watch": 3, "fact_instance_id": "fact.1"}]
+        self.assert_code(self.verify_grievance(fixture), "GRIEVANCE_TRANSITION_INVALID")
+
+    def test_ballots_are_unique_complete_and_cohort_members_are_eligible(self):
+        fixture = self.vote_fixture()
+        fixture["ballots"][1]["id"] = "ballot.anne"
+        self.assert_code(self.verify_vote(fixture), "BALLOT_ID_DUPLICATE")
+        fixture = self.vote_fixture()
+        fixture["ballots"][1]["voter_id"] = "crew.anne"
+        self.assert_code(self.verify_vote(fixture), "BALLOT_VOTER_DUPLICATE")
+        fixture = self.vote_fixture()
+        fixture["ballots"] = fixture["ballots"][:1]
+        fixture["contributions"] = fixture["contributions"][:1]
+        self.assert_code(self.verify_vote(fixture), "BALLOT_VOTER_MISSING")
+        fixture = self.vote_fixture()
+        fixture["electorate"]["cohorts"] = [{
+            "id": "cohort.deck",
+            "eligible_count": 1,
+            "members": [{"id": "crew.cara", "status": "dead", "article_eligible": True, "weight": 1}],
+        }]
+        fixture["electorate"]["membership_proof"].append("crew.cara")
+        fixture["electorate"]["eligible_weight"] = 3
+        self.assert_code(self.verify_vote(fixture), "ELECTORATE_MEMBER_INELIGIBLE")
+
+    def test_appraisal_set_and_repeat_keys_are_derived(self):
+        fixture = self.vote_fixture()
+        fixture["contributions"].pop()
+        self.assert_code(self.verify_vote(fixture), "CONTRIBUTION_SET_MISMATCH")
+        fixture = self.vote_fixture()
+        invented = copy.deepcopy(fixture["contributions"][0])
+        invented["id"] = "contribution.invented"
+        fixture["contributions"].append(invented)
+        self.assert_code(self.verify_vote(fixture), "CONTRIBUTION_SET_MISMATCH")
+        fixture = self.vote_fixture()
+        fixture["contributions"][0]["repeat_stack_key"] = "authored.escape"
+        self.assert_code(self.verify_vote(fixture), "CONTRIBUTION_REPEAT_KEY_MISMATCH")
+
+    def test_rules_file_is_fully_locked(self):
+        mutated = copy.deepcopy(self.rules)
+        mutated["observation_receipt_schema"]["channels"].append("gossip")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "politics-rules.json"
+            path.write_text(json.dumps(mutated), encoding="utf-8")
+            self.assert_code(verify_politics_rules(path), "POLITICS_RULES_V1_MISMATCH")
+
+    def test_receipt_legality_is_derived_from_occurrence_visibility(self):
+        fixture = self.grievance_fixture()
+        fixture["observation_receipts"][0]["observer_id"] = "crew.stranger"
+        self.assert_code(self.verify_grievance(fixture), "RECEIPT_VISIBILITY_INVALID")
+        fixture = self.grievance_fixture()
+        fixture["observation_receipts"][0]["delivery_watch"] = 2
+        self.assert_code(self.verify_grievance(fixture), "RECEIPT_DELIVERY_INVALID")
+        fixture = self.grievance_fixture()
+        fixture["observation_receipts"][0]["fidelity"] = 99
+        self.assert_code(self.verify_grievance(fixture), "RECEIPT_FIDELITY_INVALID")
+
+    def test_explanation_is_a_complete_recomputed_projection(self):
+        fixture = self.vote_fixture()
+        fixture["explanation"]["visible_source_ids"] = []
+        self.assert_code(self.verify_vote(fixture), "EXPLANATION_PROVENANCE_INVALID")
+        fixture = self.vote_fixture()
+        fixture["explanation"]["deadline_lines"][0]["deadline_watch"] = 99
+        self.assert_code(self.verify_vote(fixture), "EXPLANATION_PROVENANCE_INVALID")
+        fixture = self.vote_fixture()
+        fixture["electorate"]["excluded_members"] = [{"id": "crew.cara", "reason": "missing"}]
+        self.assert_code(self.verify_vote(fixture), "EXPLANATION_PROVENANCE_INVALID")
 
 
 class EconomyFixtureMutationTests(unittest.TestCase):

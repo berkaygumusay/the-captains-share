@@ -4,6 +4,8 @@
 
 Crew politics is a deterministic prototype projection over ordered combat events, economy-emitted facts, and local politics facts. Ordered occurrences, never projection summaries, are authoritative. The politics layer may emit consequences only through `CrewPolitics` at port; it has no backend, Godot, LLM, or combat authority. It consumes the four legitimacy pillars, named crew and cohorts, pending `CrewPolitics`, and the product two-loss contract.
 
+Repository verification derives its source catalog from the ordered combat fixtures and validated economy-emitted facts. It never copies normalized occurrences out of the politics fixture being checked. Politics-local occurrences are admitted only through closed fact definitions and must resolve their causation to the corresponding promise or grievance history.
+
 ## Facts, observation, and belief
 
 A `PoliticalFactInstance` is one occurrence. It has a unique instance ID, semantic fact ID, source system/event/sequence, Watch, actor, subject, severity, interpretation, visibility rule, witnesses, and causation ID. Two occurrences may share a semantic fact ID; they may not share an instance ID.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -2352,7 +2353,7 @@ POLITICS_RULE_KEYS = {
     "pending_politics_schema", "challenge_schema", "electorate_schema",
     "appraisal_rules", "contribution_schema", "score_thresholds", "margin_rule",
     "ballot_rule", "forecast_rule", "resolution_rule", "combat_deferral_rule",
-    "explanation_schema", "loss_rule", "normalization_rules",
+    "explanation_schema", "loss_rule", "local_fact_definitions", "normalization_rules",
 }
 
 POLITICS_COMMON_KEYS = {
@@ -2365,6 +2366,8 @@ POLITICS_COMMON_KEYS = {
 POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
+
+POLITICS_RULES_V1_SHA256 = "3eae85baaffd5f2ffb3d277d30789a17ecffcb5fe64fb12ac4fae2fd311fd732"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
@@ -2382,6 +2385,9 @@ def verify_politics_rules(path: Path) -> List[str]:
         errors.append(f"[POLITICS_RULE_KEY_MISSING] path=$.{key}")
     for key in sorted(actual - POLITICS_RULE_KEYS):
         errors.append(f"[POLITICS_RULE_KEY_UNKNOWN] path=$.{key}")
+    canonical = json.dumps(rules, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if hashlib.sha256(canonical).hexdigest() != POLITICS_RULES_V1_SHA256:
+        errors.append("[POLITICS_RULES_V1_MISMATCH] fixture=<rules> transaction=rules version-1 rules are not the locked contract")
     locked = [
         (rules.get("rules_version") == 1, "rules_version"),
         (rules.get("score_thresholds") == {"definite_captain_minimum": 3, "definite_challenger_maximum": -3, "marginal_minimum": -2, "marginal_maximum": 2}, "score_thresholds"),
@@ -2401,11 +2407,85 @@ def verify_politics_rules(path: Path) -> List[str]:
         and rule.get("source_fixture") == "prototypes/combat/fixtures/002_player_escape.json"
         and rule.get("source_event_type") == "OutcomeSelected"
         and rule.get("source_event_predicate") == {"outcome": "player_escape"}
-        and rule.get("derived_semantic_fact_id") == "AftermathRetreatRecorded"
+        and isinstance(rule.get("derived_fact"), dict)
+        and rule["derived_fact"].get("semantic_fact_id") == "AftermathRetreatRecorded"
         for rule in normalization
     ):
         errors.append("[NORMALIZATION_RULE_INVALID] path=$.normalization_rules")
     return sorted(set(errors))
+
+
+def build_politics_source_catalog(
+    root: Path, rules: Mapping[str, Any]
+) -> Tuple[Dict[str, Mapping[str, Any]], List[str]]:
+    """Derive trusted normalized occurrences from ordered repository sources."""
+    catalog: Dict[str, Mapping[str, Any]] = {}
+    errors: List[str] = []
+    for rule in rules.get("normalization_rules", []):
+        if not isinstance(rule, dict):
+            errors.append("[NORMALIZATION_RULE_INVALID] fixture=<catalog> transaction=rule expected object")
+            continue
+        source_path = root / str(rule.get("source_fixture", ""))
+        source, load_errors = _load_json(source_path)
+        errors.extend(load_errors)
+        if not isinstance(source, dict):
+            continue
+        if source.get("id") != rule.get("source_fixture_id"):
+            errors.append(f"[NORMALIZATION_SOURCE_MISMATCH] fixture={source_path} transaction=fixture source fixture ID differs")
+            continue
+        matches: List[Mapping[str, Any]] = []
+        collection = rule.get("source_collection")
+        if collection == "combat_ordered_events":
+            for turn in source.get("turns", []) if isinstance(source.get("turns"), list) else []:
+                for event in turn.get("expected_events", []) if isinstance(turn, dict) and isinstance(turn.get("expected_events"), list) else []:
+                    if not isinstance(event, dict) or event.get("type") != rule.get("source_event_type"):
+                        continue
+                    data = event.get("data")
+                    predicate = rule.get("source_event_predicate")
+                    if isinstance(data, dict) and isinstance(predicate, dict) and all(data.get(key) == value for key, value in predicate.items()):
+                        matches.append(event)
+        elif collection == "economy_emitted_facts":
+            transaction_order = {
+                transaction.get("id"): index
+                for index, transaction in enumerate(source.get("transactions", []), start=1)
+                if isinstance(transaction, dict)
+            }
+            for event in source.get("facts", []) if isinstance(source.get("facts"), list) else []:
+                payload = event.get("payload") if isinstance(event, dict) else None
+                predicate = rule.get("source_event_predicate")
+                if (
+                    isinstance(event, dict)
+                    and event.get("fact_id") == rule.get("source_event_type")
+                    and isinstance(payload, dict)
+                    and isinstance(predicate, dict)
+                    and all(payload.get(key) == value for key, value in predicate.items())
+                ):
+                    normalized_event = copy.deepcopy(event)
+                    normalized_event["seq"] = transaction_order.get(event.get("source_transaction_id"))
+                    matches.append(normalized_event)
+        else:
+            errors.append(f"[NORMALIZATION_RULE_INVALID] fixture={source_path} transaction={rule.get('id')} unknown source collection")
+            continue
+        derived = rule.get("derived_fact")
+        if len(matches) != 1 or not isinstance(derived, dict):
+            errors.append(f"[NORMALIZATION_SOURCE_MISMATCH] fixture={source_path} transaction={rule.get('id')} expected exactly one ordered occurrence")
+            continue
+        event = matches[0]
+        if collection == "combat_ordered_events":
+            expected_event_id = f"{source.get('id')}.event.{event.get('seq')}"
+            expected_causation_id = expected_event_id
+        else:
+            expected_event_id = event.get("fact_instance_id")
+            expected_causation_id = event.get("source_transaction_id")
+        if derived.get("source_sequence") != event.get("seq") or derived.get("source_event_id") != expected_event_id or derived.get("causation_id") != expected_causation_id:
+            errors.append(f"[NORMALIZATION_SOURCE_MISMATCH] fixture={source_path} transaction={rule.get('id')} derived provenance differs from ordered occurrence")
+            continue
+        fact_id = derived.get("id")
+        if not isinstance(fact_id, str) or fact_id in catalog:
+            errors.append(f"[NORMALIZATION_FACT_ID_INVALID] fixture={source_path} transaction={rule.get('id')} duplicate or invalid fact ID")
+            continue
+        catalog[fact_id] = copy.deepcopy(derived)
+    return catalog, sorted(set(errors))
 
 
 def _catalog_by_id(source_catalog: Any) -> Dict[str, Mapping[str, Any]]:
@@ -2428,6 +2508,7 @@ def _transition_errors(
     fixture_id: str,
     item_id: str,
     code: str,
+    initial_state: str,
 ) -> List[str]:
     errors: List[str] = []
     if not isinstance(history, list) or not history:
@@ -2440,8 +2521,8 @@ def _transition_errors(
             continue
         source, target, watch = entry.get("from"), entry.get("to"), entry.get("watch")
         if index == 0:
-            if source is not None:
-                errors.append(_pdiag(code, fixture_id, item_id, "initial transition must start at null"))
+            if source is not None or target != initial_state:
+                errors.append(_pdiag(code, fixture_id, item_id, f"initial transition must be null>{initial_state}"))
         else:
             if source != previous_to or f"{source}>{target}" not in allowed:
                 errors.append(_pdiag(code, fixture_id, item_id, f"illegal transition {source}>{target}"))
@@ -2493,9 +2574,26 @@ def _politics_common_errors(
                 errors.append(_pdiag("WATCH_INVALID", fixture_id, str(item), "Watch must be nonnegative integer"))
             if not _is_int(fact.get("severity")) or not 1 <= fact.get("severity", 0) <= 5:
                 errors.append(_pdiag("FACT_SEVERITY_INVALID", fixture_id, str(item), "severity must be 1..5"))
+            if fact.get("source_system") == "politics":
+                definition = next(
+                    (
+                        candidate for candidate in rules.get("local_fact_definitions", [])
+                        if isinstance(candidate, dict)
+                        and candidate.get("semantic_fact_id") == fact.get("semantic_fact_id")
+                    ),
+                    None,
+                )
+                if (
+                    definition is None
+                    or fact.get("severity") != definition.get("severity")
+                    or fact.get("visibility_rule") != definition.get("visibility_rule")
+                ):
+                    errors.append(_pdiag("LOCAL_FACT_DEFINITION_MISMATCH", fixture_id, str(item), "local fact must match closed definition"))
     catalog = _catalog_by_id(source_catalog)
     for fact_id, fact in facts.items():
-        if fact_id not in catalog or not _structurally_equal(fact, catalog[fact_id]):
+        if fact.get("source_system") != "politics" and (
+            fact_id not in catalog or not _structurally_equal(fact, catalog[fact_id])
+        ):
             errors.append(_pdiag("SOURCE_CATALOG_MISMATCH", fixture_id, fact_id, "fact occurrence must resolve exactly"))
 
     receipts_value = fixture.get("observation_receipts")
@@ -2525,6 +2623,43 @@ def _politics_common_errors(
             channel = receipt.get("channel")
             if channel not in rules.get("observation_receipt_schema", {}).get("channels", []):
                 errors.append(_pdiag("RECEIPT_CHANNEL_INVALID", fixture_id, str(item), f"channel={channel}"))
+            fact = facts.get(receipt.get("fact_instance_id"))
+            channel_rule = rules.get("observation_receipt_schema", {}).get("channel_rules", {}).get(channel, {})
+            if isinstance(fact, Mapping):
+                visible = (
+                    fact.get("visibility_rule") == "public"
+                    or fact.get("visibility_rule") == "witnesses_only" and receipt.get("observer_id") in fact.get("witness_ids", [])
+                    or fact.get("visibility_rule") == "record_only" and channel == "record"
+                    or fact.get("visibility_rule") == "private" and receipt.get("observer_id") in (fact.get("actor_id"), fact.get("subject_id"))
+                )
+                if receipt.get("player_visible") is not visible:
+                    errors.append(_pdiag("RECEIPT_VISIBILITY_INVALID", fixture_id, str(item), "player visibility must derive from occurrence visibility"))
+                if not visible and channel != "rumor":
+                    errors.append(_pdiag("RECEIPT_VISIBILITY_INVALID", fixture_id, str(item), "canonical observation not available to observer"))
+                if not _is_int(receipt.get("delivery_watch")) or receipt.get("delivery_watch", -1) < fact.get("watch", 0):
+                    errors.append(_pdiag("RECEIPT_DELIVERY_INVALID", fixture_id, str(item), "delivery cannot precede occurrence Watch"))
+                source_kind = channel_rule.get("source")
+                if source_kind == "fact_actor" and receipt.get("source_id") != fact.get("actor_id"):
+                    errors.append(_pdiag("RECEIPT_SOURCE_INVALID", fixture_id, str(item), "direct source must be occurrence actor"))
+                if source_kind == "source_event" and receipt.get("source_id") != fact.get("source_event_id"):
+                    errors.append(_pdiag("RECEIPT_SOURCE_INVALID", fixture_id, str(item), "record source must be occurrence event"))
+                if source_kind == "named_crew":
+                    named_ids: Set[Any] = {
+                        candidate
+                        for source_fact in facts.values()
+                        for candidate in [source_fact.get("actor_id"), source_fact.get("subject_id"), *source_fact.get("witness_ids", [])]
+                    }
+                    for source_grievance in fixture.get("grievances", []) if isinstance(fixture.get("grievances"), list) else []:
+                        if isinstance(source_grievance, dict):
+                            named_ids.update([source_grievance.get("owner_id"), source_grievance.get("target_id")])
+                            named_ids.update(source_grievance.get("supporter_ids", []))
+                    if receipt.get("source_id") not in named_ids:
+                        errors.append(_pdiag("RECEIPT_SOURCE_INVALID", fixture_id, str(item), "report/rumor source must be named crew"))
+            fidelity = receipt.get("fidelity")
+            if not _is_int(fidelity) or not channel_rule.get("fidelity_minimum", 1) <= fidelity <= channel_rule.get("fidelity_maximum", 0):
+                errors.append(_pdiag("RECEIPT_FIDELITY_INVALID", fixture_id, str(item), "fidelity differs from channel rule"))
+            if receipt.get("canonical_evidence") is not channel_rule.get("canonical_evidence"):
+                errors.append(_pdiag("RECEIPT_CANONICAL_STATUS_INVALID", fixture_id, str(item), "canonical status differs from channel rule"))
             if channel == "rumor":
                 if not isinstance(receipt.get("claim"), dict):
                     errors.append(_pdiag("RUMOR_CLAIM_INVALID", fixture_id, str(item), "typed claim required"))
@@ -2628,13 +2763,16 @@ def _politics_common_errors(
                 errors.append(_pdiag("INTENT_SCHEDULE_INVALID", fixture_id, item, "scheduled pending result unknown"))
 
     promise_transitions = set(rules.get("promise_schema", {}).get("transitions", []))
+    promises_by_id: Dict[str, Mapping[str, Any]] = {}
     for promise in fixture.get("promises", []) if isinstance(fixture.get("promises"), list) else []:
         if not isinstance(promise, dict):
             errors.append(_pdiag("PROMISE_INVALID", fixture_id, "promise", "expected object"))
             continue
         item = str(promise.get("id", "promise"))
+        if isinstance(promise.get("id"), str):
+            promises_by_id[promise["id"]] = promise
         _closed_keys(promise, set(rules.get("promise_schema", {}).get("required", [])), set(), errors, fixture_id, item, "$.promises[]")
-        errors.extend(_transition_errors(promise.get("history"), promise_transitions, fixture_id, item, "PROMISE_TRANSITION_INVALID"))
+        errors.extend(_transition_errors(promise.get("history"), promise_transitions, fixture_id, item, "PROMISE_TRANSITION_INVALID", "offered"))
         history = promise.get("history")
         if isinstance(history, list) and history and promise.get("stage") != history[-1].get("to"):
             errors.append(_pdiag("PROMISE_TRANSITION_INVALID", fixture_id, item, "stage must match history"))
@@ -2647,17 +2785,20 @@ def _politics_common_errors(
 
     grievance_transitions = set(rules.get("grievance_schema", {}).get("transitions", []))
     merge_keys: Set[Any] = set()
+    grievances_by_id: Dict[str, Mapping[str, Any]] = {}
     for grievance in fixture.get("grievances", []) if isinstance(fixture.get("grievances"), list) else []:
         if not isinstance(grievance, dict):
             errors.append(_pdiag("GRIEVANCE_INVALID", fixture_id, "grievance", "expected object"))
             continue
         item = str(grievance.get("id", "grievance"))
+        if isinstance(grievance.get("id"), str):
+            grievances_by_id[grievance["id"]] = grievance
         _closed_keys(grievance, set(rules.get("grievance_schema", {}).get("required", [])), set(), errors, fixture_id, item, "$.grievances[]")
         if not _is_int(grievance.get("severity")) or not 1 <= grievance.get("severity", 0) <= 5:
             errors.append(_pdiag("GRIEVANCE_SEVERITY_INVALID", fixture_id, item, "severity must be 1..5"))
         if grievance.get("stage") not in rules.get("grievance_schema", {}).get("stages", []):
             errors.append(_pdiag("GRIEVANCE_STAGE_INVALID", fixture_id, item, "stage is a closed string lifecycle"))
-        errors.extend(_transition_errors(grievance.get("history"), grievance_transitions, fixture_id, item, "GRIEVANCE_TRANSITION_INVALID"))
+        errors.extend(_transition_errors(grievance.get("history"), grievance_transitions, fixture_id, item, "GRIEVANCE_TRANSITION_INVALID", "forming"))
         history = grievance.get("history")
         if isinstance(history, list) and history and grievance.get("stage") != history[-1].get("to"):
             errors.append(_pdiag("GRIEVANCE_TRANSITION_INVALID", fixture_id, item, "stage must match history"))
@@ -2678,13 +2819,25 @@ def _politics_common_errors(
             elif receipt.get("player_visible") is not True:
                 errors.append(_pdiag("GRIEVANCE_EVIDENCE_HIDDEN", fixture_id, item, f"receipt={receipt_id}"))
 
+    for fact_id, fact in facts.items():
+        if fact.get("source_system") != "politics":
+            continue
+        if fact.get("semantic_fact_id") == "PromiseBreached":
+            promise = promises_by_id.get(fact.get("causation_id"))
+            if promise is None or promise.get("stage") != "breached" or promise.get("breach_fact_instance_id") != fact_id:
+                errors.append(_pdiag("LOCAL_FACT_CAUSATION_INVALID", fixture_id, fact_id, "promise breach must resolve to breached promise"))
+        elif fact.get("semantic_fact_id") == "GrievanceEscalated":
+            grievance = grievances_by_id.get(fact.get("causation_id"))
+            if grievance is None or grievance.get("stage") != "escalated":
+                errors.append(_pdiag("LOCAL_FACT_CAUSATION_INVALID", fixture_id, fact_id, "escalation fact must resolve to escalated grievance"))
+
     challenge = fixture.get("challenge")
     if challenge is not None:
         if not isinstance(challenge, dict):
             errors.append(_pdiag("CHALLENGE_INVALID", fixture_id, "challenge", "expected object or null"))
         else:
             _closed_keys(challenge, set(rules.get("challenge_schema", {}).get("required", [])), set(), errors, fixture_id, str(challenge.get("id", "challenge")), "$.challenge")
-            errors.extend(_transition_errors(challenge.get("history"), set(rules.get("challenge_schema", {}).get("transitions", [])), fixture_id, str(challenge.get("id", "challenge")), "CHALLENGE_TRANSITION_INVALID"))
+            errors.extend(_transition_errors(challenge.get("history"), set(rules.get("challenge_schema", {}).get("transitions", [])), fixture_id, str(challenge.get("id", "challenge")), "CHALLENGE_TRANSITION_INVALID", "warning"))
             history = challenge.get("history")
             if isinstance(history, list) and history and challenge.get("stage") != history[-1].get("to"):
                 errors.append(_pdiag("CHALLENGE_TRANSITION_INVALID", fixture_id, str(challenge.get("id", "challenge")), "stage must match history"))
@@ -2697,6 +2850,32 @@ def _politics_common_errors(
         _closed_keys(explanation, required_explanation, set(), errors, fixture_id, "explanation", "$.explanation")
         if explanation.get("template_fallback") is not True:
             errors.append(_pdiag("EXPLANATION_FALLBACK_INVALID", fixture_id, "explanation", "template fallback required"))
+        expected_visible = sorted(
+            receipt_id for receipt_id, receipt in receipts.items()
+            if receipt.get("player_visible") is True and receipt.get("canonical_evidence") is True
+        )
+        expected_deadlines = sorted(
+            [
+                {
+                    "grievance_id": grievance.get("id"),
+                    "deadline_watch": grievance.get("deadline_watch"),
+                    "resolution_paths": grievance.get("resolution_paths"),
+                }
+                for grievance in fixture.get("grievances", [])
+                if isinstance(grievance, dict)
+            ],
+            key=lambda line: str(line.get("grievance_id")),
+        )
+        if explanation.get("visible_source_ids") != expected_visible or explanation.get("deadline_lines") != expected_deadlines:
+            errors.append(_pdiag("EXPLANATION_PROVENANCE_INVALID", fixture_id, "explanation", "visible sources and grievance deadline paths must be recomputed"))
+        if not vote and (
+            explanation.get("contribution_lines") != []
+            or explanation.get("forecast") is not None
+            or explanation.get("electorate_exclusions") != []
+            or explanation.get("margin_provenance") != []
+            or explanation.get("resolution_line") is not None
+        ):
+            errors.append(_pdiag("EXPLANATION_PROVENANCE_INVALID", fixture_id, "explanation", "grievance-only explanation cannot project vote state"))
     return errors, facts, receipts
 
 
@@ -2760,11 +2939,13 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         if isinstance(challenge, dict) and electorate.get("article_terms_snapshot_id") != challenge.get("article_terms_snapshot_id"):
             errors.append(_pdiag("ARTICLE_SNAPSHOT_MISMATCH", fixture_id, "electorate", "challenge and electorate articles differ"))
         named_ids: Set[str] = set()
+        member_required = set(rules.get("electorate_schema", {}).get("member_required", []))
         for member in electorate.get("named_voters", []) if isinstance(electorate.get("named_voters"), list) else []:
             if not isinstance(member, dict):
                 errors.append(_pdiag("ELECTORATE_MEMBER_INVALID", fixture_id, "named", "expected object"))
                 continue
             member_id = member.get("id")
+            _closed_keys(member, member_required, set(), errors, fixture_id, str(member_id), "$.electorate.named_voters[]")
             if not isinstance(member_id, str) or member_id in named_ids:
                 errors.append(_pdiag("ELECTORATE_MEMBER_DUPLICATE", fixture_id, str(member_id), "named voter duplicated"))
             named_ids.add(member_id)
@@ -2779,18 +2960,39 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             if not isinstance(cohort, dict):
                 errors.append(_pdiag("ELECTORATE_COHORT_INVALID", fixture_id, "cohort", "expected object"))
                 continue
-            members = cohort.get("member_ids")
+            _closed_keys(cohort, set(rules.get("electorate_schema", {}).get("cohort_required", [])), set(), errors, fixture_id, str(cohort.get("id")), "$.electorate.cohorts[]")
+            members = cohort.get("members")
             if not isinstance(members, list) or cohort.get("eligible_count") != len(members):
                 errors.append(_pdiag("ELECTORATE_COHORT_COUNT_INVALID", fixture_id, str(cohort.get("id")), "eligible_count must equal named members"))
                 continue
-            weight = cohort.get("weight_each")
-            for member_id in members:
+            for member in members:
+                if not isinstance(member, dict):
+                    errors.append(_pdiag("ELECTORATE_MEMBER_INVALID", fixture_id, str(cohort.get("id")), "cohort member must be object"))
+                    continue
+                member_id = member.get("id")
+                _closed_keys(member, member_required, set(), errors, fixture_id, str(member_id), "$.electorate.cohorts[].members[]")
                 if member_id in named_ids or member_id in cohort_ids:
                     errors.append(_pdiag("ELECTORATE_MEMBERSHIP_OVERLAP", fixture_id, str(member_id), "membership must be disjoint"))
                 cohort_ids.add(member_id)
-                if isinstance(member_id, str) and _is_int(weight) and weight > 0:
+                if member.get("status") not in rules.get("electorate_schema", {}).get("eligible_statuses", []) or member.get("article_eligible") is not True:
+                    errors.append(_pdiag("ELECTORATE_MEMBER_INELIGIBLE", fixture_id, str(member_id), "cohort member must be active and Article-eligible"))
+                weight = member.get("weight")
+                if not _is_int(weight) or weight <= 0:
+                    errors.append(_pdiag("ELECTORATE_WEIGHT_INVALID", fixture_id, str(member_id), "weight must be positive integer"))
+                elif isinstance(member_id, str) and member_id not in eligible:
                     eligible[member_id] = weight
-        if set(electorate.get("membership_proof", [])) != set(eligible):
+        excluded_ids: Set[str] = set()
+        for excluded in electorate.get("excluded_members", []) if isinstance(electorate.get("excluded_members"), list) else []:
+            if not isinstance(excluded, dict):
+                errors.append(_pdiag("ELECTORATE_EXCLUSION_INVALID", fixture_id, "excluded", "expected object"))
+                continue
+            excluded_id = excluded.get("id")
+            _closed_keys(excluded, set(rules.get("electorate_schema", {}).get("excluded_member_required", [])), set(), errors, fixture_id, str(excluded_id), "$.electorate.excluded_members[]")
+            if excluded_id in excluded_ids or excluded_id in eligible or excluded.get("reason") not in rules.get("electorate_schema", {}).get("excluded_statuses", []):
+                errors.append(_pdiag("ELECTORATE_EXCLUSION_INVALID", fixture_id, str(excluded_id), "exclusion must be unique, ineligible, and disjoint"))
+            excluded_ids.add(excluded_id)
+        membership_proof = electorate.get("membership_proof", [])
+        if not isinstance(membership_proof, list) or set(membership_proof) != set(eligible) or len(membership_proof) != len(eligible):
             errors.append(_pdiag("ELECTORATE_MEMBERSHIP_PROOF_INVALID", fixture_id, "electorate", "proof must list each eligible member once"))
         computed_weight = sum(eligible.values())
         if electorate.get("eligible_weight") != computed_weight:
@@ -2799,10 +3001,36 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
     contributions_value = fixture.get("contributions")
     contributions = contributions_value if isinstance(contributions_value, list) else []
     rule_by_id = {rule.get("id"): rule for rule in rules.get("appraisal_rules", []) if isinstance(rule, dict)}
+    grievance_by_id = {
+        item.get("id"): item for item in fixture.get("grievances", [])
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+    expected_contributions: Set[Tuple[Any, Any, Any]] = set()
+    for ballot in fixture.get("ballots", []) if isinstance(fixture.get("ballots"), list) else []:
+        if not isinstance(ballot, dict):
+            continue
+        voter_id, ballot_id = ballot.get("voter_id"), ballot.get("id")
+        for rule in rule_by_id.values():
+            if rule.get("source_layer") == "fact":
+                for source_id, fact in facts.items():
+                    observed = any(
+                        receipt.get("observer_id") == voter_id
+                        and receipt.get("fact_instance_id") == source_id
+                        and receipt.get("canonical_evidence") is True
+                        for receipt in fixture.get("observation_receipts", [])
+                        if isinstance(receipt, dict)
+                    )
+                    if rule.get("predicate") in ("any", fact.get("semantic_fact_id")) and rule.get("voter_predicate") == "canonical_observer" and observed:
+                        expected_contributions.add((ballot_id, rule.get("id"), source_id))
+            elif rule.get("source_layer") == "grievance":
+                for source_id, grievance in grievance_by_id.items():
+                    if rule.get("predicate") == "any" and rule.get("voter_predicate") == "supporter" and voter_id in grievance.get("supporter_ids", []):
+                        expected_contributions.add((ballot_id, rule.get("id"), source_id))
     sums: Dict[str, int] = {}
     contribution_ids: Set[Any] = set()
     stack_keys: Set[Tuple[Any, Any]] = set()
-    grievance_ids = {item.get("id") for item in fixture.get("grievances", []) if isinstance(item, dict)}
+    grievance_ids = set(grievance_by_id)
+    authored_contribution_tuples: List[Tuple[Any, Any, Any]] = []
     for contribution in contributions:
         if not isinstance(contribution, dict):
             errors.append(_pdiag("CONTRIBUTION_INVALID", fixture_id, "contribution", "expected object"))
@@ -2817,6 +3045,7 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             errors.append(_pdiag("APPRAISAL_RULE_UNKNOWN", fixture_id, item, "unknown appraisal rule"))
             continue
         source_id = contribution.get("source_id")
+        authored_contribution_tuples.append((contribution.get("ballot_id"), contribution.get("rule_id"), source_id))
         applicable = False
         if rule.get("source_layer") == "fact" and source_id in facts:
             applicable = rule.get("predicate") in ("any", facts[source_id].get("semantic_fact_id"))
@@ -2830,6 +3059,9 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             expected_value = max(clamp.get("minimum", expected_value), min(clamp.get("maximum", expected_value), expected_value))
         if contribution.get("value") != expected_value:
             errors.append(_pdiag("CONTRIBUTION_VALUE_MISMATCH", fixture_id, item, f"expected={expected_value}"))
+        expected_repeat_key = f"{contribution.get('rule_id')}:{source_id}:{contribution.get('ballot_id')}"
+        if contribution.get("repeat_stack_key") != expected_repeat_key:
+            errors.append(_pdiag("CONTRIBUTION_REPEAT_KEY_MISMATCH", fixture_id, item, f"expected={expected_repeat_key}"))
         key = (contribution.get("ballot_id"), contribution.get("repeat_stack_key"))
         if key in stack_keys:
             errors.append(_pdiag("CONTRIBUTION_STACK_DUPLICATE", fixture_id, item, f"key={key}"))
@@ -2837,6 +3069,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         if _is_int(contribution.get("value")):
             ballot_id = contribution.get("ballot_id")
             sums[ballot_id] = sums.get(ballot_id, 0) + contribution["value"]
+    if set(authored_contribution_tuples) != expected_contributions or len(authored_contribution_tuples) != len(expected_contributions):
+        errors.append(_pdiag("CONTRIBUTION_SET_MISMATCH", fixture_id, "contributions", f"expected={sorted(str(value) for value in expected_contributions)}"))
     contribution_order = [
         (rule_by_id.get(item.get("rule_id"), {}).get("priority"), item.get("rule_id"), item.get("id"))
         for item in contributions if isinstance(item, dict)
@@ -2853,6 +3087,7 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             margin_valid = False
             continue
         margin_id = margin.get("id")
+        _closed_keys(margin, set(rules.get("margin_rule", {}).get("required", [])), set(), errors, fixture_id, str(margin_id), "$.margins[]")
         if not isinstance(margin_id, str) or margin_id in margin_by_id:
             margin_valid = False
         else:
@@ -2870,12 +3105,21 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
     counts = {"definite_captain": 0, "definite_challenger": 0, "marginal": 0}
     captain_weight = challenger_weight = ballot_weight = 0
     marginal_ballot_ids: List[str] = []
+    ballot_ids: Set[Any] = set()
+    ballot_voters: Set[Any] = set()
     for ballot in ballots:
         if not isinstance(ballot, dict):
             errors.append(_pdiag("BALLOT_INVALID", fixture_id, "ballot", "expected object"))
             continue
         item = str(ballot.get("id", "ballot"))
+        _closed_keys(ballot, set(rules.get("ballot_rule", {}).get("required", [])), set(), errors, fixture_id, item, "$.ballots[]")
         voter_id, weight = ballot.get("voter_id"), ballot.get("weight")
+        if ballot.get("id") in ballot_ids:
+            errors.append(_pdiag("BALLOT_ID_DUPLICATE", fixture_id, item, "ballot stable ID duplicated"))
+        ballot_ids.add(ballot.get("id"))
+        if voter_id in ballot_voters:
+            errors.append(_pdiag("BALLOT_VOTER_DUPLICATE", fixture_id, item, f"voter={voter_id}"))
+        ballot_voters.add(voter_id)
         if voter_id not in eligible or weight != eligible.get(voter_id):
             errors.append(_pdiag("BALLOT_ELIGIBILITY_INVALID", fixture_id, item, f"voter={voter_id}"))
         if _is_int(weight):
@@ -2914,8 +3158,16 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         errors.append(_pdiag("MARGIN_PROVENANCE_INVALID", fixture_id, "margins", "one margin per marginal ballot in stable ballot-ID order"))
     if isinstance(electorate, dict) and ballot_weight != electorate.get("eligible_weight"):
         errors.append(_pdiag("BALLOT_WEIGHT_MISMATCH", fixture_id, "ballots", f"computed={ballot_weight}"))
+    missing_voters = set(eligible) - ballot_voters
+    extra_voters = ballot_voters - set(eligible)
+    if missing_voters:
+        errors.append(_pdiag("BALLOT_VOTER_MISSING", fixture_id, "ballots", f"voters={sorted(missing_voters)}"))
+    if extra_voters:
+        errors.append(_pdiag("BALLOT_ELIGIBILITY_INVALID", fixture_id, "ballots", f"unexpected voters={sorted(str(value) for value in extra_voters)}"))
 
     expected_forecast = {"captain_min": counts["definite_captain"], "captain_max": counts["definite_captain"] + counts["marginal"], "challenger_min": counts["definite_challenger"], "challenger_max": counts["definite_challenger"] + counts["marginal"]}
+    if isinstance(fixture.get("forecast"), dict):
+        _closed_keys(fixture["forecast"], set(rules.get("forecast_rule", {}).get("required", [])), set(), errors, fixture_id, "forecast", "$.forecast")
     if fixture.get("forecast") != expected_forecast:
         errors.append(_pdiag("FORECAST_MISMATCH", fixture_id, "forecast", f"computed={expected_forecast}"))
     resolution = fixture.get("resolution")
@@ -2923,14 +3175,27 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
     if not isinstance(resolution, dict):
         errors.append(_pdiag("VOTE_RESOLUTION_INVALID", fixture_id, "resolution", "expected object"))
     else:
+        _closed_keys(resolution, set(rules.get("resolution_rule", {}).get("required", [])), set(), errors, fixture_id, "resolution", "$.resolution")
         completed = resolution.get("completed_formal_vote") is True
+        if not completed:
+            errors.append(_pdiag("VOTE_RESOLUTION_INVALID", fixture_id, "resolution", "non-deferred vote must be a completed formal vote"))
         expected_winner = "challenger" if challenger_weight > captain_weight else "captain"
         if resolution != {"captain_weight": captain_weight, "challenger_weight": challenger_weight, "winner": expected_winner, "tie_policy": "captain_retained", "completed_formal_vote": resolution.get("completed_formal_vote")}:
             errors.append(_pdiag("VOTE_RESOLUTION_INVALID", fixture_id, "resolution", f"expected winner={expected_winner} totals={captain_weight}/{challenger_weight}"))
         losing_vote = completed and expected_winner == "challenger"
     explanation = fixture.get("explanation")
     if isinstance(explanation, dict):
-        if explanation.get("forecast") != fixture.get("forecast") or set(explanation.get("contribution_lines", [])) != contribution_ids or explanation.get("margin_provenance") != [margin.get("id") for margin in margins if isinstance(margin, dict)]:
+        expected_exclusions = electorate.get("excluded_members", []) if isinstance(electorate, dict) else []
+        expected_resolution_line = None
+        if isinstance(resolution, dict):
+            expected_resolution_line = "deposed_by_vote" if losing_vote else "captain_retained"
+        if (
+            explanation.get("forecast") != fixture.get("forecast")
+            or explanation.get("contribution_lines") != [item.get("id") for item in contributions if isinstance(item, dict)]
+            or explanation.get("margin_provenance") != [margin.get("id") for margin in margins if isinstance(margin, dict)]
+            or explanation.get("electorate_exclusions") != expected_exclusions
+            or explanation.get("resolution_line") != expected_resolution_line
+        ):
             errors.append(_pdiag("EXPLANATION_PROVENANCE_INVALID", fixture_id, "explanation", "derived lines must cover contributions, forecast, and margins"))
     errors.extend(_politics_loss_errors(fixture, fixture_id, losing_vote))
     return sorted(set(errors))
@@ -2966,22 +3231,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for path in sorted(directory.glob("*.json"))
     ]
     politics_count = len(politics_paths)
-    # Fixture validation consumes a normalized occurrence catalog. Repository
-    # fixture authorship supplies that catalog as a batch; each direct validator
-    # call may instead receive a catalog resolved from combat/economy/local facts.
     source_catalog: Dict[str, Mapping[str, Any]] = {}
-    for fixture_path in politics_paths:
-        candidate, candidate_errors = _load_json(fixture_path)
-        diagnostics.extend(candidate_errors)
-        if isinstance(candidate, dict) and isinstance(candidate.get("fact_instances"), list):
-            for fact in candidate["fact_instances"]:
-                if isinstance(fact, dict) and isinstance(fact.get("id"), str):
-                    existing = source_catalog.get(fact["id"])
-                    if existing is not None and not _structurally_equal(existing, fact):
-                        diagnostics.append(f"[SOURCE_CATALOG_CONFLICT] fact_instance_id={fact['id']}")
-                    else:
-                        source_catalog[fact["id"]] = fact
     if isinstance(politics_rules, dict):
+        source_catalog, catalog_errors = build_politics_source_catalog(root, politics_rules)
+        diagnostics.extend(catalog_errors)
         for fixture_path in politics_paths:
             if fixture_path.parent.name == "grievance-fixtures":
                 diagnostics.extend(verify_grievance_fixture(fixture_path, politics_rules, source_catalog))

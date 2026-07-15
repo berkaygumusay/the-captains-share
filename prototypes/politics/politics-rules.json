@@ -13,7 +13,13 @@
     "channels": ["direct", "report", "record", "rumor"],
     "fidelity": {"minimum": 0, "maximum": 100},
     "unique_key": ["fact_instance_id", "observer_id"],
-    "rumor_canonical_evidence": false
+    "rumor_canonical_evidence": false,
+    "channel_rules": {
+      "direct": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "fact_actor", "canonical_evidence": true},
+      "report": {"fidelity_minimum": 50, "fidelity_maximum": 99, "source": "named_crew", "canonical_evidence": true},
+      "record": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "source_event", "canonical_evidence": true},
+      "rumor": {"fidelity_minimum": 0, "fidelity_maximum": 99, "source": "named_crew", "canonical_evidence": false}
+    }
   },
   "belief_schema": {
     "required": ["id", "observer_id", "proposition", "confidence", "stance", "supporting_receipt_ids", "contradicting_receipt_ids", "update_rule_id", "audit"],
@@ -71,11 +77,14 @@
     "eligible_statuses": ["active"],
     "excluded_statuses": ["dead", "missing", "incapacitated", "ineligible"],
     "named_cohort_membership_disjoint": true,
-    "ballot_weight_equals_eligible_weight": true
+    "ballot_weight_equals_eligible_weight": true,
+    "member_required": ["id", "status", "article_eligible", "weight"],
+    "cohort_required": ["id", "eligible_count", "members"],
+    "excluded_member_required": ["id", "reason"]
   },
   "appraisal_rules": [
-    {"id": "appraisal.courage", "priority": 10, "source_layer": "fact", "predicate": "CaptainRetreated", "value": 3, "visibility": "canonical_visible", "repeat_stack_key": "fact_instance", "clamp": {"minimum": -5, "maximum": 5}},
-    {"id": "appraisal.grievance", "priority": 20, "source_layer": "grievance", "predicate": "any", "value": -3, "visibility": "canonical_visible", "repeat_stack_key": "grievance_instance", "clamp": {"minimum": -5, "maximum": 5}}
+    {"id": "appraisal.courage", "priority": 10, "source_layer": "fact", "predicate": "CaptainRetreated", "voter_predicate": "canonical_observer", "value": 3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}},
+    {"id": "appraisal.grievance", "priority": 20, "source_layer": "grievance", "predicate": "any", "voter_predicate": "supporter", "value": -3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}}
   ],
   "contribution_schema": {
     "required": ["id", "ballot_id", "rule_id", "source_id", "value", "repeat_stack_key"],
@@ -85,14 +94,19 @@
     "fixture_total_is_expected_output_only": true
   },
   "score_thresholds": {"definite_captain_minimum": 3, "definite_challenger_maximum": -3, "marginal_minimum": -2, "marginal_maximum": 2},
-  "margin_rule": {"minimum": -1, "maximum": 1, "stream": "fixture", "consume_only_at_accepted_resolution": true, "one_per_marginal_ballot": true, "stable_ballot_id_order": true, "production_rng_track": "Track B"},
-  "ballot_rule": {"marginal_captain_minimum": 1, "choices": ["captain", "challenger"], "abstention": false},
-  "forecast_rule": {"captain_min": "definite_captain", "captain_max": "definite_captain+marginal", "challenger_min": "definite_challenger", "challenger_max": "definite_challenger+marginal"},
-  "resolution_rule": {"majority": "strict_challenger", "tie": "captain_retained"},
+  "margin_rule": {"required": ["id", "stream", "ballot_id", "value", "order", "before_cursor", "after_cursor"], "minimum": -1, "maximum": 1, "stream": "fixture", "consume_only_at_accepted_resolution": true, "one_per_marginal_ballot": true, "stable_ballot_id_order": true, "production_rng_track": "Track B"},
+  "ballot_rule": {"required": ["id", "voter_id", "weight", "base_score", "classification", "margin_id", "final_score", "choice"], "marginal_captain_minimum": 1, "choices": ["captain", "challenger"], "abstention": false},
+  "forecast_rule": {"required": ["captain_min", "captain_max", "challenger_min", "challenger_max"], "captain_min": "definite_captain", "captain_max": "definite_captain+marginal", "challenger_min": "definite_challenger", "challenger_max": "definite_challenger+marginal"},
+  "resolution_rule": {"required": ["captain_weight", "challenger_weight", "winner", "tie_policy", "completed_formal_vote"], "majority": "strict_challenger", "tie": "captain_retained"},
   "combat_deferral_rule": {"check_before_electorate_lock": true, "deferred_consumes_margin": false, "repeated_danger_no_op": true, "resume_boundary": "next_eligible", "winning_erases_grievances": false},
   "explanation_schema": {"required": ["visible_source_ids", "contribution_lines", "deadline_lines", "forecast", "electorate_exclusions", "margin_provenance", "resolution_line", "template_fallback"], "llm_unparsed": true, "llm_state_external": true, "llm_optional": true, "template_fallback_required": true, "surface": "CrewPolitics", "location": "port_only"},
   "loss_rule": {"winning_formal_vote": {"run_loss": false, "loss_reason": null}, "losing_formal_vote": {"run_loss": true, "loss_reason": "deposed_by_vote"}, "other_politics": {"run_loss": false, "loss_reason": null}, "forbidden_reason": "sunk_in_combat"},
+  "local_fact_definitions": [
+    {"semantic_fact_id": "PromiseBreached", "severity": 3, "visibility_rule": "public", "causation_kind": "promise_deadline"},
+    {"semantic_fact_id": "GrievanceEscalated", "severity": 4, "visibility_rule": "public", "causation_kind": "grievance_history"}
+  ],
   "normalization_rules": [
-    {"id": "normalize.combat.002.player_escape", "source_fixture": "prototypes/combat/fixtures/002_player_escape.json", "source_event_type": "OutcomeSelected", "source_event_predicate": {"outcome": "player_escape"}, "derived_semantic_fact_id": "AftermathRetreatRecorded", "authoritative_input": "ordered_event_occurrence", "grievance_fixture": "003"}
+    {"id": "normalize.combat.002.player_escape", "source_collection": "combat_ordered_events", "source_fixture": "prototypes/combat/fixtures/002_player_escape.json", "source_fixture_id": "prototype.fixture.player_escape", "source_event_type": "OutcomeSelected", "source_event_predicate": {"outcome": "player_escape"}, "derived_fact": {"id": "prototype.politics.fact.combat.002.player_escape", "semantic_fact_id": "AftermathRetreatRecorded", "source_system": "combat", "source_event_id": "prototype.fixture.player_escape.event.55", "source_sequence": 55, "watch": 3, "actor_id": "captain.player", "subject_id": "ship.player", "severity": 3, "interpretation": "The captain ordered a retreat from immediate combat.", "visibility_rule": "witnesses_only", "witness_ids": ["crew.anne", "crew.bob"], "causation_id": "prototype.fixture.player_escape.event.55"}, "authoritative_input": "ordered_event_occurrence", "grievance_fixture": "003"},
+    {"id": "normalize.economy.001.division", "source_collection": "economy_emitted_facts", "source_fixture": "prototypes/economy/fixtures/001_basic_cash_prize.json", "source_fixture_id": "prototype.economy.fixture.001_basic_cash_prize", "source_event_type": "CompanyDivisionCompleted", "source_event_predicate": {"article_snapshot_id": "prototype.economy.snapshot.001"}, "derived_fact": {"id": "prototype.politics.fact.economy.001.division", "semantic_fact_id": "CompanyDivisionCompleted", "source_system": "economy", "source_event_id": "prototype.economy.fact.001.division", "source_sequence": 5, "watch": 4, "actor_id": "captain.player", "subject_id": "company.player", "severity": 2, "interpretation": "The company division completed under the locked Articles.", "visibility_rule": "public", "witness_ids": [], "causation_id": "prototype.economy.tx.001.division"}, "authoritative_input": "economy_emitted_fact"}
   ]
 }

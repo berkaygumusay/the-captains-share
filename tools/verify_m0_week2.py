@@ -2611,6 +2611,17 @@ def build_politics_source_catalog(
         if not isinstance(rule, dict):
             errors.append("[NORMALIZATION_RULE_INVALID] fixture=<catalog> transaction=rule expected object")
             continue
+        if rule.get("source_collection") == "economy_emitted_facts":
+            field_rules = rule.get("field_rules")
+            if (
+                not isinstance(field_rules, dict)
+                or set(field_rules) != ECONOMY_NORMALIZATION_FIELDS
+                or any(not isinstance(spec, Mapping) for spec in field_rules.values())
+            ):
+                errors.append(
+                    f"[NORMALIZATION_RULE_INVALID] fixture=<catalog> transaction={rule.get('id')} field rules must be closed mappings"
+                )
+                continue
         source_path = root / str(rule.get("source_fixture", ""))
         source, load_errors = _load_json(source_path)
         errors.extend(load_errors)
@@ -4234,7 +4245,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for fixture_path in economy_paths:
             diagnostics.extend(verify_ledger_fixture(fixture_path, rules))
     politics_rules_path = root / "prototypes" / "politics" / "politics-rules.json"
-    diagnostics.extend(verify_politics_rules(politics_rules_path))
+    politics_rule_errors = verify_politics_rules(politics_rules_path)
+    diagnostics.extend(politics_rule_errors)
     politics_rules, politics_load_errors = _load_json(politics_rules_path)
     diagnostics.extend(politics_load_errors)
     politics_directories = (
@@ -4265,7 +4277,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if actual != expected_politics_names[directory.name]:
             diagnostics.append(f"[POLITICS_FIXTURE_SET_INVALID] fixture={directory} transaction=discovery exact five-file set required")
     source_catalog: Dict[str, Mapping[str, Any]] = {}
-    if isinstance(politics_rules, dict):
+    if isinstance(politics_rules, dict) and not politics_rule_errors and not politics_load_errors:
         source_catalog, catalog_errors = build_politics_source_catalog(root, politics_rules)
         diagnostics.extend(catalog_errors)
         for fixture_path in politics_paths:

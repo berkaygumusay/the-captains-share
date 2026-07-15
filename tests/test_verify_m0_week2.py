@@ -1537,6 +1537,46 @@ class PoliticsValidationTests(unittest.TestCase):
             path.write_text(json.dumps(mutated), encoding="utf-8")
             self.assert_code(verify_politics_rules(path), "NORMALIZATION_RULE_INVALID")
 
+    def test_catalog_rejects_malformed_normalization_field_spec_without_raising(self):
+        mutated = copy.deepcopy(self.rules)
+        injury_rule = next(
+            rule for rule in mutated["normalization_rules"]
+            if rule.get("source_fact_instance_id") == "prototype.economy.fact.004.injury_claim"
+        )
+        injury_rule["field_rules"]["actor_id"] = "not-a-mapping"
+        catalog, errors = build_politics_source_catalog(ROOT, mutated)
+        self.assertNotIn("prototype.economy.fact.004.injury_claim", catalog)
+        self.assert_code(errors, "NORMALIZATION_RULE_INVALID")
+
+    def test_cli_reports_malformed_normalization_without_traceback(self):
+        mutated = copy.deepcopy(self.rules)
+        injury_rule = next(
+            rule for rule in mutated["normalization_rules"]
+            if rule.get("source_fact_instance_id") == "prototype.economy.fact.004.injury_claim"
+        )
+        injury_rule["field_rules"]["actor_id"] = "not-a-mapping"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            prototypes = root / "prototypes"
+            prototypes.mkdir()
+            (prototypes / "economy").symlink_to(ROOT / "prototypes" / "economy", target_is_directory=True)
+            (prototypes / "combat").symlink_to(ROOT / "prototypes" / "combat", target_is_directory=True)
+            politics = prototypes / "politics"
+            politics.mkdir()
+            (politics / "politics-rules.json").write_text(json.dumps(mutated), encoding="utf-8")
+            (politics / "grievance-fixtures").symlink_to(GRIEVANCE_FIXTURES_PATH, target_is_directory=True)
+            (politics / "vote-fixtures").symlink_to(VOTE_FIXTURES_PATH, target_is_directory=True)
+            result = subprocess.run(
+                ["python3", "tools/verify_m0_week2.py", "--root", str(root)],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+            )
+        output = result.stdout + result.stderr
+        self.assertNotEqual(0, result.returncode, output)
+        self.assertIn("[NORMALIZATION_RULE_INVALID]", output)
+        self.assertNotIn("Traceback", output)
+
     def test_duplicate_ineligible_and_overlapping_electorate_members_reject(self):
         fixture = self.vote_fixture()
         fixture["electorate"]["named_voters"].append(copy.deepcopy(fixture["electorate"]["named_voters"][0]))

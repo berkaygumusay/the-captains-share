@@ -86,11 +86,73 @@ def _duplicates(values: Iterable[Any]) -> Set[Any]:
     seen: Set[Any] = set()
     duplicate: Set[Any] = set()
     for value in values:
+        if not isinstance(value, str) or not value:
+            continue
         if value in seen:
             duplicate.add(value)
         else:
             seen.add(value)
     return duplicate
+
+
+def _stable_id(
+    value: Any,
+    errors: List[str],
+    fixture_id: str,
+    transaction_id: str,
+    path: str,
+) -> Optional[str]:
+    if not isinstance(value, str) or not value:
+        errors.append(
+            _diagnostic(
+                "STABLE_ID_INVALID",
+                fixture_id,
+                transaction_id,
+                f"path={path} expected=nonempty_string",
+            )
+        )
+        return None
+    return value
+
+
+def _structurally_equal(left: Any, right: Any) -> bool:
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return set(left) == set(right) and all(
+            _structurally_equal(left[key], right[key]) for key in left
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            _structurally_equal(left_item, right_item)
+            for left_item, right_item in zip(left, right)
+        )
+    return left == right
+
+
+def _validate_clearing_values(
+    value: Any,
+    errors: List[str],
+    fixture_id: str,
+    transaction_id: str,
+    path: str,
+) -> Dict[str, int]:
+    if not isinstance(value, dict):
+        errors.append(
+            _diagnostic("CLEARING_IN_FLIGHT_INVALID", fixture_id, transaction_id, f"path={path}")
+        )
+        return {}
+    for account_id, balance in value.items():
+        if not _is_int(balance) or not MIN_I64 <= balance <= MAX_I64:
+            errors.append(
+                _diagnostic(
+                    "CLEARING_IN_FLIGHT_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    f"path={path}.{account_id}",
+                )
+            )
+    return copy.deepcopy(value)
 
 
 RULE_KEYS = {
@@ -184,7 +246,7 @@ def verify_ledger_rules(path: Path) -> List[str]:
         return [_diagnostic("RULES_TYPE_INVALID", fixture_id, tx_id, "root must be object")]
     errors.extend(_integer_errors(rules, fixture_id, tx_id))
     _closed_keys(rules, RULE_KEYS, set(), errors, fixture_id, tx_id, "$",)
-    if rules.get("rules_version") != 1:
+    if not _is_int(rules.get("rules_version")) or rules.get("rules_version") != 1:
         errors.append(_diagnostic("RULES_VERSION_INVALID", fixture_id, tx_id, "expected=1"))
     if rules.get("currency") != "piece_of_eight":
         errors.append(_diagnostic("CURRENCY_INVALID", fixture_id, tx_id, "expected=piece_of_eight"))
@@ -300,6 +362,8 @@ def verify_ledger_rules(path: Path) -> List[str]:
     snapshot_schema = rules.get("article_snapshot_schema", {})
     if snapshot_schema.get("reference_binding") != "exact_structural_equality" or snapshot_schema.get("hash_algorithm", "missing") is not None:
         errors.append(_diagnostic("ARTICLE_BINDING_INVALID", fixture_id, tx_id, "exact structure and null hash required"))
+    if snapshot_schema.get("basis_points_bounds") != {"minimum": 0, "maximum": 10000}:
+        errors.append(_diagnostic("ARTICLE_RESERVE_RULE_INVALID", fixture_id, tx_id, "basis-point bounds differ"))
     quote_schema = rules.get("liquidation_quote_schema", {})
     if not {"prize_crew", "tow"}.issubset(set(quote_schema.get("forbidden_cost_kinds", []))):
         errors.append(_diagnostic("QUOTE_COST_BOUNDARY_INVALID", fixture_id, tx_id, "prize_crew and tow must be forbidden"))
@@ -355,19 +419,43 @@ def _validate_article_snapshot(
     required = set(schema.get("required_keys", []))
     if not _closed_keys(snapshot, required, set(), errors, fixture_id, tx_id, path):
         return
-    if not isinstance(snapshot.get("snapshot_id"), str) or not snapshot["snapshot_id"]:
-        errors.append(_diagnostic("ARTICLE_SNAPSHOT_ID_INVALID", fixture_id, tx_id, f"path={path}.snapshot_id"))
-    if not isinstance(snapshot.get("source_article_id"), str) or not snapshot["source_article_id"]:
-        errors.append(_diagnostic("ARTICLE_SOURCE_ID_INVALID", fixture_id, tx_id, f"path={path}.source_article_id"))
+    _stable_id(snapshot.get("snapshot_id"), errors, fixture_id, tx_id, f"{path}.snapshot_id")
+    _stable_id(snapshot.get("source_article_id"), errors, fixture_id, tx_id, f"{path}.source_article_id")
     reserve = snapshot.get("reserve_rule")
-    if not isinstance(reserve, dict) or reserve.get("kind") not in set(schema.get("reserve_kinds", [])):
+    if (
+        not isinstance(reserve, dict)
+        or not isinstance(reserve.get("kind"), str)
+        or reserve.get("kind") not in set(schema.get("reserve_kinds", []))
+    ):
         errors.append(_diagnostic("ARTICLE_RESERVE_RULE_INVALID", fixture_id, tx_id, f"path={path}.reserve_rule"))
-    elif set(reserve) not in ({"kind", "amount"}, {"kind", "basis_points"}):
-        errors.append(_diagnostic("KEY_UNKNOWN", fixture_id, tx_id, f"path={path}.reserve_rule"))
     else:
-        amount = reserve.get("amount", reserve.get("basis_points"))
-        if not _is_int(amount) or amount < 0:
-            errors.append(_diagnostic("NONNEGATIVE_INTEGER_REQUIRED", fixture_id, tx_id, f"path={path}.reserve_rule"))
+        expected_keys = (
+            {"kind", "amount"}
+            if reserve.get("kind") == "fixed"
+            else {"kind", "basis_points"}
+        )
+        value_field = "amount" if reserve.get("kind") == "fixed" else "basis_points"
+        amount = reserve.get(value_field)
+        basis_points_bounds = schema.get(
+            "basis_points_bounds", {"minimum": 0, "maximum": 10000}
+        )
+        if (
+            set(reserve) != expected_keys
+            or not _is_int(amount)
+            or amount < basis_points_bounds.get("minimum", 0)
+            or (
+                value_field == "basis_points"
+                and amount > basis_points_bounds.get("maximum", 10000)
+            )
+        ):
+            errors.append(
+                _diagnostic(
+                    "ARTICLE_RESERVE_RULE_INVALID",
+                    fixture_id,
+                    tx_id,
+                    f"path={path}.reserve_rule",
+                )
+            )
     claimants = snapshot.get("claimants")
     if not isinstance(claimants, list):
         errors.append(_diagnostic("ARTICLE_CLAIMANTS_INVALID", fixture_id, tx_id, f"path={path}.claimants"))
@@ -377,9 +465,31 @@ def _validate_article_snapshot(
         claimant_path = f"{path}.claimants[{index}]"
         _closed_keys(claimant, {"claimant_id", "destination_account_id", "share_units"}, set(), errors, fixture_id, tx_id, claimant_path)
         if isinstance(claimant, dict):
-            claimant_ids.append(claimant.get("claimant_id"))
+            claimant_id = _stable_id(
+                claimant.get("claimant_id"), errors, fixture_id, tx_id, f"{claimant_path}.claimant_id"
+            )
+            claimant_ids.append(claimant_id)
+            _stable_id(
+                claimant.get("destination_account_id"),
+                errors,
+                fixture_id,
+                tx_id,
+                f"{claimant_path}.destination_account_id",
+            )
             if claimant.get("destination_account_id") not in rules.get("accounts", {}):
                 errors.append(_diagnostic("ARTICLE_DESTINATION_INVALID", fixture_id, tx_id, f"path={claimant_path}"))
+            elif claimant.get("destination_account_id") not in {
+                "crew.distributed_shares",
+                "captain.personal_share",
+            }:
+                errors.append(
+                    _diagnostic(
+                        "ARTICLE_DESTINATION_INVALID",
+                        fixture_id,
+                        tx_id,
+                        f"path={claimant_path}",
+                    )
+                )
             if not _is_int(claimant.get("share_units")) or claimant.get("share_units", -1) < 0:
                 errors.append(_diagnostic("NONNEGATIVE_INTEGER_REQUIRED", fixture_id, tx_id, f"path={claimant_path}.share_units"))
     for duplicate in sorted(_duplicates(claimant_ids), key=str):
@@ -392,20 +502,41 @@ def _validate_lot(
     schema = rules.get("asset_lot_schema", {})
     if not _closed_keys(lot, set(schema.get("required_keys", [])), set(schema.get("optional_keys", [])), errors, fixture_id, tx_id, path):
         return False
-    if lot.get("kind") not in set(rules.get("asset_kinds", [])):
+    if not isinstance(lot.get("kind"), str) or lot.get("kind") not in set(rules.get("asset_kinds", [])):
         errors.append(_diagnostic("ASSET_KIND_INVALID", fixture_id, tx_id, f"path={path}.kind"))
-    if lot.get("status") not in set(rules.get("asset_statuses", [])):
+    if not isinstance(lot.get("status"), str) or lot.get("status") not in set(rules.get("asset_statuses", [])):
         errors.append(_diagnostic("ASSET_STATUS_INVALID", fixture_id, tx_id, f"path={path}.status"))
     account_mapping = rules.get("account_asset_kind_mapping", {})
+    _stable_id(lot.get("id"), errors, fixture_id, tx_id, f"{path}.id")
+    _stable_id(lot.get("source_prize_id"), errors, fixture_id, tx_id, f"{path}.source_prize_id")
+    _stable_id(
+        lot.get("source_fact_instance_id"),
+        errors,
+        fixture_id,
+        tx_id,
+        f"{path}.source_fact_instance_id",
+    )
     holder = lot.get("holder_account_id")
-    if holder not in account_mapping or lot.get("kind") not in account_mapping.get(holder, []):
+    holder_id = _stable_id(
+        holder, errors, fixture_id, tx_id, f"{path}.holder_account_id"
+    )
+    if (
+        holder_id is None
+        or holder_id not in account_mapping
+        or lot.get("kind") not in account_mapping.get(holder_id, [])
+    ):
         errors.append(_diagnostic("ASSET_HOLDER_INVALID", fixture_id, tx_id, f"path={path} holder={holder}"))
     for field in ("quantity", "capacity_units", "appraised_value"):
         if not _is_int(lot.get(field)) or lot.get(field, -1) < 0:
             errors.append(_diagnostic("NONNEGATIVE_INTEGER_REQUIRED", fixture_id, tx_id, f"path={path}.{field}"))
     metadata = lot.get("metadata")
     if metadata is not None:
-        allowed = set(schema.get("metadata_keys_by_kind", {}).get(lot.get("kind"), []))
+        lot_kind = lot.get("kind")
+        allowed = set(
+            schema.get("metadata_keys_by_kind", {}).get(lot_kind, [])
+            if isinstance(lot_kind, str)
+            else []
+        )
         if not isinstance(metadata, dict) or set(metadata) - allowed:
             errors.append(_diagnostic("ASSET_METADATA_INVALID", fixture_id, tx_id, f"path={path}.metadata"))
     return True
@@ -418,11 +549,25 @@ def _validate_obligation(
     if not _closed_keys(obligation, set(schema.get("required_keys", [])), set(), errors, fixture_id, tx_id, path):
         return False
     kind = obligation.get("kind")
-    if kind not in set(rules.get("obligation_kinds", [])):
+    _stable_id(obligation.get("id"), errors, fixture_id, tx_id, f"{path}.id")
+    _stable_id(obligation.get("claimant_id"), errors, fixture_id, tx_id, f"{path}.claimant_id")
+    _stable_id(
+        obligation.get("source_fact_instance_id"),
+        errors,
+        fixture_id,
+        tx_id,
+        f"{path}.source_fact_instance_id",
+    )
+    if not isinstance(kind, str) or kind not in set(rules.get("obligation_kinds", [])):
         errors.append(_diagnostic("OBLIGATION_KIND_INVALID", fixture_id, tx_id, f"path={path}.kind"))
-    if obligation.get("priority") != rules.get("obligation_priorities", {}).get(kind):
+    expected_priority = (
+        rules.get("obligation_priorities", {}).get(kind)
+        if isinstance(kind, str)
+        else None
+    )
+    if obligation.get("priority") != expected_priority:
         errors.append(_diagnostic("OBLIGATION_PRIORITY_INVALID", fixture_id, tx_id, f"path={path}.priority"))
-    if obligation.get("maturity") not in set(rules.get("maturity_order", [])):
+    if not isinstance(obligation.get("maturity"), str) or obligation.get("maturity") not in set(rules.get("maturity_order", [])):
         errors.append(_diagnostic("OBLIGATION_MATURITY_INVALID", fixture_id, tx_id, f"path={path}.maturity"))
     if not isinstance(obligation.get("mandatory"), bool):
         errors.append(_diagnostic("OBLIGATION_MANDATORY_INVALID", fixture_id, tx_id, f"path={path}.mandatory"))
@@ -517,7 +662,7 @@ def _apply_asset_mutations(
         return
     for index, mutation in enumerate(mutations):
         path = f"$.transactions[{tx_id}].asset_mutations[{index}]"
-        if not isinstance(mutation, dict) or mutation.get("op") not in {"create", "transfer", "revalue", "extract", "consume"}:
+        if not isinstance(mutation, dict) or not isinstance(mutation.get("op"), str) or mutation.get("op") not in {"create", "transfer", "revalue", "extract", "consume"}:
             errors.append(_diagnostic("ASSET_MUTATION_INVALID", fixture_id, tx_id, f"path={path}"))
             continue
         op = mutation["op"]
@@ -525,13 +670,19 @@ def _apply_asset_mutations(
             if set(mutation) != {"op", "lot"} or not _validate_lot(mutation.get("lot"), rules, errors, fixture_id, tx_id, f"{path}.lot"):
                 continue
             lot = copy.deepcopy(mutation["lot"])
-            lot_id = lot.get("id")
+            lot_id = _stable_id(lot.get("id"), errors, fixture_id, tx_id, f"{path}.lot.id")
+            if lot_id is None:
+                continue
             if lot_id in lots or lot_id in consumed_ids:
                 errors.append(_diagnostic("ASSET_RECREATED", fixture_id, tx_id, f"lot={lot_id}"))
             else:
                 lots[lot_id] = lot
             continue
-        lot_id = mutation.get("lot_id")
+        lot_id = _stable_id(
+            mutation.get("lot_id"), errors, fixture_id, tx_id, f"{path}.lot_id"
+        )
+        if lot_id is None:
+            continue
         if lot_id in consumed_ids or lot_id not in lots:
             errors.append(_diagnostic("ASSET_REUSED", fixture_id, tx_id, f"lot={lot_id}"))
             continue
@@ -563,13 +714,15 @@ def _apply_asset_mutations(
                 errors.append(_diagnostic("ASSET_RESIDUAL_MISMATCH", fixture_id, tx_id, f"lot={lot_id}"))
                 continue
             extracted_id = extracted.get("id")
+            if _stable_id(extracted_id, errors, fixture_id, tx_id, f"{path}.extracted_lot.id") is None:
+                continue
             if extracted_id in lots or extracted_id in consumed_ids:
                 errors.append(_diagnostic("ASSET_RECREATED", fixture_id, tx_id, f"lot={extracted_id}"))
                 continue
             lot["appraised_value"] = residual
             lots[extracted_id] = copy.deepcopy(extracted)
         elif op == "consume":
-            if set(mutation) != {"op", "lot_id", "final_status"} or mutation.get("final_status") not in set(rules.get("consumed_asset_statuses", [])):
+            if set(mutation) != {"op", "lot_id", "final_status"} or not isinstance(mutation.get("final_status"), str) or mutation.get("final_status") not in set(rules.get("consumed_asset_statuses", [])):
                 errors.append(_diagnostic("ASSET_CONSUME_INVALID", fixture_id, tx_id, f"lot={lot_id}"))
                 continue
             lot["status"] = mutation["final_status"]
@@ -593,22 +746,35 @@ def _apply_obligation_mutations(
         return
     for index, mutation in enumerate(mutations):
         path = f"$.transactions[{tx_id}].obligation_mutations[{index}]"
-        if not isinstance(mutation, dict) or mutation.get("op") not in {"create", "repay"}:
+        if not isinstance(mutation, dict) or not isinstance(mutation.get("op"), str) or mutation.get("op") not in {"create", "repay"}:
             errors.append(_diagnostic("OBLIGATION_MUTATION_INVALID", fixture_id, tx_id, f"path={path}"))
             continue
         if mutation["op"] == "create":
             if set(mutation) != {"op", "obligation"} or not _validate_obligation(mutation.get("obligation"), rules, errors, fixture_id, tx_id, f"{path}.obligation"):
                 continue
             obligation = copy.deepcopy(mutation["obligation"])
-            if obligation.get("id") in obligations:
+            obligation_id = _stable_id(
+                obligation.get("id"), errors, fixture_id, tx_id, f"{path}.obligation.id"
+            )
+            if obligation_id is None:
+                continue
+            if obligation_id in obligations:
                 errors.append(_diagnostic("DUPLICATE_ID", fixture_id, tx_id, f"namespace=obligation id={obligation.get('id')}"))
             else:
-                obligations[obligation["id"]] = obligation
+                obligations[obligation_id] = obligation
             continue
         if set(mutation) != {"op", "obligation_id", "amount"} or not _is_int(mutation.get("amount")) or mutation.get("amount", 0) <= 0:
             errors.append(_diagnostic("OBLIGATION_REPAY_INVALID", fixture_id, tx_id, f"path={path}"))
             continue
-        obligation_id = mutation.get("obligation_id")
+        obligation_id = _stable_id(
+            mutation.get("obligation_id"),
+            errors,
+            fixture_id,
+            tx_id,
+            f"{path}.obligation_id",
+        )
+        if obligation_id is None:
+            continue
         obligation = obligations.get(obligation_id)
         if obligation is None or mutation["amount"] > obligation.get("remaining_amount", 0):
             errors.append(_diagnostic("OBLIGATION_REPAY_INVALID", fixture_id, tx_id, f"obligation={obligation_id}"))
@@ -637,7 +803,18 @@ def _validate_quotes(
         path = f"$.liquidation_quotes[{index}]"
         if not _closed_keys(quote, required, set(), errors, fixture_id, "opening", path):
             continue
-        quote_id = quote.get("quote_id")
+        quote_id = _stable_id(
+            quote.get("quote_id"), errors, fixture_id, "opening", f"{path}.quote_id"
+        )
+        _stable_id(
+            quote.get("asset_lot_id"), errors, fixture_id, "opening", f"{path}.asset_lot_id"
+        )
+        _stable_id(quote.get("port_id"), errors, fixture_id, "opening", f"{path}.port_id")
+        _stable_id(
+            quote.get("context_id"), errors, fixture_id, "opening", f"{path}.context_id"
+        )
+        if quote_id is None:
+            continue
         if quote_id in result:
             errors.append(_diagnostic("DUPLICATE_ID", fixture_id, "opening", f"namespace=quote id={quote_id}"))
         else:
@@ -654,7 +831,16 @@ def _validate_quotes(
             if not isinstance(item, dict) or set(item) != {"kind", "amount", "source_id"} or not _is_int(item.get("amount")):
                 errors.append(_diagnostic("QUOTE_ITEM_INVALID", fixture_id, "opening", f"quote={quote_id} item={item_index}"))
                 continue
-            if item.get("kind") in set(schema.get("forbidden_cost_kinds", [])):
+            _stable_id(
+                item.get("source_id"),
+                errors,
+                fixture_id,
+                "opening",
+                f"{path}.revaluation_items[{item_index}].source_id",
+            )
+            if not isinstance(item.get("kind"), str):
+                errors.append(_diagnostic("QUOTE_ITEM_KIND_INVALID", fixture_id, "opening", f"quote={quote_id} kind={item.get('kind')}"))
+            elif item.get("kind") in set(schema.get("forbidden_cost_kinds", [])):
                 errors.append(_diagnostic("QUOTE_CONTAINS_POST_SALE_COST", fixture_id, "opening", f"quote={quote_id} kind={item.get('kind')}"))
             elif item.get("kind") not in set(schema.get("revaluation_item_kinds", [])):
                 errors.append(_diagnostic("QUOTE_ITEM_KIND_INVALID", fixture_id, "opening", f"quote={quote_id} kind={item.get('kind')}"))
@@ -663,7 +849,7 @@ def _validate_quotes(
                 errors.append(_diagnostic("INTEGER_OVERFLOW", fixture_id, "opening", f"quote={quote_id} item={item_index}"))
         if quote.get("gross_cash_proceeds") != total:
             errors.append(_diagnostic("QUOTE_ARITHMETIC_INVALID", fixture_id, "opening", f"quote={quote_id} computed={total}"))
-        if quote.get("rounding_rule") not in set(schema.get("rounding_rules", [])):
+        if not isinstance(quote.get("rounding_rule"), str) or quote.get("rounding_rule") not in set(schema.get("rounding_rules", [])):
             errors.append(_diagnostic("QUOTE_ROUNDING_INVALID", fixture_id, "opening", f"quote={quote_id}"))
         provenance = quote.get("provenance")
         provenance_keys = set(schema.get("provenance_required_keys", []))
@@ -684,13 +870,18 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         return load_errors
     if not isinstance(fixture, dict):
         return [_diagnostic("FIXTURE_TYPE_INVALID", path.stem, "opening", "root must be object")]
-    fixture_id = fixture.get("id") if isinstance(fixture.get("id"), str) else path.stem
+    raw_fixture_id = fixture.get("id")
+    fixture_id = raw_fixture_id if isinstance(raw_fixture_id, str) and raw_fixture_id else path.stem
     errors: List[str] = []
     _closed_keys(fixture, ROOT_REQUIRED, ROOT_OPTIONAL, errors, fixture_id, "opening", "$",)
     errors.extend(_integer_errors(fixture, fixture_id, "opening"))
-    if fixture.get("schema_version") != 1:
+    _stable_id(raw_fixture_id, errors, fixture_id, "opening", "$.id")
+    if not _is_int(fixture.get("schema_version")) or fixture.get("schema_version") != 1:
         errors.append(_diagnostic("SCHEMA_VERSION_INVALID", fixture_id, "opening", "expected=1"))
-    if fixture.get("rules_version") != rules.get("rules_version"):
+    if (
+        not _is_int(fixture.get("rules_version"))
+        or fixture.get("rules_version") != rules.get("rules_version")
+    ):
         errors.append(_diagnostic("RULES_VERSION_MISMATCH", fixture_id, "opening", f"expected={rules.get('rules_version')}"))
     _validate_article_snapshot(fixture.get("article_terms_snapshot"), rules, errors, fixture_id, "opening", "$.article_terms_snapshot")
 
@@ -699,7 +890,7 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         errors.append(_diagnostic("ARTICLE_REFERENCES_INVALID", fixture_id, "opening", "expected=list"))
     else:
         for index, reference in enumerate(references):
-            if reference != fixture.get("article_terms_snapshot"):
+            if not _structurally_equal(reference, fixture.get("article_terms_snapshot")):
                 errors.append(_diagnostic("ARTICLE_SNAPSHOT_MISMATCH", fixture_id, "opening", f"reference={index}"))
 
     opening = fixture.get("opening_state")
@@ -723,7 +914,15 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
     else:
         for index, lot in enumerate(opening_lots):
             if _validate_lot(lot, rules, errors, fixture_id, "opening", f"$.opening_state.asset_lots[{index}]"):
-                lot_id = lot.get("id")
+                lot_id = _stable_id(
+                    lot.get("id"),
+                    errors,
+                    fixture_id,
+                    "opening",
+                    f"$.opening_state.asset_lots[{index}].id",
+                )
+                if lot_id is None:
+                    continue
                 if lot_id in lots:
                     errors.append(_diagnostic("DUPLICATE_ID", fixture_id, "opening", f"namespace=asset_lot id={lot_id}"))
                 else:
@@ -737,12 +936,26 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
     else:
         for index, obligation in enumerate(opening_obligations):
             if _validate_obligation(obligation, rules, errors, fixture_id, "opening", f"$.opening_state.obligations[{index}]"):
-                obligation_id = obligation.get("id")
+                obligation_id = _stable_id(
+                    obligation.get("id"),
+                    errors,
+                    fixture_id,
+                    "opening",
+                    f"$.opening_state.obligations[{index}].id",
+                )
+                if obligation_id is None:
+                    continue
                 if obligation_id in obligations:
                     errors.append(_diagnostic("DUPLICATE_ID", fixture_id, "opening", f"namespace=obligation id={obligation_id}"))
                 else:
                     obligations[obligation_id] = copy.deepcopy(obligation)
-    in_flight = copy.deepcopy(opening.get("in_flight_clearing", {})) if isinstance(opening.get("in_flight_clearing"), dict) else {}
+    in_flight = _validate_clearing_values(
+        opening.get("in_flight_clearing", {}),
+        errors,
+        fixture_id,
+        "opening",
+        "$.opening_state.in_flight_clearing",
+    )
     errors.extend(_account_state_errors(accounts, lots, obligations, in_flight, rules, fixture_id, "opening"))
     opening_capacity = _live_capacity(lots, rules)
     if opening_capacity > MAX_I64:
@@ -759,7 +972,29 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         if not isinstance(fact, dict) or set(fact) != {"fact_instance_id", "fact_id", "source_transaction_id", "visible", "payload"}:
             errors.append(_diagnostic("FACT_INVALID", fixture_id, "opening", f"index={index}"))
             continue
-        instance_id = fact.get("fact_instance_id")
+        instance_id = _stable_id(
+            fact.get("fact_instance_id"),
+            errors,
+            fixture_id,
+            str(fact.get("source_transaction_id", "opening")),
+            f"$.facts[{index}].fact_instance_id",
+        )
+        _stable_id(
+            fact.get("fact_id"),
+            errors,
+            fixture_id,
+            str(fact.get("source_transaction_id", "opening")),
+            f"$.facts[{index}].fact_id",
+        )
+        _stable_id(
+            fact.get("source_transaction_id"),
+            errors,
+            fixture_id,
+            str(fact.get("source_transaction_id", "opening")),
+            f"$.facts[{index}].source_transaction_id",
+        )
+        if instance_id is None:
+            continue
         if instance_id in fact_ids:
             errors.append(_diagnostic("DUPLICATE_ID", fixture_id, fact.get("source_transaction_id", "opening"), f"namespace=fact_instance id={instance_id}"))
         fact_ids.add(instance_id)
@@ -776,25 +1011,61 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         if not isinstance(record, dict) or set(record) != {"id", "kind", "source_system", "source_event_id", "fact_instance_id"}:
             errors.append(_diagnostic("AFTERMATH_INVALID", fixture_id, "opening", f"index={index}"))
             continue
-        if record.get("kind") not in set(rules.get("aftermath_kinds", [])):
+        record_id = _stable_id(
+            record.get("id"), errors, fixture_id, "opening", f"$.normalized_aftermath_inputs[{index}].id"
+        )
+        record_fact_id = _stable_id(
+            record.get("fact_instance_id"),
+            errors,
+            fixture_id,
+            "opening",
+            f"$.normalized_aftermath_inputs[{index}].fact_instance_id",
+        )
+        _stable_id(
+            record.get("source_system"),
+            errors,
+            fixture_id,
+            "opening",
+            f"$.normalized_aftermath_inputs[{index}].source_system",
+        )
+        _stable_id(
+            record.get("source_event_id"),
+            errors,
+            fixture_id,
+            "opening",
+            f"$.normalized_aftermath_inputs[{index}].source_event_id",
+        )
+        if not isinstance(record.get("kind"), str) or record.get("kind") not in set(rules.get("aftermath_kinds", [])):
             errors.append(_diagnostic("AFTERMATH_KIND_INVALID", fixture_id, "opening", f"index={index}"))
-        if record.get("id") in aftermath_ids:
+        if record_id is not None and record_id in aftermath_ids:
             errors.append(_diagnostic("DUPLICATE_ID", fixture_id, "opening", f"namespace=aftermath id={record.get('id')}"))
-        if record.get("fact_instance_id") in aftermath_fact_ids:
+        if record_fact_id is not None and record_fact_id in aftermath_fact_ids:
             errors.append(_diagnostic("DUPLICATE_ID", fixture_id, "opening", f"namespace=aftermath_fact id={record.get('fact_instance_id')}"))
-        aftermath_ids.add(record.get("id"))
-        aftermath_fact_ids.add(record.get("fact_instance_id"))
+        if record_id is not None:
+            aftermath_ids.add(record_id)
+        if record_fact_id is not None:
+            aftermath_fact_ids.add(record_fact_id)
 
     quotes = _validate_quotes(fixture.get("liquidation_quotes"), rules, errors, fixture_id)
     transactions = fixture.get("transactions", [])
     if not isinstance(transactions, list):
         errors.append(_diagnostic("TRANSACTIONS_INVALID", fixture_id, "opening", "expected=list"))
         transactions = []
-    transaction_ids = [transaction.get("id") for transaction in transactions if isinstance(transaction, dict)]
+    transaction_ids = [
+        transaction.get("id")
+        for transaction in transactions
+        if isinstance(transaction, dict)
+        and isinstance(transaction.get("id"), str)
+        and transaction.get("id")
+    ]
     duplicate_transactions = _duplicates(transaction_ids)
     transaction_id_set = set(transaction_ids)
     for fact in facts:
-        if isinstance(fact, dict) and fact.get("source_transaction_id") not in transaction_id_set:
+        if (
+            isinstance(fact, dict)
+            and isinstance(fact.get("source_transaction_id"), str)
+            and fact.get("source_transaction_id") not in transaction_id_set
+        ):
             errors.append(
                 _diagnostic(
                     "FACT_SOURCE_UNKNOWN",
@@ -806,9 +1077,14 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
     stage_indexes = {stage: index for index, stage in enumerate(rules.get("stages", []))}
     prior_stage = -1
     emitted_across_transactions: Set[str] = set()
+    reserve_required: Optional[int] = None
+    reserve_funded = 0
+    reserve_seen = False
 
     for index, transaction in enumerate(transactions):
-        tx_id = transaction.get("id") if isinstance(transaction, dict) else f"index:{index}"
+        raw_tx_id = transaction.get("id") if isinstance(transaction, dict) else None
+        tx_id = raw_tx_id if isinstance(raw_tx_id, str) and raw_tx_id else f"index:{index}"
+        _stable_id(raw_tx_id, errors, fixture_id, str(tx_id), f"$.transactions[{index}].id")
         if tx_id in duplicate_transactions:
             errors.append(_diagnostic("DUPLICATE_ID", fixture_id, str(tx_id), f"namespace=transaction id={tx_id}"))
         if not _closed_keys(transaction, TX_REQUIRED, TX_OPTIONAL, errors, fixture_id, str(tx_id), f"$.transactions[{index}]"):
@@ -816,20 +1092,54 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         errors.extend(_integer_errors(transaction, fixture_id, str(tx_id), f"$.transactions[{index}]"))
         stage = transaction.get("stage")
         kind = transaction.get("kind")
-        if stage not in stage_indexes:
+        if not isinstance(stage, str) or stage not in stage_indexes:
             errors.append(_diagnostic("STAGE_INVALID", fixture_id, str(tx_id), f"stage={stage}"))
         else:
             if stage_indexes[stage] < prior_stage:
                 errors.append(_diagnostic("STAGE_ORDER_INVALID", fixture_id, str(tx_id), f"stage={stage}"))
             prior_stage = max(prior_stage, stage_indexes[stage])
-        if kind not in set(rules.get("transaction_kinds", [])):
+            if (
+                reserve_required is None
+                and stage_indexes[stage] >= stage_indexes["mandatory_reserve"]
+            ):
+                snapshot_for_terms = fixture.get("article_terms_snapshot")
+                reserve_rule = (
+                    snapshot_for_terms.get("reserve_rule", {})
+                    if isinstance(snapshot_for_terms, dict)
+                    else {}
+                )
+                if reserve_rule.get("kind") == "fixed" and _is_int(
+                    reserve_rule.get("amount")
+                ):
+                    reserve_required = reserve_rule["amount"]
+                elif reserve_rule.get("kind") == "percentage_floor" and _is_int(
+                    reserve_rule.get("basis_points")
+                ):
+                    cash_value = accounts.get("company.cash", 0)
+                    reserve_base = max(cash_value, 0) if _is_int(cash_value) else 0
+                    basis_points = reserve_rule["basis_points"]
+                    reserve_required = (
+                        (reserve_base // 10000) * basis_points
+                        + ((reserve_base % 10000) * basis_points) // 10000
+                    )
+        if not isinstance(kind, str) or kind not in set(rules.get("transaction_kinds", [])):
             errors.append(_diagnostic("TRANSACTION_KIND_INVALID", fixture_id, str(tx_id), f"kind={kind}"))
-        allowed_accounts = set(rules.get("legal_stage_kind_accounts", {}).get(stage, {}).get(kind, []))
+        allowed_accounts = (
+            set(rules.get("legal_stage_kind_accounts", {}).get(stage, {}).get(kind, []))
+            if isinstance(stage, str) and isinstance(kind, str)
+            else set()
+        )
         if not allowed_accounts:
             errors.append(_diagnostic("STAGE_KIND_ILLEGAL", fixture_id, str(tx_id), f"stage={stage} kind={kind}"))
 
-        reason = transaction.get("reason_fact_instance_id")
-        if reason not in fact_ids | aftermath_fact_ids:
+        reason = _stable_id(
+            transaction.get("reason_fact_instance_id"),
+            errors,
+            fixture_id,
+            str(tx_id),
+            f"$.transactions[{index}].reason_fact_instance_id",
+        )
+        if reason is not None and reason not in fact_ids | aftermath_fact_ids:
             errors.append(_diagnostic("REASON_FACT_UNKNOWN", fixture_id, str(tx_id), f"fact_instance_id={reason}"))
         postings = transaction.get("postings")
         if not isinstance(postings, list) or not postings:
@@ -843,11 +1153,20 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                 continue
             account_id = posting.get("account_id")
             delta = posting.get("delta")
+            valid_account_id = _stable_id(
+                account_id,
+                errors,
+                fixture_id,
+                str(tx_id),
+                f"$.transactions[{index}].postings[{posting_index}].account_id",
+            )
             if posting.get("currency") != rules.get("currency"):
                 errors.append(_diagnostic("CURRENCY_INVALID", fixture_id, str(tx_id), f"account={account_id}"))
-            if account_id not in rules.get("accounts", {}):
+            if valid_account_id is None:
+                pass
+            elif valid_account_id not in rules.get("accounts", {}):
                 errors.append(_diagnostic("ACCOUNT_UNKNOWN", fixture_id, str(tx_id), f"account={account_id}"))
-            elif account_id not in allowed_accounts:
+            elif valid_account_id not in allowed_accounts:
                 errors.append(_diagnostic("ACCOUNT_STAGE_ILLEGAL", fixture_id, str(tx_id), f"stage={stage} kind={kind} account={account_id}"))
             if not _is_int(delta) or not MIN_I64 <= delta <= MAX_I64:
                 errors.append(_diagnostic("POSTING_DELTA_INVALID", fixture_id, str(tx_id), f"account={account_id}"))
@@ -868,6 +1187,15 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             errors.append(_diagnostic("EMITTED_FACTS_INVALID", fixture_id, str(tx_id), "expected=list"))
             emitted = []
         for emitted_id in emitted:
+            emitted_id = _stable_id(
+                emitted_id,
+                errors,
+                fixture_id,
+                str(tx_id),
+                f"$.transactions[{index}].emitted_fact_instance_ids",
+            )
+            if emitted_id is None:
+                continue
             matching = [
                 fact
                 for fact in facts
@@ -881,12 +1209,53 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                 errors.append(_diagnostic("DUPLICATE_ID", fixture_id, str(tx_id), f"namespace=emitted_fact id={emitted_id}"))
             emitted_across_transactions.add(emitted_id)
 
+        if kind == "reserve":
+            reserve_seen = True
+            snapshot_matches = _structurally_equal(
+                transaction.get("article_terms_snapshot"),
+                fixture.get("article_terms_snapshot"),
+            )
+            cash_delta = sum(
+                posting.get("delta", 0)
+                for posting in postings
+                if isinstance(posting, dict)
+                and posting.get("account_id") == "company.cash"
+                and _is_int(posting.get("delta"))
+            )
+            reserve_delta = sum(
+                posting.get("delta", 0)
+                for posting in postings
+                if isinstance(posting, dict)
+                and posting.get("account_id") == "company.common_reserve"
+                and _is_int(posting.get("delta"))
+            )
+            if (
+                not snapshot_matches
+                or reserve_delta < 0
+                or cash_delta != -reserve_delta
+            ):
+                errors.append(
+                    _diagnostic(
+                        "RESERVE_POSTINGS_INVALID",
+                        fixture_id,
+                        str(tx_id),
+                        f"cash_delta={cash_delta} reserve_delta={reserve_delta}",
+                    )
+                )
+            else:
+                reserve_funded += reserve_delta
+
         staged_accounts = copy.deepcopy(accounts)
         staged_lots = copy.deepcopy(lots)
         staged_obligations = copy.deepcopy(obligations)
         staged_consumed = set(consumed_ids)
         for posting in postings:
-            if isinstance(posting, dict) and posting.get("account_id") in staged_accounts and _is_int(posting.get("delta")):
+            if (
+                isinstance(posting, dict)
+                and isinstance(posting.get("account_id"), str)
+                and posting.get("account_id") in staged_accounts
+                and _is_int(posting.get("delta"))
+            ):
                 before = staged_accounts[posting["account_id"]]
                 after = before + posting["delta"] if _is_int(before) else before
                 if _is_int(after) and not MIN_I64 <= after <= MAX_I64:
@@ -918,29 +1287,203 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                 or market_delta != -lot_delta
             ):
                 errors.append(_diagnostic("REVALUE_PAIR_MISSING", fixture_id, str(tx_id), f"lot_delta={lot_delta} market_delta={market_delta}"))
-        quote_id = transaction.get("liquidation_quote_id")
-        if quote_id is not None:
-            quote = quotes.get(quote_id)
-            if stage != "liquidate" or quote is None:
-                errors.append(_diagnostic("QUOTE_REFERENCE_INVALID", fixture_id, str(tx_id), f"quote={quote_id}"))
+        posting_deltas: Dict[str, int] = {}
+        for posting in postings:
+            if (
+                isinstance(posting, dict)
+                and isinstance(posting.get("account_id"), str)
+                and _is_int(posting.get("delta"))
+            ):
+                account_id = posting.get("account_id")
+                posting_deltas[account_id] = posting_deltas.get(account_id, 0) + posting["delta"]
+        consume_mutations = [
+            mutation
+            for mutation in transaction.get("asset_mutations", [])
+            if isinstance(mutation, dict) and mutation.get("op") == "consume"
+        ] if isinstance(transaction.get("asset_mutations", []), list) else []
+
+        raw_quote_id = transaction.get("liquidation_quote_id")
+        quote_id = None
+        if raw_quote_id is not None:
+            quote_id = _stable_id(
+                raw_quote_id,
+                errors,
+                fixture_id,
+                str(tx_id),
+                f"$.transactions[{index}].liquidation_quote_id",
+            )
+        if stage == "liquidate" and kind == "transfer":
+            if quote_id is None:
+                errors.append(
+                    _diagnostic(
+                        "LIQUIDATION_QUOTE_REQUIRED",
+                        fixture_id,
+                        str(tx_id),
+                        "liquidation transfer requires quote",
+                    )
+                )
             else:
-                lot = lots.get(quote.get("asset_lot_id"))
-                if lot is None or lot.get("appraised_value") != quote.get("carrying_appraisal"):
-                    errors.append(_diagnostic("QUOTE_PROVENANCE_INVALID", fixture_id, str(tx_id), f"quote={quote_id}"))
+                quote = quotes.get(quote_id)
+                if quote is None:
+                    errors.append(_diagnostic("QUOTE_REFERENCE_INVALID", fixture_id, str(tx_id), f"quote={quote_id}"))
+                else:
+                    lot_id = quote.get("asset_lot_id")
+                    lot = lots.get(lot_id) if isinstance(lot_id, str) else None
+                    consume_matches = [
+                        mutation
+                        for mutation in consume_mutations
+                        if mutation.get("lot_id") == lot_id
+                        and mutation.get("final_status") == "liquidated"
+                    ]
+                    if (
+                        lot is None
+                        or lot.get("status") != "held"
+                        or lot.get("appraised_value") != quote.get("carrying_appraisal")
+                        or len(consume_mutations) != 1
+                        or len(consume_matches) != 1
+                    ):
+                        errors.append(
+                            _diagnostic(
+                                "LIQUIDATION_LOT_MISMATCH",
+                                fixture_id,
+                                str(tx_id),
+                                f"quote={quote_id} lot={lot_id}",
+                            )
+                        )
+                    else:
+                        carrying = quote["carrying_appraisal"]
+                        gross = quote["gross_cash_proceeds"]
+                        if not _is_int(carrying) or not _is_int(gross):
+                            errors.append(
+                                _diagnostic(
+                                    "LIQUIDATION_POSTINGS_MISMATCH",
+                                    fixture_id,
+                                    str(tx_id),
+                                    "quote amounts must be integers",
+                                )
+                            )
+                        else:
+                            expected_liquidation_deltas = {
+                                lot["holder_account_id"]: -carrying,
+                                "company.cash": gross,
+                                "external.market_variance": carrying - gross,
+                            }
+                            if any(
+                                posting_deltas.get(account_id, 0) != expected_delta
+                                for account_id, expected_delta in expected_liquidation_deltas.items()
+                            ):
+                                errors.append(
+                                    _diagnostic(
+                                        "LIQUIDATION_POSTINGS_MISMATCH",
+                                        fixture_id,
+                                        str(tx_id),
+                                        f"expected={expected_liquidation_deltas} actual={posting_deltas}",
+                                    )
+                                )
+        elif quote_id is not None:
+            errors.append(_diagnostic("QUOTE_REFERENCE_INVALID", fixture_id, str(tx_id), f"quote={quote_id}"))
+
+        if kind == "loss":
+            if len(consume_mutations) != 1:
+                errors.append(
+                    _diagnostic(
+                        "DISPOSAL_MISMATCH",
+                        fixture_id,
+                        str(tx_id),
+                        "loss requires exactly one consume mutation",
+                    )
+                )
+            else:
+                consume = consume_mutations[0]
+                lot_id = consume.get("lot_id")
+                lot = lots.get(lot_id) if isinstance(lot_id, str) else None
+                status = consume.get("final_status")
+                counterparty = {
+                    "lost": "external.sea_loss",
+                    "forfeited": "external.enemy_concession",
+                }.get(status) if isinstance(status, str) else None
+                if lot is None or lot.get("status") != "held" or counterparty is None:
+                    errors.append(
+                        _diagnostic(
+                            "DISPOSAL_MISMATCH",
+                            fixture_id,
+                            str(tx_id),
+                            f"lot={lot_id} status={status}",
+                        )
+                    )
+                else:
+                    carrying = lot["appraised_value"]
+                    expected_disposal_deltas = {
+                        lot["holder_account_id"]: -carrying,
+                        counterparty: carrying,
+                    }
+                    other_counterparty = (
+                        "external.enemy_concession"
+                        if counterparty == "external.sea_loss"
+                        else "external.sea_loss"
+                    )
+                    if (
+                        any(
+                            posting_deltas.get(account_id, 0) != expected_delta
+                            for account_id, expected_delta in expected_disposal_deltas.items()
+                        )
+                        or posting_deltas.get(other_counterparty, 0) != 0
+                    ):
+                        errors.append(
+                            _diagnostic(
+                                "DISPOSAL_MISMATCH",
+                                fixture_id,
+                                str(tx_id),
+                                f"expected={expected_disposal_deltas} actual={posting_deltas}",
+                            )
+                        )
 
         transaction_snapshot = transaction.get("article_terms_snapshot")
-        if transaction_snapshot is not None and transaction_snapshot != fixture.get("article_terms_snapshot"):
+        if transaction_snapshot is not None and not _structurally_equal(
+            transaction_snapshot, fixture.get("article_terms_snapshot")
+        ):
             errors.append(_diagnostic("ARTICLE_SNAPSHOT_MISMATCH", fixture_id, str(tx_id), "transaction snapshot differs"))
         if kind == "division":
+            if reserve_required and not reserve_seen:
+                errors.append(
+                    _diagnostic(
+                        "RESERVE_REQUIRED",
+                        fixture_id,
+                        str(tx_id),
+                        f"required={reserve_required}",
+                    )
+                )
+            elif reserve_required is not None and reserve_funded != reserve_required:
+                errors.append(
+                    _diagnostic(
+                        "RESERVE_UNDERFUNDED",
+                        fixture_id,
+                        str(tx_id),
+                        f"required={reserve_required} funded={reserve_funded}",
+                    )
+                )
             division = transaction.get("division")
-            if transaction_snapshot != fixture.get("article_terms_snapshot") or not isinstance(division, dict):
+            if not _structurally_equal(
+                transaction_snapshot, fixture.get("article_terms_snapshot")
+            ) or not isinstance(division, dict):
                 errors.append(_diagnostic("DIVISION_INPUT_INVALID", fixture_id, str(tx_id), "snapshot and division audit required"))
             else:
                 required = {"distributable_pool", "total_share_units", "unit_value", "allocations", "remainder"}
                 _closed_keys(division, required, set(), errors, fixture_id, str(tx_id), f"$.transactions[{index}].division")
                 total_units = sum(claimant.get("share_units", 0) for claimant in transaction_snapshot.get("claimants", []))
                 pool = division.get("distributable_pool")
-                if total_units > MAX_I64:
+                audit_integer_fields = (
+                    "distributable_pool",
+                    "total_share_units",
+                    "unit_value",
+                    "remainder",
+                )
+                if any(
+                    not _is_int(division.get(field))
+                    for field in audit_integer_fields
+                ):
+                    errors.append(_diagnostic("DIVISION_ARITHMETIC_INVALID", fixture_id, str(tx_id), "audit fields must be integers"))
+                elif total_units > MAX_I64:
                     errors.append(_diagnostic("INTEGER_OVERFLOW", fixture_id, str(tx_id), f"total_share_units={total_units}"))
                 elif total_units == 0:
                     errors.append(_diagnostic("DIVISION_ZERO_UNITS", fixture_id, str(tx_id), "total_share_units=0"))
@@ -964,8 +1507,82 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                         errors.append(_diagnostic("INTEGER_OVERFLOW", fixture_id, str(tx_id), f"remainder={remainder}"))
                     if division.get("unit_value") != unit_value or division.get("allocations") != allocations or division.get("remainder") != remainder:
                         errors.append(_diagnostic("DIVISION_ARITHMETIC_INVALID", fixture_id, str(tx_id), f"unit_value={unit_value} remainder={remainder}"))
-            emitted_set = set(emitted)
-            division_facts = [fact for fact in facts if fact.get("fact_instance_id") in emitted_set and fact.get("fact_id") == rules.get("division_rule", {}).get("completed_fact_id") and fact.get("visible") is True]
+                    expected_recipient_deltas: Dict[str, int] = {}
+                    for allocation in allocations:
+                        destination = allocation["destination_account_id"]
+                        expected_recipient_deltas[destination] = (
+                            expected_recipient_deltas.get(destination, 0)
+                            + allocation["amount"]
+                        )
+                    actual_deltas: Dict[str, int] = {}
+                    for posting in postings:
+                        if (
+                            isinstance(posting, dict)
+                            and isinstance(posting.get("account_id"), str)
+                            and _is_int(posting.get("delta"))
+                        ):
+                            account_id = posting.get("account_id")
+                            actual_deltas[account_id] = actual_deltas.get(account_id, 0) + posting["delta"]
+                    expected_deltas = {
+                        "company.distributable_pool": -pool,
+                        "company.common_reserve": remainder,
+                        "crew.distributed_shares": 0,
+                        "captain.personal_share": 0,
+                        **expected_recipient_deltas,
+                    }
+                    for account_id, expected_delta in expected_deltas.items():
+                        if actual_deltas.get(account_id, 0) != expected_delta:
+                            errors.append(
+                                _diagnostic(
+                                    "DIVISION_POSTINGS_MISMATCH",
+                                    fixture_id,
+                                    str(tx_id),
+                                    f"account={account_id} expected={expected_delta} actual={actual_deltas.get(account_id, 0)}",
+                                )
+                            )
+                    rounding_positive = sum(
+                        posting.get("delta", 0)
+                        for posting in postings
+                        if isinstance(posting, dict)
+                        and posting.get("account_id") == "company.rounding_remainder"
+                        and _is_int(posting.get("delta"))
+                        and posting["delta"] > 0
+                    )
+                    rounding_negative = sum(
+                        posting.get("delta", 0)
+                        for posting in postings
+                        if isinstance(posting, dict)
+                        and posting.get("account_id") == "company.rounding_remainder"
+                        and _is_int(posting.get("delta"))
+                        and posting["delta"] < 0
+                    )
+                    if (
+                        actual_deltas.get("company.rounding_remainder", 0) != 0
+                        or rounding_positive != remainder
+                        or rounding_negative != -remainder
+                    ):
+                        errors.append(
+                            _diagnostic(
+                                "DIVISION_REMAINDER_PATH_INVALID",
+                                fixture_id,
+                                str(tx_id),
+                                f"remainder={remainder} positive={rounding_positive} negative={rounding_negative}",
+                            )
+                        )
+            emitted_set = {
+                emitted_id
+                for emitted_id in emitted
+                if isinstance(emitted_id, str) and emitted_id
+            }
+            division_facts = [
+                fact
+                for fact in facts
+                if isinstance(fact, dict)
+                and fact.get("fact_instance_id") in emitted_set
+                and fact.get("fact_id")
+                == rules.get("division_rule", {}).get("completed_fact_id")
+                and fact.get("visible") is True
+            ]
             if len(division_facts) != 1:
                 errors.append(_diagnostic("DIVISION_FACT_MISSING", fixture_id, str(tx_id), "one visible CompanyDivisionCompleted fact required"))
             elif isinstance(division, dict) and isinstance(transaction_snapshot, dict):
@@ -985,7 +1602,9 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                     "remainder": division.get("remainder"),
                     "captain_share_delta": captain_delta,
                 }
-                if division_facts[0].get("payload") != expected_payload:
+                if not _structurally_equal(
+                    division_facts[0].get("payload"), expected_payload
+                ):
                     errors.append(_diagnostic("DIVISION_FACT_MISMATCH", fixture_id, str(tx_id), "payload differs from recomputed division"))
         if kind in {"reserve", "division", "settlement"} or stage == "fund_distributable":
             captain_out = sum(posting.get("delta", 0) for posting in postings if isinstance(posting, dict) and posting.get("account_id") == "captain.personal_share" and _is_int(posting.get("delta")) and posting.get("delta") < 0)
@@ -995,10 +1614,13 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             if unpaid:
                 errors.append(_diagnostic("MANDATORY_OBLIGATION_UNPAID", fixture_id, str(tx_id), f"obligation={sorted(item['id'] for item in unpaid)[0]}"))
 
-        staged_in_flight = transaction.get("expected_in_flight_clearing", in_flight)
-        if not isinstance(staged_in_flight, dict):
-            errors.append(_diagnostic("CLEARING_IN_FLIGHT_INVALID", fixture_id, str(tx_id), "expected object"))
-            staged_in_flight = {}
+        staged_in_flight = _validate_clearing_values(
+            transaction.get("expected_in_flight_clearing", in_flight),
+            errors,
+            fixture_id,
+            str(tx_id),
+            f"$.transactions[{index}].expected_in_flight_clearing",
+        )
         errors.extend(_account_state_errors(staged_accounts, staged_lots, staged_obligations, staged_in_flight, rules, fixture_id, str(tx_id)))
         capacity = _live_capacity(staged_lots, rules)
         if capacity > MAX_I64:
@@ -1014,21 +1636,89 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
 
     expected_accounts = closing.get("accounts", {})
     if isinstance(expected_accounts, dict):
+        for account_id, balance in expected_accounts.items():
+            if not _is_int(balance) or not MIN_I64 <= balance <= MAX_I64:
+                errors.append(
+                    _diagnostic(
+                        "CLOSING_ACCOUNT_BALANCE_INVALID",
+                        fixture_id,
+                        "closing",
+                        f"account={account_id}",
+                    )
+                )
         normalized_expected = {account_id: 0 for account_id in rules.get("accounts", {})}
         normalized_expected.update(expected_accounts)
-        if accounts != normalized_expected:
+        if not _structurally_equal(accounts, normalized_expected):
             errors.append(_diagnostic("CLOSING_ACCOUNTS_MISMATCH", fixture_id, "closing", f"computed={accounts} expected={normalized_expected}"))
     else:
         errors.append(_diagnostic("CLOSING_ACCOUNTS_INVALID", fixture_id, "closing", "expected object"))
     expected_lots = closing.get("asset_lots", [])
-    if isinstance(expected_lots, list) and sorted(lots.values(), key=lambda item: item.get("id", "")) != sorted(expected_lots, key=lambda item: item.get("id", "")):
-        errors.append(_diagnostic("CLOSING_ASSETS_MISMATCH", fixture_id, "closing", "asset lots differ"))
+    if isinstance(expected_lots, list):
+        for lot_index, lot in enumerate(expected_lots):
+            _validate_lot(
+                lot,
+                rules,
+                errors,
+                fixture_id,
+                "closing",
+                f"$.expected_closing_state.asset_lots[{lot_index}]",
+            )
+        if not _structurally_equal(
+            sorted(lots.values(), key=lambda item: item.get("id", "")),
+            sorted(
+                expected_lots,
+                key=lambda item: item.get("id", "") if isinstance(item, dict) else "",
+            ),
+        ):
+            errors.append(_diagnostic("CLOSING_ASSETS_MISMATCH", fixture_id, "closing", "asset lots differ"))
+    else:
+        errors.append(
+            _diagnostic("CLOSING_ASSETS_INVALID", fixture_id, "closing", "expected array")
+        )
     expected_obligations = closing.get("obligations", [])
-    if isinstance(expected_obligations, list) and sorted(obligations.values(), key=lambda item: item.get("id", "")) != sorted(expected_obligations, key=lambda item: item.get("id", "")):
-        errors.append(_diagnostic("CLOSING_OBLIGATIONS_MISMATCH", fixture_id, "closing", "obligations differ"))
-    if closing.get("in_flight_clearing") != in_flight:
+    if isinstance(expected_obligations, list):
+        for obligation_index, obligation in enumerate(expected_obligations):
+            _validate_obligation(
+                obligation,
+                rules,
+                errors,
+                fixture_id,
+                "closing",
+                f"$.expected_closing_state.obligations[{obligation_index}]",
+            )
+        if not _structurally_equal(
+            sorted(obligations.values(), key=lambda item: item.get("id", "")),
+            sorted(
+                expected_obligations,
+                key=lambda item: item.get("id", "") if isinstance(item, dict) else "",
+            ),
+        ):
+            errors.append(_diagnostic("CLOSING_OBLIGATIONS_MISMATCH", fixture_id, "closing", "obligations differ"))
+    else:
+        errors.append(
+            _diagnostic(
+                "CLOSING_OBLIGATIONS_INVALID", fixture_id, "closing", "expected array"
+            )
+        )
+    closing_in_flight = _validate_clearing_values(
+        closing.get("in_flight_clearing"),
+        errors,
+        fixture_id,
+        "closing",
+        "$.expected_closing_state.in_flight_clearing",
+    )
+    if not _structurally_equal(closing_in_flight, in_flight):
         errors.append(_diagnostic("CLOSING_CLEARING_MISMATCH", fixture_id, "closing", f"computed={in_flight}"))
-    if closing.get("live_capacity_units") != _live_capacity(lots, rules):
+    if not _is_int(closing.get("live_capacity_units")):
+        errors.append(
+            _diagnostic(
+                "CLOSING_CAPACITY_INVALID",
+                fixture_id,
+                "closing",
+                "live_capacity_units must be integer",
+            )
+        )
+    elif closing.get("live_capacity_units") != _live_capacity(lots, rules):
         errors.append(_diagnostic("CLOSING_CAPACITY_MISMATCH", fixture_id, "closing", f"computed={_live_capacity(lots, rules)}"))
     for account_id, definition in rules.get("accounts", {}).items():
         if definition.get("class") == "clearing" and accounts.get(account_id, 0) != 0:
@@ -1040,7 +1730,10 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         errors.append(_diagnostic("LOSS_SCHEMA_INVALID", fixture_id, "closing", "run_loss must be boolean"))
     elif run_loss != (loss_reason is not None):
         errors.append(_diagnostic("LOSS_SCHEMA_INVALID", fixture_id, "closing", "reason nullability differs from run_loss"))
-    if loss_reason is not None and loss_reason not in set(rules.get("loss_reasons", [])):
+    if loss_reason is not None and (
+        not isinstance(loss_reason, str)
+        or loss_reason not in set(rules.get("loss_reasons", []))
+    ):
         errors.append(_diagnostic("LOSS_REASON_INVALID", fixture_id, "closing", f"reason={loss_reason}"))
     return sorted(set(errors))
 

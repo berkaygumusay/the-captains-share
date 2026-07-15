@@ -77,6 +77,13 @@ fixture may list only the accounts it exercises.
 `run_loss` is true and is then only `sunk_in_combat` or `deposed_by_vote`.
 Ledger settlement cannot create another loss condition.
 
+Every stable ID in the envelope and nested records is a nonempty JSON string
+before it enters uniqueness, lookup, or ordering logic. A malformed ID or
+collection produces a deterministic diagnostic rather than an exception.
+Version fields, capacity fields, closing balances, and division audit numbers
+use the integer rule above: JSON `true` and `false` never satisfy version `1`
+or numeric equality.
+
 ## 4. Journal and stage order
 
 The closed stages, in nondecreasing order, are:
@@ -213,9 +220,13 @@ quote with exactly:
 Revaluation item kind is one of `market`, `risk`, `condition`, or
 `port_demand`. The quote arithmetic is
 `carrying_appraisal + sum(revaluation item amounts) = gross_cash_proceeds`.
-The lot must still be live at the quoted carrying appraisal. Market/risk
-revaluation is balanced through `external.market_variance`; the subsequent
-sale consumes the lot and increases company cash by gross proceeds.
+Every `liquidate × transfer` transaction must carry that quote reference and
+exactly one `consume` mutation for the quote's lot with final status
+`liquidated`. The lot must still be held at the quoted carrying appraisal. Its
+postings are exactly the lot holder decrease by carrying appraisal, company
+cash increase by gross proceeds, and `external.market_variance` increase by
+`carrying appraisal - gross proceeds`. Thus market/risk revaluation, sale
+proceeds, and lifecycle consumption cannot diverge.
 
 `prize_crew` and `tow` are forbidden quote item kinds. They are post-sale
 expenses in `fees_and_debts`, separate from gross proceeds, so the same cost can
@@ -225,7 +236,10 @@ crews/towing.
 
 Destruction posts the full carrying value into `external.sea_loss` and consumes
 the lot as `lost`. Forfeiture posts it into
-`external.enemy_concession` and consumes it as `forfeited`.
+`external.enemy_concession` and consumes it as `forfeited`. A `loss`
+transaction consumes exactly one currently held lot; terminal status and named
+external counterparty must be the matching pair, with source-account decrease
+and counterparty increase both exactly equal to carrying value.
 
 ## 8. Debts and injury claims
 
@@ -254,8 +268,8 @@ snapshot containing exactly:
 
 - opaque `snapshot_id`;
 - opaque `source_article_id`;
-- `reserve_rule`, either nonnegative fixed amount or nonnegative
-  percentage-basis-points floor;
+- `reserve_rule`, either nonnegative fixed amount or percentage-basis-points
+  floor in `0..10000`;
 - ordered claimant table of stable claimant ID, destination account, and
   nonnegative integer share units;
 - `vote_override`, either a complete authored value or JSON null.
@@ -271,6 +285,14 @@ retroactively change an open account.
 Mandatory reserve occurs only after fees, matured debts, and injury compensation.
 Funding the distributable pool occurs only after the required reserve.
 
+A fixed reserve requires exactly `amount`. A `percentage_floor` reserve uses
+`floor(company.cash immediately before the mandatory-reserve boundary ×
+basis_points / 10000)`. Safe quotient/remainder arithmetic preserves signed-64
+checks. A reserve transaction repeats the exact Article snapshot and posts an
+equal decrease from company cash and increase to common reserve. Underfunding
+may remain auditable only when no division follows; any omitted or cumulatively
+underfunded mandatory reserve rejects a later division.
+
 For a division, the exact snapshot claimant table determines:
 
 ```text
@@ -284,9 +306,17 @@ All arithmetic is signed-64 checked. `total_share_units == 0` rejects division.
 The fixture's division audit must exactly repeat pool, total units, unit value,
 the ordered complete claimant allocation table, and remainder.
 
+The journal also matches that audit: distributable-pool decrease equals the
+full pool; each destination account's aggregate increase equals the sum of its
+claimant allocations; and common-reserve increase equals the remainder. No
+recipient posting can substitute for another merely while preserving balance.
+
 Remainder first passes through transient `company.rounding_remainder` and then
 closes at zero into `company.common_reserve`. `company.distributable_pool` also
-closes at zero. Equality, rather than approximate totals, is required.
+closes at zero. For a nonzero remainder the same division journal contains an
+explicit positive rounding posting of the remainder and an explicit negative
+rounding posting of the same amount; net-zero clearing alone is insufficient.
+Equality, rather than approximate totals, is required.
 
 A completed division emits exactly one visible, occurrence-specific
 `CompanyDivisionCompleted` fact referenced by the transaction. Its payload

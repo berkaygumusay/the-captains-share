@@ -107,6 +107,303 @@ class LedgerValidationTests(unittest.TestCase):
             path.write_text(json.dumps(fixture), encoding="utf-8")
             return verify_ledger_fixture(path, self.rules)
 
+    def add_fact(self, fixture, instance_id, fact_id, transaction_id, payload=None):
+        fixture["facts"].append(
+            {
+                "fact_instance_id": instance_id,
+                "fact_id": fact_id,
+                "source_transaction_id": transaction_id,
+                "visible": True,
+                "payload": payload or {},
+            }
+        )
+
+    def division_fixture(self):
+        fixture = self.fixture()
+        fixture["id"] = "test.fixture.division"
+        snapshot = {
+            "snapshot_id": "snapshot.test.division",
+            "source_article_id": "article.test.division",
+            "reserve_rule": {"kind": "fixed", "amount": 8},
+            "claimants": [
+                {
+                    "claimant_id": "crew.test",
+                    "destination_account_id": "crew.distributed_shares",
+                    "share_units": 3,
+                },
+                {
+                    "claimant_id": "captain.test",
+                    "destination_account_id": "captain.personal_share",
+                    "share_units": 2,
+                },
+            ],
+            "vote_override": None,
+        }
+        fixture["article_terms_snapshot"] = snapshot
+        fixture["transactions"].extend(
+            [
+                {
+                    "id": "tx.test.reserve",
+                    "stage": "mandatory_reserve",
+                    "kind": "reserve",
+                    "reason_fact_instance_id": "fact.test.prize",
+                    "article_terms_snapshot": copy.deepcopy(snapshot),
+                    "postings": [
+                        {
+                            "account_id": "company.cash",
+                            "delta": -8,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "company.common_reserve",
+                            "delta": 8,
+                            "currency": "piece_of_eight",
+                        },
+                    ],
+                },
+                {
+                    "id": "tx.test.fund",
+                    "stage": "fund_distributable",
+                    "kind": "transfer",
+                    "reason_fact_instance_id": "fact.test.prize",
+                    "postings": [
+                        {
+                            "account_id": "company.cash",
+                            "delta": -92,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "company.distributable_pool",
+                            "delta": 92,
+                            "currency": "piece_of_eight",
+                        },
+                    ],
+                    "expected_in_flight_clearing": {
+                        "company.distributable_pool": 92
+                    },
+                },
+                {
+                    "id": "tx.test.division",
+                    "stage": "divide_shares",
+                    "kind": "division",
+                    "reason_fact_instance_id": "fact.test.prize",
+                    "article_terms_snapshot": copy.deepcopy(snapshot),
+                    "postings": [
+                        {
+                            "account_id": "company.distributable_pool",
+                            "delta": -92,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "crew.distributed_shares",
+                            "delta": 54,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "captain.personal_share",
+                            "delta": 36,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "company.rounding_remainder",
+                            "delta": 2,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "company.rounding_remainder",
+                            "delta": -2,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "company.common_reserve",
+                            "delta": 2,
+                            "currency": "piece_of_eight",
+                        },
+                    ],
+                    "emitted_fact_instance_ids": ["fact.test.division"],
+                    "division": {
+                        "distributable_pool": 92,
+                        "total_share_units": 5,
+                        "unit_value": 18,
+                        "allocations": [
+                            {
+                                "claimant_id": "crew.test",
+                                "destination_account_id": "crew.distributed_shares",
+                                "share_units": 3,
+                                "amount": 54,
+                            },
+                            {
+                                "claimant_id": "captain.test",
+                                "destination_account_id": "captain.personal_share",
+                                "share_units": 2,
+                                "amount": 36,
+                            },
+                        ],
+                        "remainder": 2,
+                    },
+                    "expected_in_flight_clearing": {},
+                },
+            ]
+        )
+        self.add_fact(
+            fixture,
+            "fact.test.division",
+            "CompanyDivisionCompleted",
+            "tx.test.division",
+            {
+                "distributable_pool": 92,
+                "article_snapshot_id": "snapshot.test.division",
+                "claimants": copy.deepcopy(
+                    fixture["transactions"][-1]["division"]["allocations"]
+                ),
+                "total_share_units": 5,
+                "unit_value": 18,
+                "remainder": 2,
+                "captain_share_delta": 36,
+            },
+        )
+        fixture["expected_closing_state"]["accounts"] = {
+            "external.prize_origin": -100,
+            "company.cash": 0,
+            "company.common_reserve": 10,
+            "company.distributable_pool": 0,
+            "company.rounding_remainder": 0,
+            "crew.distributed_shares": 54,
+            "captain.personal_share": 36,
+        }
+        return fixture
+
+    def liquidation_fixture(self):
+        fixture = self.fixture()
+        fixture["id"] = "test.fixture.liquidation"
+        lot = {
+            "id": "lot.test.cargo",
+            "kind": "cargo",
+            "holder_account_id": "ship.carried_cargo",
+            "status": "held",
+            "quantity": 1,
+            "capacity_units": 1,
+            "appraised_value": 100,
+            "source_prize_id": "prize.test",
+            "source_fact_instance_id": "fact.test.prize",
+            "metadata": {"cargo_id": "cargo.test"},
+        }
+        fixture["opening_state"] = {
+            "capacity_limit": 1,
+            "accounts": {"ship.carried_cargo": 100},
+            "asset_lots": [copy.deepcopy(lot)],
+            "obligations": [],
+            "in_flight_clearing": {},
+        }
+        fixture["transactions"] = [
+            {
+                "id": "tx.test.liquidate",
+                "stage": "liquidate",
+                "kind": "transfer",
+                "reason_fact_instance_id": "fact.test.prize",
+                "liquidation_quote_id": "quote.test.cargo",
+                "postings": [
+                    {
+                        "account_id": "ship.carried_cargo",
+                        "delta": -100,
+                        "currency": "piece_of_eight",
+                    },
+                    {
+                        "account_id": "company.cash",
+                        "delta": 80,
+                        "currency": "piece_of_eight",
+                    },
+                    {
+                        "account_id": "external.market_variance",
+                        "delta": 20,
+                        "currency": "piece_of_eight",
+                    },
+                ],
+                "asset_mutations": [
+                    {
+                        "op": "consume",
+                        "lot_id": "lot.test.cargo",
+                        "final_status": "liquidated",
+                    }
+                ],
+            }
+        ]
+        fixture["facts"][0]["source_transaction_id"] = "tx.test.liquidate"
+        fixture["liquidation_quotes"] = [
+            {
+                "quote_id": "quote.test.cargo",
+                "asset_lot_id": "lot.test.cargo",
+                "port_id": "port.test",
+                "context_id": "context.test",
+                "carrying_appraisal": 100,
+                "revaluation_items": [
+                    {"kind": "market", "amount": -20, "source_id": "market.test"}
+                ],
+                "gross_cash_proceeds": 80,
+                "provenance": {
+                    "source_content_id": "content.test.quote",
+                    "source_fact_instance_id": "fact.test.prize",
+                },
+                "rounding_rule": "integer_exact",
+            }
+        ]
+        closed_lot = copy.deepcopy(lot)
+        closed_lot.update(
+            {"status": "liquidated", "capacity_units": 0, "appraised_value": 0}
+        )
+        fixture["expected_closing_state"] = {
+            "accounts": {
+                "ship.carried_cargo": 0,
+                "company.cash": 80,
+                "external.market_variance": 20,
+            },
+            "asset_lots": [closed_lot],
+            "obligations": [],
+            "in_flight_clearing": {},
+            "live_capacity_units": 0,
+        }
+        return fixture
+
+    def loss_fixture(self):
+        fixture = self.liquidation_fixture()
+        fixture["id"] = "test.fixture.loss"
+        fixture.pop("liquidation_quotes")
+        transaction = fixture["transactions"][0]
+        transaction.update(
+            {
+                "id": "tx.test.loss",
+                "stage": "carry_cargo",
+                "kind": "loss",
+                "postings": [
+                    {
+                        "account_id": "ship.carried_cargo",
+                        "delta": -100,
+                        "currency": "piece_of_eight",
+                    },
+                    {
+                        "account_id": "external.sea_loss",
+                        "delta": 100,
+                        "currency": "piece_of_eight",
+                    },
+                ],
+                "asset_mutations": [
+                    {
+                        "op": "consume",
+                        "lot_id": "lot.test.cargo",
+                        "final_status": "lost",
+                    }
+                ],
+            }
+        )
+        transaction.pop("liquidation_quote_id")
+        fixture["facts"][0]["source_transaction_id"] = "tx.test.loss"
+        fixture["expected_closing_state"]["accounts"] = {
+            "ship.carried_cargo": 0,
+            "external.sea_loss": 100,
+        }
+        fixture["expected_closing_state"]["asset_lots"][0]["status"] = "lost"
+        return fixture
+
     def assert_has_prefix(self, errors, code, fixture_id, transaction_id):
         prefix = f"[{code}] fixture={fixture_id} transaction={transaction_id}"
         self.assertTrue(
@@ -162,6 +459,150 @@ class LedgerValidationTests(unittest.TestCase):
 
     def test_minimal_balanced_transfer_passes(self):
         self.assertEqual([], self.verify(self.fixture()))
+
+    def test_division_allocations_must_match_claimant_postings(self):
+        fixture = self.division_fixture()
+        division = fixture["transactions"][-1]
+        division["postings"][1]["delta"] = 55
+        division["postings"][2]["delta"] = 35
+        fixture["expected_closing_state"]["accounts"]["crew.distributed_shares"] = 55
+        fixture["expected_closing_state"]["accounts"]["captain.personal_share"] = 35
+        fixture["facts"][-1]["payload"]["captain_share_delta"] = 35
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "DIVISION_POSTINGS_MISMATCH", fixture["id"], "tx.test.division"
+        )
+
+    def test_division_remainder_must_transit_rounding_account(self):
+        fixture = self.division_fixture()
+        division = fixture["transactions"][-1]
+        division["postings"] = [
+            posting
+            for posting in division["postings"]
+            if posting["account_id"] != "company.rounding_remainder"
+        ]
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "DIVISION_REMAINDER_PATH_INVALID", fixture["id"], "tx.test.division"
+        )
+
+    def test_balanced_division_with_transient_remainder_passes(self):
+        self.assertEqual([], self.verify(self.division_fixture()))
+
+    def test_liquidation_requires_quote(self):
+        fixture = self.liquidation_fixture()
+        fixture["transactions"][0].pop("liquidation_quote_id")
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "LIQUIDATION_QUOTE_REQUIRED", fixture["id"], "tx.test.liquidate"
+        )
+
+    def test_liquidation_quote_must_match_postings_and_consumed_lot(self):
+        fixture = self.liquidation_fixture()
+        fixture["transactions"][0]["postings"][1]["delta"] = 79
+        fixture["transactions"][0]["postings"][2]["delta"] = 21
+        fixture["expected_closing_state"]["accounts"]["company.cash"] = 79
+        fixture["expected_closing_state"]["accounts"]["external.market_variance"] = 21
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "LIQUIDATION_POSTINGS_MISMATCH", fixture["id"], "tx.test.liquidate"
+        )
+
+    def test_bound_liquidation_passes(self):
+        self.assertEqual([], self.verify(self.liquidation_fixture()))
+
+    def test_loss_status_must_match_external_counterparty(self):
+        fixture = self.loss_fixture()
+        fixture["transactions"][0]["asset_mutations"][0][
+            "final_status"
+        ] = "forfeited"
+        fixture["expected_closing_state"]["asset_lots"][0]["status"] = "forfeited"
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "DISPOSAL_MISMATCH", fixture["id"], "tx.test.loss"
+        )
+
+    def test_bound_sea_loss_passes(self):
+        self.assertEqual([], self.verify(self.loss_fixture()))
+
+    def test_fixed_reserve_underfunding_before_division_is_rejected(self):
+        fixture = self.division_fixture()
+        reserve = fixture["transactions"][1]
+        reserve["postings"][0]["delta"] = -7
+        reserve["postings"][1]["delta"] = 7
+        fixture["transactions"][2]["postings"][0]["delta"] = -92
+        fixture["expected_closing_state"]["accounts"]["company.cash"] = 1
+        fixture["expected_closing_state"]["accounts"]["company.common_reserve"] = 9
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "RESERVE_UNDERFUNDED", fixture["id"], "tx.test.division"
+        )
+
+    def test_omitted_mandatory_reserve_before_division_is_rejected(self):
+        fixture = self.division_fixture()
+        fixture["transactions"].pop(1)
+        fixture["expected_closing_state"]["accounts"]["company.cash"] = 8
+        fixture["expected_closing_state"]["accounts"]["company.common_reserve"] = 2
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors, "RESERVE_REQUIRED", fixture["id"], "tx.test.division"
+        )
+
+    def test_reserve_kind_and_value_field_must_match(self):
+        fixture = self.fixture()
+        fixture["article_terms_snapshot"]["reserve_rule"] = {
+            "kind": "percentage_floor",
+            "amount": 8,
+        }
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[ARTICLE_RESERVE_RULE_INVALID]") for error in errors),
+            errors,
+        )
+
+    def test_boolean_versions_are_rejected_as_non_integers(self):
+        fixture = self.fixture()
+        fixture["schema_version"] = True
+        fixture["rules_version"] = True
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(any(error.startswith("[SCHEMA_VERSION_INVALID]") for error in errors), errors)
+        self.assertTrue(any(error.startswith("[RULES_VERSION_MISMATCH]") for error in errors), errors)
+
+    def test_malformed_stable_id_returns_diagnostic_instead_of_raising(self):
+        fixture = self.fixture()
+        fixture["transactions"][0]["id"] = []
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(any(error.startswith("[STABLE_ID_INVALID]") for error in errors), errors)
+
+    def test_wrong_closing_collection_types_are_rejected(self):
+        fixture = self.fixture()
+        fixture["expected_closing_state"]["asset_lots"] = {}
+        fixture["expected_closing_state"]["obligations"] = {}
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(any(error.startswith("[CLOSING_ASSETS_INVALID]") for error in errors), errors)
+        self.assertTrue(any(error.startswith("[CLOSING_OBLIGATIONS_INVALID]") for error in errors), errors)
 
 
 if __name__ == "__main__":

@@ -299,7 +299,8 @@
       "transfer": [
         "ship.carried_prize",
         "ship.carried_cargo",
-        "company.cash"
+        "company.cash",
+        "external.market_variance"
       ],
       "revalue": [
         "ship.carried_prize",
@@ -394,6 +395,10 @@
       "fixed",
       "percentage_floor"
     ],
+    "basis_points_bounds": {
+      "minimum": 0,
+      "maximum": 10000
+    },
     "reference_binding": "exact_structural_equality",
     "hash_algorithm": null
   },

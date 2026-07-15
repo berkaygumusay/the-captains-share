@@ -2367,7 +2367,7 @@ POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "74eaa12cf26421caf4ad9f203dcccb9832cd908e0ef6f0479d75adb3fa351b1c"
+POLITICS_RULES_V1_SHA256 = "10993b915763d1c57e8c895e039b9d1cd9b9f3bbb325814efdd6029564798d90"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
@@ -2761,13 +2761,25 @@ def _politics_common_errors(
     pending = fixture.get("pending_politics")
     pending_by_id: Dict[str, Mapping[str, Any]] = {}
     pending_required = set(rules.get("pending_politics_schema", {}).get("required", []))
-    pending_authority_ids: Set[str] = {
-        item.get("id") for collection_name in ("grievances", "intents")
-        for item in (fixture.get(collection_name) if isinstance(fixture.get(collection_name), list) else [])
-        if isinstance(item, dict) and isinstance(item.get("id"), str)
-    }
+    pending_authorities: Dict[str, Tuple[str, Mapping[str, Any]]] = {}
+    for collection_name, authority_type in (
+        ("promises", "promise"),
+        ("grievances", "grievance"),
+        ("intents", "intent"),
+    ):
+        for authority in fixture.get(collection_name) if isinstance(fixture.get(collection_name), list) else []:
+            authority_id = authority.get("id") if isinstance(authority, dict) else None
+            if isinstance(authority_id, str):
+                if authority_id in pending_authorities:
+                    errors.append(_pdiag("PENDING_AUTHORITY_AMBIGUOUS", fixture_id, authority_id, "authority ID reused across politics source kinds"))
+                else:
+                    pending_authorities[authority_id] = (authority_type, authority)
     if isinstance(fixture.get("challenge"), dict) and isinstance(fixture["challenge"].get("id"), str):
-        pending_authority_ids.add(fixture["challenge"]["id"])
+        challenge_id = fixture["challenge"]["id"]
+        if challenge_id in pending_authorities:
+            errors.append(_pdiag("PENDING_AUTHORITY_AMBIGUOUS", fixture_id, challenge_id, "authority ID reused across politics source kinds"))
+        else:
+            pending_authorities[challenge_id] = ("challenge", fixture["challenge"])
     if not isinstance(pending, list):
         errors.append(_pdiag("PENDING_POLITICS_INVALID", fixture_id, "pending", "expected array"))
     else:
@@ -2789,8 +2801,18 @@ def _politics_common_errors(
             priority_bounds = rules.get("pending_politics_schema", {}).get("priority", {})
             if not _is_int(priority) or not priority_bounds.get("minimum", 1) <= priority <= priority_bounds.get("maximum", 0):
                 errors.append(_pdiag("PENDING_PRIORITY_INVALID", fixture_id, item, "priority must be a bounded integer"))
-            if outcome.get("source_id") not in pending_authority_ids:
-                errors.append(_pdiag("PENDING_SOURCE_INVALID", fixture_id, item, "source must resolve to grievance, intent, or challenge authority"))
+            source_authority = pending_authorities.get(outcome.get("source_id"))
+            compatibility = rules.get("pending_politics_schema", {}).get("source_kind_compatibility", {}).get(outcome.get("kind"), {})
+            if source_authority is None:
+                errors.append(_pdiag("PENDING_SOURCE_INVALID", fixture_id, item, "source must resolve to promise, grievance, intent, or challenge authority"))
+            else:
+                authority_type, authority = source_authority
+                if (
+                    authority_type not in compatibility.get("authority_types", [])
+                    or authority_type == "intent"
+                    and authority.get("kind") not in compatibility.get("intent_kinds", [])
+                ):
+                    errors.append(_pdiag("PENDING_SOURCE_KIND_INVALID", fixture_id, item, f"pending kind={outcome.get('kind')} incompatible with source type={authority_type}"))
             if not _is_int(outcome.get("created_watch")) or not _is_int(outcome.get("earliest_watch")) or outcome.get("earliest_watch", -1) < outcome.get("created_watch", 0):
                 errors.append(_pdiag("PENDING_WATCH_INVALID", fixture_id, item, "earliest Watch precedes creation"))
             expected_pending_order.append((outcome.get("earliest_watch"), outcome.get("priority"), outcome_id))

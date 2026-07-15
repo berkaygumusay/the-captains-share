@@ -1766,6 +1766,45 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture["intents"][0]["created_watch"] = 5
         self.assert_code(self.verify_grievance(fixture), "INTENT_SCHEDULE_INVALID")
 
+    def test_pending_source_kind_compatibility_includes_promises(self):
+        fixture = self.grievance_fixture()
+        fixture["promises"] = [{
+            "id": "promise.1",
+            "owner_id": "captain.player",
+            "beneficiary_id": "crew.anne",
+            "demand": "Pay arrears.",
+            "effect": "Restore trust.",
+            "created_watch": 3,
+            "deadline_watch": 5,
+            "evidence_receipt_ids": ["receipt.fact.1.crew.anne"],
+            "stage": "active",
+            "breach_fact_instance_id": None,
+            "history": [
+                {"from": None, "to": "offered", "watch": 3},
+                {"from": "offered", "to": "active", "watch": 3},
+            ],
+        }]
+        fixture["pending_politics"] = [{
+            "id": "pending.promise.1",
+            "source_id": "promise.1",
+            "kind": "promise_deadline",
+            "created_watch": 3,
+            "earliest_watch": 5,
+            "priority": 10,
+        }]
+        self.assertEqual([], self.verify_grievance(fixture))
+        fixture["pending_politics"][0]["source_id"] = "grievance.1"
+        self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_KIND_INVALID")
+        fixture["pending_politics"][0]["source_id"] = "intent.1"
+        fixture["intents"] = [{
+            "id": "intent.1",
+            "actor_id": "crew.anne",
+            "kind": "raise_petition",
+            "created_watch": 3,
+            "scheduled_pending_id": "pending.promise.1",
+        }]
+        self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_KIND_INVALID")
+
 
 class EconomyFixtureMutationTests(unittest.TestCase):
     @classmethod

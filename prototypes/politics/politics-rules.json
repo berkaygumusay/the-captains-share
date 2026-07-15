@@ -64,10 +64,20 @@
   },
   "pending_politics_schema": {
     "required": ["id", "source_id", "kind", "created_watch", "earliest_watch", "priority"],
-    "kinds": ["deliver_observation", "promise_deadline", "grievance_deadline", "petition", "challenge", "challenge_resume"],
+    "kinds": ["deliver_observation", "private_answer", "promise_deadline", "grievance_deadline", "petition", "challenge", "vote", "challenge_resume"],
     "ordering": ["earliest_watch", "priority", "id"],
     "priority": {"minimum": -100, "maximum": 100},
-    "source_authorities": ["grievance", "intent", "challenge"]
+    "source_authorities": ["promise", "grievance", "intent", "challenge"],
+    "source_kind_compatibility": {
+      "deliver_observation": {"authority_types": ["intent"], "intent_kinds": ["observe"]},
+      "private_answer": {"authority_types": ["grievance", "intent"], "intent_kinds": ["seek_private_answer"]},
+      "promise_deadline": {"authority_types": ["promise"], "intent_kinds": []},
+      "grievance_deadline": {"authority_types": ["grievance"], "intent_kinds": []},
+      "petition": {"authority_types": ["grievance", "intent"], "intent_kinds": ["raise_petition"]},
+      "challenge": {"authority_types": ["challenge"], "intent_kinds": []},
+      "vote": {"authority_types": ["challenge"], "intent_kinds": []},
+      "challenge_resume": {"authority_types": ["challenge"], "intent_kinds": []}
+    }
   },
   "challenge_schema": {
     "required": ["id", "challenger_id", "captain_id", "stage", "article_terms_snapshot_id", "article_terms_snapshot", "history", "combat_danger"],

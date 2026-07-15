@@ -1385,12 +1385,13 @@ class PoliticsValidationTests(unittest.TestCase):
             path.write_text(json.dumps(fixture), encoding="utf-8")
             return verify_grievance_fixture(path, self.rules, source_catalog)
 
-    def verify_vote(self, fixture, source_catalog=None):
+    def verify_vote(self, fixture, source_catalog=None, rules=None):
         source_catalog = source_catalog or {fact["id"]: fact for fact in fixture["fact_instances"]}
+        rules = rules or self.rules
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "fixture.json"
             path.write_text(json.dumps(fixture), encoding="utf-8")
-            return verify_vote_fixture(path, self.rules, source_catalog)
+            return verify_vote_fixture(path, rules, source_catalog)
 
     def assert_code(self, errors, code):
         self.assertTrue(any(error.startswith(f"[{code}]") for error in errors), errors)
@@ -1429,6 +1430,112 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture["ballots"][0]["base_score"] = 4
         fixture["ballots"][0]["final_score"] = 4
         self.assert_code(self.verify_vote(fixture), "CONTRIBUTION_TOTAL_MISMATCH")
+
+    def test_locked_politics_numeric_bounds_reject(self):
+        fixture = self.grievance_fixture()
+        fixture["beliefs"] = [{
+            "id": "belief.negative",
+            "observer_id": "crew.anne",
+            "proposition": {"proposition_type": "conduct", "subject_id": "captain.player", "value": "unfair"},
+            "confidence": -1,
+            "stance": "rejects",
+            "supporting_receipt_ids": ["receipt.fact.1.crew.anne"],
+            "contradicting_receipt_ids": [],
+            "update_rule_id": "belief.direct",
+            "audit": {"before_confidence": 0, "after_confidence": -1},
+        }]
+        self.assert_code(self.verify_grievance(fixture), "BELIEF_CONFIDENCE_INVALID")
+
+        for pillar, value in (("fairness", 6), ("seamanship", -6)):
+            fixture = self.grievance_fixture()
+            fixture["legitimacy"][pillar] = value
+            self.assert_code(self.verify_grievance(fixture), "LEGITIMACY_BOUNDS_INVALID")
+
+    def test_ballot_base_clamps_after_ordered_contribution_sum(self):
+        fixture = self.vote_fixture()
+        rules = copy.deepcopy(self.rules)
+        additions = []
+        for offset in range(4):
+            rule_id = f"appraisal.clamp.{offset}"
+            rules["appraisal_rules"].append({
+                "id": rule_id,
+                "priority": 11 + offset,
+                "source_layer": "fact",
+                "predicate": "AftermathRetreatRecorded",
+                "voter_predicate": "canonical_observer",
+                "value": 5,
+                "visibility": "canonical_visible",
+                "repeat_stack_key": "rule_source_ballot",
+                "clamp": {"minimum": -5, "maximum": 5},
+            })
+            additions.append({
+                "id": f"contribution.anne.clamp.{offset}",
+                "ballot_id": "ballot.anne",
+                "rule_id": rule_id,
+                "source_id": "fact.1",
+                "value": 5,
+                "repeat_stack_key": f"{rule_id}:fact.1:ballot.anne",
+            })
+        fixture["contributions"][1:1] = additions
+        fixture["ballots"][0].update({"base_score": 20, "final_score": 20})
+        fixture["explanation"]["contribution_lines"] = [item["id"] for item in fixture["contributions"]]
+        self.assertEqual([], self.verify_vote(fixture, rules=rules))
+
+    def test_ballot_base_rejects_signed_64_overflow_before_clamp(self):
+        fixture = self.vote_fixture()
+        rules = copy.deepcopy(self.rules)
+        overflow_rules = [
+            ("appraisal.overflow.max", 11, 9223372036854775807),
+            ("appraisal.overflow.one", 12, 1),
+        ]
+        additions = []
+        for rule_id, priority, value in overflow_rules:
+            rules["appraisal_rules"].append({
+                "id": rule_id,
+                "priority": priority,
+                "source_layer": "fact",
+                "predicate": "AftermathRetreatRecorded",
+                "voter_predicate": "canonical_observer",
+                "value": value,
+                "visibility": "canonical_visible",
+                "repeat_stack_key": "rule_source_ballot",
+                "clamp": {"minimum": -9223372036854775808, "maximum": 9223372036854775807},
+            })
+            additions.append({
+                "id": f"contribution.anne.{priority}",
+                "ballot_id": "ballot.anne",
+                "rule_id": rule_id,
+                "source_id": "fact.1",
+                "value": value,
+                "repeat_stack_key": f"{rule_id}:fact.1:ballot.anne",
+            })
+        fixture["contributions"][1:1] = additions
+        self.assert_code(self.verify_vote(fixture, rules=rules), "BALLOT_BASE_OVERFLOW")
+
+    def test_economy_occurrences_require_closed_normalization_rules(self):
+        rules = copy.deepcopy(self.rules)
+        matching = [
+            rule for rule in rules["normalization_rules"]
+            if rule.get("source_fact_instance_id") == "prototype.economy.fact.004.injury_claim"
+        ]
+        self.assertTrue(matching, "injury claim normalization must be explicit")
+        rules["normalization_rules"].remove(matching[0])
+        catalog, errors = build_politics_source_catalog(ROOT, rules)
+        self.assertNotIn("prototype.economy.fact.004.injury_claim", catalog)
+        self.assertTrue(any(error.startswith("[ECONOMY_NORMALIZATION_MISSING]") for error in errors), errors)
+
+    def test_normalization_mapping_mutation_rejects(self):
+        mutated = copy.deepcopy(self.rules)
+        matching = [
+            rule for rule in mutated["normalization_rules"]
+            if rule.get("source_fact_instance_id") == "prototype.economy.fact.004.injury_claim"
+        ]
+        self.assertTrue(matching, "injury claim normalization must be explicit")
+        matching[0]["field_rules"]["actor_id"] = {"constant": "crew.forged"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "politics-rules.json"
+            path.write_text(json.dumps(mutated), encoding="utf-8")
+            self.assert_code(verify_politics_rules(path), "NORMALIZATION_RULE_INVALID")
 
     def test_duplicate_ineligible_and_overlapping_electorate_members_reject(self):
         fixture = self.vote_fixture()

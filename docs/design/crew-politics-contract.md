@@ -16,9 +16,9 @@ Observer eligibility and player exposure are separate derivations. Occurrence vi
 
 A report is propagation, not direct observation. Its named reporter must hold an earlier canonical receipt for the same fact occurrence, and the report records that source receipt explicitly. The recipient may be a nonwitness because eligibility comes from the valid report chain, not the original witnesses-only rule.
 
-A `BeliefRecord` holds an observer, typed proposition, bounded integer confidence, stance, supporting and contradicting receipt IDs, update rule, and before/after audit. A wrong belief is legal: belief is not canonical fact authority.
+A `BeliefRecord` holds an observer, typed proposition, integer confidence in `0..100`, stance, supporting and contradicting receipt IDs, update rule, and before/after audit. Negative confidence is invalid; rejection belongs in the stance, not the magnitude. A wrong belief is legal: belief is not canonical fact authority.
 
-Directed relationships hold bounded trust, explicitly directed debt, fear, and closeness. Legitimacy independently holds bounded Fairness, Fortune, Courage, and Seamanship. Overall confidence is a UI projection, not authoritative state.
+Directed relationships hold trust, debt, fear, and closeness as integers in `-5..5`. Debt is directed: positive means the captain owes the member and negative means the member owes the captain. Legitimacy independently holds Fairness, Fortune, Courage, and Seamanship as integers in `-5..5`. Overall confidence is a UI projection, not an authoritative fifth pillar.
 
 ## Promises and grievances
 
@@ -46,9 +46,9 @@ Immediate combat danger is an authoritative boolean on the accepted pre-lock inp
 
 ## Electorate, appraisal, and ballots
 
-The accepted formal-vote input carries the complete pre-lock roster: eligible named voters and cohort members/counts, status, Article eligibility, weight, exclusions, Article snapshot authority, and stable membership order. The electorate snapshot, membership proof, and eligible weight are derived from that input. A named voter cannot also be in a cohort. Dead, missing, incapacitated, and otherwise ineligible members are excluded. Locked eligible weight equals ballot weight.
+The accepted formal-vote input carries the complete pre-lock roster: eligible named voters and cohort members/counts, status, Article eligibility, weight, exclusions, Article snapshot authority, and stable membership order. Each ballot/member weight is an integer in `1..64`, and total electorate weight is an integer in `1..256`. The electorate snapshot, membership proof, and eligible weight are derived from that input. A named voter cannot also be in a cohort. Dead, missing, incapacitated, and otherwise ineligible members are excluded. Locked eligible weight equals ballot weight.
 
-Each contribution is recomputed from a closed appraisal rule: rule ID, priority, source layer/predicate, signed integer `[T]` value or formula, visibility, repeat/stack key, and clamp. Positive supports captain; negative supports challenger. Base score is the stable priority/rule/contribution-ID ordered sum. Authored totals are expected output only and cannot become authority.
+Each contribution is recomputed from a closed appraisal rule: rule ID, priority, source layer/predicate, signed integer value or formula in `-5..5`, visibility, repeat/stack key, and the same `-5..5` clamp. Positive supports captain; negative supports challenger. The raw base score is accumulated in stable priority/rule/contribution-ID order with signed-64 overflow rejection on every addition. Only after the complete raw sum succeeds is the canonical base clamped to `-20..20`. Authored totals are expected output only and cannot become authority.
 
 The closed `appraisal.relationship_trust` rule reads the directed voter's relationship to the captain. Its source must be the unique `RelationshipRecord` whose `from_id` is the ballot voter and `to_id` is the challenged captain; its value is that record's integer `trust`, clamped to `-5..5`. Golden ballot fixtures use this source-derived rule for their locked bases. Fixture identity and authored contribution values are never scoring authority.
 
@@ -72,3 +72,7 @@ Consequential dialogue stays `CrewPolitics`/port-only. Its template explanation 
 ## Normalization bridge
 
 The ordered `OutcomeSelected(player_escape)` occurrence in combat fixture 002 deterministically derives the normalized semantic fact `AftermathRetreatRecorded`. That occurrence is the authoritative source for grievance fixture 003. The bridge does not alter Week 1 combat artifacts.
+
+Every economy occurrence consumed by politics requires its own closed version-1 normalization entry. Week 2 locks entries for economy fixture 001's prize-source and division facts and economy fixture 004's injury-claim and compensation-paid facts. Each entry identifies the exact source fixture, fixture ID, fact-instance ID, semantic fact, and payload predicate, then declares a field rule for every political occurrence field: occurrence ID, semantic ID, source system/event/sequence, Watch, actor, subject, severity, interpretation, visibility/witnesses, and causation. A field rule is either a source mapping or an explicit constant; visibility alone uses the closed boolean mapping `true → public`, `false → record_only`.
+
+The validator may derive an economy occurrence only by executing that entry against exactly one matching emitted fact. It does not supply generic Watch, captain actor, severity, subject, witness, or prose defaults. A consumed economy fact with no entry, a source mutation that breaks the exact match, or a mapping mutation is rejected with a stable normalization diagnostic.

@@ -2446,7 +2446,26 @@ POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "406d33fd37981e6f60bdbe0cb1ae0f12445e46c325718d17cdeb270932e4a7ff"
+POLITICS_RULES_V1_SHA256 = "e1a3197f186a8df562bf8d46ef4fbcba47ea64ad05b6a083e5da228594ff5a5d"
+
+ECONOMY_NORMALIZATION_FIELDS = {
+    "id", "semantic_fact_id", "source_system", "source_event_id",
+    "source_sequence", "watch", "actor_id", "subject_id", "severity",
+    "interpretation", "visibility_rule", "witness_ids", "causation_id",
+}
+
+ECONOMY_NORMALIZATION_RULE_KEYS = {
+    "id", "normalization_version", "source_collection", "source_fixture",
+    "source_fixture_id", "source_fact_instance_id", "source_event_type",
+    "source_event_predicate", "field_rules", "authoritative_input",
+}
+
+REQUIRED_ECONOMY_NORMALIZATIONS = {
+    "prototype.economy.fact.001.source",
+    "prototype.economy.fact.001.division",
+    "prototype.economy.fact.004.injury_claim",
+    "prototype.economy.fact.004.compensation_paid",
+}
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
@@ -2486,6 +2505,12 @@ def verify_politics_rules(path: Path) -> List[str]:
         (isinstance(rules.get("ballot_rule"), dict) and rules["ballot_rule"].get("marginal_captain_minimum") == 1 and rules["ballot_rule"].get("abstention") is False, "ballot_rule"),
         (isinstance(rules.get("resolution_rule"), dict) and rules["resolution_rule"].get("majority") == "strict_challenger" and rules["resolution_rule"].get("tie") == "captain_retained", "resolution_rule"),
         (rules.get("relationship_schema", {}).get("bounds") == {"minimum": -5, "maximum": 5}, "relationship_schema.bounds"),
+        (rules.get("relationship_schema", {}).get("debt_positive_means") == "captain_owes_member" and rules.get("relationship_schema", {}).get("debt_negative_means") == "member_owes_captain", "relationship_schema.debt_direction"),
+        (rules.get("belief_schema", {}).get("confidence") == {"minimum": 0, "maximum": 100}, "belief_schema.confidence"),
+        (rules.get("legitimacy_schema", {}).get("bounds") == {"minimum": -5, "maximum": 5}, "legitimacy_schema.bounds"),
+        (rules.get("contribution_schema", {}).get("bounds") == {"minimum": -5, "maximum": 5}, "contribution_schema.bounds"),
+        (rules.get("electorate_schema", {}).get("member_weight") == {"minimum": 1, "maximum": 64} and rules.get("electorate_schema", {}).get("total_weight") == {"minimum": 1, "maximum": 256}, "electorate_schema.weight_bounds"),
+        (rules.get("ballot_rule", {}).get("base_accumulator") == "signed_64_reject_overflow_then_clamp" and rules.get("ballot_rule", {}).get("base_score") == {"minimum": -20, "maximum": 20} and rules.get("ballot_rule", {}).get("weight") == {"minimum": 1, "maximum": 64}, "ballot_rule.numeric_bounds"),
         (rules.get("belief_schema", {}).get("rumor_update_rule") == {"id": "belief.rumor.fidelity", "formula": "bounded_fidelity", "minimum": 0, "maximum": 100}, "belief_schema.rumor_update_rule"),
         (next((rule for rule in rules.get("appraisal_rules", []) if isinstance(rule, dict) and rule.get("id") == "appraisal.relationship_trust"), None) == {"id": "appraisal.relationship_trust", "priority": 30, "source_layer": "relationship", "predicate": "captain_target", "voter_predicate": "relationship_source", "value_formula": "trust", "visibility": "crew_private", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}}, "appraisal.relationship_trust"),
     ]
@@ -2495,6 +2520,16 @@ def verify_politics_rules(path: Path) -> List[str]:
     rule_ids = [rule.get("id") for rule in rules.get("appraisal_rules", []) if isinstance(rule, dict)]
     if len(rule_ids) != len(set(rule_ids)) or not rule_ids:
         errors.append("[APPRAISAL_RULES_INVALID] path=$.appraisal_rules")
+    for index, rule in enumerate(rules.get("appraisal_rules", [])):
+        if not isinstance(rule, dict):
+            continue
+        value = rule.get("value")
+        clamp = rule.get("clamp")
+        if (
+            clamp != {"minimum": -5, "maximum": 5}
+            or value is not None and (not _is_int(value) or not -5 <= value <= 5)
+        ):
+            errors.append(f"[APPRAISAL_RULE_BOUNDS_INVALID] path=$.appraisal_rules[{index}]")
     normalization = rules.get("normalization_rules")
     if not isinstance(normalization, list) or not any(
         isinstance(rule, dict)
@@ -2506,7 +2541,64 @@ def verify_politics_rules(path: Path) -> List[str]:
         for rule in normalization
     ):
         errors.append("[NORMALIZATION_RULE_INVALID] path=$.normalization_rules")
+    economy_ids: Set[str] = set()
+    for index, rule in enumerate(normalization if isinstance(normalization, list) else []):
+        if not isinstance(rule, dict) or rule.get("source_collection") != "economy_emitted_facts":
+            continue
+        field_rules = rule.get("field_rules")
+        source_fact_id = rule.get("source_fact_instance_id")
+        structurally_valid = (
+            set(rule) == ECONOMY_NORMALIZATION_RULE_KEYS
+            and rule.get("normalization_version") == 1
+            and rule.get("authoritative_input") == "economy_emitted_fact"
+            and isinstance(source_fact_id, str)
+            and isinstance(rule.get("source_event_predicate"), dict)
+            and isinstance(field_rules, dict)
+            and set(field_rules) == ECONOMY_NORMALIZATION_FIELDS
+            and all(
+                isinstance(spec, dict)
+                and set(spec) in ({"source"}, {"constant"}, {"source", "map"})
+                for spec in field_rules.values()
+            )
+            and field_rules.get("actor_id") == {"constant": "captain.player"}
+            and field_rules.get("watch") == {"constant": 4}
+            and field_rules.get("source_system") == {"constant": "economy"}
+            and field_rules.get("id") == {"source": "fact_instance_id"}
+            and field_rules.get("semantic_fact_id") == {"source": "fact_id"}
+            and field_rules.get("source_event_id") == {"source": "fact_instance_id"}
+            and field_rules.get("source_sequence") == {"source": "transaction_sequence"}
+            and field_rules.get("causation_id") == {"source": "source_transaction_id"}
+        )
+        if not structurally_valid or source_fact_id in economy_ids:
+            errors.append(f"[NORMALIZATION_RULE_INVALID] path=$.normalization_rules[{index}]")
+        if isinstance(source_fact_id, str):
+            economy_ids.add(source_fact_id)
+    if economy_ids != REQUIRED_ECONOMY_NORMALIZATIONS:
+        errors.append("[NORMALIZATION_RULE_INVALID] path=$.normalization_rules economy coverage differs from locked consumed occurrences")
     return sorted(set(errors))
+
+
+def _economy_normalization_value(
+    spec: Mapping[str, Any], event: Mapping[str, Any]
+) -> Any:
+    if "constant" in spec:
+        return copy.deepcopy(spec["constant"])
+    source_name = spec.get("source")
+    payload = event.get("payload") if isinstance(event.get("payload"), dict) else {}
+    source_values = {
+        "fact_instance_id": event.get("fact_instance_id"),
+        "fact_id": event.get("fact_id"),
+        "transaction_sequence": event.get("seq"),
+        "visible": event.get("visible"),
+        "source_transaction_id": event.get("source_transaction_id"),
+        "payload.claimant_id": payload.get("claimant_id"),
+    }
+    value = source_values.get(source_name)
+    mapping = spec.get("map")
+    if isinstance(mapping, dict):
+        key = "true" if value is True else "false" if value is False else str(value)
+        return copy.deepcopy(mapping.get(key))
+    return copy.deepcopy(value)
 
 
 def build_politics_source_catalog(
@@ -2549,6 +2641,7 @@ def build_politics_source_catalog(
                 predicate = rule.get("source_event_predicate")
                 if (
                     isinstance(event, dict)
+                    and event.get("fact_instance_id") == rule.get("source_fact_instance_id")
                     and event.get("fact_id") == rule.get("source_event_type")
                     and isinstance(payload, dict)
                     and isinstance(predicate, dict)
@@ -2560,7 +2653,14 @@ def build_politics_source_catalog(
         else:
             errors.append(f"[NORMALIZATION_RULE_INVALID] fixture={source_path} transaction={rule.get('id')} unknown source collection")
             continue
-        derived = rule.get("derived_fact")
+        if collection == "economy_emitted_facts":
+            field_rules = rule.get("field_rules")
+            derived = {
+                field: _economy_normalization_value(spec, matches[0])
+                for field, spec in field_rules.items()
+            } if len(matches) == 1 and isinstance(field_rules, dict) else None
+        else:
+            derived = rule.get("derived_fact")
         if len(matches) != 1 or not isinstance(derived, dict):
             errors.append(f"[NORMALIZATION_SOURCE_MISMATCH] fixture={source_path} transaction={rule.get('id')} expected exactly one ordered occurrence")
             continue
@@ -2571,7 +2671,12 @@ def build_politics_source_catalog(
         else:
             expected_event_id = event.get("fact_instance_id")
             expected_causation_id = event.get("source_transaction_id")
-        if derived.get("source_sequence") != event.get("seq") or derived.get("source_event_id") != expected_event_id or derived.get("causation_id") != expected_causation_id:
+        if (
+            set(derived) != ECONOMY_NORMALIZATION_FIELDS
+            or derived.get("source_sequence") != event.get("seq")
+            or derived.get("source_event_id") != expected_event_id
+            or derived.get("causation_id") != expected_causation_id
+        ):
             errors.append(f"[NORMALIZATION_SOURCE_MISMATCH] fixture={source_path} transaction={rule.get('id')} derived provenance differs from ordered occurrence")
             continue
         fact_id = derived.get("id")
@@ -2579,46 +2684,28 @@ def build_politics_source_catalog(
             errors.append(f"[NORMALIZATION_FACT_ID_INVALID] fixture={source_path} transaction={rule.get('id')} duplicate or invalid fact ID")
             continue
         catalog[fact_id] = copy.deepcopy(derived)
-    # Economy facts are trusted only after resolving their exact emitted occurrence
-    # in a repository fixture.  The normalized politics shape deliberately carries
-    # the economy fact-instance and source-transaction identities through unchanged.
-    economy_directory = root / "prototypes" / "economy" / "fixtures"
-    for source_path in sorted(economy_directory.glob("*.json")):
-        source, load_errors = _load_json(source_path)
+    # Economy facts become political authority only through a closed normalization
+    # rule.  Repository politics fixtures declare the consumed set; an omitted rule
+    # is therefore a deterministic catalog error instead of an invitation to invent
+    # Watch, actor, severity, subject, or prose defaults in the validator.
+    consumed_economy_ids: Set[str] = set()
+    politics_root = root / "prototypes" / "politics"
+    for fixture_path in sorted(politics_root.glob("*-fixtures/*.json")):
+        fixture, load_errors = _load_json(fixture_path)
         errors.extend(load_errors)
-        if not isinstance(source, dict):
+        if not isinstance(fixture, dict):
             continue
-        transaction_order = {
-            transaction.get("id"): index
-            for index, transaction in enumerate(source.get("transactions", []), start=1)
-            if isinstance(transaction, dict)
-        }
-        for fact in source.get("facts", []) if isinstance(source.get("facts"), list) else []:
-            if not isinstance(fact, dict):
-                continue
-            fact_id = fact.get("fact_instance_id")
-            semantic_id = fact.get("fact_id")
-            source_transaction_id = fact.get("source_transaction_id")
-            payload = fact.get("payload") if isinstance(fact.get("payload"), dict) else {}
-            if not isinstance(fact_id, str) or fact_id in catalog or not isinstance(semantic_id, str):
-                if isinstance(fact_id, str) and fact_id in catalog:
-                    errors.append(f"[NORMALIZATION_FACT_ID_INVALID] fixture={source_path} transaction={fact_id} duplicate fact ID")
-                continue
-            catalog[fact_id] = {
-                "id": fact_id,
-                "semantic_fact_id": semantic_id,
-                "source_system": "economy",
-                "source_event_id": fact_id,
-                "source_sequence": transaction_order.get(source_transaction_id, 0),
-                "watch": 4,
-                "actor_id": "captain.player",
-                "subject_id": payload.get("claimant_id", "company.player"),
-                "severity": 2,
-                "interpretation": f"Economy occurrence: {semantic_id}.",
-                "visibility_rule": "public" if fact.get("visible") is True else "record_only",
-                "witness_ids": [],
-                "causation_id": source_transaction_id,
-            }
+        consumed_economy_ids.update(
+            fact.get("id")
+            for fact in fixture.get("fact_instances", [])
+            if isinstance(fact, dict)
+            and fact.get("source_system") == "economy"
+            and isinstance(fact.get("id"), str)
+        )
+    for fact_id in sorted(consumed_economy_ids - set(catalog)):
+        errors.append(
+            f"[ECONOMY_NORMALIZATION_MISSING] fixture=<catalog> transaction={fact_id} consumed economy occurrence has no matching rule"
+        )
 
     # Ordered combat FactEmitted occurrences are also admissible catalog sources.
     combat_directory = root / "prototypes" / "combat" / "fixtures"
@@ -3263,8 +3350,17 @@ def _politics_common_errors(
     legitimacy = fixture.get("legitimacy")
     if not isinstance(legitimacy, dict) or set(legitimacy) != {"fairness", "fortune", "courage", "seamanship", "overall_confidence"}:
         errors.append(_pdiag("LEGITIMACY_INVALID", fixture_id, "legitimacy", "four pillars plus projection required"))
-    elif any(not _is_int(value) or not -100 <= value <= 100 for value in legitimacy.values()):
-        errors.append(_pdiag("LEGITIMACY_BOUNDS_INVALID", fixture_id, "legitimacy", "values must be bounded integers"))
+    else:
+        legitimacy_bounds = rules.get("legitimacy_schema", {}).get("bounds", {})
+        pillars = rules.get("legitimacy_schema", {}).get("pillars", [])
+        if any(
+            not _is_int(legitimacy.get(pillar))
+            or not legitimacy_bounds.get("minimum", 1) <= legitimacy.get(pillar, 999) <= legitimacy_bounds.get("maximum", 0)
+            for pillar in pillars
+        ):
+            errors.append(_pdiag("LEGITIMACY_BOUNDS_INVALID", fixture_id, "legitimacy", "each canonical pillar must be integer -5..5"))
+        if not _is_int(legitimacy.get("overall_confidence")):
+            errors.append(_pdiag("LEGITIMACY_PROJECTION_INVALID", fixture_id, "legitimacy", "overall confidence is a noncanonical integer projection"))
 
     beliefs = fixture.get("beliefs")
     belief_required = set(rules.get("belief_schema", {}).get("required", []))
@@ -3281,8 +3377,12 @@ def _politics_common_errors(
             proposition = belief.get("proposition")
             if not isinstance(proposition, dict) or proposition.get("proposition_type") not in rules.get("belief_schema", {}).get("proposition_types", []):
                 errors.append(_pdiag("BELIEF_PROPOSITION_INVALID", fixture_id, item, "typed proposition required"))
-            if not _is_int(belief.get("confidence")) or not -100 <= belief.get("confidence", 999) <= 100:
-                errors.append(_pdiag("BELIEF_CONFIDENCE_INVALID", fixture_id, item, "confidence must be integer -100..100"))
+            confidence_bounds = rules.get("belief_schema", {}).get("confidence", {})
+            if (
+                not _is_int(belief.get("confidence"))
+                or not confidence_bounds.get("minimum", 1) <= belief.get("confidence", 999) <= confidence_bounds.get("maximum", 0)
+            ):
+                errors.append(_pdiag("BELIEF_CONFIDENCE_INVALID", fixture_id, item, "confidence must be integer 0..100"))
             if belief.get("stance") not in rules.get("belief_schema", {}).get("stances", []):
                 errors.append(_pdiag("BELIEF_STANCE_INVALID", fixture_id, item, "unknown stance"))
             evidence_ids = list(belief.get("supporting_receipt_ids", [])) + list(belief.get("contradicting_receipt_ids", [])) if isinstance(belief.get("supporting_receipt_ids"), list) and isinstance(belief.get("contradicting_receipt_ids"), list) else []
@@ -3767,7 +3867,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             named_ids.add(member_id)
             if member.get("status") not in rules.get("electorate_schema", {}).get("eligible_statuses", []) or member.get("article_eligible") is not True:
                 errors.append(_pdiag("ELECTORATE_MEMBER_INELIGIBLE", fixture_id, str(member_id), "member must be active and Article-eligible"))
-            if not _is_int(member.get("weight")) or not 1 <= member.get("weight", 0) <= 64:
+            member_weight_bounds = rules.get("electorate_schema", {}).get("member_weight", {})
+            if not _is_int(member.get("weight")) or not member_weight_bounds.get("minimum", 1) <= member.get("weight", 0) <= member_weight_bounds.get("maximum", 0):
                 errors.append(_pdiag("ELECTORATE_WEIGHT_INVALID", fixture_id, str(member_id), "weight must be integer 1..64"))
             elif isinstance(member_id, str) and member_id not in eligible:
                 eligible[member_id] = member["weight"]
@@ -3793,7 +3894,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
                 if member.get("status") not in rules.get("electorate_schema", {}).get("eligible_statuses", []) or member.get("article_eligible") is not True:
                     errors.append(_pdiag("ELECTORATE_MEMBER_INELIGIBLE", fixture_id, str(member_id), "cohort member must be active and Article-eligible"))
                 weight = member.get("weight")
-                if not _is_int(weight) or not 1 <= weight <= 64:
+                member_weight_bounds = rules.get("electorate_schema", {}).get("member_weight", {})
+                if not _is_int(weight) or not member_weight_bounds.get("minimum", 1) <= weight <= member_weight_bounds.get("maximum", 0):
                     errors.append(_pdiag("ELECTORATE_WEIGHT_INVALID", fixture_id, str(member_id), "weight must be integer 1..64"))
                 elif isinstance(member_id, str) and member_id not in eligible:
                     eligible[member_id] = weight
@@ -3811,7 +3913,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         if not isinstance(membership_proof, list) or set(membership_proof) != set(eligible) or len(membership_proof) != len(eligible):
             errors.append(_pdiag("ELECTORATE_MEMBERSHIP_PROOF_INVALID", fixture_id, "electorate", "proof must list each eligible member once"))
         computed_weight = sum(eligible.values())
-        if not 1 <= computed_weight <= 256 or not _is_int(electorate.get("eligible_weight")) or not 1 <= electorate.get("eligible_weight", 0) <= 256:
+        total_weight_bounds = rules.get("electorate_schema", {}).get("total_weight", {})
+        if not total_weight_bounds.get("minimum", 1) <= computed_weight <= total_weight_bounds.get("maximum", 0) or not _is_int(electorate.get("eligible_weight")) or not total_weight_bounds.get("minimum", 1) <= electorate.get("eligible_weight", 0) <= total_weight_bounds.get("maximum", 0):
             errors.append(_pdiag("ELECTORATE_WEIGHT_INVALID", fixture_id, "electorate", "total weight must be integer 1..256"))
         if electorate.get("eligible_weight") != computed_weight:
             errors.append(_pdiag("ELECTORATE_WEIGHT_MISMATCH", fixture_id, "electorate", f"computed={computed_weight}"))
@@ -3915,9 +4018,19 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         if key in stack_keys:
             errors.append(_pdiag("CONTRIBUTION_STACK_DUPLICATE", fixture_id, item, f"key={key}"))
         stack_keys.add(key)
+        contribution_bounds = rules.get("contribution_schema", {}).get("bounds", {})
+        if (
+            not _is_int(contribution.get("value"))
+            or not contribution_bounds.get("minimum", 1) <= contribution.get("value", 999) <= contribution_bounds.get("maximum", 0)
+        ):
+            errors.append(_pdiag("CONTRIBUTION_BOUNDS_INVALID", fixture_id, item, "each contribution must be integer -5..5"))
         if _is_int(contribution.get("value")):
             ballot_id = contribution.get("ballot_id")
-            sums[ballot_id] = sums.get(ballot_id, 0) + contribution["value"]
+            prior = sums.get(ballot_id, 0)
+            raw_total = prior + contribution["value"]
+            if raw_total < MIN_I64 or raw_total > MAX_I64:
+                errors.append(_pdiag("BALLOT_BASE_OVERFLOW", fixture_id, str(ballot_id), "signed-64 accumulation overflowed before clamp"))
+            sums[ballot_id] = raw_total
     if set(authored_contribution_tuples) != expected_contributions or len(authored_contribution_tuples) != len(expected_contributions):
         errors.append(_pdiag("CONTRIBUTION_SET_MISMATCH", fixture_id, "contributions", f"expected={sorted(str(value) for value in expected_contributions)}"))
     contribution_order = [
@@ -3977,7 +4090,9 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             errors.append(_pdiag("BALLOT_ELIGIBILITY_INVALID", fixture_id, item, f"voter={voter_id}"))
         if _is_int(weight):
             ballot_weight += weight
-        base = sums.get(ballot.get("id"), 0)
+        raw_base = sums.get(ballot.get("id"), 0)
+        base_bounds = rules.get("ballot_rule", {}).get("base_score", {})
+        base = max(base_bounds.get("minimum", raw_base), min(base_bounds.get("maximum", raw_base), raw_base))
         if ballot.get("base_score") != base:
             errors.append(_pdiag("CONTRIBUTION_TOTAL_MISMATCH", fixture_id, item, f"computed={base}"))
         classification = "definite_captain" if base >= 3 else "definite_challenger" if base <= -3 else "marginal"

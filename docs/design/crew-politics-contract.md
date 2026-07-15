@@ -1,0 +1,56 @@
+# Crew Politics Contract
+
+## Authority and boundary
+
+Crew politics is a deterministic prototype projection over ordered combat events, economy-emitted facts, and local politics facts. Ordered occurrences, never projection summaries, are authoritative. The politics layer may emit consequences only through `CrewPolitics` at port; it has no backend, Godot, LLM, or combat authority. It consumes the four legitimacy pillars, named crew and cohorts, pending `CrewPolitics`, and the product two-loss contract.
+
+## Facts, observation, and belief
+
+A `PoliticalFactInstance` is one occurrence. It has a unique instance ID, semantic fact ID, source system/event/sequence, Watch, actor, subject, severity, interpretation, visibility rule, witnesses, and causation ID. Two occurrences may share a semantic fact ID; they may not share an instance ID.
+
+An `ObservationReceipt` records fact instance, observer, channel (`direct`, `report`, `record`, or `rumor`), delivery Watch, source, player visibility, and fidelity. `(fact_instance_id, observer_id)` is unique. A rumor carries a typed claim and is never canonical grievance evidence.
+
+A `BeliefRecord` holds an observer, typed proposition, bounded integer confidence, stance, supporting and contradicting receipt IDs, update rule, and before/after audit. A wrong belief is legal: belief is not canonical fact authority.
+
+Directed relationships hold bounded trust, explicitly directed debt, fear, and closeness. Legitimacy independently holds bounded Fairness, Fortune, Courage, and Seamanship. Overall confidence is a UI projection, not authoritative state.
+
+## Promises and grievances
+
+A promise follows `offered → active → fulfilled | breached | released`. It requires owner, beneficiary, demand/effect, created/deadline Watch, evidence, stage, and complete history. A missed deadline emits exactly one breach fact and never silently changes a grievance.
+
+Grievance severity is a magnitude from 1 through 5. It is distinct from lifecycle stage: `forming`, `petition_pending`, `presented`, `deferred`, `resolved`, `withdrawn`, or `escalated`. Every grievance records definition, owner, target, occurrence-specific canonical evidence, demand, severity, stage, created/deadline Watch, supporters, repeat/merge key, resolution paths, and history. Repeat keys merge repeated presentations without erasing occurrences. Terminal history remains auditable.
+
+## Intent, scheduling, and challenge
+
+Intent is closed to `observe`, `seek_private_answer`, `raise_petition`, `organize_support`, `call_challenge`, `support_captain`, `support_challenger`, and `stand_down`. Intent schedules work; it never resolves a vote or loss. Pending politics records source, kind, created/earliest Watch, priority, and uses stable ID as its final ordering tie-break.
+
+A challenge follows `warning → organizing → challenge_pending → active → electorate_locked → resolved`, with `active → deferred_for_combat → active`. Only an active formal challenge with an Article terms snapshot may lock the electorate.
+
+Immediate combat danger is checked atomically before lock. Danger changes `active` to `deferred_for_combat`; no snapshot, ballot, contribution, resolution, or margin exists. Repeated danger while deferred is a no-op. Combat end resumes at the next eligible boundary, and each accepted defer/resume appends exactly one history event. Lock and resolution form one prototype boundary, so combat cannot interleave after lock. Winning never erases grievances.
+
+## Electorate, appraisal, and ballots
+
+An electorate snapshot lists eligible named voters and cohort members/counts, status and Article eligibility, weight, exclusions, and disjoint membership proof. A named voter cannot also be in a cohort. Dead, missing, incapacitated, and otherwise ineligible members are excluded. Locked eligible weight equals ballot weight.
+
+Each contribution is recomputed from a closed appraisal rule: rule ID, priority, source layer/predicate, signed integer `[T]` value or formula, visibility, repeat/stack key, and clamp. Positive supports captain; negative supports challenger. Base score is the stable priority/rule/contribution-ID ordered sum. Authored totals are expected output only and cannot become authority.
+
+Scores at least 3 are definite captain; scores at most -3 are definite challenger; -2 through 2 are marginal. Only a marginal ballot consumes exactly one fixture margin in -1 through 1, at accepted resolution, in ballot stable-ID order, with named stream and before/after cursor provenance. Non-marginal and deferred ballots consume none. Production RNG or hashing remains Track B.
+
+A marginal final score at least 1 supports captain; otherwise it supports challenger. Abstention does not exist. Forecast bands are:
+
+- `captain_min = definite_captain`
+- `captain_max = definite_captain + marginal`
+- `challenger_min = definite_challenger`
+- `challenger_max = definite_challenger + marginal`
+
+The default challenge requires a strict challenger majority. Ties preserve the captain.
+
+## Loss and explanation
+
+Only a completed losing formal vote emits `run_loss: true` with `loss_reason: deposed_by_vote`. Every other politics output emits `false/null`. Politics can never emit `sunk_in_combat`.
+
+Consequential dialogue stays `CrewPolitics`/port-only. Its template explanation derives only from visible sources, contribution lines, grievance deadlines and paths, forecast bands, electorate exclusions, margin provenance, and resolution. Optional LLM prose is unparsed, outside state and hashes, and fallback-only; the deterministic template always remains available.
+
+## Normalization bridge
+
+The ordered `OutcomeSelected(player_escape)` occurrence in combat fixture 002 deterministically derives the normalized semantic fact `AftermathRetreatRecorded`. That occurrence is the authoritative source for grievance fixture 003. The bridge does not alter Week 1 combat artifacts.

@@ -1,0 +1,98 @@
+{
+  "rules_version": 1,
+  "integer_bounds": {"minimum": -9223372036854775808, "maximum": 9223372036854775807},
+  "watch_bounds": {"minimum": 0},
+  "fact_instance_schema": {
+    "required": ["id", "semantic_fact_id", "source_system", "source_event_id", "source_sequence", "watch", "actor_id", "subject_id", "severity", "interpretation", "visibility_rule", "witness_ids", "causation_id"],
+    "source_systems": ["combat", "economy", "politics"],
+    "visibility_rules": ["public", "witnesses_only", "record_only", "private"],
+    "severity": {"minimum": 1, "maximum": 5}
+  },
+  "observation_receipt_schema": {
+    "required": ["id", "fact_instance_id", "observer_id", "channel", "delivery_watch", "source_id", "player_visible", "fidelity", "claim", "canonical_evidence"],
+    "channels": ["direct", "report", "record", "rumor"],
+    "fidelity": {"minimum": 0, "maximum": 100},
+    "unique_key": ["fact_instance_id", "observer_id"],
+    "rumor_canonical_evidence": false
+  },
+  "belief_schema": {
+    "required": ["id", "observer_id", "proposition", "confidence", "stance", "supporting_receipt_ids", "contradicting_receipt_ids", "update_rule_id", "audit"],
+    "proposition_types": ["conduct", "competence", "entitlement", "causation", "future_action"],
+    "confidence": {"minimum": -100, "maximum": 100},
+    "stances": ["rejects", "uncertain", "accepts"],
+    "wrong_belief_legal": true
+  },
+  "relationship_schema": {
+    "required": ["id", "from_id", "to_id", "trust", "debt", "fear", "closeness"],
+    "bounds": {"minimum": -100, "maximum": 100},
+    "directed": true,
+    "debt_direction_explicit": true
+  },
+  "legitimacy_schema": {
+    "pillars": ["fairness", "fortune", "courage", "seamanship"],
+    "bounds": {"minimum": -100, "maximum": 100},
+    "overall_confidence_projection_only": true
+  },
+  "promise_schema": {
+    "required": ["id", "owner_id", "beneficiary_id", "demand", "effect", "created_watch", "deadline_watch", "evidence_receipt_ids", "stage", "breach_fact_instance_id", "history"],
+    "stages": ["offered", "active", "fulfilled", "breached", "released"],
+    "transitions": ["offered>active", "active>fulfilled", "active>breached", "active>released"],
+    "deadline_emits_exactly_one_breach_fact": true,
+    "deadline_never_changes_grievance": true
+  },
+  "grievance_schema": {
+    "required": ["id", "definition_id", "owner_id", "target_id", "evidence_receipt_ids", "demand", "severity", "stage", "created_watch", "deadline_watch", "supporter_ids", "repeat_merge_key", "resolution_paths", "history"],
+    "severity": {"minimum": 1, "maximum": 5},
+    "stages": ["forming", "petition_pending", "presented", "deferred", "resolved", "withdrawn", "escalated"],
+    "transitions": ["forming>petition_pending", "forming>withdrawn", "petition_pending>presented", "petition_pending>withdrawn", "presented>deferred", "presented>resolved", "presented>withdrawn", "presented>escalated", "deferred>presented", "deferred>resolved", "deferred>withdrawn", "deferred>escalated"],
+    "terminal_stages": ["resolved", "withdrawn", "escalated"],
+    "evidence_is_occurrence_specific": true,
+    "repeat_merge_key_required": true
+  },
+  "intent_schema": {
+    "required": ["id", "actor_id", "kind", "created_watch", "scheduled_pending_id"],
+    "kinds": ["observe", "seek_private_answer", "raise_petition", "organize_support", "call_challenge", "support_captain", "support_challenger", "stand_down"],
+    "may_resolve_vote_or_loss": false
+  },
+  "pending_politics_schema": {
+    "required": ["id", "source_id", "kind", "created_watch", "earliest_watch", "priority"],
+    "kinds": ["deliver_observation", "promise_deadline", "grievance_deadline", "petition", "challenge", "challenge_resume"],
+    "ordering": ["earliest_watch", "priority", "id"]
+  },
+  "challenge_schema": {
+    "required": ["id", "challenger_id", "captain_id", "stage", "article_terms_snapshot_id", "history", "combat_danger"],
+    "stages": ["warning", "organizing", "challenge_pending", "active", "electorate_locked", "resolved", "deferred_for_combat"],
+    "transitions": ["warning>organizing", "organizing>challenge_pending", "challenge_pending>active", "active>electorate_locked", "electorate_locked>resolved", "active>deferred_for_combat", "deferred_for_combat>active"],
+    "lock_requires_active_formal_challenge_and_articles": true,
+    "lock_and_resolution_atomic": true
+  },
+  "electorate_schema": {
+    "required": ["id", "article_terms_snapshot_id", "named_voters", "cohorts", "excluded_members", "eligible_weight", "membership_proof"],
+    "eligible_statuses": ["active"],
+    "excluded_statuses": ["dead", "missing", "incapacitated", "ineligible"],
+    "named_cohort_membership_disjoint": true,
+    "ballot_weight_equals_eligible_weight": true
+  },
+  "appraisal_rules": [
+    {"id": "appraisal.courage", "priority": 10, "source_layer": "fact", "predicate": "CaptainRetreated", "value": 3, "visibility": "canonical_visible", "repeat_stack_key": "fact_instance", "clamp": {"minimum": -5, "maximum": 5}},
+    {"id": "appraisal.grievance", "priority": 20, "source_layer": "grievance", "predicate": "any", "value": -3, "visibility": "canonical_visible", "repeat_stack_key": "grievance_instance", "clamp": {"minimum": -5, "maximum": 5}}
+  ],
+  "contribution_schema": {
+    "required": ["id", "ballot_id", "rule_id", "source_id", "value", "repeat_stack_key"],
+    "visibility": ["canonical_visible", "captain_private", "crew_private"],
+    "positive_supports": "captain",
+    "negative_supports": "challenger",
+    "fixture_total_is_expected_output_only": true
+  },
+  "score_thresholds": {"definite_captain_minimum": 3, "definite_challenger_maximum": -3, "marginal_minimum": -2, "marginal_maximum": 2},
+  "margin_rule": {"minimum": -1, "maximum": 1, "stream": "fixture", "consume_only_at_accepted_resolution": true, "one_per_marginal_ballot": true, "stable_ballot_id_order": true, "production_rng_track": "Track B"},
+  "ballot_rule": {"marginal_captain_minimum": 1, "choices": ["captain", "challenger"], "abstention": false},
+  "forecast_rule": {"captain_min": "definite_captain", "captain_max": "definite_captain+marginal", "challenger_min": "definite_challenger", "challenger_max": "definite_challenger+marginal"},
+  "resolution_rule": {"majority": "strict_challenger", "tie": "captain_retained"},
+  "combat_deferral_rule": {"check_before_electorate_lock": true, "deferred_consumes_margin": false, "repeated_danger_no_op": true, "resume_boundary": "next_eligible", "winning_erases_grievances": false},
+  "explanation_schema": {"required": ["visible_source_ids", "contribution_lines", "deadline_lines", "forecast", "electorate_exclusions", "margin_provenance", "resolution_line", "template_fallback"], "llm_unparsed": true, "llm_state_external": true, "llm_optional": true, "template_fallback_required": true, "surface": "CrewPolitics", "location": "port_only"},
+  "loss_rule": {"winning_formal_vote": {"run_loss": false, "loss_reason": null}, "losing_formal_vote": {"run_loss": true, "loss_reason": "deposed_by_vote"}, "other_politics": {"run_loss": false, "loss_reason": null}, "forbidden_reason": "sunk_in_combat"},
+  "normalization_rules": [
+    {"id": "normalize.combat.002.player_escape", "source_fixture": "prototypes/combat/fixtures/002_player_escape.json", "source_event_type": "OutcomeSelected", "source_event_predicate": {"outcome": "player_escape"}, "derived_semantic_fact_id": "AftermathRetreatRecorded", "authoritative_input": "ordered_event_occurrence", "grievance_fixture": "003"}
+  ]
+}

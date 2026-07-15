@@ -1,0 +1,490 @@
+{
+  "rules_version": 1,
+  "currency": "piece_of_eight",
+  "integer_bounds": {
+    "minimum": -9223372036854775808,
+    "maximum": 9223372036854775807
+  },
+  "stages": [
+    "gross_source",
+    "retain_usable",
+    "carry_cargo",
+    "liquidate",
+    "fees_and_debts",
+    "injury_compensation",
+    "mandatory_reserve",
+    "fund_distributable",
+    "divide_shares",
+    "close_settlement"
+  ],
+  "transaction_kinds": [
+    "source",
+    "transfer",
+    "revalue",
+    "expense",
+    "reserve",
+    "division",
+    "loss",
+    "debt_create",
+    "debt_repay",
+    "settlement"
+  ],
+  "aftermath_kinds": [
+    "PrizeSecured",
+    "InventoryTransferred",
+    "CompanyDebtChanged"
+  ],
+  "asset_kinds": [
+    "supplies",
+    "equipment",
+    "cargo",
+    "prize_vessel",
+    "coin",
+    "valuables"
+  ],
+  "asset_statuses": [
+    "held",
+    "installed",
+    "liquidated",
+    "lost",
+    "forfeited",
+    "divided",
+    "consumed"
+  ],
+  "live_asset_statuses": [
+    "held",
+    "installed"
+  ],
+  "consumed_asset_statuses": [
+    "liquidated",
+    "lost",
+    "forfeited",
+    "divided",
+    "consumed"
+  ],
+  "capacity_semantics": {
+    "limit_field": "capacity_limit",
+    "usage_field": "capacity_units",
+    "live_statuses": [
+      "held",
+      "installed"
+    ],
+    "equality_allowed": true,
+    "overflow_rejects_before_mutation": true
+  },
+  "obligation_kinds": [
+    "debt",
+    "injury_claim"
+  ],
+  "obligation_priorities": {
+    "injury_claim": 10,
+    "debt": 20
+  },
+  "maturity_order": [
+    "matured",
+    "future"
+  ],
+  "accounts": {
+    "external.prize_origin": {
+      "scope": "external",
+      "class": "external",
+      "normal_balance": "either",
+      "allow_negative": true,
+      "persisted": false,
+      "redistributable": false
+    },
+    "external.port_fees": {
+      "scope": "external",
+      "class": "external",
+      "normal_balance": "either",
+      "allow_negative": true,
+      "persisted": false,
+      "redistributable": false
+    },
+    "external.market_variance": {
+      "scope": "external",
+      "class": "external",
+      "normal_balance": "either",
+      "allow_negative": true,
+      "persisted": false,
+      "redistributable": false
+    },
+    "external.sea_loss": {
+      "scope": "external",
+      "class": "external",
+      "normal_balance": "either",
+      "allow_negative": true,
+      "persisted": false,
+      "redistributable": false
+    },
+    "external.enemy_concession": {
+      "scope": "external",
+      "class": "external",
+      "normal_balance": "either",
+      "allow_negative": true,
+      "persisted": false,
+      "redistributable": false
+    },
+    "external.creditor": {
+      "scope": "external",
+      "class": "external",
+      "normal_balance": "either",
+      "allow_negative": true,
+      "persisted": false,
+      "redistributable": false
+    },
+    "ship.usable_supplies": {
+      "scope": "ship",
+      "class": "asset",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": false
+    },
+    "ship.installed_equipment": {
+      "scope": "ship",
+      "class": "asset",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": false
+    },
+    "ship.carried_cargo": {
+      "scope": "company",
+      "class": "asset",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": true
+    },
+    "ship.carried_prize": {
+      "scope": "company",
+      "class": "asset",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": true
+    },
+    "company.cash": {
+      "scope": "company",
+      "class": "asset",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": true
+    },
+    "company.debt_obligation": {
+      "scope": "company",
+      "class": "obligation",
+      "normal_balance": "credit",
+      "allow_negative": true,
+      "persisted": true,
+      "redistributable": false
+    },
+    "company.common_reserve": {
+      "scope": "company",
+      "class": "asset",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": false
+    },
+    "company.distributable_pool": {
+      "scope": "company",
+      "class": "clearing",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": false,
+      "redistributable": false
+    },
+    "crew.injury_compensation": {
+      "scope": "crew",
+      "class": "obligation",
+      "normal_balance": "credit",
+      "allow_negative": true,
+      "persisted": true,
+      "redistributable": false
+    },
+    "crew.distributed_shares": {
+      "scope": "personal",
+      "class": "personal",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": false
+    },
+    "captain.personal_share": {
+      "scope": "personal",
+      "class": "personal",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": true,
+      "redistributable": false
+    },
+    "company.rounding_remainder": {
+      "scope": "company",
+      "class": "clearing",
+      "normal_balance": "debit",
+      "allow_negative": false,
+      "persisted": false,
+      "redistributable": false
+    }
+  },
+  "account_asset_kind_mapping": {
+    "ship.usable_supplies": [
+      "supplies"
+    ],
+    "ship.installed_equipment": [
+      "equipment"
+    ],
+    "ship.carried_cargo": [
+      "cargo",
+      "coin",
+      "valuables"
+    ],
+    "ship.carried_prize": [
+      "prize_vessel"
+    ]
+  },
+  "account_obligation_kind_mapping": {
+    "company.debt_obligation": [
+      "debt"
+    ],
+    "crew.injury_compensation": [
+      "injury_claim"
+    ]
+  },
+  "legal_stage_kind_accounts": {
+    "gross_source": {
+      "source": [
+        "external.prize_origin",
+        "external.enemy_concession",
+        "company.cash",
+        "ship.carried_prize",
+        "ship.carried_cargo"
+      ],
+      "debt_create": [
+        "external.creditor",
+        "company.cash",
+        "company.debt_obligation"
+      ],
+      "transfer": [
+        "external.prize_origin",
+        "company.cash",
+        "ship.carried_prize",
+        "ship.carried_cargo"
+      ]
+    },
+    "retain_usable": {
+      "transfer": [
+        "ship.carried_prize",
+        "ship.carried_cargo",
+        "ship.usable_supplies",
+        "ship.installed_equipment"
+      ]
+    },
+    "carry_cargo": {
+      "transfer": [
+        "ship.carried_prize",
+        "ship.carried_cargo"
+      ],
+      "loss": [
+        "ship.carried_prize",
+        "ship.carried_cargo",
+        "external.sea_loss",
+        "external.enemy_concession"
+      ]
+    },
+    "liquidate": {
+      "transfer": [
+        "ship.carried_prize",
+        "ship.carried_cargo",
+        "company.cash"
+      ],
+      "revalue": [
+        "ship.carried_prize",
+        "ship.carried_cargo",
+        "external.market_variance"
+      ],
+      "loss": [
+        "ship.carried_prize",
+        "ship.carried_cargo",
+        "external.sea_loss",
+        "external.enemy_concession"
+      ]
+    },
+    "fees_and_debts": {
+      "expense": [
+        "company.cash",
+        "external.port_fees",
+        "external.creditor"
+      ],
+      "debt_create": [
+        "company.cash",
+        "company.debt_obligation",
+        "external.creditor"
+      ],
+      "debt_repay": [
+        "company.cash",
+        "company.debt_obligation",
+        "external.creditor"
+      ]
+    },
+    "injury_compensation": {
+      "expense": [
+        "company.cash",
+        "crew.injury_compensation",
+        "crew.distributed_shares"
+      ],
+      "debt_create": [
+        "crew.injury_compensation",
+        "crew.distributed_shares"
+      ],
+      "debt_repay": [
+        "company.cash",
+        "crew.injury_compensation",
+        "crew.distributed_shares"
+      ]
+    },
+    "mandatory_reserve": {
+      "reserve": [
+        "company.cash",
+        "company.common_reserve"
+      ]
+    },
+    "fund_distributable": {
+      "transfer": [
+        "company.cash",
+        "company.distributable_pool"
+      ]
+    },
+    "divide_shares": {
+      "division": [
+        "company.distributable_pool",
+        "crew.distributed_shares",
+        "captain.personal_share",
+        "company.rounding_remainder",
+        "company.common_reserve"
+      ]
+    },
+    "close_settlement": {
+      "settlement": [
+        "company.cash",
+        "company.distributable_pool",
+        "company.rounding_remainder",
+        "company.common_reserve",
+        "crew.distributed_shares",
+        "captain.personal_share"
+      ],
+      "transfer": [
+        "company.cash",
+        "company.common_reserve"
+      ]
+    }
+  },
+  "article_snapshot_schema": {
+    "required_keys": [
+      "snapshot_id",
+      "source_article_id",
+      "reserve_rule",
+      "claimants",
+      "vote_override"
+    ],
+    "reserve_kinds": [
+      "fixed",
+      "percentage_floor"
+    ],
+    "reference_binding": "exact_structural_equality",
+    "hash_algorithm": null
+  },
+  "liquidation_quote_schema": {
+    "required_keys": [
+      "quote_id",
+      "asset_lot_id",
+      "port_id",
+      "context_id",
+      "carrying_appraisal",
+      "revaluation_items",
+      "gross_cash_proceeds",
+      "provenance",
+      "rounding_rule"
+    ],
+    "rounding_rules": [
+      "integer_exact",
+      "floor_each_item"
+    ],
+    "revaluation_item_kinds": [
+      "market",
+      "risk",
+      "condition",
+      "port_demand"
+    ],
+    "provenance_required_keys": [
+      "source_content_id",
+      "source_fact_instance_id"
+    ],
+    "forbidden_cost_kinds": [
+      "prize_crew",
+      "tow"
+    ]
+  },
+  "asset_lot_schema": {
+    "required_keys": [
+      "id",
+      "kind",
+      "holder_account_id",
+      "status",
+      "quantity",
+      "capacity_units",
+      "appraised_value",
+      "source_prize_id",
+      "source_fact_instance_id"
+    ],
+    "optional_keys": [
+      "metadata"
+    ],
+    "metadata_keys_by_kind": {
+      "supplies": [
+        "supply_type"
+      ],
+      "equipment": [
+        "equipment_id"
+      ],
+      "cargo": [
+        "cargo_id"
+      ],
+      "prize_vessel": [
+        "vessel_id"
+      ],
+      "coin": [],
+      "valuables": [
+        "valuables_id"
+      ]
+    }
+  },
+  "obligation_schema": {
+    "required_keys": [
+      "id",
+      "kind",
+      "claimant_id",
+      "priority",
+      "maturity",
+      "mandatory",
+      "original_amount",
+      "paid_amount",
+      "remaining_amount",
+      "source_fact_instance_id"
+    ]
+  },
+  "division_rule": {
+    "arithmetic": "integer_floor",
+    "zero_total_units": "reject",
+    "remainder_account": "company.rounding_remainder",
+    "remainder_destination": "company.common_reserve",
+    "completed_fact_id": "CompanyDivisionCompleted"
+  },
+  "loss_reasons": [
+    "sunk_in_combat",
+    "deposed_by_vote"
+  ]
+}

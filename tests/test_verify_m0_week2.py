@@ -1138,6 +1138,61 @@ class EconomyFixtureTests(unittest.TestCase):
             ].update({"amount": 15}),
         )
 
+    def test_retained_asset_source_fact_gross_reconciles_to_journal(self):
+        self.assert_mutation_code(
+            "002_retain_supplies_equipment.json",
+            "SOURCE_PROVENANCE_MISMATCH",
+            lambda fixture: fixture["facts"][0]["payload"].update(
+                {"gross_value": 999}
+            ),
+        )
+
+    def test_prize_vessel_combat_provenance_resolves_to_normalized_source(self):
+        self.assert_mutation_code(
+            "007_prize_vessel_liquidation_risk.json",
+            "SOURCE_PROVENANCE_MISMATCH",
+            lambda fixture: fixture["facts"][0]["payload"].update(
+                {"combat_provenance": "prototype.combat.fixture.003_player_surrender"}
+            ),
+        )
+
+    def test_source_provenance_covers_asset_and_quote_boundaries(self):
+        cases = [
+            (
+                "created lot",
+                "002_retain_supplies_equipment.json",
+                lambda fixture: fixture["transactions"][0]["asset_mutations"][0][
+                    "lot"
+                ].update({"source_fact_instance_id": "fact.unrelated"}),
+            ),
+            (
+                "extracted lot",
+                "002_retain_supplies_equipment.json",
+                lambda fixture: fixture["transactions"][1]["asset_mutations"][0][
+                    "extracted_lot"
+                ].update({"source_fact_instance_id": "fact.unrelated"}),
+            ),
+            (
+                "cargo source value",
+                "008_cargo_lost_at_sea.json",
+                lambda fixture: fixture["facts"][0]["payload"].update(
+                    {"cargo_value": 81}
+                ),
+            ),
+            (
+                "quote provenance",
+                "007_prize_vessel_liquidation_risk.json",
+                lambda fixture: fixture["liquidation_quotes"][0][
+                    "provenance"
+                ].update({"source_fact_instance_id": "fact.unrelated"}),
+            ),
+        ]
+        for label, filename, mutate in cases:
+            with self.subTest(label=label):
+                self.assert_mutation_code(
+                    filename, "SOURCE_PROVENANCE_MISMATCH", mutate
+                )
+
     def test_stable_rejection_codes_cover_repository_fixture_mutations(self):
         def duplicate_transaction(fixture):
             fixture["transactions"].append(copy.deepcopy(fixture["transactions"][0]))

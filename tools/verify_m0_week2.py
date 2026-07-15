@@ -1031,6 +1031,189 @@ def _event_objects(value: Any) -> Iterable[Mapping[str, Any]]:
             yield from _event_objects(child)
 
 
+def _source_provenance_errors(
+    fixture: Mapping[str, Any], fixture_id: str
+) -> List[str]:
+    """Bind normalized aftermath, source facts, journal value, and asset provenance."""
+    errors: List[str] = []
+    facts = fixture.get("facts", [])
+    facts = facts if isinstance(facts, list) else []
+    aftermath = fixture.get("normalized_aftermath_inputs", [])
+    aftermath = aftermath if isinstance(aftermath, list) else []
+    transactions = fixture.get("transactions", [])
+    transactions = transactions if isinstance(transactions, list) else []
+
+    fact_by_instance = {
+        fact.get("fact_instance_id"): fact
+        for fact in facts
+        if isinstance(fact, dict)
+        and isinstance(fact.get("fact_instance_id"), str)
+    }
+    aftermath_by_instance = {
+        record.get("fact_instance_id"): record
+        for record in aftermath
+        if isinstance(record, dict)
+        and isinstance(record.get("fact_instance_id"), str)
+    }
+    normalized_fact_ids = set(aftermath_by_instance)
+
+    all_lots: Dict[str, Mapping[str, Any]] = {}
+    opening = fixture.get("opening_state", {})
+    opening_lots = opening.get("asset_lots", []) if isinstance(opening, dict) else []
+    for lot in opening_lots if isinstance(opening_lots, list) else []:
+        if isinstance(lot, dict) and isinstance(lot.get("id"), str):
+            all_lots[lot["id"]] = lot
+            if lot.get("source_fact_instance_id") not in normalized_fact_ids:
+                errors.append(
+                    _diagnostic(
+                        "SOURCE_PROVENANCE_MISMATCH",
+                        fixture_id,
+                        "opening",
+                        f"lot={lot.get('id')} source fact is not normalized aftermath",
+                    )
+                )
+
+    for transaction in transactions:
+        if not isinstance(transaction, dict):
+            continue
+        tx_id = str(transaction.get("id", "unknown"))
+        reason = transaction.get("reason_fact_instance_id")
+        mutations = transaction.get("asset_mutations", [])
+        mutations = mutations if isinstance(mutations, list) else []
+        created_value = 0
+        created_count = 0
+        for mutation in mutations:
+            if not isinstance(mutation, dict):
+                continue
+            op = mutation.get("op")
+            candidate = (
+                mutation.get("lot")
+                if op == "create"
+                else mutation.get("extracted_lot")
+                if op == "extract"
+                else None
+            )
+            if not isinstance(candidate, dict):
+                continue
+            lot_id = candidate.get("id")
+            if isinstance(lot_id, str):
+                all_lots[lot_id] = candidate
+            source_fact = candidate.get("source_fact_instance_id")
+            if source_fact != reason or source_fact not in normalized_fact_ids:
+                errors.append(
+                    _diagnostic(
+                        "SOURCE_PROVENANCE_MISMATCH",
+                        fixture_id,
+                        tx_id,
+                        f"lot={lot_id} source_fact={source_fact} reason={reason}",
+                    )
+                )
+            if op == "create" and _is_int(candidate.get("appraised_value")):
+                created_count += 1
+                created_value += candidate["appraised_value"]
+
+        if transaction.get("stage") != "gross_source" or transaction.get("kind") != "source":
+            continue
+        source_fact = fact_by_instance.get(reason)
+        normalized = aftermath_by_instance.get(reason)
+        if source_fact is None or normalized is None:
+            errors.append(
+                _diagnostic(
+                    "SOURCE_PROVENANCE_MISMATCH",
+                    fixture_id,
+                    tx_id,
+                    f"reason={reason} must resolve to fact and normalized aftermath",
+                )
+            )
+            continue
+        if (
+            source_fact.get("fact_id") in {"PrizeSecured", "InventoryTransferred"}
+            and normalized.get("kind") != source_fact.get("fact_id")
+        ):
+            errors.append(
+                _diagnostic(
+                    "SOURCE_PROVENANCE_MISMATCH",
+                    fixture_id,
+                    tx_id,
+                    f"fact kind={source_fact.get('fact_id')} aftermath kind={normalized.get('kind')}",
+                )
+            )
+        posting_gross = -sum(
+            posting.get("delta", 0)
+            for posting in transaction.get("postings", [])
+            if isinstance(posting, dict)
+            and posting.get("account_id") == "external.prize_origin"
+            and _is_int(posting.get("delta"))
+        )
+        payload = source_fact.get("payload", {})
+        payload = payload if isinstance(payload, dict) else {}
+        source_value = next(
+            (
+                payload[key]
+                for key in ("gross_value", "cargo_value", "amount", "value")
+                if key in payload and _is_int(payload[key])
+            ),
+            None,
+        )
+        if source_value != posting_gross:
+            errors.append(
+                _diagnostic(
+                    "SOURCE_PROVENANCE_MISMATCH",
+                    fixture_id,
+                    tx_id,
+                    f"source value={source_value} gross posting={posting_gross}",
+                )
+            )
+        if created_count and created_value != posting_gross:
+            errors.append(
+                _diagnostic(
+                    "SOURCE_PROVENANCE_MISMATCH",
+                    fixture_id,
+                    tx_id,
+                    f"created asset value={created_value} gross posting={posting_gross}",
+                )
+            )
+        combat_provenance = payload.get("combat_provenance")
+        if (
+            combat_provenance is not None
+            and combat_provenance != normalized.get("source_event_id")
+        ):
+            errors.append(
+                _diagnostic(
+                    "SOURCE_PROVENANCE_MISMATCH",
+                    fixture_id,
+                    tx_id,
+                    f"combat provenance={combat_provenance} normalized source={normalized.get('source_event_id')}",
+                )
+            )
+
+    quotes = fixture.get("liquidation_quotes", [])
+    for quote in quotes if isinstance(quotes, list) else []:
+        if not isinstance(quote, dict):
+            continue
+        provenance = quote.get("provenance", {})
+        source_fact = (
+            provenance.get("source_fact_instance_id")
+            if isinstance(provenance, dict)
+            else None
+        )
+        quoted_lot = all_lots.get(quote.get("asset_lot_id"))
+        if (
+            source_fact not in normalized_fact_ids
+            or quoted_lot is None
+            or quoted_lot.get("source_fact_instance_id") != source_fact
+        ):
+            errors.append(
+                _diagnostic(
+                    "SOURCE_PROVENANCE_MISMATCH",
+                    fixture_id,
+                    "opening",
+                    f"quote={quote.get('quote_id')} source_fact={source_fact}",
+                )
+            )
+    return errors
+
+
 def _locked_fixture_errors(fixture: Mapping[str, Any], fixture_id: str) -> List[str]:
     expected = LOCKED_ECONOMY_VALUES.get(fixture_id)
     if expected is None:
@@ -2157,6 +2340,7 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         or loss_reason not in set(rules.get("loss_reasons", []))
     ):
         errors.append(_diagnostic("LOSS_REASON_INVALID", fixture_id, "closing", f"reason={loss_reason}"))
+    errors.extend(_source_provenance_errors(fixture, fixture_id))
     errors.extend(_locked_fixture_errors(fixture, fixture_id))
     return sorted(set(errors))
 

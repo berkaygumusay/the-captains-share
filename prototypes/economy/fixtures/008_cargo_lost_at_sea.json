@@ -29,7 +29,7 @@
   "normalized_aftermath_inputs": [
     {
       "id": "prototype.economy.aftermath.008",
-      "kind": "PrizeSecured",
+      "kind": "InventoryTransferred",
       "source_system": "combat",
       "source_event_id": "prototype.combat.event.008",
       "fact_instance_id": "prototype.economy.fact.008.source"

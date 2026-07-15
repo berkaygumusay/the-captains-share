@@ -36,7 +36,7 @@
       "id": "prototype.economy.aftermath.007",
       "kind": "PrizeSecured",
       "source_system": "combat",
-      "source_event_id": "prototype.combat.event.007",
+      "source_event_id": "prototype.combat.fixture.001_capture_merchant",
       "fact_instance_id": "prototype.economy.fact.007.source"
     }
   ],

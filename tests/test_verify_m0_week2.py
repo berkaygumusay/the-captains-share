@@ -18,6 +18,22 @@ ROOT = Path(__file__).resolve().parents[1]
 RULES_PATH = ROOT / "prototypes" / "economy" / "ledger-rules.json"
 ECONOMY_FIXTURES_PATH = ROOT / "prototypes" / "economy" / "fixtures"
 POLITICS_RULES_PATH = ROOT / "prototypes" / "politics" / "politics-rules.json"
+GRIEVANCE_FIXTURES_PATH = ROOT / "prototypes" / "politics" / "grievance-fixtures"
+VOTE_FIXTURES_PATH = ROOT / "prototypes" / "politics" / "vote-fixtures"
+EXPECTED_GRIEVANCE_FIXTURES = {
+    "001_injury_compensation_resolved.json": "prototype.politics.grievance.001_injury_compensation_resolved",
+    "002_broken_promise_escalates.json": "prototype.politics.grievance.002_broken_promise_escalates",
+    "003_retreat_shared_petition.json": "prototype.politics.grievance.003_retreat_shared_petition",
+    "004_articles_violation_challenge.json": "prototype.politics.grievance.004_articles_violation_challenge",
+    "005_rumor_without_evidence_rejected.json": "prototype.politics.grievance.005_rumor_without_evidence_rejected",
+}
+EXPECTED_VOTE_FIXTURES = {
+    "001_clear_captain_victory.json": "prototype.politics.vote.001_clear_captain_victory",
+    "002_clear_deposition.json": "prototype.politics.vote.002_clear_deposition",
+    "003_marginal_seeded_vote.json": "prototype.politics.vote.003_marginal_seeded_vote",
+    "004_articles_coalition_vote.json": "prototype.politics.vote.004_articles_coalition_vote",
+    "005_combat_deferred_vote.json": "prototype.politics.vote.005_combat_deferred_vote",
+}
 EXPECTED_ECONOMY_FIXTURES = {
     "001_basic_cash_prize.json": "prototype.economy.fixture.001_basic_cash_prize",
     "002_retain_supplies_equipment.json": "prototype.economy.fixture.002_retain_supplies_equipment",
@@ -1828,6 +1844,104 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture["intents"][0]["kind"] = "call_challenge"
         fixture["pending_politics"][0]["kind"] = "vote"
         self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_KIND_INVALID")
+
+
+class PoliticsFixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = json.loads(POLITICS_RULES_PATH.read_text(encoding="utf-8"))
+        cls.catalog, errors = build_politics_source_catalog(ROOT, cls.rules)
+        if errors:
+            raise AssertionError("politics source catalog invalid:\n" + "\n".join(errors))
+
+    def load(self, directory, filename):
+        return json.loads((directory / filename).read_text(encoding="utf-8"))
+
+    def verify_mutation(self, directory, filename, mutate):
+        fixture = self.load(directory, filename)
+        mutate(fixture)
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / filename
+            path.write_text(json.dumps(fixture), encoding="utf-8")
+            verifier = verify_vote_fixture if directory == VOTE_FIXTURES_PATH else verify_grievance_fixture
+            return verifier(path, self.rules, self.catalog)
+
+    def assert_mutation_code(self, directory, filename, code, mutate):
+        errors = self.verify_mutation(directory, filename, mutate)
+        self.assertTrue(any(error.startswith(f"[{code}]") for error in errors), errors)
+
+    def test_exact_repository_fixture_sets_and_ids(self):
+        grievance_paths = sorted(GRIEVANCE_FIXTURES_PATH.glob("*.json"))
+        vote_paths = sorted(VOTE_FIXTURES_PATH.glob("*.json"))
+        self.assertEqual(set(EXPECTED_GRIEVANCE_FIXTURES), {path.name for path in grievance_paths})
+        self.assertEqual(set(EXPECTED_VOTE_FIXTURES), {path.name for path in vote_paths})
+        for path in grievance_paths:
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(EXPECTED_GRIEVANCE_FIXTURES[path.name], fixture["id"])
+            self.assertEqual([], verify_grievance_fixture(path, self.rules, self.catalog))
+        for path in vote_paths:
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(EXPECTED_VOTE_FIXTURES[path.name], fixture["id"])
+            self.assertEqual([], verify_vote_fixture(path, self.rules, self.catalog))
+
+    def test_grievance_mutations_have_stable_rejections(self):
+        def forge_rumor_evidence(fixture):
+            fixture["grievances"].append({
+                "id": "grievance.forged.rumor",
+                "definition_id": "grievance.forged",
+                "owner_id": "crew.mercer",
+                "target_id": "captain.player",
+                "evidence_receipt_ids": ["receipt.g005.rumor.mercer"],
+                "demand": "Act on rumor.",
+                "severity": 2,
+                "stage": "forming",
+                "created_watch": 5,
+                "deadline_watch": 6,
+                "supporter_ids": [],
+                "repeat_merge_key": "forged:rumor",
+                "resolution_paths": ["withdrawn"],
+                "history": [{"from": None, "to": "forming", "watch": 5, "fact_instance_id": "prototype.economy.fact.004.injury_claim"}],
+            })
+
+        cases = [
+            ("duplicate receipt", "003_retreat_shared_petition.json", "RECEIPT_PAIR_DUPLICATE", lambda f: f["observation_receipts"].append(copy.deepcopy(f["observation_receipts"][0]))),
+            ("forged rumor evidence", "005_rumor_without_evidence_rejected.json", "RUMOR_EVIDENCE_INVALID", forge_rumor_evidence),
+            ("promise transition", "002_broken_promise_escalates.json", "PROMISE_TRANSITION_INVALID", lambda f: f["promises"][0]["history"][1].update({"to": "fulfilled"})),
+            ("grievance transition", "004_articles_violation_challenge.json", "GRIEVANCE_TRANSITION_INVALID", lambda f: f["grievances"][0]["history"][1].update({"to": "resolved"})),
+            ("stale scheduling", "003_retreat_shared_petition.json", "INTENT_SCHEDULE_INVALID", lambda f: f["intents"][0].update({"created_watch": 99})),
+            ("early deposition", "001_injury_compensation_resolved.json", "POLITICS_LOSS_INVALID", lambda f: f.update({"run_loss": True, "loss_reason": "deposed_by_vote"})),
+            ("third loss", "004_articles_violation_challenge.json", "POLITICS_LOSS_INVALID", lambda f: f.update({"run_loss": True, "loss_reason": "mutiny"})),
+        ]
+        for label, filename, code, mutate in cases:
+            with self.subTest(label=label):
+                self.assert_mutation_code(GRIEVANCE_FIXTURES_PATH, filename, code, mutate)
+
+    def test_vote_mutations_have_stable_rejections(self):
+        def duplicate_member(fixture):
+            fixture["electorate"]["named_voters"].append(copy.deepcopy(fixture["electorate"]["named_voters"][0]))
+
+        def reuse_margin(fixture):
+            fixture["margins"].append(copy.deepcopy(fixture["margins"][0]))
+
+        cases = [
+            ("missing appraisal rule", "001_clear_captain_victory.json", "APPRAISAL_RULE_UNKNOWN", lambda f: f["contributions"][0].update({"rule_id": "appraisal.missing"})),
+            ("forged contribution", "002_clear_deposition.json", "CONTRIBUTION_VALUE_MISMATCH", lambda f: f["contributions"][0].update({"value": -2})),
+            ("challenge transition", "001_clear_captain_victory.json", "CHALLENGE_TRANSITION_INVALID", lambda f: f["challenge"]["history"][1].update({"to": "active"})),
+            ("duplicate electorate", "001_clear_captain_victory.json", "ELECTORATE_MEMBER_DUPLICATE", duplicate_member),
+            ("ineligible electorate", "001_clear_captain_victory.json", "ELECTORATE_MEMBER_INELIGIBLE", lambda f: f["electorate"]["named_voters"][0].update({"status": "dead"})),
+            ("member weight", "001_clear_captain_victory.json", "ELECTORATE_WEIGHT_INVALID", lambda f: f["electorate"]["named_voters"][0].update({"weight": 65})),
+            ("total overflow", "004_articles_coalition_vote.json", "ELECTORATE_WEIGHT_INVALID", lambda f: f["electorate"].update({"eligible_weight": 257})),
+            ("incorrect forecast", "003_marginal_seeded_vote.json", "FORECAST_MISMATCH", lambda f: f["forecast"].update({"captain_max": 8})),
+            ("illegal margin", "003_marginal_seeded_vote.json", "MARGIN_VALUE_INVALID", lambda f: f["margins"][0].update({"value": 2})),
+            ("reused margin", "003_marginal_seeded_vote.json", "MARGIN_PROVENANCE_INVALID", reuse_margin),
+            ("unconsumed margin", "001_clear_captain_victory.json", "MARGIN_PROVENANCE_INVALID", lambda f: f["margins"].append({"id": "margin.unconsumed", "stream": "fixture", "ballot_id": "ballot.none", "value": 0, "order": 0, "before_cursor": 0, "after_cursor": 1})),
+            ("tie deposition", "004_articles_coalition_vote.json", "VOTE_RESOLUTION_INVALID", lambda f: f["resolution"].update({"winner": "challenger"})),
+            ("non-vote deposition", "001_clear_captain_victory.json", "POLITICS_LOSS_INVALID", lambda f: f.update({"run_loss": True, "loss_reason": "deposed_by_vote"})),
+            ("combat deposition", "005_combat_deferred_vote.json", "POLITICS_LOSS_INVALID", lambda f: f.update({"run_loss": True, "loss_reason": "deposed_by_vote"})),
+        ]
+        for label, filename, code, mutate in cases:
+            with self.subTest(label=label):
+                self.assert_mutation_code(VOTE_FIXTURES_PATH, filename, code, mutate)
 
 
 class EconomyFixtureMutationTests(unittest.TestCase):

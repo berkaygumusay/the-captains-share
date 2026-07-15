@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.economy.fixture.008_cargo_lost_at_sea",
+  "purpose": "Lose the complete cargo lot before port and prevent later reuse.",
+  "opening_state": {
+    "capacity_limit": 4,
+    "accounts": {},
+    "asset_lots": [],
+    "obligations": [],
+    "in_flight_clearing": {}
+  },
+  "article_terms_snapshot": {
+    "snapshot_id": "prototype.economy.snapshot.008",
+    "source_article_id": "prototype.article.standard_company",
+    "reserve_rule": {
+      "kind": "fixed",
+      "amount": 0
+    },
+    "claimants": [
+      {
+        "claimant_id": "captain.player",
+        "destination_account_id": "captain.personal_share",
+        "share_units": 1
+      }
+    ],
+    "vote_override": null
+  },
+  "normalized_aftermath_inputs": [
+    {
+      "id": "prototype.economy.aftermath.008",
+      "kind": "InventoryTransferred",
+      "source_system": "combat",
+      "source_event_id": "prototype.combat.event.008",
+      "fact_instance_id": "prototype.economy.fact.008.source"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "prototype.economy.tx.008.source",
+      "stage": "gross_source",
+      "kind": "source",
+      "reason_fact_instance_id": "prototype.economy.fact.008.source",
+      "postings": [
+        {
+          "account_id": "ship.carried_cargo",
+          "delta": 80,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.prize_origin",
+          "delta": -80,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "asset_mutations": [
+        {
+          "op": "create",
+          "lot": {
+            "id": "lot.008.cargo",
+            "kind": "cargo",
+            "holder_account_id": "ship.carried_cargo",
+            "status": "held",
+            "quantity": 1,
+            "capacity_units": 4,
+            "appraised_value": 80,
+            "source_prize_id": "prototype.prize.lot.008.cargo",
+            "source_fact_instance_id": "prototype.economy.fact.008.source",
+            "metadata": {
+              "cargo_id": "cargo.008"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.008.loss",
+      "stage": "carry_cargo",
+      "kind": "loss",
+      "reason_fact_instance_id": "prototype.economy.fact.008.loss",
+      "postings": [
+        {
+          "account_id": "ship.carried_cargo",
+          "delta": -80,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.sea_loss",
+          "delta": 80,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "asset_mutations": [
+        {
+          "op": "consume",
+          "lot_id": "lot.008.cargo",
+          "final_status": "lost"
+        }
+      ],
+      "emitted_fact_instance_ids": [
+        "prototype.economy.fact.008.loss"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "fact_instance_id": "prototype.economy.fact.008.source",
+      "fact_id": "InventoryTransferred",
+      "source_transaction_id": "prototype.economy.tx.008.source",
+      "visible": true,
+      "payload": {
+        "cargo_value": 80
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.008.loss",
+      "fact_id": "CargoLostAtSea",
+      "source_transaction_id": "prototype.economy.tx.008.loss",
+      "visible": true,
+      "payload": {
+        "lot_id": "lot.008.cargo",
+        "amount": 80
+      }
+    }
+  ],
+  "expected_closing_state": {
+    "accounts": {
+      "external.prize_origin": -80,
+      "ship.carried_cargo": 0,
+      "external.sea_loss": 80
+    },
+    "asset_lots": [
+      {
+        "id": "lot.008.cargo",
+        "kind": "cargo",
+        "holder_account_id": "ship.carried_cargo",
+        "status": "lost",
+        "quantity": 1,
+        "capacity_units": 0,
+        "appraised_value": 0,
+        "source_prize_id": "prototype.prize.lot.008.cargo",
+        "source_fact_instance_id": "prototype.economy.fact.008.source",
+        "metadata": {
+          "cargo_id": "cargo.008"
+        }
+      }
+    ],
+    "obligations": [],
+    "in_flight_clearing": {},
+    "live_capacity_units": 0
+  },
+  "run_loss": false,
+  "loss_reason": null,
+  "audit_explanation": "The complete live cargo lot valued 80 moves to the sea-loss counterparty before port. It is terminally lost, has zero capacity/value, yields no proceeds, reserve, or division."
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.economy.fixture.001_basic_cash_prize",
+  "purpose": "Simple cash prize, fee, mandatory reserve, and weighted division.",
+  "opening_state": {
+    "capacity_limit": 0,
+    "accounts": {},
+    "asset_lots": [],
+    "obligations": [],
+    "in_flight_clearing": {}
+  },
+  "article_terms_snapshot": {
+    "snapshot_id": "prototype.economy.snapshot.001",
+    "source_article_id": "prototype.article.standard_company",
+    "reserve_rule": {
+      "kind": "fixed",
+      "amount": 18
+    },
+    "claimants": [
+      {
+        "claimant_id": "crew.ordinary",
+        "destination_account_id": "crew.distributed_shares",
+        "share_units": 10
+      },
+      {
+        "claimant_id": "captain.player",
+        "destination_account_id": "captain.personal_share",
+        "share_units": 2
+      }
+    ],
+    "vote_override": null
+  },
+  "normalized_aftermath_inputs": [
+    {
+      "id": "prototype.economy.aftermath.001",
+      "kind": "PrizeSecured",
+      "source_system": "combat",
+      "source_event_id": "prototype.combat.event.001",
+      "fact_instance_id": "prototype.economy.fact.001.source"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "prototype.economy.tx.001.source",
+      "stage": "gross_source",
+      "kind": "source",
+      "reason_fact_instance_id": "prototype.economy.fact.001.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": 120,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.prize_origin",
+          "delta": -120,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.001.fee",
+      "stage": "fees_and_debts",
+      "kind": "expense",
+      "reason_fact_instance_id": "prototype.economy.fact.001.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -12,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.port_fees",
+          "delta": 12,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.001.reserve",
+      "stage": "mandatory_reserve",
+      "kind": "reserve",
+      "reason_fact_instance_id": "prototype.economy.fact.001.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.001",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 18
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -18,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.common_reserve",
+          "delta": 18,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.001.fund",
+      "stage": "fund_distributable",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.001.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -90,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.distributable_pool",
+          "delta": 90,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "expected_in_flight_clearing": {
+        "company.distributable_pool": 90
+      }
+    },
+    {
+      "id": "prototype.economy.tx.001.division",
+      "stage": "divide_shares",
+      "kind": "division",
+      "reason_fact_instance_id": "prototype.economy.fact.001.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.001",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 18
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.distributable_pool",
+          "delta": -90,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "crew.distributed_shares",
+          "delta": 70,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "captain.personal_share",
+          "delta": 14,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 6,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": -6,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.common_reserve",
+          "delta": 6,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "emitted_fact_instance_ids": [
+        "prototype.economy.fact.001.division"
+      ],
+      "division": {
+        "distributable_pool": 90,
+        "total_share_units": 12,
+        "unit_value": 7,
+        "allocations": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10,
+            "amount": 70
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 14
+          }
+        ],
+        "remainder": 6
+      },
+      "expected_in_flight_clearing": {}
+    }
+  ],
+  "facts": [
+    {
+      "fact_instance_id": "prototype.economy.fact.001.source",
+      "fact_id": "PrizeSecured",
+      "source_transaction_id": "prototype.economy.tx.001.source",
+      "visible": true,
+      "payload": {
+        "gross_value": 120
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.001.division",
+      "fact_id": "CompanyDivisionCompleted",
+      "source_transaction_id": "prototype.economy.tx.001.division",
+      "visible": true,
+      "payload": {
+        "distributable_pool": 90,
+        "article_snapshot_id": "prototype.economy.snapshot.001",
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10,
+            "amount": 70
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 14
+          }
+        ],
+        "total_share_units": 12,
+        "unit_value": 7,
+        "remainder": 6,
+        "captain_share_delta": 14
+      }
+    }
+  ],
+  "expected_closing_state": {
+    "accounts": {
+      "external.prize_origin": -120,
+      "company.cash": 0,
+      "external.port_fees": 12,
+      "company.common_reserve": 24,
+      "company.distributable_pool": 0,
+      "company.rounding_remainder": 0,
+      "crew.distributed_shares": 70,
+      "captain.personal_share": 14
+    },
+    "asset_lots": [],
+    "obligations": [],
+    "in_flight_clearing": {},
+    "live_capacity_units": 0
+  },
+  "run_loss": false,
+  "loss_reason": null,
+  "audit_explanation": "Gross 120 less fee 12 and reserve 18 funds pool 90; twelve units floor to 7, crew receive 70, captain 14, and remainder 6 raises the reserve closing balance to 24."
+}

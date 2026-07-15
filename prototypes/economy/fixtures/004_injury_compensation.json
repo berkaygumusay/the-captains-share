@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.economy.fixture.004_injury_compensation",
+  "purpose": "Pay a provenance-bound injury claim before the mandatory reserve.",
+  "opening_state": {
+    "capacity_limit": 0,
+    "accounts": {
+      "crew.injury_compensation": -18
+    },
+    "asset_lots": [],
+    "obligations": [
+      {
+        "id": "obligation.004.injury",
+        "kind": "injury_claim",
+        "claimant_id": "crew.mercer",
+        "priority": 10,
+        "maturity": "matured",
+        "mandatory": true,
+        "original_amount": 18,
+        "paid_amount": 0,
+        "remaining_amount": 18,
+        "source_fact_instance_id": "prototype.economy.fact.004.injury_claim"
+      }
+    ],
+    "in_flight_clearing": {}
+  },
+  "article_terms_snapshot": {
+    "snapshot_id": "prototype.economy.snapshot.004",
+    "source_article_id": "prototype.article.standard_company",
+    "reserve_rule": {
+      "kind": "fixed",
+      "amount": 18
+    },
+    "claimants": [
+      {
+        "claimant_id": "crew.ordinary",
+        "destination_account_id": "crew.distributed_shares",
+        "share_units": 10
+      },
+      {
+        "claimant_id": "captain.player",
+        "destination_account_id": "captain.personal_share",
+        "share_units": 2
+      }
+    ],
+    "vote_override": null
+  },
+  "normalized_aftermath_inputs": [
+    {
+      "id": "prototype.economy.aftermath.004",
+      "kind": "PrizeSecured",
+      "source_system": "combat",
+      "source_event_id": "prototype.combat.event.004",
+      "fact_instance_id": "prototype.economy.fact.004.source"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "prototype.economy.tx.004.source",
+      "stage": "gross_source",
+      "kind": "source",
+      "reason_fact_instance_id": "prototype.economy.fact.004.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": 120,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.prize_origin",
+          "delta": -120,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.004.fee",
+      "stage": "fees_and_debts",
+      "kind": "expense",
+      "reason_fact_instance_id": "prototype.economy.fact.004.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -12,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.port_fees",
+          "delta": 12,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.004.injury_repay",
+      "stage": "injury_compensation",
+      "kind": "debt_repay",
+      "reason_fact_instance_id": "prototype.economy.fact.004.injury_claim",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -18,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "crew.injury_compensation",
+          "delta": 18,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "obligation_mutations": [
+        {
+          "op": "repay",
+          "obligation_id": "obligation.004.injury",
+          "amount": 18
+        }
+      ],
+      "emitted_fact_instance_ids": [
+        "prototype.economy.fact.004.compensation_paid"
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.004.reserve",
+      "stage": "mandatory_reserve",
+      "kind": "reserve",
+      "reason_fact_instance_id": "prototype.economy.fact.004.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.004",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 18
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -18,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.common_reserve",
+          "delta": 18,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.004.fund",
+      "stage": "fund_distributable",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.004.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -72,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.distributable_pool",
+          "delta": 72,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "expected_in_flight_clearing": {
+        "company.distributable_pool": 72
+      }
+    },
+    {
+      "id": "prototype.economy.tx.004.division",
+      "stage": "divide_shares",
+      "kind": "division",
+      "reason_fact_instance_id": "prototype.economy.fact.004.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.004",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 18
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.distributable_pool",
+          "delta": -72,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "crew.distributed_shares",
+          "delta": 60,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "captain.personal_share",
+          "delta": 12,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "emitted_fact_instance_ids": [
+        "prototype.economy.fact.004.division"
+      ],
+      "division": {
+        "distributable_pool": 72,
+        "total_share_units": 12,
+        "unit_value": 6,
+        "allocations": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10,
+            "amount": 60
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 12
+          }
+        ],
+        "remainder": 0
+      },
+      "expected_in_flight_clearing": {}
+    }
+  ],
+  "facts": [
+    {
+      "fact_instance_id": "prototype.economy.fact.004.source",
+      "fact_id": "PrizeSecured",
+      "source_transaction_id": "prototype.economy.tx.004.source",
+      "visible": true,
+      "payload": {
+        "gross_value": 120
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+      "fact_id": "CompanyInjuryClaimRecorded",
+      "source_transaction_id": "prototype.economy.tx.004.source",
+      "visible": true,
+      "payload": {
+        "claimant_id": "crew.mercer",
+        "amount": 18
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.004.compensation_paid",
+      "fact_id": "CompanyInjuryCompensationPaid",
+      "source_transaction_id": "prototype.economy.tx.004.injury_repay",
+      "visible": true,
+      "payload": {
+        "obligation_id": "obligation.004.injury",
+        "amount": 18
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.004.division",
+      "fact_id": "CompanyDivisionCompleted",
+      "source_transaction_id": "prototype.economy.tx.004.division",
+      "visible": true,
+      "payload": {
+        "distributable_pool": 72,
+        "article_snapshot_id": "prototype.economy.snapshot.004",
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10,
+            "amount": 60
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 12
+          }
+        ],
+        "total_share_units": 12,
+        "unit_value": 6,
+        "remainder": 0,
+        "captain_share_delta": 12
+      }
+    }
+  ],
+  "expected_closing_state": {
+    "accounts": {
+      "external.prize_origin": -120,
+      "company.cash": 0,
+      "external.port_fees": 12,
+      "crew.injury_compensation": 0,
+      "company.common_reserve": 18,
+      "company.distributable_pool": 0,
+      "company.rounding_remainder": 0,
+      "crew.distributed_shares": 60,
+      "captain.personal_share": 12
+    },
+    "asset_lots": [],
+    "obligations": [
+      {
+        "id": "obligation.004.injury",
+        "kind": "injury_claim",
+        "claimant_id": "crew.mercer",
+        "priority": 10,
+        "maturity": "matured",
+        "mandatory": true,
+        "original_amount": 18,
+        "paid_amount": 18,
+        "remaining_amount": 0,
+        "source_fact_instance_id": "prototype.economy.fact.004.injury_claim"
+      }
+    ],
+    "in_flight_clearing": {},
+    "live_capacity_units": 0
+  },
+  "run_loss": false,
+  "loss_reason": null,
+  "audit_explanation": "Gross 120 pays fee 12, then the provenance-bound injury claim 18, then reserve 18; pool 72 divides exactly."
+}

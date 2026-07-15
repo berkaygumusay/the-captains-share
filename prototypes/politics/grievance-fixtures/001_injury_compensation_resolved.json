@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.politics.grievance.001_injury_compensation_resolved",
+  "purpose": "An occurrence-specific injury underpayment grievance resolves after the economy ledger pays compensation.",
+  "fact_instances": [
+    {
+      "id": "prototype.economy.fact.004.injury_claim",
+      "semantic_fact_id": "CompanyInjuryClaimRecorded",
+      "source_system": "economy",
+      "source_event_id": "prototype.economy.fact.004.injury_claim",
+      "source_sequence": 1,
+      "watch": 4,
+      "actor_id": "captain.player",
+      "subject_id": "crew.mercer",
+      "severity": 2,
+      "interpretation": "Economy occurrence: CompanyInjuryClaimRecorded.",
+      "visibility_rule": "public",
+      "witness_ids": [],
+      "causation_id": "prototype.economy.tx.004.source"
+    },
+    {
+      "id": "prototype.economy.fact.004.compensation_paid",
+      "semantic_fact_id": "CompanyInjuryCompensationPaid",
+      "source_system": "economy",
+      "source_event_id": "prototype.economy.fact.004.compensation_paid",
+      "source_sequence": 3,
+      "watch": 4,
+      "actor_id": "captain.player",
+      "subject_id": "company.player",
+      "severity": 2,
+      "interpretation": "Economy occurrence: CompanyInjuryCompensationPaid.",
+      "visibility_rule": "public",
+      "witness_ids": [],
+      "causation_id": "prototype.economy.tx.004.injury_repay"
+    }
+  ],
+  "observation_receipts": [
+    {
+      "id": "receipt.g001.claim.mercer",
+      "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+      "observer_id": "crew.mercer",
+      "channel": "direct",
+      "delivery_watch": 4,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": true,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    },
+    {
+      "id": "receipt.g001.paid.mercer",
+      "fact_instance_id": "prototype.economy.fact.004.compensation_paid",
+      "observer_id": "crew.mercer",
+      "channel": "direct",
+      "delivery_watch": 4,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": true,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    }
+  ],
+  "beliefs": [],
+  "relationships": [],
+  "legitimacy": {
+    "fairness": 1,
+    "fortune": 0,
+    "courage": 0,
+    "seamanship": 0,
+    "overall_confidence": 1
+  },
+  "promises": [],
+  "grievances": [
+    {
+      "id": "grievance.001.injury",
+      "definition_id": "grievance.injury_compensation",
+      "owner_id": "crew.mercer",
+      "target_id": "captain.player",
+      "evidence_receipt_ids": [
+        "receipt.g001.claim.mercer",
+        "receipt.g001.paid.mercer"
+      ],
+      "demand": "Pay the recorded injury compensation.",
+      "severity": 2,
+      "stage": "resolved",
+      "created_watch": 4,
+      "deadline_watch": 6,
+      "supporter_ids": [],
+      "repeat_merge_key": "injury_compensation:crew.mercer",
+      "resolution_paths": [
+        "paid",
+        "released",
+        "escalated"
+      ],
+      "history": [
+        {
+          "from": null,
+          "to": "forming",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+        },
+        {
+          "from": "forming",
+          "to": "petition_pending",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+        },
+        {
+          "from": "petition_pending",
+          "to": "presented",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+        },
+        {
+          "from": "presented",
+          "to": "resolved",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.004.compensation_paid"
+        }
+      ]
+    }
+  ],
+  "intents": [],
+  "pending_politics": [],
+  "challenge": null,
+  "explanation": {
+    "visible_source_ids": [
+      "receipt.g001.claim.mercer",
+      "receipt.g001.paid.mercer"
+    ],
+    "contribution_lines": [],
+    "deadline_lines": [
+      {
+        "grievance_id": "grievance.001.injury",
+        "deadline_watch": 6,
+        "resolution_paths": [
+          "paid",
+          "released",
+          "escalated"
+        ]
+      }
+    ],
+    "forecast": null,
+    "electorate_exclusions": [],
+    "margin_provenance": [],
+    "resolution_line": null,
+    "template_fallback": true
+  },
+  "golden": {
+    "content_version": 1,
+    "initial_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.economy.fact.004.injury_claim",
+          "semantic_fact_id": "CompanyInjuryClaimRecorded",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.004.injury_claim",
+          "source_sequence": 1,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "crew.mercer",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyInjuryClaimRecorded.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.004.source"
+        },
+        {
+          "id": "prototype.economy.fact.004.compensation_paid",
+          "semantic_fact_id": "CompanyInjuryCompensationPaid",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.004.compensation_paid",
+          "source_sequence": 3,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "company.player",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyInjuryCompensationPaid.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.004.injury_repay"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.g001.claim.mercer",
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [],
+      "legitimacy": {
+        "fairness": 1,
+        "fortune": 0,
+        "courage": 0,
+        "seamanship": 0,
+        "overall_confidence": 1
+      },
+      "promises": [],
+      "grievances": [
+        {
+          "id": "grievance.001.injury",
+          "definition_id": "grievance.injury_compensation",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.g001.claim.mercer"
+          ],
+          "demand": "Pay the recorded injury compensation.",
+          "severity": 2,
+          "stage": "forming",
+          "created_watch": 4,
+          "deadline_watch": 6,
+          "supporter_ids": [],
+          "repeat_merge_key": "injury_compensation:crew.mercer",
+          "resolution_paths": [
+            "paid",
+            "released",
+            "escalated"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            }
+          ]
+        }
+      ],
+      "intents": [],
+      "pending_politics": [],
+      "challenge": null,
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "accepted_input": {
+      "kind": "economy_fact_delivery",
+      "watch": 4,
+      "accepted": true
+    },
+    "ordered_events": [
+      {
+        "id": "g001.event.1",
+        "seq": 1,
+        "watch": 4,
+        "type": "GrievanceFormed"
+      },
+      {
+        "id": "g001.event.2",
+        "seq": 2,
+        "watch": 4,
+        "type": "GrievancePresented"
+      },
+      {
+        "id": "g001.event.3",
+        "seq": 3,
+        "watch": 4,
+        "type": "GrievanceResolved"
+      }
+    ],
+    "appraisal_outputs": [
+      2
+    ],
+    "grievance_candidate": {
+      "severity_path": [
+        2
+      ],
+      "stage_path": [
+        "forming",
+        "presented",
+        "resolved"
+      ]
+    },
+    "cohort_influence": [],
+    "pending_outcome": null,
+    "expected_end_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.economy.fact.004.injury_claim",
+          "semantic_fact_id": "CompanyInjuryClaimRecorded",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.004.injury_claim",
+          "source_sequence": 1,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "crew.mercer",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyInjuryClaimRecorded.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.004.source"
+        },
+        {
+          "id": "prototype.economy.fact.004.compensation_paid",
+          "semantic_fact_id": "CompanyInjuryCompensationPaid",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.004.compensation_paid",
+          "source_sequence": 3,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "company.player",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyInjuryCompensationPaid.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.004.injury_repay"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.g001.claim.mercer",
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.g001.paid.mercer",
+          "fact_instance_id": "prototype.economy.fact.004.compensation_paid",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [],
+      "legitimacy": {
+        "fairness": 1,
+        "fortune": 0,
+        "courage": 0,
+        "seamanship": 0,
+        "overall_confidence": 1
+      },
+      "promises": [],
+      "grievances": [
+        {
+          "id": "grievance.001.injury",
+          "definition_id": "grievance.injury_compensation",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.g001.claim.mercer",
+            "receipt.g001.paid.mercer"
+          ],
+          "demand": "Pay the recorded injury compensation.",
+          "severity": 2,
+          "stage": "resolved",
+          "created_watch": 4,
+          "deadline_watch": 6,
+          "supporter_ids": [],
+          "repeat_merge_key": "injury_compensation:crew.mercer",
+          "resolution_paths": [
+            "paid",
+            "released",
+            "escalated"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "forming",
+              "to": "petition_pending",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "petition_pending",
+              "to": "presented",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "presented",
+              "to": "resolved",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.compensation_paid"
+            }
+          ]
+        }
+      ],
+      "intents": [],
+      "pending_politics": [],
+      "challenge": null,
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "emitted_fact_ids": [],
+    "emitted_facts": []
+  },
+  "run_loss": false,
+  "loss_reason": null
+}

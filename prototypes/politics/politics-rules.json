@@ -1,0 +1,141 @@
+{
+  "rules_version": 1,
+  "integer_bounds": {"minimum": -9223372036854775808, "maximum": 9223372036854775807},
+  "watch_bounds": {"minimum": 0},
+  "fact_instance_schema": {
+    "required": ["id", "semantic_fact_id", "source_system", "source_event_id", "source_sequence", "watch", "actor_id", "subject_id", "severity", "interpretation", "visibility_rule", "witness_ids", "causation_id"],
+    "source_systems": ["combat", "economy", "politics"],
+    "visibility_rules": ["public", "witnesses_only", "record_only", "private"],
+    "severity": {"minimum": 1, "maximum": 5}
+  },
+  "observation_receipt_schema": {
+    "required": ["id", "fact_instance_id", "observer_id", "channel", "delivery_watch", "source_id", "source_receipt_id", "player_visible", "fidelity", "claim", "canonical_evidence"],
+    "channels": ["direct", "report", "record", "rumor"],
+    "fidelity": {"minimum": 0, "maximum": 100},
+    "unique_key": ["fact_instance_id", "observer_id"],
+    "rumor_canonical_evidence": false,
+    "channel_rules": {
+      "direct": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "fact_actor", "provenance": "none", "canonical_evidence": true},
+      "report": {"fidelity_minimum": 50, "fidelity_maximum": 99, "source": "named_crew", "provenance": "prior_source_receipt", "canonical_evidence": true},
+      "record": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "source_event", "provenance": "none", "canonical_evidence": true},
+      "rumor": {"fidelity_minimum": 0, "fidelity_maximum": 99, "source": "named_crew", "provenance": "typed_claim", "canonical_evidence": false}
+    },
+    "observer_eligibility": {"public": "any_named_observer", "witnesses_only": "listed_witness", "record_only": "record_channel", "private": "actor_or_subject"},
+    "player_exposure": {"public": "visible", "witnesses_only": "captain_observer_only", "record_only": "captain_observer_only", "private": "captain_observer_only"}
+  },
+  "belief_schema": {
+    "required": ["id", "observer_id", "proposition", "confidence", "stance", "supporting_receipt_ids", "contradicting_receipt_ids", "update_rule_id", "audit"],
+    "proposition_types": ["conduct", "competence", "entitlement", "causation", "future_action"],
+    "confidence": {"minimum": 0, "maximum": 100},
+    "stances": ["rejects", "uncertain", "accepts"],
+    "rumor_update_rule": {"id": "belief.rumor.fidelity", "formula": "bounded_fidelity", "minimum": 0, "maximum": 100},
+    "wrong_belief_legal": true
+  },
+  "relationship_schema": {
+    "required": ["id", "from_id", "to_id", "trust", "debt", "fear", "closeness"],
+    "bounds": {"minimum": -5, "maximum": 5},
+    "directed": true,
+    "debt_direction_explicit": true,
+    "debt_positive_means": "captain_owes_member",
+    "debt_negative_means": "member_owes_captain"
+  },
+  "legitimacy_schema": {
+    "pillars": ["fairness", "fortune", "courage", "seamanship"],
+    "bounds": {"minimum": -5, "maximum": 5},
+    "overall_confidence_projection_only": true
+  },
+  "promise_schema": {
+    "required": ["id", "owner_id", "beneficiary_id", "demand", "effect", "created_watch", "deadline_watch", "evidence_receipt_ids", "stage", "breach_fact_instance_id", "history"],
+    "stages": ["offered", "active", "fulfilled", "breached", "released"],
+    "transitions": ["offered>active", "active>fulfilled", "active>breached", "active>released"],
+    "deadline_emits_exactly_one_breach_fact": true,
+    "deadline_never_changes_grievance": true
+  },
+  "grievance_schema": {
+    "required": ["id", "definition_id", "owner_id", "target_id", "evidence_receipt_ids", "demand", "severity", "stage", "created_watch", "deadline_watch", "supporter_ids", "repeat_merge_key", "resolution_paths", "history"],
+    "severity": {"minimum": 1, "maximum": 5},
+    "stages": ["forming", "petition_pending", "presented", "deferred", "resolved", "withdrawn", "escalated"],
+    "transitions": ["forming>petition_pending", "forming>withdrawn", "petition_pending>presented", "petition_pending>withdrawn", "presented>deferred", "presented>resolved", "presented>withdrawn", "presented>escalated", "deferred>presented", "deferred>resolved", "deferred>withdrawn", "deferred>escalated"],
+    "terminal_stages": ["resolved", "withdrawn", "escalated"],
+    "evidence_is_occurrence_specific": true,
+    "repeat_merge_key_required": true
+  },
+  "intent_schema": {
+    "required": ["id", "actor_id", "kind", "created_watch", "scheduled_pending_id"],
+    "kinds": ["observe", "seek_private_answer", "raise_petition", "organize_support", "call_challenge", "support_captain", "support_challenger", "stand_down"],
+    "may_resolve_vote_or_loss": false
+  },
+  "pending_politics_schema": {
+    "required": ["id", "source_id", "kind", "created_watch", "earliest_watch", "priority"],
+    "kinds": ["deliver_observation", "private_answer", "promise_deadline", "grievance_deadline", "petition", "challenge", "vote", "challenge_resume"],
+    "ordering": ["earliest_watch", "priority", "id"],
+    "priority": {"minimum": -100, "maximum": 100},
+    "source_authorities": ["promise", "grievance", "intent", "challenge"],
+    "source_kind_compatibility": {
+      "deliver_observation": {"authority_types": ["intent"], "intent_kinds": ["observe"]},
+      "private_answer": {"authority_types": ["grievance", "intent"], "intent_kinds": ["seek_private_answer"]},
+      "promise_deadline": {"authority_types": ["promise"], "intent_kinds": []},
+      "grievance_deadline": {"authority_types": ["grievance"], "intent_kinds": []},
+      "petition": {"authority_types": ["grievance", "intent"], "intent_kinds": ["raise_petition"]},
+      "challenge": {"authority_types": ["challenge", "intent"], "intent_kinds": ["call_challenge"]},
+      "vote": {"authority_types": ["challenge"], "intent_kinds": []},
+      "challenge_resume": {"authority_types": ["challenge"], "intent_kinds": []}
+    }
+  },
+  "challenge_schema": {
+    "required": ["id", "challenger_id", "captain_id", "stage", "article_terms_snapshot_id", "article_terms_snapshot", "history", "combat_danger"],
+    "article_terms_snapshot_required": ["id", "electorate_rule", "majority_rule"],
+    "electorate_rule": "eligible_named_and_cohort_members",
+    "majority_rule": "strict_challenger",
+    "stages": ["warning", "organizing", "challenge_pending", "active", "electorate_locked", "resolved", "deferred_for_combat"],
+    "transitions": ["warning>organizing", "organizing>challenge_pending", "challenge_pending>active", "active>electorate_locked", "electorate_locked>resolved", "active>deferred_for_combat", "deferred_for_combat>active"],
+    "lock_requires_active_formal_challenge_and_articles": true,
+    "lock_and_resolution_atomic": true
+  },
+  "electorate_schema": {
+    "required": ["id", "article_terms_snapshot_id", "named_voters", "cohorts", "excluded_members", "eligible_weight", "membership_proof"],
+    "eligible_statuses": ["active"],
+    "excluded_statuses": ["dead", "missing", "incapacitated", "ineligible"],
+    "named_cohort_membership_disjoint": true,
+    "ballot_weight_equals_eligible_weight": true,
+    "member_required": ["id", "status", "article_eligible", "weight"],
+    "cohort_required": ["id", "eligible_count", "members"],
+    "excluded_member_required": ["id", "reason"],
+    "member_weight": {"minimum": 1, "maximum": 64},
+    "total_weight": {"minimum": 1, "maximum": 256}
+  },
+  "appraisal_rules": [
+    {"id": "appraisal.courage", "priority": 10, "source_layer": "fact", "predicate": "AftermathRetreatRecorded", "voter_predicate": "canonical_observer", "value": 3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}},
+    {"id": "appraisal.grievance", "priority": 20, "source_layer": "grievance", "predicate": "any", "voter_predicate": "supporter", "value": -3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}},
+    {"id": "appraisal.relationship_trust", "priority": 30, "source_layer": "relationship", "predicate": "captain_target", "voter_predicate": "relationship_source", "value_formula": "trust", "visibility": "crew_private", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}}
+  ],
+  "contribution_schema": {
+    "required": ["id", "ballot_id", "rule_id", "source_id", "value", "repeat_stack_key"],
+    "visibility": ["canonical_visible", "captain_private", "crew_private"],
+    "positive_supports": "captain",
+    "negative_supports": "challenger",
+    "fixture_total_is_expected_output_only": true,
+    "bounds": {"minimum": -5, "maximum": 5}
+  },
+  "score_thresholds": {"definite_captain_minimum": 3, "definite_challenger_maximum": -3, "marginal_minimum": -2, "marginal_maximum": 2},
+  "margin_rule": {"required": ["id", "stream", "ballot_id", "value", "order", "before_cursor", "after_cursor"], "minimum": -1, "maximum": 1, "stream": "fixture", "consume_only_at_accepted_resolution": true, "one_per_marginal_ballot": true, "stable_ballot_id_order": true, "production_rng_track": "Track B"},
+  "ballot_rule": {"required": ["id", "voter_id", "weight", "base_score", "classification", "margin_id", "final_score", "choice"], "marginal_captain_minimum": 1, "choices": ["captain", "challenger"], "abstention": false, "base_accumulator": "signed_64_reject_overflow_then_clamp", "base_score": {"minimum": -20, "maximum": 20}, "weight": {"minimum": 1, "maximum": 64}},
+  "forecast_rule": {"required": ["captain_min", "captain_max", "challenger_min", "challenger_max"], "captain_min": "definite_captain", "captain_max": "definite_captain+marginal", "challenger_min": "definite_challenger", "challenger_max": "definite_challenger+marginal"},
+  "resolution_rule": {"required": ["captain_weight", "challenger_weight", "winner", "tie_policy", "completed_formal_vote"], "majority": "strict_challenger", "tie": "captain_retained"},
+  "combat_deferral_rule": {"check_before_electorate_lock": true, "deferred_consumes_margin": false, "repeated_danger_no_op": true, "resume_boundary": "next_eligible", "winning_erases_grievances": false},
+  "explanation_schema": {"required": ["visible_source_ids", "contribution_lines", "deadline_lines", "forecast", "electorate_exclusions", "margin_provenance", "resolution_line", "template_fallback"], "llm_unparsed": true, "llm_state_external": true, "llm_optional": true, "template_fallback_required": true, "surface": "CrewPolitics", "location": "port_only"},
+  "loss_rule": {"winning_formal_vote": {"run_loss": false, "loss_reason": null}, "losing_formal_vote": {"run_loss": true, "loss_reason": "deposed_by_vote"}, "other_politics": {"run_loss": false, "loss_reason": null}, "forbidden_reason": "sunk_in_combat"},
+  "local_fact_definitions": [
+    {"semantic_fact_id": "PromiseBreached", "severity": 3, "visibility_rule": "public", "causation_kind": "promise_deadline", "history_event_required": ["id", "seq", "from", "to", "watch", "actor_id", "subject_id", "fact_instance_id"]},
+    {"semantic_fact_id": "GrievanceEscalated", "severity": 4, "visibility_rule": "public", "causation_kind": "grievance_history", "history_event_required": ["id", "seq", "from", "to", "watch", "actor_id", "subject_id", "fact_instance_id"]},
+    {"semantic_fact_id": "CaptaincyVoteResolved", "severity": 3, "visibility_rule": "public", "causation_kind": "vote_resolution", "history_event_required": []},
+    {"semantic_fact_id": "CaptainDeposedByVote", "severity": 5, "visibility_rule": "public", "causation_kind": "vote_resolution", "history_event_required": []}
+  ],
+  "normalization_rules": [
+    {"id": "normalize.combat.002.player_escape", "source_collection": "combat_ordered_events", "source_fixture": "prototypes/combat/fixtures/002_player_escape.json", "source_fixture_id": "prototype.fixture.player_escape", "source_event_type": "OutcomeSelected", "source_event_predicate": {"outcome": "player_escape"}, "derived_fact": {"id": "prototype.politics.fact.combat.002.player_escape", "semantic_fact_id": "AftermathRetreatRecorded", "source_system": "combat", "source_event_id": "prototype.fixture.player_escape.event.55", "source_sequence": 55, "watch": 3, "actor_id": "captain.player", "subject_id": "ship.player", "severity": 3, "interpretation": "The captain ordered a retreat from immediate combat.", "visibility_rule": "witnesses_only", "witness_ids": ["crew.anne", "crew.bob"], "causation_id": "prototype.fixture.player_escape.event.55"}, "authoritative_input": "ordered_event_occurrence", "grievance_fixture": "003"},
+    {"id": "normalize.economy.001.source", "normalization_version": 1, "source_collection": "economy_emitted_facts", "source_fixture": "prototypes/economy/fixtures/001_basic_cash_prize.json", "source_fixture_id": "prototype.economy.fixture.001_basic_cash_prize", "source_fact_instance_id": "prototype.economy.fact.001.source", "source_event_type": "PrizeSecured", "source_event_predicate": {"gross_value": 120}, "field_rules": {"id": {"source": "fact_instance_id"}, "semantic_fact_id": {"source": "fact_id"}, "source_system": {"constant": "economy"}, "source_event_id": {"source": "fact_instance_id"}, "source_sequence": {"source": "transaction_sequence"}, "watch": {"constant": 4}, "actor_id": {"constant": "captain.player"}, "subject_id": {"constant": "company.player"}, "severity": {"constant": 2}, "interpretation": {"constant": "Economy occurrence: PrizeSecured."}, "visibility_rule": {"source": "visible", "map": {"true": "public", "false": "record_only"}}, "witness_ids": {"constant": []}, "causation_id": {"source": "source_transaction_id"}}, "authoritative_input": "economy_emitted_fact"},
+    {"id": "normalize.economy.001.division", "normalization_version": 1, "source_collection": "economy_emitted_facts", "source_fixture": "prototypes/economy/fixtures/001_basic_cash_prize.json", "source_fixture_id": "prototype.economy.fixture.001_basic_cash_prize", "source_fact_instance_id": "prototype.economy.fact.001.division", "source_event_type": "CompanyDivisionCompleted", "source_event_predicate": {"article_snapshot_id": "prototype.economy.snapshot.001"}, "field_rules": {"id": {"source": "fact_instance_id"}, "semantic_fact_id": {"source": "fact_id"}, "source_system": {"constant": "economy"}, "source_event_id": {"source": "fact_instance_id"}, "source_sequence": {"source": "transaction_sequence"}, "watch": {"constant": 4}, "actor_id": {"constant": "captain.player"}, "subject_id": {"constant": "company.player"}, "severity": {"constant": 2}, "interpretation": {"constant": "Economy occurrence: CompanyDivisionCompleted."}, "visibility_rule": {"source": "visible", "map": {"true": "public", "false": "record_only"}}, "witness_ids": {"constant": []}, "causation_id": {"source": "source_transaction_id"}}, "authoritative_input": "economy_emitted_fact"},
+    {"id": "normalize.economy.004.injury_claim", "normalization_version": 1, "source_collection": "economy_emitted_facts", "source_fixture": "prototypes/economy/fixtures/004_injury_compensation.json", "source_fixture_id": "prototype.economy.fixture.004_injury_compensation", "source_fact_instance_id": "prototype.economy.fact.004.injury_claim", "source_event_type": "CompanyInjuryClaimRecorded", "source_event_predicate": {"claimant_id": "crew.mercer", "amount": 18}, "field_rules": {"id": {"source": "fact_instance_id"}, "semantic_fact_id": {"source": "fact_id"}, "source_system": {"constant": "economy"}, "source_event_id": {"source": "fact_instance_id"}, "source_sequence": {"source": "transaction_sequence"}, "watch": {"constant": 4}, "actor_id": {"constant": "captain.player"}, "subject_id": {"source": "payload.claimant_id"}, "severity": {"constant": 2}, "interpretation": {"constant": "Economy occurrence: CompanyInjuryClaimRecorded."}, "visibility_rule": {"source": "visible", "map": {"true": "public", "false": "record_only"}}, "witness_ids": {"constant": []}, "causation_id": {"source": "source_transaction_id"}}, "authoritative_input": "economy_emitted_fact"},
+    {"id": "normalize.economy.004.compensation_paid", "normalization_version": 1, "source_collection": "economy_emitted_facts", "source_fixture": "prototypes/economy/fixtures/004_injury_compensation.json", "source_fixture_id": "prototype.economy.fixture.004_injury_compensation", "source_fact_instance_id": "prototype.economy.fact.004.compensation_paid", "source_event_type": "CompanyInjuryCompensationPaid", "source_event_predicate": {"obligation_id": "obligation.004.injury", "amount": 18}, "field_rules": {"id": {"source": "fact_instance_id"}, "semantic_fact_id": {"source": "fact_id"}, "source_system": {"constant": "economy"}, "source_event_id": {"source": "fact_instance_id"}, "source_sequence": {"source": "transaction_sequence"}, "watch": {"constant": 4}, "actor_id": {"constant": "captain.player"}, "subject_id": {"constant": "company.player"}, "severity": {"constant": 2}, "interpretation": {"constant": "Economy occurrence: CompanyInjuryCompensationPaid."}, "visibility_rule": {"source": "visible", "map": {"true": "public", "false": "record_only"}}, "witness_ids": {"constant": []}, "causation_id": {"source": "source_transaction_id"}}, "authoritative_input": "economy_emitted_fact"}
+  ]
+}

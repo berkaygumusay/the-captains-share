@@ -1,0 +1,441 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.politics.grievance.003_retreat_shared_petition",
+  "purpose": "The normalized player-escape occurrence is delivered once to Mercer, Shaw, and the deckhands cohort and produces a shared petition.",
+  "fact_instances": [
+    {
+      "id": "prototype.politics.fact.combat.002.player_escape",
+      "semantic_fact_id": "AftermathRetreatRecorded",
+      "source_system": "combat",
+      "source_event_id": "prototype.fixture.player_escape.event.55",
+      "source_sequence": 55,
+      "watch": 3,
+      "actor_id": "captain.player",
+      "subject_id": "ship.player",
+      "severity": 3,
+      "interpretation": "The captain ordered a retreat from immediate combat.",
+      "visibility_rule": "witnesses_only",
+      "witness_ids": [
+        "crew.anne",
+        "crew.bob"
+      ],
+      "causation_id": "prototype.fixture.player_escape.event.55"
+    }
+  ],
+  "observation_receipts": [
+    {
+      "id": "receipt.g003.retreat.anne",
+      "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+      "observer_id": "crew.anne",
+      "channel": "direct",
+      "delivery_watch": 3,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": false,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    },
+    {
+      "id": "receipt.g003.retreat.mercer",
+      "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+      "observer_id": "crew.mercer",
+      "channel": "report",
+      "delivery_watch": 4,
+      "source_id": "crew.anne",
+      "source_receipt_id": "receipt.g003.retreat.anne",
+      "player_visible": false,
+      "fidelity": 90,
+      "claim": null,
+      "canonical_evidence": true
+    },
+    {
+      "id": "receipt.g003.retreat.shaw",
+      "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+      "observer_id": "crew.shaw",
+      "channel": "report",
+      "delivery_watch": 4,
+      "source_id": "crew.anne",
+      "source_receipt_id": "receipt.g003.retreat.anne",
+      "player_visible": false,
+      "fidelity": 90,
+      "claim": null,
+      "canonical_evidence": true
+    },
+    {
+      "id": "receipt.g003.retreat.deckhands",
+      "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+      "observer_id": "cohort.deckhands",
+      "channel": "report",
+      "delivery_watch": 4,
+      "source_id": "crew.anne",
+      "source_receipt_id": "receipt.g003.retreat.anne",
+      "player_visible": false,
+      "fidelity": 90,
+      "claim": null,
+      "canonical_evidence": true
+    }
+  ],
+  "beliefs": [],
+  "relationships": [],
+  "legitimacy": {
+    "fairness": 0,
+    "fortune": 0,
+    "courage": -3,
+    "seamanship": 0,
+    "overall_confidence": -1
+  },
+  "promises": [],
+  "grievances": [
+    {
+      "id": "grievance.003.retreat",
+      "definition_id": "grievance.captain_retreat",
+      "owner_id": "crew.mercer",
+      "target_id": "captain.player",
+      "evidence_receipt_ids": [
+        "receipt.g003.retreat.mercer",
+        "receipt.g003.retreat.shaw",
+        "receipt.g003.retreat.deckhands"
+      ],
+      "demand": "Explain the retreat to the company.",
+      "severity": 3,
+      "stage": "petition_pending",
+      "created_watch": 4,
+      "deadline_watch": 6,
+      "supporter_ids": [
+        "crew.shaw",
+        "cohort.deckhands"
+      ],
+      "repeat_merge_key": "captain_retreat:captain.player",
+      "resolution_paths": [
+        "answered",
+        "withdrawn",
+        "petitioned"
+      ],
+      "history": [
+        {
+          "from": null,
+          "to": "forming",
+          "watch": 4,
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape"
+        },
+        {
+          "from": "forming",
+          "to": "petition_pending",
+          "watch": 4,
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape"
+        }
+      ]
+    }
+  ],
+  "intents": [
+    {
+      "id": "intent.g003.petition",
+      "actor_id": "crew.mercer",
+      "kind": "raise_petition",
+      "created_watch": 4,
+      "scheduled_pending_id": "pending.g003.petition"
+    }
+  ],
+  "pending_politics": [
+    {
+      "id": "pending.g003.petition",
+      "source_id": "intent.g003.petition",
+      "kind": "petition",
+      "created_watch": 4,
+      "earliest_watch": 5,
+      "priority": 10
+    }
+  ],
+  "challenge": null,
+  "explanation": {
+    "visible_source_ids": [],
+    "contribution_lines": [],
+    "deadline_lines": [
+      {
+        "grievance_id": "grievance.003.retreat",
+        "deadline_watch": 6,
+        "resolution_paths": [
+          "answered",
+          "withdrawn",
+          "petitioned"
+        ]
+      }
+    ],
+    "forecast": null,
+    "electorate_exclusions": [],
+    "margin_provenance": [],
+    "resolution_line": null,
+    "template_fallback": true
+  },
+  "golden": {
+    "content_version": 1,
+    "initial_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.politics.fact.combat.002.player_escape",
+          "semantic_fact_id": "AftermathRetreatRecorded",
+          "source_system": "combat",
+          "source_event_id": "prototype.fixture.player_escape.event.55",
+          "source_sequence": 55,
+          "watch": 3,
+          "actor_id": "captain.player",
+          "subject_id": "ship.player",
+          "severity": 3,
+          "interpretation": "The captain ordered a retreat from immediate combat.",
+          "visibility_rule": "witnesses_only",
+          "witness_ids": [
+            "crew.anne",
+            "crew.bob"
+          ],
+          "causation_id": "prototype.fixture.player_escape.event.55"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.g003.retreat.anne",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "crew.anne",
+          "channel": "direct",
+          "delivery_watch": 3,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": false,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [],
+      "legitimacy": {
+        "fairness": 0,
+        "fortune": 0,
+        "courage": -3,
+        "seamanship": 0,
+        "overall_confidence": -1
+      },
+      "promises": [],
+      "grievances": [],
+      "intents": [],
+      "pending_politics": [],
+      "challenge": null,
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "accepted_input": {
+      "kind": "combat_occurrence_delivery",
+      "watch": 4,
+      "accepted": true
+    },
+    "ordered_events": [
+      {
+        "id": "g003.event.1",
+        "seq": 1,
+        "watch": 4,
+        "type": "ReceiptDelivered"
+      },
+      {
+        "id": "g003.event.2",
+        "seq": 2,
+        "watch": 4,
+        "type": "SharedGrievanceFormed"
+      },
+      {
+        "id": "g003.event.3",
+        "seq": 3,
+        "watch": 4,
+        "type": "PetitionScheduled"
+      }
+    ],
+    "appraisal_outputs": [
+      2,
+      3
+    ],
+    "grievance_candidate": {
+      "severity_path": [
+        2,
+        3
+      ],
+      "stage_path": [
+        "forming",
+        "petition_pending"
+      ]
+    },
+    "cohort_influence": [
+      "crew.mercer",
+      "crew.shaw",
+      "cohort.deckhands"
+    ],
+    "pending_outcome": {
+      "result": "crew_politics_petition"
+    },
+    "expected_end_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.politics.fact.combat.002.player_escape",
+          "semantic_fact_id": "AftermathRetreatRecorded",
+          "source_system": "combat",
+          "source_event_id": "prototype.fixture.player_escape.event.55",
+          "source_sequence": 55,
+          "watch": 3,
+          "actor_id": "captain.player",
+          "subject_id": "ship.player",
+          "severity": 3,
+          "interpretation": "The captain ordered a retreat from immediate combat.",
+          "visibility_rule": "witnesses_only",
+          "witness_ids": [
+            "crew.anne",
+            "crew.bob"
+          ],
+          "causation_id": "prototype.fixture.player_escape.event.55"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.g003.retreat.anne",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "crew.anne",
+          "channel": "direct",
+          "delivery_watch": 3,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": false,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.g003.retreat.mercer",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "crew.mercer",
+          "channel": "report",
+          "delivery_watch": 4,
+          "source_id": "crew.anne",
+          "source_receipt_id": "receipt.g003.retreat.anne",
+          "player_visible": false,
+          "fidelity": 90,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.g003.retreat.shaw",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "crew.shaw",
+          "channel": "report",
+          "delivery_watch": 4,
+          "source_id": "crew.anne",
+          "source_receipt_id": "receipt.g003.retreat.anne",
+          "player_visible": false,
+          "fidelity": 90,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.g003.retreat.deckhands",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "cohort.deckhands",
+          "channel": "report",
+          "delivery_watch": 4,
+          "source_id": "crew.anne",
+          "source_receipt_id": "receipt.g003.retreat.anne",
+          "player_visible": false,
+          "fidelity": 90,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [],
+      "legitimacy": {
+        "fairness": 0,
+        "fortune": 0,
+        "courage": -3,
+        "seamanship": 0,
+        "overall_confidence": -1
+      },
+      "promises": [],
+      "grievances": [
+        {
+          "id": "grievance.003.retreat",
+          "definition_id": "grievance.captain_retreat",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.g003.retreat.mercer",
+            "receipt.g003.retreat.shaw",
+            "receipt.g003.retreat.deckhands"
+          ],
+          "demand": "Explain the retreat to the company.",
+          "severity": 3,
+          "stage": "petition_pending",
+          "created_watch": 4,
+          "deadline_watch": 6,
+          "supporter_ids": [
+            "crew.shaw",
+            "cohort.deckhands"
+          ],
+          "repeat_merge_key": "captain_retreat:captain.player",
+          "resolution_paths": [
+            "answered",
+            "withdrawn",
+            "petitioned"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.politics.fact.combat.002.player_escape"
+            },
+            {
+              "from": "forming",
+              "to": "petition_pending",
+              "watch": 4,
+              "fact_instance_id": "prototype.politics.fact.combat.002.player_escape"
+            }
+          ]
+        }
+      ],
+      "intents": [
+        {
+          "id": "intent.g003.petition",
+          "actor_id": "crew.mercer",
+          "kind": "raise_petition",
+          "created_watch": 4,
+          "scheduled_pending_id": "pending.g003.petition"
+        }
+      ],
+      "pending_politics": [
+        {
+          "id": "pending.g003.petition",
+          "source_id": "intent.g003.petition",
+          "kind": "petition",
+          "created_watch": 4,
+          "earliest_watch": 5,
+          "priority": 10
+        }
+      ],
+      "challenge": null,
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "emitted_fact_ids": [],
+    "emitted_facts": []
+  },
+  "run_loss": false,
+  "loss_reason": null
+}

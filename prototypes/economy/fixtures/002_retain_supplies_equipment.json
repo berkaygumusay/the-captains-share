@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.economy.fixture.002_retain_supplies_equipment",
+  "purpose": "Retain supplies and installed equipment before liquidating the residual prize.",
+  "opening_state": {
+    "capacity_limit": 3,
+    "accounts": {},
+    "asset_lots": [],
+    "obligations": [],
+    "in_flight_clearing": {}
+  },
+  "article_terms_snapshot": {
+    "snapshot_id": "prototype.economy.snapshot.002",
+    "source_article_id": "prototype.article.standard_company",
+    "reserve_rule": {
+      "kind": "fixed",
+      "amount": 7
+    },
+    "claimants": [
+      {
+        "claimant_id": "crew.ordinary",
+        "destination_account_id": "crew.distributed_shares",
+        "share_units": 6
+      },
+      {
+        "claimant_id": "captain.player",
+        "destination_account_id": "captain.personal_share",
+        "share_units": 2
+      }
+    ],
+    "vote_override": null
+  },
+  "normalized_aftermath_inputs": [
+    {
+      "id": "prototype.economy.aftermath.002",
+      "kind": "PrizeSecured",
+      "source_system": "combat",
+      "source_event_id": "prototype.combat.event.002",
+      "fact_instance_id": "prototype.economy.fact.002.source"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "prototype.economy.tx.002.source",
+      "stage": "gross_source",
+      "kind": "source",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "postings": [
+        {
+          "account_id": "ship.carried_prize",
+          "delta": 100,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.prize_origin",
+          "delta": -100,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "asset_mutations": [
+        {
+          "op": "create",
+          "lot": {
+            "id": "lot.002.prize",
+            "kind": "prize_vessel",
+            "holder_account_id": "ship.carried_prize",
+            "status": "held",
+            "quantity": 1,
+            "capacity_units": 0,
+            "appraised_value": 100,
+            "source_prize_id": "prototype.prize.lot.002.prize",
+            "source_fact_instance_id": "prototype.economy.fact.002.source",
+            "metadata": {
+              "vessel_id": "vessel.002"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.002.retain_supplies",
+      "stage": "retain_usable",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "postings": [
+        {
+          "account_id": "ship.carried_prize",
+          "delta": -20,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "ship.usable_supplies",
+          "delta": 20,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "asset_mutations": [
+        {
+          "op": "extract",
+          "lot_id": "lot.002.prize",
+          "residual_appraised_value": 80,
+          "extracted_lot": {
+            "id": "lot.002.supplies",
+            "kind": "supplies",
+            "holder_account_id": "ship.usable_supplies",
+            "status": "held",
+            "quantity": 1,
+            "capacity_units": 2,
+            "appraised_value": 20,
+            "source_prize_id": "prototype.prize.lot.002.supplies",
+            "source_fact_instance_id": "prototype.economy.fact.002.source",
+            "metadata": {
+            "supply_type": "general_stores"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.002.retain_equipment",
+      "stage": "retain_usable",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "postings": [
+        {
+          "account_id": "ship.carried_prize",
+          "delta": -10,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "ship.installed_equipment",
+          "delta": 10,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "asset_mutations": [
+        {
+          "op": "extract",
+          "lot_id": "lot.002.prize",
+          "residual_appraised_value": 70,
+          "extracted_lot": {
+            "id": "lot.002.equipment",
+            "kind": "equipment",
+            "holder_account_id": "ship.installed_equipment",
+            "status": "held",
+            "quantity": 1,
+            "capacity_units": 1,
+            "appraised_value": 10,
+            "source_prize_id": "prototype.prize.lot.002.equipment",
+            "source_fact_instance_id": "prototype.economy.fact.002.source",
+            "metadata": {
+              "equipment_id": "equipment.002"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.002.liquidate",
+      "stage": "liquidate",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "liquidation_quote_id": "quote.002.prize",
+      "postings": [
+        {
+          "account_id": "ship.carried_prize",
+          "delta": -70,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.cash",
+          "delta": 70,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.market_variance",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "asset_mutations": [
+        {
+          "op": "consume",
+          "lot_id": "lot.002.prize",
+          "final_status": "liquidated"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.002.fee",
+      "stage": "fees_and_debts",
+      "kind": "expense",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -7,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.port_fees",
+          "delta": 7,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.002.reserve",
+      "stage": "mandatory_reserve",
+      "kind": "reserve",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.002",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 6
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -7,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.common_reserve",
+          "delta": 7,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.002.fund",
+      "stage": "fund_distributable",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -56,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.distributable_pool",
+          "delta": 56,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "expected_in_flight_clearing": {
+        "company.distributable_pool": 56
+      }
+    },
+    {
+      "id": "prototype.economy.tx.002.division",
+      "stage": "divide_shares",
+      "kind": "division",
+      "reason_fact_instance_id": "prototype.economy.fact.002.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.002",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 7
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 6
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.distributable_pool",
+          "delta": -56,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "crew.distributed_shares",
+          "delta": 42,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "captain.personal_share",
+          "delta": 14,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "emitted_fact_instance_ids": [
+        "prototype.economy.fact.002.division"
+      ],
+      "division": {
+        "distributable_pool": 56,
+        "total_share_units": 8,
+        "unit_value": 7,
+        "allocations": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 6,
+            "amount": 42
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 14
+          }
+        ],
+        "remainder": 0
+      },
+      "expected_in_flight_clearing": {}
+    }
+  ],
+  "facts": [
+    {
+      "fact_instance_id": "prototype.economy.fact.002.source",
+      "fact_id": "PrizeSecured",
+      "source_transaction_id": "prototype.economy.tx.002.source",
+      "visible": true,
+      "payload": {
+        "gross_value": 100
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.002.division",
+      "fact_id": "CompanyDivisionCompleted",
+      "source_transaction_id": "prototype.economy.tx.002.division",
+      "visible": true,
+      "payload": {
+        "distributable_pool": 56,
+        "article_snapshot_id": "prototype.economy.snapshot.002",
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 6,
+            "amount": 42
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 14
+          }
+        ],
+        "total_share_units": 8,
+        "unit_value": 7,
+        "remainder": 0,
+        "captain_share_delta": 14
+      }
+    }
+  ],
+  "expected_closing_state": {
+    "accounts": {
+      "external.prize_origin": -100,
+      "ship.carried_prize": 0,
+      "ship.usable_supplies": 20,
+      "ship.installed_equipment": 10,
+      "company.cash": 0,
+      "external.market_variance": 0,
+      "external.port_fees": 7,
+      "company.common_reserve": 7,
+      "company.distributable_pool": 0,
+      "company.rounding_remainder": 0,
+      "crew.distributed_shares": 42,
+      "captain.personal_share": 14
+    },
+    "asset_lots": [
+      {
+        "id": "lot.002.prize",
+        "kind": "prize_vessel",
+        "holder_account_id": "ship.carried_prize",
+        "status": "liquidated",
+        "quantity": 1,
+        "capacity_units": 0,
+        "appraised_value": 0,
+        "source_prize_id": "prototype.prize.lot.002.prize",
+        "source_fact_instance_id": "prototype.economy.fact.002.source",
+        "metadata": {
+          "vessel_id": "vessel.002"
+        }
+      },
+      {
+        "id": "lot.002.supplies",
+        "kind": "supplies",
+        "holder_account_id": "ship.usable_supplies",
+        "status": "held",
+        "quantity": 1,
+        "capacity_units": 2,
+        "appraised_value": 20,
+        "source_prize_id": "prototype.prize.lot.002.supplies",
+        "source_fact_instance_id": "prototype.economy.fact.002.source",
+        "metadata": {
+        "supply_type": "general_stores"
+        }
+      },
+      {
+        "id": "lot.002.equipment",
+        "kind": "equipment",
+        "holder_account_id": "ship.installed_equipment",
+        "status": "held",
+        "quantity": 1,
+        "capacity_units": 1,
+        "appraised_value": 10,
+        "source_prize_id": "prototype.prize.lot.002.equipment",
+        "source_fact_instance_id": "prototype.economy.fact.002.source",
+        "metadata": {
+          "equipment_id": "equipment.002"
+        }
+      }
+    ],
+    "obligations": [],
+    "in_flight_clearing": {},
+    "live_capacity_units": 3
+  },
+  "run_loss": false,
+  "loss_reason": null,
+  "audit_explanation": "A 100-value prize yields retained lots worth 20 and 10 before the residual 70 sale; fee 7 and reserve 7 leave pool 56, while live capacity reaches but never exceeds 3.",
+  "liquidation_quotes": [
+    {
+      "quote_id": "quote.002.prize",
+      "asset_lot_id": "lot.002.prize",
+      "port_id": "port.nassau",
+      "context_id": "context.002.sale",
+      "carrying_appraisal": 70,
+      "revaluation_items": [],
+      "gross_cash_proceeds": 70,
+      "provenance": {
+        "source_content_id": "content.002.quote",
+        "source_fact_instance_id": "prototype.economy.fact.002.source"
+      },
+      "rounding_rule": "integer_exact"
+    }
+  ]
+}

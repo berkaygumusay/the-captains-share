@@ -1,7 +1,7 @@
 # The Captain's Share — Game Development Master Plan
 
 **Version:** 0.2
-**Status:** M0 in progress — Week 1 product/pacing/combat skeleton complete; Week 2 economy/politics open
+**Status:** M0 in progress — Week 1 product/pacing/combat skeleton and Week 2 economy/politics contracts complete
 **Date:** 2026-07-15
 **Product:** Windows-primary, macOS-supported, single-player 2D indie roguelite
 **Technology direction:** Godot 4.7 .NET, C# 12 on .NET 10, deterministic pure-.NET game core
@@ -853,20 +853,21 @@ Godot supports headless command-line export; exact templates and build manifests
 
 Do **not** execute the superseded foundation plan. M0 remains in progress and
 contains four parallel but coordinated tracks. The M0 Week 1 product, pacing,
-and paper-combat skeleton is complete; this closes only the first two Track A
-contract items and opens the Week 2 economy and crew-politics work.
+and paper-combat skeleton and the Week 2 economy and crew-politics contracts
+are complete; this closes only the first four Track A contract items.
 
-M0 is not complete, and Track A as a whole is not complete. Economy, crew
-politics, Articles, Crown Pressure and recovery, difficulty/accessibility,
-technical ADRs and spikes, and art/UX/audio proof all remain incomplete.
-Backend implementation and Godot presentation production have not begun.
+M0 is not complete, and Track A as a whole is not complete. Articles, Crown
+Pressure and recovery, difficulty/accessibility, technical ADRs and spikes,
+and art/UX/audio proof all remain incomplete. Backend implementation begins only after full M0 and has not begun. Godot presentation production has not begun.
+The next Track A package is the Articles categories/conflict matrix, followed by
+Crown Pressure and recovery.
 
 ### Track A — Game Contracts
 
 1. **Complete — Week 1:** Run pacing and quiet-Watch spec.
 2. **Complete — Week 1:** Combat rulebook and paper prototype, including the exact 13-card starter deck.
-3. **Open — Week 2:** Economy ledger with ten examples.
-4. **Open — Week 2:** Political/grievance/vote model with worked examples.
+3. **Complete — Week 2:** Economy ledger with ten examples.
+4. **Complete — Week 2:** Political/grievance/vote model with worked examples.
 5. **Incomplete — later M0:** Article categories/conflict matrix.
 6. **Incomplete — later M0:** Crown Pressure and recovery matrix.
 7. **Incomplete — later M0:** Difficulty/accessibility and information-visibility contract.
@@ -899,9 +900,9 @@ Backend implementation and Godot presentation production have not begun.
 5. Steam/name/trademark preliminary checks.
 6. Playtest recruitment, consent, feedback, and telemetry-question plan.
 
-M0 ends only when all outputs above agree with one another. Week 1 completion
-does not complete M0 or authorize M1. Backend implementation begins at M1;
-Godot presentation production remains downstream of the full headless gate.
+M0 ends only when all outputs above agree with one another. Week 2 completion
+does not complete M0 or authorize M1. Backend implementation begins only after
+full M0; Godot presentation production remains downstream of the full headless gate.
 
 ## 15. Selected Primary and Official References
 

@@ -1,0 +1,1057 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.politics.vote.001_clear_captain_victory",
+  "purpose": "A completed formal vote produces the locked clear captain victory with no margin consumption.",
+  "fact_instances": [
+    {
+      "id": "prototype.politics.fact.combat.002.player_escape",
+      "semantic_fact_id": "AftermathRetreatRecorded",
+      "source_system": "combat",
+      "source_event_id": "prototype.fixture.player_escape.event.55",
+      "source_sequence": 55,
+      "watch": 3,
+      "actor_id": "captain.player",
+      "subject_id": "ship.player",
+      "severity": 3,
+      "interpretation": "The captain ordered a retreat from immediate combat.",
+      "visibility_rule": "witnesses_only",
+      "witness_ids": [
+        "crew.anne",
+        "crew.bob"
+      ],
+      "causation_id": "prototype.fixture.player_escape.event.55"
+    },
+    {
+      "id": "prototype.economy.fact.004.injury_claim",
+      "semantic_fact_id": "CompanyInjuryClaimRecorded",
+      "source_system": "economy",
+      "source_event_id": "prototype.economy.fact.004.injury_claim",
+      "source_sequence": 1,
+      "watch": 4,
+      "actor_id": "captain.player",
+      "subject_id": "crew.mercer",
+      "severity": 2,
+      "interpretation": "Economy occurrence: CompanyInjuryClaimRecorded.",
+      "visibility_rule": "public",
+      "witness_ids": [],
+      "causation_id": "prototype.economy.tx.004.source"
+    },
+    {
+      "id": "politics.fact.v001.captain_retained",
+      "semantic_fact_id": "CaptaincyVoteResolved",
+      "source_system": "politics",
+      "source_event_id": "v001.event.3",
+      "source_sequence": 3,
+      "watch": 6,
+      "actor_id": "crew.shaw",
+      "subject_id": "captain.player",
+      "severity": 3,
+      "interpretation": "The formal vote retained the captain.",
+      "visibility_rule": "public",
+      "witness_ids": [],
+      "causation_id": "challenge.v001"
+    }
+  ],
+  "observation_receipts": [
+    {
+      "id": "receipt.v001.retreat.anne",
+      "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+      "observer_id": "crew.anne",
+      "channel": "direct",
+      "delivery_watch": 3,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": false,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    },
+    {
+      "id": "receipt.v001.claim.mercer",
+      "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+      "observer_id": "crew.mercer",
+      "channel": "direct",
+      "delivery_watch": 4,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": true,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    }
+  ],
+  "beliefs": [],
+  "relationships": [
+    {
+      "id": "relationship.v001.cohort_deckhands.captain",
+      "from_id": "cohort.deckhands",
+      "to_id": "captain.player",
+      "trust": 3,
+      "debt": 0,
+      "fear": 0,
+      "closeness": 0
+    },
+    {
+      "id": "relationship.v001.crew_baptiste.captain",
+      "from_id": "crew.baptiste",
+      "to_id": "captain.player",
+      "trust": 3,
+      "debt": 0,
+      "fear": 0,
+      "closeness": 0
+    },
+    {
+      "id": "relationship.v001.crew_mercer.captain",
+      "from_id": "crew.mercer",
+      "to_id": "captain.player",
+      "trust": 4,
+      "debt": 0,
+      "fear": 0,
+      "closeness": 0
+    },
+    {
+      "id": "relationship.v001.crew_shaw.captain",
+      "from_id": "crew.shaw",
+      "to_id": "captain.player",
+      "trust": -3,
+      "debt": 0,
+      "fear": 0,
+      "closeness": 0
+    }
+  ],
+  "legitimacy": {
+    "fairness": 1,
+    "fortune": 1,
+    "courage": 2,
+    "seamanship": 1,
+    "overall_confidence": 1
+  },
+  "promises": [],
+  "grievances": [
+    {
+      "id": "grievance.v001.shaw",
+      "definition_id": "grievance.injury_compensation",
+      "owner_id": "crew.mercer",
+      "target_id": "captain.player",
+      "evidence_receipt_ids": [
+        "receipt.v001.claim.mercer"
+      ],
+      "demand": "Answer the compensation complaint.",
+      "severity": 3,
+      "stage": "presented",
+      "created_watch": 4,
+      "deadline_watch": 7,
+      "supporter_ids": [],
+      "repeat_merge_key": "vote001:injury",
+      "resolution_paths": [
+        "answered",
+        "withdrawn",
+        "vote"
+      ],
+      "history": [
+        {
+          "from": null,
+          "to": "forming",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+        },
+        {
+          "from": "forming",
+          "to": "petition_pending",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+        },
+        {
+          "from": "petition_pending",
+          "to": "presented",
+          "watch": 5,
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+        }
+      ]
+    }
+  ],
+  "intents": [],
+  "pending_politics": [],
+  "challenge": {
+    "id": "challenge.v001",
+    "challenger_id": "crew.shaw",
+    "captain_id": "captain.player",
+    "stage": "resolved",
+    "article_terms_snapshot_id": "articles.vote.default.v1",
+    "article_terms_snapshot": {
+      "id": "articles.vote.default.v1",
+      "electorate_rule": "eligible_named_and_cohort_members",
+      "majority_rule": "strict_challenger"
+    },
+    "history": [
+      {
+        "from": null,
+        "to": "warning",
+        "watch": 5
+      },
+      {
+        "from": "warning",
+        "to": "organizing",
+        "watch": 5
+      },
+      {
+        "from": "organizing",
+        "to": "challenge_pending",
+        "watch": 6
+      },
+      {
+        "from": "challenge_pending",
+        "to": "active",
+        "watch": 6
+      },
+      {
+        "from": "active",
+        "to": "electorate_locked",
+        "watch": 6
+      },
+      {
+        "from": "electorate_locked",
+        "to": "resolved",
+        "watch": 6
+      }
+    ],
+    "combat_danger": false
+  },
+  "electorate": {
+    "id": "electorate.v001",
+    "article_terms_snapshot_id": "articles.vote.default.v1",
+    "named_voters": [
+      {
+        "id": "crew.mercer",
+        "status": "active",
+        "article_eligible": true,
+        "weight": 1
+      },
+      {
+        "id": "crew.baptiste",
+        "status": "active",
+        "article_eligible": true,
+        "weight": 1
+      },
+      {
+        "id": "crew.shaw",
+        "status": "active",
+        "article_eligible": true,
+        "weight": 1
+      }
+    ],
+    "cohorts": [
+      {
+        "id": "cohort.v001.deckhands",
+        "eligible_count": 1,
+        "members": [
+          {
+            "id": "cohort.deckhands",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 10
+          }
+        ]
+      }
+    ],
+    "excluded_members": [],
+    "eligible_weight": 13,
+    "membership_proof": [
+      "crew.mercer",
+      "crew.baptiste",
+      "cohort.deckhands",
+      "crew.shaw"
+    ]
+  },
+  "contributions": [
+    {
+      "id": "contribution.v001.cohort_deckhands.relationship",
+      "ballot_id": "ballot.v001.03.deckhands",
+      "rule_id": "appraisal.relationship_trust",
+      "source_id": "relationship.v001.cohort_deckhands.captain",
+      "value": 3,
+      "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.cohort_deckhands.captain:ballot.v001.03.deckhands"
+    },
+    {
+      "id": "contribution.v001.crew_baptiste.relationship",
+      "ballot_id": "ballot.v001.02.baptiste",
+      "rule_id": "appraisal.relationship_trust",
+      "source_id": "relationship.v001.crew_baptiste.captain",
+      "value": 3,
+      "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.crew_baptiste.captain:ballot.v001.02.baptiste"
+    },
+    {
+      "id": "contribution.v001.crew_mercer.relationship",
+      "ballot_id": "ballot.v001.01.mercer",
+      "rule_id": "appraisal.relationship_trust",
+      "source_id": "relationship.v001.crew_mercer.captain",
+      "value": 4,
+      "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.crew_mercer.captain:ballot.v001.01.mercer"
+    },
+    {
+      "id": "contribution.v001.crew_shaw.relationship",
+      "ballot_id": "ballot.v001.04.shaw",
+      "rule_id": "appraisal.relationship_trust",
+      "source_id": "relationship.v001.crew_shaw.captain",
+      "value": -3,
+      "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.crew_shaw.captain:ballot.v001.04.shaw"
+    }
+  ],
+  "margins": [],
+  "ballots": [
+    {
+      "id": "ballot.v001.01.mercer",
+      "voter_id": "crew.mercer",
+      "weight": 1,
+      "base_score": 4,
+      "classification": "definite_captain",
+      "margin_id": null,
+      "final_score": 4,
+      "choice": "captain"
+    },
+    {
+      "id": "ballot.v001.02.baptiste",
+      "voter_id": "crew.baptiste",
+      "weight": 1,
+      "base_score": 3,
+      "classification": "definite_captain",
+      "margin_id": null,
+      "final_score": 3,
+      "choice": "captain"
+    },
+    {
+      "id": "ballot.v001.03.deckhands",
+      "voter_id": "cohort.deckhands",
+      "weight": 10,
+      "base_score": 3,
+      "classification": "definite_captain",
+      "margin_id": null,
+      "final_score": 3,
+      "choice": "captain"
+    },
+    {
+      "id": "ballot.v001.04.shaw",
+      "voter_id": "crew.shaw",
+      "weight": 1,
+      "base_score": -3,
+      "classification": "definite_challenger",
+      "margin_id": null,
+      "final_score": -3,
+      "choice": "challenger"
+    }
+  ],
+  "forecast": {
+    "captain_min": 12,
+    "captain_max": 12,
+    "challenger_min": 1,
+    "challenger_max": 1
+  },
+  "resolution": {
+    "captain_weight": 12,
+    "challenger_weight": 1,
+    "winner": "captain",
+    "tie_policy": "captain_retained",
+    "completed_formal_vote": true
+  },
+  "explanation": {
+    "visible_source_ids": [
+      "receipt.v001.claim.mercer"
+    ],
+    "contribution_lines": [
+      "contribution.v001.cohort_deckhands.relationship",
+      "contribution.v001.crew_baptiste.relationship",
+      "contribution.v001.crew_mercer.relationship",
+      "contribution.v001.crew_shaw.relationship"
+    ],
+    "deadline_lines": [
+      {
+        "grievance_id": "grievance.v001.shaw",
+        "deadline_watch": 7,
+        "resolution_paths": [
+          "answered",
+          "withdrawn",
+          "vote"
+        ]
+      }
+    ],
+    "forecast": {
+      "captain_min": 12,
+      "captain_max": 12,
+      "challenger_min": 1,
+      "challenger_max": 1
+    },
+    "electorate_exclusions": [],
+    "margin_provenance": [],
+    "resolution_line": "captain_retained",
+    "template_fallback": true
+  },
+  "golden": {
+    "content_version": 1,
+    "initial_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.politics.fact.combat.002.player_escape",
+          "semantic_fact_id": "AftermathRetreatRecorded",
+          "source_system": "combat",
+          "source_event_id": "prototype.fixture.player_escape.event.55",
+          "source_sequence": 55,
+          "watch": 3,
+          "actor_id": "captain.player",
+          "subject_id": "ship.player",
+          "severity": 3,
+          "interpretation": "The captain ordered a retreat from immediate combat.",
+          "visibility_rule": "witnesses_only",
+          "witness_ids": [
+            "crew.anne",
+            "crew.bob"
+          ],
+          "causation_id": "prototype.fixture.player_escape.event.55"
+        },
+        {
+          "id": "prototype.economy.fact.004.injury_claim",
+          "semantic_fact_id": "CompanyInjuryClaimRecorded",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.004.injury_claim",
+          "source_sequence": 1,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "crew.mercer",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyInjuryClaimRecorded.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.004.source"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.v001.retreat.anne",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "crew.anne",
+          "channel": "direct",
+          "delivery_watch": 3,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": false,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.v001.claim.mercer",
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [
+        {
+          "id": "relationship.v001.cohort_deckhands.captain",
+          "from_id": "cohort.deckhands",
+          "to_id": "captain.player",
+          "trust": 3,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        },
+        {
+          "id": "relationship.v001.crew_baptiste.captain",
+          "from_id": "crew.baptiste",
+          "to_id": "captain.player",
+          "trust": 3,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        },
+        {
+          "id": "relationship.v001.crew_mercer.captain",
+          "from_id": "crew.mercer",
+          "to_id": "captain.player",
+          "trust": 4,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        },
+        {
+          "id": "relationship.v001.crew_shaw.captain",
+          "from_id": "crew.shaw",
+          "to_id": "captain.player",
+          "trust": -3,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        }
+      ],
+      "legitimacy": {
+        "fairness": 1,
+        "fortune": 1,
+        "courage": 2,
+        "seamanship": 1,
+        "overall_confidence": 1
+      },
+      "promises": [],
+      "grievances": [
+        {
+          "id": "grievance.v001.shaw",
+          "definition_id": "grievance.injury_compensation",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.v001.claim.mercer"
+          ],
+          "demand": "Answer the compensation complaint.",
+          "severity": 3,
+          "stage": "presented",
+          "created_watch": 4,
+          "deadline_watch": 7,
+          "supporter_ids": [],
+          "repeat_merge_key": "vote001:injury",
+          "resolution_paths": [
+            "answered",
+            "withdrawn",
+            "vote"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "forming",
+              "to": "petition_pending",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "petition_pending",
+              "to": "presented",
+              "watch": 5,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            }
+          ]
+        }
+      ],
+      "intents": [],
+      "pending_politics": [],
+      "challenge": {
+        "id": "challenge.v001",
+        "challenger_id": "crew.shaw",
+        "captain_id": "captain.player",
+        "stage": "active",
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "article_terms_snapshot": {
+          "id": "articles.vote.default.v1",
+          "electorate_rule": "eligible_named_and_cohort_members",
+          "majority_rule": "strict_challenger"
+        },
+        "history": [
+          {
+            "from": null,
+            "to": "warning",
+            "watch": 5
+          },
+          {
+            "from": "warning",
+            "to": "organizing",
+            "watch": 5
+          },
+          {
+            "from": "organizing",
+            "to": "challenge_pending",
+            "watch": 6
+          },
+          {
+            "from": "challenge_pending",
+            "to": "active",
+            "watch": 6
+          }
+        ],
+        "combat_danger": false
+      },
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "accepted_input": {
+      "kind": "resolve_formal_vote",
+      "watch": 6,
+      "accepted": true,
+      "challenge_id": "challenge.v001",
+      "pre_lock_roster": {
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "named_voters": [
+          {
+            "id": "crew.mercer",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.baptiste",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.shaw",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          }
+        ],
+        "cohorts": [
+          {
+            "id": "cohort.v001.deckhands",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.deckhands",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 10
+              }
+            ]
+          }
+        ],
+        "excluded_members": [],
+        "membership_order": [
+          "crew.mercer",
+          "crew.baptiste",
+          "cohort.deckhands",
+          "crew.shaw"
+        ]
+      }
+    },
+    "ordered_events": [
+      {
+        "id": "v001.event.1",
+        "seq": 1,
+        "watch": 6,
+        "type": "ElectorateLocked"
+      },
+      {
+        "id": "v001.event.2",
+        "seq": 2,
+        "watch": 6,
+        "type": "BallotsResolved"
+      },
+      {
+        "id": "v001.event.3",
+        "seq": 3,
+        "watch": 6,
+        "type": "CaptainRetained"
+      }
+    ],
+    "appraisal_outputs": [
+      4,
+      3,
+      3,
+      -3
+    ],
+    "grievance_candidate": {
+      "severity_path": [
+        3
+      ],
+      "stage_path": [
+        "presented"
+      ]
+    },
+    "cohort_influence": [
+      "cohort.deckhands"
+    ],
+    "pending_outcome": null,
+    "expected_end_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.politics.fact.combat.002.player_escape",
+          "semantic_fact_id": "AftermathRetreatRecorded",
+          "source_system": "combat",
+          "source_event_id": "prototype.fixture.player_escape.event.55",
+          "source_sequence": 55,
+          "watch": 3,
+          "actor_id": "captain.player",
+          "subject_id": "ship.player",
+          "severity": 3,
+          "interpretation": "The captain ordered a retreat from immediate combat.",
+          "visibility_rule": "witnesses_only",
+          "witness_ids": [
+            "crew.anne",
+            "crew.bob"
+          ],
+          "causation_id": "prototype.fixture.player_escape.event.55"
+        },
+        {
+          "id": "prototype.economy.fact.004.injury_claim",
+          "semantic_fact_id": "CompanyInjuryClaimRecorded",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.004.injury_claim",
+          "source_sequence": 1,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "crew.mercer",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyInjuryClaimRecorded.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.004.source"
+        },
+        {
+          "id": "politics.fact.v001.captain_retained",
+          "semantic_fact_id": "CaptaincyVoteResolved",
+          "source_system": "politics",
+          "source_event_id": "v001.event.3",
+          "source_sequence": 3,
+          "watch": 6,
+          "actor_id": "crew.shaw",
+          "subject_id": "captain.player",
+          "severity": 3,
+          "interpretation": "The formal vote retained the captain.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "challenge.v001"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.v001.retreat.anne",
+          "fact_instance_id": "prototype.politics.fact.combat.002.player_escape",
+          "observer_id": "crew.anne",
+          "channel": "direct",
+          "delivery_watch": 3,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": false,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.v001.claim.mercer",
+          "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [
+        {
+          "id": "relationship.v001.cohort_deckhands.captain",
+          "from_id": "cohort.deckhands",
+          "to_id": "captain.player",
+          "trust": 3,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        },
+        {
+          "id": "relationship.v001.crew_baptiste.captain",
+          "from_id": "crew.baptiste",
+          "to_id": "captain.player",
+          "trust": 3,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        },
+        {
+          "id": "relationship.v001.crew_mercer.captain",
+          "from_id": "crew.mercer",
+          "to_id": "captain.player",
+          "trust": 4,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        },
+        {
+          "id": "relationship.v001.crew_shaw.captain",
+          "from_id": "crew.shaw",
+          "to_id": "captain.player",
+          "trust": -3,
+          "debt": 0,
+          "fear": 0,
+          "closeness": 0
+        }
+      ],
+      "legitimacy": {
+        "fairness": 1,
+        "fortune": 1,
+        "courage": 2,
+        "seamanship": 1,
+        "overall_confidence": 1
+      },
+      "promises": [],
+      "grievances": [
+        {
+          "id": "grievance.v001.shaw",
+          "definition_id": "grievance.injury_compensation",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.v001.claim.mercer"
+          ],
+          "demand": "Answer the compensation complaint.",
+          "severity": 3,
+          "stage": "presented",
+          "created_watch": 4,
+          "deadline_watch": 7,
+          "supporter_ids": [],
+          "repeat_merge_key": "vote001:injury",
+          "resolution_paths": [
+            "answered",
+            "withdrawn",
+            "vote"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "forming",
+              "to": "petition_pending",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            },
+            {
+              "from": "petition_pending",
+              "to": "presented",
+              "watch": 5,
+              "fact_instance_id": "prototype.economy.fact.004.injury_claim"
+            }
+          ]
+        }
+      ],
+      "intents": [],
+      "pending_politics": [],
+      "challenge": {
+        "id": "challenge.v001",
+        "challenger_id": "crew.shaw",
+        "captain_id": "captain.player",
+        "stage": "resolved",
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "article_terms_snapshot": {
+          "id": "articles.vote.default.v1",
+          "electorate_rule": "eligible_named_and_cohort_members",
+          "majority_rule": "strict_challenger"
+        },
+        "history": [
+          {
+            "from": null,
+            "to": "warning",
+            "watch": 5
+          },
+          {
+            "from": "warning",
+            "to": "organizing",
+            "watch": 5
+          },
+          {
+            "from": "organizing",
+            "to": "challenge_pending",
+            "watch": 6
+          },
+          {
+            "from": "challenge_pending",
+            "to": "active",
+            "watch": 6
+          },
+          {
+            "from": "active",
+            "to": "electorate_locked",
+            "watch": 6
+          },
+          {
+            "from": "electorate_locked",
+            "to": "resolved",
+            "watch": 6
+          }
+        ],
+        "combat_danger": false
+      },
+      "electorate": {
+        "id": "electorate.v001",
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "named_voters": [
+          {
+            "id": "crew.mercer",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.baptiste",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.shaw",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          }
+        ],
+        "cohorts": [
+          {
+            "id": "cohort.v001.deckhands",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.deckhands",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 10
+              }
+            ]
+          }
+        ],
+        "excluded_members": [],
+        "eligible_weight": 13,
+        "membership_proof": [
+          "crew.mercer",
+          "crew.baptiste",
+          "cohort.deckhands",
+          "crew.shaw"
+        ]
+      },
+      "contributions": [
+        {
+          "id": "contribution.v001.cohort_deckhands.relationship",
+          "ballot_id": "ballot.v001.03.deckhands",
+          "rule_id": "appraisal.relationship_trust",
+          "source_id": "relationship.v001.cohort_deckhands.captain",
+          "value": 3,
+          "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.cohort_deckhands.captain:ballot.v001.03.deckhands"
+        },
+        {
+          "id": "contribution.v001.crew_baptiste.relationship",
+          "ballot_id": "ballot.v001.02.baptiste",
+          "rule_id": "appraisal.relationship_trust",
+          "source_id": "relationship.v001.crew_baptiste.captain",
+          "value": 3,
+          "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.crew_baptiste.captain:ballot.v001.02.baptiste"
+        },
+        {
+          "id": "contribution.v001.crew_mercer.relationship",
+          "ballot_id": "ballot.v001.01.mercer",
+          "rule_id": "appraisal.relationship_trust",
+          "source_id": "relationship.v001.crew_mercer.captain",
+          "value": 4,
+          "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.crew_mercer.captain:ballot.v001.01.mercer"
+        },
+        {
+          "id": "contribution.v001.crew_shaw.relationship",
+          "ballot_id": "ballot.v001.04.shaw",
+          "rule_id": "appraisal.relationship_trust",
+          "source_id": "relationship.v001.crew_shaw.captain",
+          "value": -3,
+          "repeat_stack_key": "appraisal.relationship_trust:relationship.v001.crew_shaw.captain:ballot.v001.04.shaw"
+        }
+      ],
+      "margins": [],
+      "ballots": [
+        {
+          "id": "ballot.v001.01.mercer",
+          "voter_id": "crew.mercer",
+          "weight": 1,
+          "base_score": 4,
+          "classification": "definite_captain",
+          "margin_id": null,
+          "final_score": 4,
+          "choice": "captain"
+        },
+        {
+          "id": "ballot.v001.02.baptiste",
+          "voter_id": "crew.baptiste",
+          "weight": 1,
+          "base_score": 3,
+          "classification": "definite_captain",
+          "margin_id": null,
+          "final_score": 3,
+          "choice": "captain"
+        },
+        {
+          "id": "ballot.v001.03.deckhands",
+          "voter_id": "cohort.deckhands",
+          "weight": 10,
+          "base_score": 3,
+          "classification": "definite_captain",
+          "margin_id": null,
+          "final_score": 3,
+          "choice": "captain"
+        },
+        {
+          "id": "ballot.v001.04.shaw",
+          "voter_id": "crew.shaw",
+          "weight": 1,
+          "base_score": -3,
+          "classification": "definite_challenger",
+          "margin_id": null,
+          "final_score": -3,
+          "choice": "challenger"
+        }
+      ],
+      "forecast": {
+        "captain_min": 12,
+        "captain_max": 12,
+        "challenger_min": 1,
+        "challenger_max": 1
+      },
+      "resolution": {
+        "captain_weight": 12,
+        "challenger_weight": 1,
+        "winner": "captain",
+        "tie_policy": "captain_retained",
+        "completed_formal_vote": true
+      },
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "emitted_fact_ids": [
+      "politics.fact.v001.captain_retained"
+    ],
+    "emitted_facts": [
+      {
+        "id": "politics.fact.v001.captain_retained",
+        "semantic_fact_id": "CaptaincyVoteResolved",
+        "source_system": "politics",
+        "source_event_id": "v001.event.3",
+        "source_sequence": 3,
+        "watch": 6,
+        "actor_id": "crew.shaw",
+        "subject_id": "captain.player",
+        "severity": 3,
+        "interpretation": "The formal vote retained the captain.",
+        "visibility_rule": "public",
+        "witness_ids": [],
+        "causation_id": "challenge.v001"
+      }
+    ]
+  },
+  "run_loss": false,
+  "loss_reason": null
+}

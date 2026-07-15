@@ -1,8 +1,8 @@
 # The Captain's Share — Game Development Master Plan
 
-**Version:** 0.1
-**Status:** Pre-production research synthesis
-**Date:** 2026-07-14
+**Version:** 0.2
+**Status:** M0 in progress — Week 1 product/pacing/combat skeleton complete; Week 2 economy/politics open
+**Date:** 2026-07-15
 **Product:** Windows-primary, macOS-supported, single-player 2D indie roguelite
 **Technology direction:** Godot 4.7 .NET, C# 12 on .NET 10, deterministic pure-.NET game core
 
@@ -161,7 +161,7 @@ One fact is processed once per observer. Vote outcome has a deterministic base a
 
 These are prototype defaults, not final balance:
 
-- Starter deck: 12–14 cards
+- Starter deck: exactly 13 cards
 - Hand: 5
 - Command: 3 per turn
 - Healthy end-run deck: 18–22 cards
@@ -849,21 +849,29 @@ Valve's current process requires separate store/build checklists, review, and at
 
 Godot supports headless command-line export; exact templates and build manifests must be pinned for release candidates. [Godot command line](https://docs.godotengine.org/en/latest/tutorials/editor/command_line_tutorial.html), [exports](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html).
 
-## 14. Immediate Next Work Package
+## 14. Current and Next M0 Work Packages
 
-Do **not** execute the superseded foundation plan. The next package is M0 and contains four parallel but coordinated tracks:
+Do **not** execute the superseded foundation plan. M0 remains in progress and
+contains four parallel but coordinated tracks. The M0 Week 1 product, pacing,
+and paper-combat skeleton is complete; this closes only the first two Track A
+contract items and opens the Week 2 economy and crew-politics work.
+
+M0 is not complete, and Track A as a whole is not complete. Economy, crew
+politics, Articles, Crown Pressure and recovery, difficulty/accessibility,
+technical ADRs and spikes, and art/UX/audio proof all remain incomplete.
+Backend implementation and Godot presentation production have not begun.
 
 ### Track A — Game Contracts
 
-1. Run pacing and quiet-Watch spec.
-2. Complete combat rulebook and paper prototype.
-3. Economy ledger with ten examples.
-4. Political/grievance/vote model with worked examples.
-5. Article categories/conflict matrix.
-6. Crown Pressure and recovery matrix.
-7. Difficulty/accessibility and information-visibility contract.
+1. **Complete — Week 1:** Run pacing and quiet-Watch spec.
+2. **Complete — Week 1:** Combat rulebook and paper prototype, including the exact 13-card starter deck.
+3. **Open — Week 2:** Economy ledger with ten examples.
+4. **Open — Week 2:** Political/grievance/vote model with worked examples.
+5. **Incomplete — later M0:** Article categories/conflict matrix.
+6. **Incomplete — later M0:** Crown Pressure and recovery matrix.
+7. **Incomplete — later M0:** Difficulty/accessibility and information-visibility contract.
 
-### Track B — Technical ADR and Spikes
+### Track B — Technical ADR and Spikes (incomplete)
 
 1. Pin Godot/.NET/C# compatibility.
 2. Define typed state, command/result/event metadata.
@@ -873,7 +881,7 @@ Do **not** execute the superseded foundation plan. The next package is M0 and co
 6. Prove Mac build → Windows x64 launch.
 7. Prove Steam-enabled/disabled wrapper boundary.
 
-### Track C — Visual/UX/Audio Target
+### Track C — Visual/UX/Audio Target (incomplete)
 
 1. Three style frames and Stormlit Atlantic decision.
 2. Dual-layer 640×360 world/high-res UI spike.
@@ -882,7 +890,7 @@ Do **not** execute the superseded foundation plan. The next package is M0 and co
 5. Asset/rights manifest draft.
 6. Voyage/combat audio moodboard and sample brief.
 
-### Track D — Production and Commercial Foundation
+### Track D — Production and Commercial Foundation (incomplete)
 
 1. Role ownership and backlog convention.
 2. Scope/cut/budget register.
@@ -891,7 +899,9 @@ Do **not** execute the superseded foundation plan. The next package is M0 and co
 5. Steam/name/trademark preliminary checks.
 6. Playtest recruitment, consent, feedback, and telemetry-question plan.
 
-M0 ends only when the outputs agree with one another. Backend implementation begins at M1.
+M0 ends only when all outputs above agree with one another. Week 1 completion
+does not complete M0 or authorize M1. Backend implementation begins at M1;
+Godot presentation production remains downstream of the full headless gate.
 
 ## 15. Selected Primary and Official References
 

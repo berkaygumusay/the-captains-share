@@ -192,14 +192,21 @@ The following are observed prototype values or deterministic outcomes `[T]`:
 The following are play-experience hypotheses, not established balance facts:
 
 - `[E]` The surrender package appears consequential enough to feel like a
-  survival decision rather than a free exit, but repeated human sessions are
-  needed to judge emotional fairness.
+  survival decision rather than a free exit. At **M4**, the Game Director owns
+  and QA reviews external-session responses; at least 70% of players who see a
+  surrender must correctly name the forfeiture, debt, and non-loss status, and
+  fewer than 20% may rate the result as unexplained or consequence-free.
 - `[E]` The Fire-versus-Chain choice appears legible and strategically
   meaningful because it exchanges time and incoming Rigging damage for prize
-  value; this does not yet prove either line is optimally balanced.
+  value. At **M4**, the Systems/Combat Designer owns and the Game Director
+  reviews controlled combat tests; each line must be chosen by at least 25% of
+  informed participants from comparable starts and neither may exceed a 60%
+  capture-rate advantage after starting-state controls.
 - `[E]` Seven turns gives the Merchant escape enough time to communicate
-  mounting pressure in paper form, but pacing and fun require timed human play
-  with presentation and UI.
+  mounting pressure in paper form. At **M4**, the Systems/Combat Designer owns
+  and the UX Lead reviews timed human sessions; ordinary combats must remain in
+  the 6–9-turn band with an 8-minute median target, and at least 80% of players
+  must identify the visible escape threat before its terminal turn.
 
 ## Exit decision
 

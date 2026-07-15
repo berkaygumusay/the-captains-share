@@ -5,6 +5,9 @@
 
 Each boundary has a stable `SCOPE-P-###` identifier and an accepted decision link. Targets guide production planning; floors are the minimum release content counts. A proposal below a floor cannot pass its release gate without an accepted replacement decision.
 
+The machine-readable target, floor, and replacement-only threshold defaults are
+in [`scope-defaults.json`](../../prototypes/product/scope-defaults.json).
+
 ## Immutable Product Boundaries `[P]`
 
 | Scope ID | Boundary | Decision link |
@@ -36,6 +39,12 @@ The complete game works offline. Runtime generation is not a fallback for missin
 | `SCOPE-P-018` | Core crew | 5 | 5 | [`DEC-SCOPE-001`](../production/decision-log.csv) |
 
 At 90% of a target, further additions in that category are replacement-only. A target may be cut toward its floor at a milestone gate; dropping below the floor requires an accepted decision that changes this contract.
+
+Content-scope feasibility is an evaluation gate `[E]` at **M5 Content Alpha**.
+The Game Director owns the gate and the Producer reviews it. M5 compares every
+eligible content count with the JSON target and floor, confirms the 90%
+replacement-only threshold, and records an accepted cut decision for any
+category that cannot reach its target without exceeding the production budget.
 
 ## Keep, Cut, and Defer Rules
 

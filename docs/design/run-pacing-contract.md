@@ -62,13 +62,17 @@ individual voyage reproduce the percentages exactly.
 | Settlement | 5–10 |
 | Final voyage | 10–15 |
 
-These bands are tunable defaults `[T]` used for validation. They are never
-filler requirements `[P]`.
+These bands are tunable defaults `[T]` serialized under `segment_minutes` in
+the JSON defaults and used for validation. They are never filler requirements
+`[P]` under `DEC-PACING-005`.
 
 ## Evaluation and Adjustment Order
 
-The observed successful-run median is an evaluation gate `[E]`. Apply the
-following adjustments in order if the median exceeds 110 minutes:
+The observed successful-run median is an evaluation gate `[E]` at **M4
+Internal Alpha / Production Ready**, owned by the Systems/Combat Designer and
+reviewed by the Game Director. M4 measures completed successful normal runs and
+passes only when the median is 75–110 minutes. Apply the following
+JSON-serialized adjustments in order if the median exceeds 110 minutes:
 
 1. Reduce target Watches from 24 to 20.
 2. Reduce the contact target from 4 to 3.
@@ -78,15 +82,18 @@ following adjustments in order if the median exceeds 110 minutes:
 Do not remove crew politics, prize division, or aftermath to meet the duration
 gate `[P]`.
 
-If the observed successful-run median is below 75 minutes `[E]`, add missing
-decision and consequence depth. Never add filler Watches `[P]`.
+If the M4 observed successful-run median is below 75 minutes `[E]`, add missing
+decision and consequence depth. Never add filler Watches `[P]` under
+`DEC-PACING-005`.
 
 ## Decision Authority
 
-- `DEC-PACING-001` governs the 75–110 minute and 5–7 voyage target `[T/E]`.
+- `DEC-PACING-001` governs the 75–110 minute and 5–7 voyage target, validated
+  by the M4 successful-run median gate `[T/E]`.
 - `DEC-PACING-002` is the original one-primary-outcome decision `[P]`.
 - `DEC-PACING-003` governs the numeric pacing and segment defaults `[T]`.
-- `DEC-PACING-004` governs measured-duration adjustment `[T/E]`.
+- `DEC-PACING-004` governs the JSON-serialized measured-duration adjustment
+  order at the M4 successful-run median gate `[T/E]`.
 - `DEC-PACING-005` governs protected content and the no-filler rule `[P]`.
 - `DEC-PACING-006` refines `DEC-PACING-002` with the mutually exclusive,
   two-way conversation taxonomy `[P]`.

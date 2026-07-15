@@ -121,7 +121,8 @@ does. If range changes after commit and before that source resolves, range is a
 dynamic requirement and the source uses its fallback.
 
 Position is one shared player-relative advantage integer from `-3` through
-`+3` `[P]`. Negative favors the enemy, positive favors the player, and `0` is
+`+3` `[T]`, serialized in `combat-defaults.json`. Negative favors the enemy,
+positive favors the player, and `0` is
 neutral. `-3` means the enemy controls the escape line; `+3` means the player
 controls the escape and boarding line. Add and clamp every position delta;
 report the actual delta. An enemy effect written from its own perspective must

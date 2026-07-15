@@ -14,6 +14,17 @@ Combat, prize economy, and crew politics consume the same facts and resources.
 
 Authority: [`DEC-PRODUCT-001`](../production/decision-log.csv).
 
+## Target Player
+
+The target player is a strategy- and narrative-minded single-player roguelite
+player who wants to captain a company rather than directly pilot an action
+ship. They are comfortable reading compact card rules, comparing visible
+material and political consequences, and accepting irreversible setbacks when
+the causal evidence is auditable. They do not need prior naval-history
+knowledge, free-text roleplay, or hidden-system mastery to make an informed
+decision. This target-player definition is a product rule `[P]` under
+[`DEC-PRODUCT-001`](../production/decision-log.csv).
+
 ## Pillars
 
 1. Every voyage has an irreversible material–political tradeoff.
@@ -53,7 +64,7 @@ A feature that produces no measurable decision across two consecutive milestone 
 | [`DEC-PRODUCT-002`](../production/decision-log.csv) | Exactly two run-ending losses |
 | [`DEC-PRODUCT-003`](../production/decision-log.csv) | Exactly one active flagship |
 | [`DEC-PRODUCT-004`](../production/decision-log.csv) | Complete authored/template narration and no required runtime LLM |
-| [`DEC-PACING-001`](../production/decision-log.csv) | 75–110 minute successful-run target across 5–7 voyages `[T/E]` |
+| [`DEC-PACING-001`](../production/decision-log.csv) | 75–110 minute successful-run target across 5–7 voyages, validated at the M4 successful-run median gate `[T/E]` |
 | [`DEC-ART-001`](../production/decision-log.csv) | Approved pre-generated visual pipeline and no runtime visual AI |
 
 Changes to a product rule require a new accepted entry in the decision log that identifies the decision it changes.

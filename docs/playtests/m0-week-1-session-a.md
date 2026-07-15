@@ -156,19 +156,23 @@ Session A.
 
 ### [E] Experiential hypotheses for later human testing
 
-- The 001 T6 state may feel tense and legible because capture and enemy escape
-  become true together, but a player-facing presentation must make the fixed
-  priority visible before commit.
-- Brace deliberately failing to prevent Rigging damage may initially feel like
-  a wasted defensive action even though the target list is explicit. A later
-  blind human session should test whether the card preview communicates this
-  without a rulebook lookup.
-- The 002 route communicates escape as costly rather than retroactively safe:
-  Round Shot still reduces Hull before combat closes. This may strengthen the
-  non-loss escape fantasy, but requires human confirmation.
-- The one-turn Cutter sink is mechanically unambiguous but may feel abrupt.
-  Telegraph quality and perceived agency cannot be evaluated from a prescribed
-  golden fixture.
+- `[E]` The 001 T6 state may feel tense and legible because capture and enemy
+  escape become true together. At **M3**, the UX Lead owns and QA reviews a
+  blind task test; at least 80% of participants must predict capture priority
+  before commit without opening the rulebook.
+- `[E]` Brace deliberately failing to prevent Rigging damage may initially feel
+  like a wasted defensive action even though the target list is explicit. At
+  **M3**, the UX Lead owns and QA reviews a blind card-preview test; at least
+  80% must identify that Brace excludes Rigging before committing it.
+- `[E]` The 002 route may communicate escape as costly rather than
+  retroactively safe because Round Shot still reduces Hull before combat
+  closes. At **M3**, the Game Director owns and the UX Lead reviews a
+  comprehension test; at least 80% must explain both that damage persists and
+  that `player_escape` is not a run loss.
+- `[E]` The one-turn Cutter sink is mechanically unambiguous but may feel
+  abrupt. At **M3**, the UX Lead owns and QA reviews a telegraph task; at least
+  80% must correctly predict the immediate sink before commit and report no
+  critical agency blocker.
 
 ## Session A verdict
 

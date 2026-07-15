@@ -48,6 +48,8 @@ An electorate snapshot lists eligible named voters and cohort members/counts, st
 
 Each contribution is recomputed from a closed appraisal rule: rule ID, priority, source layer/predicate, signed integer `[T]` value or formula, visibility, repeat/stack key, and clamp. Positive supports captain; negative supports challenger. Base score is the stable priority/rule/contribution-ID ordered sum. Authored totals are expected output only and cannot become authority.
 
+The closed `appraisal.relationship_trust` rule reads the directed voter's relationship to the captain. Its source must be the unique `RelationshipRecord` whose `from_id` is the ballot voter and `to_id` is the challenged captain; its value is that record's integer `trust`, clamped to `-5..5`. Golden ballot fixtures use this source-derived rule for their locked bases. Fixture identity and authored contribution values are never scoring authority.
+
 Scores at least 3 are definite captain; scores at most -3 are definite challenger; -2 through 2 are marginal. Only a marginal ballot consumes exactly one fixture margin in -1 through 1, at accepted resolution, in ballot stable-ID order, with named stream and before/after cursor provenance. Non-marginal and deferred ballots consume none. Production RNG or hashing remains Track B.
 
 A marginal final score at least 1 supports captain; otherwise it supports challenger. Abstention does not exist. Forecast bands are:

@@ -1,18 +1,561 @@
 {
-  "schema_version":1,"rules_version":1,"id":"prototype.politics.grievance.002_broken_promise_escalates","purpose":"A visible active promise breaches at its deadline and escalates a severity-two grievance to a severity-three petition.",
-  "fact_instances":[
-    {"id":"prototype.economy.fact.001.division","semantic_fact_id":"CompanyDivisionCompleted","source_system":"economy","source_event_id":"prototype.economy.fact.001.division","source_sequence":5,"watch":4,"actor_id":"captain.player","subject_id":"company.player","severity":2,"interpretation":"Economy occurrence: CompanyDivisionCompleted.","visibility_rule":"public","witness_ids":[],"causation_id":"prototype.economy.tx.001.division"},
-    {"id":"fact.g002.promise_breached","semantic_fact_id":"PromiseBreached","source_system":"politics","source_event_id":"history.promise.g002.breached","source_sequence":3,"watch":6,"actor_id":"captain.player","subject_id":"crew.mercer","severity":3,"interpretation":"The compensation promise expired without performance.","visibility_rule":"public","witness_ids":[],"causation_id":"promise.g002.compensation"}
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.politics.grievance.002_broken_promise_escalates",
+  "purpose": "A visible active promise breaches at its deadline and escalates a severity-two grievance to a severity-three petition.",
+  "fact_instances": [
+    {
+      "id": "prototype.economy.fact.001.division",
+      "semantic_fact_id": "CompanyDivisionCompleted",
+      "source_system": "economy",
+      "source_event_id": "prototype.economy.fact.001.division",
+      "source_sequence": 5,
+      "watch": 4,
+      "actor_id": "captain.player",
+      "subject_id": "company.player",
+      "severity": 2,
+      "interpretation": "Economy occurrence: CompanyDivisionCompleted.",
+      "visibility_rule": "public",
+      "witness_ids": [],
+      "causation_id": "prototype.economy.tx.001.division"
+    },
+    {
+      "id": "fact.g002.promise_breached",
+      "semantic_fact_id": "PromiseBreached",
+      "source_system": "politics",
+      "source_event_id": "history.promise.g002.breached",
+      "source_sequence": 3,
+      "watch": 6,
+      "actor_id": "captain.player",
+      "subject_id": "crew.mercer",
+      "severity": 3,
+      "interpretation": "The compensation promise expired without performance.",
+      "visibility_rule": "public",
+      "witness_ids": [],
+      "causation_id": "promise.g002.compensation"
+    }
   ],
-  "observation_receipts":[
-    {"id":"receipt.g002.promise.mercer","fact_instance_id":"prototype.economy.fact.001.division","observer_id":"crew.mercer","channel":"direct","delivery_watch":4,"source_id":"captain.player","source_receipt_id":null,"player_visible":true,"fidelity":100,"claim":null,"canonical_evidence":true},
-    {"id":"receipt.g002.breach.mercer","fact_instance_id":"fact.g002.promise_breached","observer_id":"crew.mercer","channel":"direct","delivery_watch":6,"source_id":"captain.player","source_receipt_id":null,"player_visible":true,"fidelity":100,"claim":null,"canonical_evidence":true}
+  "observation_receipts": [
+    {
+      "id": "receipt.g002.promise.mercer",
+      "fact_instance_id": "prototype.economy.fact.001.division",
+      "observer_id": "crew.mercer",
+      "channel": "direct",
+      "delivery_watch": 4,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": true,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    },
+    {
+      "id": "receipt.g002.breach.mercer",
+      "fact_instance_id": "fact.g002.promise_breached",
+      "observer_id": "crew.mercer",
+      "channel": "direct",
+      "delivery_watch": 6,
+      "source_id": "captain.player",
+      "source_receipt_id": null,
+      "player_visible": true,
+      "fidelity": 100,
+      "claim": null,
+      "canonical_evidence": true
+    }
   ],
-  "beliefs":[],"relationships":[],"legitimacy":{"fairness":-2,"fortune":0,"courage":0,"seamanship":0,"overall_confidence":-1},
-  "promises":[{"id":"promise.g002.compensation","owner_id":"captain.player","beneficiary_id":"crew.mercer","demand":"Pay the promised compensation.","effect":"Restore trust.","created_watch":4,"deadline_watch":6,"evidence_receipt_ids":["receipt.g002.promise.mercer"],"stage":"breached","breach_fact_instance_id":"fact.g002.promise_breached","history":[{"from":null,"to":"offered","watch":4},{"from":"offered","to":"active","watch":4},{"id":"history.promise.g002.breached","seq":3,"from":"active","to":"breached","watch":6,"actor_id":"captain.player","subject_id":"crew.mercer","fact_instance_id":"fact.g002.promise_breached"}]}],
-  "grievances":[{"id":"grievance.002.promise","definition_id":"grievance.broken_promise","owner_id":"crew.mercer","target_id":"captain.player","evidence_receipt_ids":["receipt.g002.promise.mercer","receipt.g002.breach.mercer"],"demand":"Answer the broken promise before the company.","severity":3,"stage":"petition_pending","created_watch":4,"deadline_watch":7,"supporter_ids":["crew.shaw"],"repeat_merge_key":"broken_promise:captain.player:crew.mercer","resolution_paths":["fulfilled","released","petitioned"],"history":[{"from":null,"to":"forming","watch":4,"fact_instance_id":"prototype.economy.fact.001.division"},{"from":"forming","to":"petition_pending","watch":6,"fact_instance_id":"fact.g002.promise_breached"}]}],
-  "intents":[],"pending_politics":[{"id":"pending.g002.petition","source_id":"grievance.002.promise","kind":"petition","created_watch":6,"earliest_watch":7,"priority":10}],"challenge":null,
-  "explanation":{"visible_source_ids":["receipt.g002.breach.mercer","receipt.g002.promise.mercer"],"contribution_lines":[],"deadline_lines":[{"grievance_id":"grievance.002.promise","deadline_watch":7,"resolution_paths":["fulfilled","released","petitioned"]}],"forecast":null,"electorate_exclusions":[],"margin_provenance":[],"resolution_line":null,"template_fallback":true},
-  "golden":{"content_version":1,"initial_state":{"promise_stage":"active","grievance_severity":2,"grievance_stage":"deferred"},"accepted_input":{"kind":"promise_deadline_tick","watch":6,"accepted":true},"ordered_events":[{"id":"g002.event.1","seq":1,"watch":6,"type":"PromiseBreached"},{"id":"g002.event.2","seq":2,"watch":6,"type":"GrievanceSeverityRaised"},{"id":"g002.event.3","seq":3,"watch":6,"type":"PetitionScheduled"}],"appraisal_outputs":[2,3],"grievance_candidate":{"severity_path":[2,3],"stage_path":["forming","deferred","petition_pending"]},"cohort_influence":["crew.shaw"],"pending_outcome":{"result":"crew_politics_petition"},"expected_end_state":{"promise_stage":"breached","grievance_stage":"petition_pending","grievance_severity":3},"emitted_fact_ids":["fact.g002.promise_breached"]},
-  "run_loss":false,"loss_reason":null
+  "beliefs": [],
+  "relationships": [],
+  "legitimacy": {
+    "fairness": -2,
+    "fortune": 0,
+    "courage": 0,
+    "seamanship": 0,
+    "overall_confidence": -1
+  },
+  "promises": [
+    {
+      "id": "promise.g002.compensation",
+      "owner_id": "captain.player",
+      "beneficiary_id": "crew.mercer",
+      "demand": "Pay the promised compensation.",
+      "effect": "Restore trust.",
+      "created_watch": 4,
+      "deadline_watch": 6,
+      "evidence_receipt_ids": [
+        "receipt.g002.promise.mercer"
+      ],
+      "stage": "breached",
+      "breach_fact_instance_id": "fact.g002.promise_breached",
+      "history": [
+        {
+          "from": null,
+          "to": "offered",
+          "watch": 4
+        },
+        {
+          "from": "offered",
+          "to": "active",
+          "watch": 4
+        },
+        {
+          "id": "history.promise.g002.breached",
+          "seq": 3,
+          "from": "active",
+          "to": "breached",
+          "watch": 6,
+          "actor_id": "captain.player",
+          "subject_id": "crew.mercer",
+          "fact_instance_id": "fact.g002.promise_breached"
+        }
+      ]
+    }
+  ],
+  "grievances": [
+    {
+      "id": "grievance.002.promise",
+      "definition_id": "grievance.broken_promise",
+      "owner_id": "crew.mercer",
+      "target_id": "captain.player",
+      "evidence_receipt_ids": [
+        "receipt.g002.promise.mercer",
+        "receipt.g002.breach.mercer"
+      ],
+      "demand": "Answer the broken promise before the company.",
+      "severity": 3,
+      "stage": "petition_pending",
+      "created_watch": 4,
+      "deadline_watch": 7,
+      "supporter_ids": [
+        "crew.shaw"
+      ],
+      "repeat_merge_key": "broken_promise:captain.player:crew.mercer",
+      "resolution_paths": [
+        "fulfilled",
+        "released",
+        "petitioned"
+      ],
+      "history": [
+        {
+          "from": null,
+          "to": "forming",
+          "watch": 4,
+          "fact_instance_id": "prototype.economy.fact.001.division"
+        },
+        {
+          "from": "forming",
+          "to": "petition_pending",
+          "watch": 6,
+          "fact_instance_id": "fact.g002.promise_breached"
+        }
+      ]
+    }
+  ],
+  "intents": [],
+  "pending_politics": [
+    {
+      "id": "pending.g002.petition",
+      "source_id": "grievance.002.promise",
+      "kind": "petition",
+      "created_watch": 6,
+      "earliest_watch": 7,
+      "priority": 10
+    }
+  ],
+  "challenge": null,
+  "explanation": {
+    "visible_source_ids": [
+      "receipt.g002.breach.mercer",
+      "receipt.g002.promise.mercer"
+    ],
+    "contribution_lines": [],
+    "deadline_lines": [
+      {
+        "grievance_id": "grievance.002.promise",
+        "deadline_watch": 7,
+        "resolution_paths": [
+          "fulfilled",
+          "released",
+          "petitioned"
+        ]
+      }
+    ],
+    "forecast": null,
+    "electorate_exclusions": [],
+    "margin_provenance": [],
+    "resolution_line": null,
+    "template_fallback": true
+  },
+  "golden": {
+    "content_version": 1,
+    "initial_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.economy.fact.001.division",
+          "semantic_fact_id": "CompanyDivisionCompleted",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.001.division",
+          "source_sequence": 5,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "company.player",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyDivisionCompleted.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.001.division"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.g002.promise.mercer",
+          "fact_instance_id": "prototype.economy.fact.001.division",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [],
+      "legitimacy": {
+        "fairness": -2,
+        "fortune": 0,
+        "courage": 0,
+        "seamanship": 0,
+        "overall_confidence": -1
+      },
+      "promises": [
+        {
+          "id": "promise.g002.compensation",
+          "owner_id": "captain.player",
+          "beneficiary_id": "crew.mercer",
+          "demand": "Pay the promised compensation.",
+          "effect": "Restore trust.",
+          "created_watch": 4,
+          "deadline_watch": 6,
+          "evidence_receipt_ids": [
+            "receipt.g002.promise.mercer"
+          ],
+          "stage": "active",
+          "breach_fact_instance_id": null,
+          "history": [
+            {
+              "from": null,
+              "to": "offered",
+              "watch": 4
+            },
+            {
+              "from": "offered",
+              "to": "active",
+              "watch": 4
+            }
+          ]
+        }
+      ],
+      "grievances": [
+        {
+          "id": "grievance.002.promise",
+          "definition_id": "grievance.broken_promise",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.g002.promise.mercer"
+          ],
+          "demand": "Answer the broken promise before the company.",
+          "severity": 2,
+          "stage": "deferred",
+          "created_watch": 4,
+          "deadline_watch": 7,
+          "supporter_ids": [
+            "crew.shaw"
+          ],
+          "repeat_merge_key": "broken_promise:captain.player:crew.mercer",
+          "resolution_paths": [
+            "fulfilled",
+            "released",
+            "petitioned"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.001.division"
+            },
+            {
+              "from": "forming",
+              "to": "petition_pending",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.001.division"
+            },
+            {
+              "from": "petition_pending",
+              "to": "presented",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.001.division"
+            },
+            {
+              "from": "presented",
+              "to": "deferred",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.001.division"
+            }
+          ]
+        }
+      ],
+      "intents": [],
+      "pending_politics": [],
+      "challenge": null,
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "accepted_input": {
+      "kind": "promise_deadline_tick",
+      "watch": 6,
+      "accepted": true
+    },
+    "ordered_events": [
+      {
+        "id": "g002.event.1",
+        "seq": 1,
+        "watch": 6,
+        "type": "PromiseBreached"
+      },
+      {
+        "id": "g002.event.2",
+        "seq": 2,
+        "watch": 6,
+        "type": "GrievanceSeverityRaised"
+      },
+      {
+        "id": "g002.event.3",
+        "seq": 3,
+        "watch": 6,
+        "type": "PetitionScheduled"
+      }
+    ],
+    "appraisal_outputs": [
+      2,
+      3
+    ],
+    "grievance_candidate": {
+      "severity_path": [
+        2,
+        3
+      ],
+      "stage_path": [
+        "forming",
+        "deferred",
+        "petition_pending"
+      ]
+    },
+    "cohort_influence": [
+      "crew.shaw"
+    ],
+    "pending_outcome": {
+      "result": "crew_politics_petition"
+    },
+    "expected_end_state": {
+      "fact_instances": [
+        {
+          "id": "prototype.economy.fact.001.division",
+          "semantic_fact_id": "CompanyDivisionCompleted",
+          "source_system": "economy",
+          "source_event_id": "prototype.economy.fact.001.division",
+          "source_sequence": 5,
+          "watch": 4,
+          "actor_id": "captain.player",
+          "subject_id": "company.player",
+          "severity": 2,
+          "interpretation": "Economy occurrence: CompanyDivisionCompleted.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "prototype.economy.tx.001.division"
+        },
+        {
+          "id": "fact.g002.promise_breached",
+          "semantic_fact_id": "PromiseBreached",
+          "source_system": "politics",
+          "source_event_id": "history.promise.g002.breached",
+          "source_sequence": 3,
+          "watch": 6,
+          "actor_id": "captain.player",
+          "subject_id": "crew.mercer",
+          "severity": 3,
+          "interpretation": "The compensation promise expired without performance.",
+          "visibility_rule": "public",
+          "witness_ids": [],
+          "causation_id": "promise.g002.compensation"
+        }
+      ],
+      "observation_receipts": [
+        {
+          "id": "receipt.g002.promise.mercer",
+          "fact_instance_id": "prototype.economy.fact.001.division",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 4,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        },
+        {
+          "id": "receipt.g002.breach.mercer",
+          "fact_instance_id": "fact.g002.promise_breached",
+          "observer_id": "crew.mercer",
+          "channel": "direct",
+          "delivery_watch": 6,
+          "source_id": "captain.player",
+          "source_receipt_id": null,
+          "player_visible": true,
+          "fidelity": 100,
+          "claim": null,
+          "canonical_evidence": true
+        }
+      ],
+      "beliefs": [],
+      "relationships": [],
+      "legitimacy": {
+        "fairness": -2,
+        "fortune": 0,
+        "courage": 0,
+        "seamanship": 0,
+        "overall_confidence": -1
+      },
+      "promises": [
+        {
+          "id": "promise.g002.compensation",
+          "owner_id": "captain.player",
+          "beneficiary_id": "crew.mercer",
+          "demand": "Pay the promised compensation.",
+          "effect": "Restore trust.",
+          "created_watch": 4,
+          "deadline_watch": 6,
+          "evidence_receipt_ids": [
+            "receipt.g002.promise.mercer"
+          ],
+          "stage": "breached",
+          "breach_fact_instance_id": "fact.g002.promise_breached",
+          "history": [
+            {
+              "from": null,
+              "to": "offered",
+              "watch": 4
+            },
+            {
+              "from": "offered",
+              "to": "active",
+              "watch": 4
+            },
+            {
+              "id": "history.promise.g002.breached",
+              "seq": 3,
+              "from": "active",
+              "to": "breached",
+              "watch": 6,
+              "actor_id": "captain.player",
+              "subject_id": "crew.mercer",
+              "fact_instance_id": "fact.g002.promise_breached"
+            }
+          ]
+        }
+      ],
+      "grievances": [
+        {
+          "id": "grievance.002.promise",
+          "definition_id": "grievance.broken_promise",
+          "owner_id": "crew.mercer",
+          "target_id": "captain.player",
+          "evidence_receipt_ids": [
+            "receipt.g002.promise.mercer",
+            "receipt.g002.breach.mercer"
+          ],
+          "demand": "Answer the broken promise before the company.",
+          "severity": 3,
+          "stage": "petition_pending",
+          "created_watch": 4,
+          "deadline_watch": 7,
+          "supporter_ids": [
+            "crew.shaw"
+          ],
+          "repeat_merge_key": "broken_promise:captain.player:crew.mercer",
+          "resolution_paths": [
+            "fulfilled",
+            "released",
+            "petitioned"
+          ],
+          "history": [
+            {
+              "from": null,
+              "to": "forming",
+              "watch": 4,
+              "fact_instance_id": "prototype.economy.fact.001.division"
+            },
+            {
+              "from": "forming",
+              "to": "petition_pending",
+              "watch": 6,
+              "fact_instance_id": "fact.g002.promise_breached"
+            }
+          ]
+        }
+      ],
+      "intents": [],
+      "pending_politics": [
+        {
+          "id": "pending.g002.petition",
+          "source_id": "grievance.002.promise",
+          "kind": "petition",
+          "created_watch": 6,
+          "earliest_watch": 7,
+          "priority": 10
+        }
+      ],
+      "challenge": null,
+      "electorate": null,
+      "contributions": [],
+      "margins": [],
+      "ballots": [],
+      "forecast": null,
+      "resolution": null,
+      "run_loss": false,
+      "loss_reason": null
+    },
+    "emitted_fact_ids": [
+      "fact.g002.promise_breached"
+    ],
+    "emitted_facts": [
+      {
+        "id": "fact.g002.promise_breached",
+        "semantic_fact_id": "PromiseBreached",
+        "source_system": "politics",
+        "source_event_id": "history.promise.g002.breached",
+        "source_sequence": 3,
+        "watch": 6,
+        "actor_id": "captain.player",
+        "subject_id": "crew.mercer",
+        "severity": 3,
+        "interpretation": "The compensation promise expired without performance.",
+        "visibility_rule": "public",
+        "witness_ids": [],
+        "causation_id": "promise.g002.compensation"
+      }
+    ]
+  },
+  "run_loss": false,
+  "loss_reason": null
 }

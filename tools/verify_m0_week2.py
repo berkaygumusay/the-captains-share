@@ -2366,8 +2366,15 @@ POLITICS_COMMON_KEYS = {
 POLITICS_GOLDEN_KEYS = {
     "content_version", "initial_state", "accepted_input", "ordered_events",
     "appraisal_outputs", "grievance_candidate", "cohort_influence",
-    "pending_outcome", "expected_end_state", "emitted_fact_ids",
+    "pending_outcome", "expected_end_state", "emitted_fact_ids", "emitted_facts",
 }
+
+POLITICS_STATE_FIELDS = (
+    "fact_instances", "observation_receipts", "beliefs", "relationships",
+    "legitimacy", "promises", "grievances", "intents", "pending_politics",
+    "challenge", "electorate", "contributions", "margins", "ballots",
+    "forecast", "resolution", "run_loss", "loss_reason",
+)
 
 LOCKED_GRIEVANCE_OUTCOMES = {
     "prototype.politics.grievance.001_injury_compensation_resolved": (2, "resolved", None, [2], ["forming", "presented", "resolved"]),
@@ -2377,7 +2384,7 @@ LOCKED_GRIEVANCE_OUTCOMES = {
     "prototype.politics.grievance.005_rumor_without_evidence_rejected": (None, None, None, [], []),
 }
 
-LOCKED_VOTE_BASES = {
+EXPECTED_LOCKED_VOTE_BASES = {
     "prototype.politics.vote.001_clear_captain_victory": {"crew.mercer": 4, "crew.baptiste": 3, "cohort.deckhands": 3, "crew.shaw": -3},
     "prototype.politics.vote.002_clear_deposition": {"crew.mercer": -4, "crew.baptiste": -3, "cohort.deckhands": -3, "crew.shaw": -5},
     "prototype.politics.vote.003_marginal_seeded_vote": {"crew.mercer": 2, "crew.shaw": 0, "cohort.deckhands": -1, "cohort.specialists": 2},
@@ -2409,11 +2416,37 @@ LOCKED_VOTE_FILENAMES = {
     "005_combat_deferred_vote.json": "prototype.politics.vote.005_combat_deferred_vote",
 }
 
+LOCKED_GOLDEN_EVENTS = {
+    "prototype.politics.grievance.001_injury_compensation_resolved": [("g001.event.1", 1, 4, "GrievanceFormed"), ("g001.event.2", 2, 4, "GrievancePresented"), ("g001.event.3", 3, 4, "GrievanceResolved")],
+    "prototype.politics.grievance.002_broken_promise_escalates": [("g002.event.1", 1, 6, "PromiseBreached"), ("g002.event.2", 2, 6, "GrievanceSeverityRaised"), ("g002.event.3", 3, 6, "PetitionScheduled")],
+    "prototype.politics.grievance.003_retreat_shared_petition": [("g003.event.1", 1, 4, "ReceiptDelivered"), ("g003.event.2", 2, 4, "SharedGrievanceFormed"), ("g003.event.3", 3, 4, "PetitionScheduled")],
+    "prototype.politics.grievance.004_articles_violation_challenge": [("g004.event.1", 1, 4, "GrievanceFormed"), ("g004.event.2", 2, 4, "GrievancePresented"), ("g004.event.3", 3, 5, "GrievanceEscalated"), ("g004.event.4", 4, 5, "ChallengeScheduled")],
+    "prototype.politics.grievance.005_rumor_without_evidence_rejected": [("g005.event.1", 1, 5, "RumorReceiptDelivered"), ("g005.event.2", 2, 5, "BeliefUpdated"), ("g005.event.3", 3, 5, "GrievanceCandidateRejected")],
+    "prototype.politics.vote.001_clear_captain_victory": [("v001.event.1", 1, 6, "ElectorateLocked"), ("v001.event.2", 2, 6, "BallotsResolved"), ("v001.event.3", 3, 6, "CaptainRetained")],
+    "prototype.politics.vote.002_clear_deposition": [("v002.event.1", 1, 6, "ElectorateLocked"), ("v002.event.2", 2, 6, "BallotsResolved"), ("v002.event.3", 3, 6, "CaptainDeposed")],
+    "prototype.politics.vote.003_marginal_seeded_vote": [("v003.event.1", 1, 6, "ElectorateLocked"), ("v003.event.2", 2, 6, "MarginsConsumed"), ("v003.event.3", 3, 6, "CaptainRetained")],
+    "prototype.politics.vote.004_articles_coalition_vote": [("v004.event.1", 1, 6, "ElectorateLocked"), ("v004.event.2", 2, 6, "MarginConsumed"), ("v004.event.3", 3, 6, "TieRetainsCaptain")],
+    "prototype.politics.vote.005_combat_deferred_vote": [("v005.event.1", 1, 5, "CombatDangerChecked"), ("v005.event.2", 2, 5, "ChallengeDeferred"), ("v005.event.3", 3, 5, "ResumeScheduled")],
+}
+
+LOCKED_ACCEPTED_INPUTS = {
+    "prototype.politics.grievance.001_injury_compensation_resolved": {"kind": "economy_fact_delivery", "watch": 4, "accepted": True},
+    "prototype.politics.grievance.002_broken_promise_escalates": {"kind": "promise_deadline_tick", "watch": 6, "accepted": True},
+    "prototype.politics.grievance.003_retreat_shared_petition": {"kind": "combat_occurrence_delivery", "watch": 4, "accepted": True},
+    "prototype.politics.grievance.004_articles_violation_challenge": {"kind": "article_violation_evidence", "watch": 5, "accepted": True},
+    "prototype.politics.grievance.005_rumor_without_evidence_rejected": {"kind": "rumor_delivery", "watch": 5, "accepted": True},
+    "prototype.politics.vote.001_clear_captain_victory": {"kind": "resolve_formal_vote", "watch": 6, "accepted": True},
+    "prototype.politics.vote.002_clear_deposition": {"kind": "resolve_formal_vote", "watch": 6, "accepted": True},
+    "prototype.politics.vote.003_marginal_seeded_vote": {"kind": "resolve_formal_vote", "watch": 6, "accepted": True},
+    "prototype.politics.vote.004_articles_coalition_vote": {"kind": "resolve_formal_vote", "watch": 6, "accepted": True},
+    "prototype.politics.vote.005_combat_deferred_vote": {"kind": "resolve_formal_vote", "watch": 5, "accepted": True},
+}
+
 POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "26576f06b57e769a047575b6cb571ddef6ec3e36a9bd8cf7946bd0b20ef3ee05"
+POLITICS_RULES_V1_SHA256 = "956d028a04c6326f59b042231e7cd517eeee15b40e04e4fb4d503407dd44fb5f"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
@@ -2452,6 +2485,8 @@ def verify_politics_rules(path: Path) -> List[str]:
         (isinstance(rules.get("margin_rule"), dict) and rules["margin_rule"].get("minimum") == -1 and rules["margin_rule"].get("maximum") == 1, "margin_rule"),
         (isinstance(rules.get("ballot_rule"), dict) and rules["ballot_rule"].get("marginal_captain_minimum") == 1 and rules["ballot_rule"].get("abstention") is False, "ballot_rule"),
         (isinstance(rules.get("resolution_rule"), dict) and rules["resolution_rule"].get("majority") == "strict_challenger" and rules["resolution_rule"].get("tie") == "captain_retained", "resolution_rule"),
+        (rules.get("relationship_schema", {}).get("bounds") == {"minimum": -5, "maximum": 5}, "relationship_schema.bounds"),
+        (next((rule for rule in rules.get("appraisal_rules", []) if isinstance(rule, dict) and rule.get("id") == "appraisal.relationship_trust"), None) == {"id": "appraisal.relationship_trust", "priority": 30, "source_layer": "relationship", "predicate": "captain_target", "voter_predicate": "relationship_source", "value_formula": "trust", "visibility": "crew_private", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}}, "appraisal.relationship_trust"),
     ]
     for valid, name in locked:
         if not valid:
@@ -2665,6 +2700,196 @@ def _transition_errors(
     return errors
 
 
+def _canonical_politics_state(fixture: Mapping[str, Any]) -> Dict[str, Any]:
+    defaults: Dict[str, Any] = {
+        "fact_instances": [], "observation_receipts": [], "beliefs": [],
+        "relationships": [], "legitimacy": {}, "promises": [], "grievances": [],
+        "intents": [], "pending_politics": [], "challenge": None,
+        "electorate": None, "contributions": [], "margins": [], "ballots": [],
+        "forecast": None, "resolution": None, "run_loss": False, "loss_reason": None,
+    }
+    return {
+        field: copy.deepcopy(fixture.get(field, defaults[field]))
+        for field in POLITICS_STATE_FIELDS
+    }
+
+
+def _expected_initial_politics_state(fixture: Mapping[str, Any], fixture_id: str) -> Dict[str, Any]:
+    initial = _canonical_politics_state(fixture)
+    golden = fixture.get("golden") if isinstance(fixture.get("golden"), dict) else {}
+    emitted_ids = set(golden.get("emitted_fact_ids", [])) if isinstance(golden.get("emitted_fact_ids"), list) else set()
+    initial["fact_instances"] = [
+        fact for fact in initial["fact_instances"]
+        if isinstance(fact, dict) and fact.get("id") not in emitted_ids
+    ]
+    if fixture_id.startswith("prototype.politics.vote."):
+        challenge = initial.get("challenge")
+        if isinstance(challenge, dict):
+            challenge["stage"] = "active"
+            challenge["combat_danger"] = False
+            challenge["history"] = [
+                event for event in challenge.get("history", [])
+                if isinstance(event, dict) and event.get("to") in {"warning", "organizing", "challenge_pending", "active"}
+            ]
+        initial.update({
+            "electorate": None, "contributions": [], "margins": [], "ballots": [],
+            "forecast": None, "resolution": None, "run_loss": False, "loss_reason": None,
+        })
+        if fixture_id.endswith("005_combat_deferred_vote"):
+            initial["pending_politics"] = []
+        return initial
+
+    if fixture_id.endswith("001_injury_compensation_resolved"):
+        initial["observation_receipts"] = [
+            receipt for receipt in initial["observation_receipts"]
+            if isinstance(receipt, dict) and receipt.get("id") == "receipt.g001.claim.mercer"
+        ]
+        grievance = initial["grievances"][0]
+        grievance["evidence_receipt_ids"] = ["receipt.g001.claim.mercer"]
+        grievance["stage"] = "forming"
+        grievance["history"] = grievance["history"][:1]
+    elif fixture_id.endswith("002_broken_promise_escalates"):
+        initial["observation_receipts"] = [
+            receipt for receipt in initial["observation_receipts"]
+            if isinstance(receipt, dict) and receipt.get("id") == "receipt.g002.promise.mercer"
+        ]
+        promise = initial["promises"][0]
+        promise["stage"] = "active"
+        promise["breach_fact_instance_id"] = None
+        promise["history"] = promise["history"][:2]
+        grievance = initial["grievances"][0]
+        grievance.update({
+            "severity": 2,
+            "stage": "deferred",
+            "evidence_receipt_ids": ["receipt.g002.promise.mercer"],
+            "history": [
+                {"from": None, "to": "forming", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
+                {"from": "forming", "to": "petition_pending", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
+                {"from": "petition_pending", "to": "presented", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
+                {"from": "presented", "to": "deferred", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
+            ],
+        })
+        initial["pending_politics"] = []
+    elif fixture_id.endswith("003_retreat_shared_petition"):
+        initial["observation_receipts"] = [
+            receipt for receipt in initial["observation_receipts"]
+            if isinstance(receipt, dict) and receipt.get("id") == "receipt.g003.retreat.anne"
+        ]
+        initial["grievances"] = []
+        initial["intents"] = []
+        initial["pending_politics"] = []
+    elif fixture_id.endswith("004_articles_violation_challenge"):
+        grievance = initial["grievances"][0]
+        grievance["severity"] = 3
+        grievance["stage"] = "forming"
+        grievance["history"] = grievance["history"][:1]
+        initial["intents"] = []
+        initial["pending_politics"] = []
+    elif fixture_id.endswith("005_rumor_without_evidence_rejected"):
+        initial["observation_receipts"] = []
+        belief = initial["beliefs"][0]
+        belief.update({
+            "confidence": 0,
+            "stance": "uncertain",
+            "supporting_receipt_ids": [],
+            "audit": {"before_confidence": 0, "after_confidence": 0},
+        })
+    return initial
+
+
+def _golden_authority_errors(fixture: Mapping[str, Any], fixture_id: str) -> List[str]:
+    errors: List[str] = []
+    golden = fixture.get("golden")
+    if not isinstance(golden, dict):
+        return errors
+    expected_events = LOCKED_GOLDEN_EVENTS.get(fixture_id)
+    events = golden.get("ordered_events")
+    authored_events = [
+        (event.get("id"), event.get("seq"), event.get("watch"), event.get("type"))
+        for event in events
+        if isinstance(event, dict)
+    ] if isinstance(events, list) else []
+    if expected_events is not None and authored_events != expected_events:
+        errors.append(_pdiag("ORDERED_EVENTS_INVALID", fixture_id, "golden", "event IDs, sequences, Watches, and types must match the accepted transition"))
+    if fixture_id.startswith("prototype.politics.vote."):
+        electorate = fixture.get("electorate")
+        derived_cohort_influence = [
+            member.get("id")
+            for cohort in electorate.get("cohorts", [])
+            for member in cohort.get("members", [])
+            if isinstance(cohort, dict) and isinstance(member, dict)
+        ] if isinstance(electorate, dict) else []
+    else:
+        grievances = fixture.get("grievances") if isinstance(fixture.get("grievances"), list) else []
+        derived_cohort_influence = list(grievances[0].get("supporter_ids", [])) if grievances and isinstance(grievances[0], dict) else []
+        if fixture_id.endswith("003_retreat_shared_petition") and grievances:
+            derived_cohort_influence.insert(0, grievances[0].get("owner_id"))
+    if golden.get("cohort_influence") != derived_cohort_influence:
+        errors.append(_pdiag("COHORT_INFLUENCE_MISMATCH", fixture_id, "golden", "cohort influence differs from locked sources"))
+    pending = fixture.get("pending_politics") if isinstance(fixture.get("pending_politics"), list) else []
+    pending_result_by_kind = {
+        "petition": "crew_politics_petition",
+        "challenge": "captaincy_challenge",
+        "challenge_resume": "next_eligible_boundary",
+    }
+    derived_pending_result = next(
+        (pending_result_by_kind[item.get("kind")] for item in pending if isinstance(item, dict) and item.get("kind") in pending_result_by_kind),
+        None,
+    )
+    derived_pending_outcome = {"result": derived_pending_result} if derived_pending_result is not None else None
+    if golden.get("pending_outcome") != derived_pending_outcome:
+        errors.append(_pdiag("PENDING_OUTCOME_MISMATCH", fixture_id, "golden", "pending outcome differs from recomputed transition"))
+    if golden.get("accepted_input") != LOCKED_ACCEPTED_INPUTS.get(fixture_id):
+        errors.append(_pdiag("ACCEPTED_INPUT_INVALID", fixture_id, "golden", "accepted input kind, Watch, and acceptance differ"))
+
+    initial = golden.get("initial_state")
+    if not isinstance(initial, dict) or set(initial) != set(POLITICS_STATE_FIELDS):
+        errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "complete initial canonical state required"))
+    else:
+        if not _structurally_equal(initial, _expected_initial_politics_state(fixture, fixture_id)):
+            errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "initial state differs from the reverse-derived pre-input state"))
+        if fixture_id.startswith("prototype.politics.vote."):
+            challenge = initial.get("challenge")
+            post_vote_empty = (
+                initial.get("electorate") is None
+                and initial.get("contributions") == []
+                and initial.get("margins") == []
+                and initial.get("ballots") == []
+                and initial.get("forecast") is None
+                and initial.get("resolution") is None
+                and initial.get("run_loss") is False
+                and initial.get("loss_reason") is None
+            )
+            if not isinstance(challenge, dict) or challenge.get("stage") != "active" or challenge.get("combat_danger") is not False or not post_vote_empty:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "vote input must begin at active pre-lock state"))
+            if fixture_id.endswith("005_combat_deferred_vote") and initial.get("pending_politics") != []:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "deferral input cannot begin with a resume record"))
+        elif fixture_id.endswith("001_injury_compensation_resolved"):
+            grievances = initial.get("grievances")
+            if not isinstance(grievances, list) or len(grievances) != 1 or grievances[0].get("stage") != "forming" or grievances[0].get("severity") != 2:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "injury grievance must begin forming at severity 2"))
+        elif fixture_id.endswith("002_broken_promise_escalates"):
+            promises, grievances = initial.get("promises"), initial.get("grievances")
+            if not isinstance(promises, list) or not promises or promises[0].get("stage") != "active" or not isinstance(grievances, list) or not grievances or grievances[0].get("stage") != "deferred" or grievances[0].get("severity") != 2 or initial.get("pending_politics") != []:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "promise case initial state differs"))
+        elif fixture_id.endswith("003_retreat_shared_petition"):
+            if initial.get("grievances") != [] or initial.get("intents") != [] or initial.get("pending_politics") != [] or len(initial.get("observation_receipts", [])) != 1:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "retreat delivery must begin before shared receipts and grievance"))
+        elif fixture_id.endswith("004_articles_violation_challenge"):
+            grievances = initial.get("grievances")
+            if not isinstance(grievances, list) or not grievances or grievances[0].get("stage") != "forming" or grievances[0].get("severity") != 3 or initial.get("pending_politics") != []:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "Article grievance must begin forming at severity 3"))
+        elif fixture_id.endswith("005_rumor_without_evidence_rejected"):
+            beliefs = initial.get("beliefs")
+            if initial.get("observation_receipts") != [] or not isinstance(beliefs, list) or not beliefs or beliefs[0].get("confidence") != 0:
+                errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "rumor case must begin before receipt at zero confidence"))
+
+    expected_end = golden.get("expected_end_state")
+    if not isinstance(expected_end, dict) or set(expected_end) != set(POLITICS_STATE_FIELDS) or not _structurally_equal(expected_end, _canonical_politics_state(fixture)):
+        errors.append(_pdiag("GOLDEN_END_STATE_MISMATCH", fixture_id, "golden", "expected end state must equal complete recomputed canonical state"))
+    return errors
+
+
 def _politics_common_errors(
     fixture: Any,
     rules: Mapping[str, Any],
@@ -2681,7 +2906,7 @@ def _politics_common_errors(
         errors.append(_pdiag("POLITICS_VERSION_INVALID", fixture_id, "fixture", "schema_version and rules_version must equal 1"))
     errors.extend(_integer_errors(fixture, fixture_id, "fixture"))
 
-    if fixture_id in LOCKED_GRIEVANCE_OUTCOMES or fixture_id in LOCKED_VOTE_BASES:
+    if fixture_id in LOCKED_GRIEVANCE_OUTCOMES or fixture_id in EXPECTED_LOCKED_VOTE_BASES:
         golden = fixture.get("golden")
         if not isinstance(golden, dict) or set(golden) != POLITICS_GOLDEN_KEYS:
             errors.append(_pdiag("GOLDEN_RECORD_INVALID", fixture_id, "golden", "complete closed golden record required"))
@@ -2702,6 +2927,9 @@ def _politics_common_errors(
             for field in ("appraisal_outputs", "cohort_influence", "emitted_fact_ids"):
                 if not isinstance(golden.get(field), list):
                     errors.append(_pdiag("GOLDEN_RECORD_INVALID", fixture_id, "golden", f"field={field} expected=array"))
+            if not isinstance(golden.get("emitted_facts"), list):
+                errors.append(_pdiag("GOLDEN_RECORD_INVALID", fixture_id, "golden", "field=emitted_facts expected=array"))
+        errors.extend(_golden_authority_errors(fixture, fixture_id))
 
     facts_value = fixture.get("fact_instances")
     facts: Dict[str, Mapping[str, Any]] = {}
@@ -2750,6 +2978,18 @@ def _politics_common_errors(
             fact_id not in catalog or not _structurally_equal(fact, catalog[fact_id])
         ):
             errors.append(_pdiag("SOURCE_CATALOG_MISMATCH", fixture_id, fact_id, "fact occurrence must resolve exactly"))
+    golden = fixture.get("golden") if isinstance(fixture.get("golden"), dict) else None
+    if golden is not None:
+        emitted_ids = golden.get("emitted_fact_ids")
+        emitted_facts = golden.get("emitted_facts")
+        authored_ids = [item.get("id") for item in emitted_facts if isinstance(item, dict)] if isinstance(emitted_facts, list) else []
+        if (
+            not isinstance(emitted_ids, list)
+            or not isinstance(emitted_facts, list)
+            or emitted_ids != authored_ids
+            or any(fact_id not in facts or not _structurally_equal(facts[fact_id], emitted) for fact_id, emitted in zip(authored_ids, emitted_facts))
+        ):
+            errors.append(_pdiag("EMITTED_FACT_BINDING_INVALID", fixture_id, "golden", "emitted IDs and complete occurrences must bind canonical fact instances"))
 
     receipts_value = fixture.get("observation_receipts")
     receipts: Dict[str, Mapping[str, Any]] = {}
@@ -2898,6 +3138,7 @@ def _politics_common_errors(
 
     relationships = fixture.get("relationships")
     relationship_required = set(rules.get("relationship_schema", {}).get("required", []))
+    relationship_bounds = rules.get("relationship_schema", {}).get("bounds", {"minimum": -5, "maximum": 5})
     relationship_pairs: Set[Tuple[Any, Any]] = set()
     if not isinstance(relationships, list):
         errors.append(_pdiag("RELATIONSHIPS_INVALID", fixture_id, "relationships", "expected array"))
@@ -2913,7 +3154,10 @@ def _politics_common_errors(
                 errors.append(_pdiag("RELATIONSHIP_DIRECTION_INVALID", fixture_id, item, f"directed pair={pair}"))
             relationship_pairs.add(pair)
             for field in ("trust", "debt", "fear", "closeness"):
-                if not _is_int(relationship.get(field)) or not -100 <= relationship.get(field, 999) <= 100:
+                if (
+                    not _is_int(relationship.get(field))
+                    or not relationship_bounds.get("minimum", 1) <= relationship.get(field, 999) <= relationship_bounds.get("maximum", 0)
+                ):
                     errors.append(_pdiag("RELATIONSHIP_BOUNDS_INVALID", fixture_id, item, f"field={field}"))
 
     pending = fixture.get("pending_politics")
@@ -3298,6 +3542,16 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         }
         if forbidden != {"electorate": None, "contributions": [], "margins": [], "ballots": [], "forecast": None, "resolution": None}:
             errors.append(_pdiag("COMBAT_DEFER_CONSUMPTION_INVALID", fixture_id, "challenge", "defer must precede lock and consume nothing"))
+        expected_resume = [{
+            "id": "pending.v005.resume",
+            "source_id": challenge.get("id"),
+            "kind": "challenge_resume",
+            "created_watch": 5,
+            "earliest_watch": 6,
+            "priority": 10,
+        }]
+        if locked_result is not None and fixture.get("pending_politics") != expected_resume:
+            errors.append(_pdiag("COMBAT_DEFER_SCHEDULE_INVALID", fixture_id, "challenge", "exact next-eligible challenge_resume record required"))
         golden = fixture.get("golden") if isinstance(fixture.get("golden"), dict) else {}
         if locked_result is not None and (
             locked_result != (None, None, None, None, [])
@@ -3395,11 +3649,9 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         item.get("id"): item for item in fixture.get("grievances", [])
         if isinstance(item, dict) and isinstance(item.get("id"), str)
     }
-    locked_voter_bases = LOCKED_VOTE_BASES.get(fixture_id)
-    locked_base_by_ballot = {
-        ballot.get("id"): locked_voter_bases.get(ballot.get("voter_id"))
-        for ballot in fixture.get("ballots", [])
-        if isinstance(ballot, dict) and isinstance(locked_voter_bases, dict)
+    relationship_by_id = {
+        item.get("id"): item for item in fixture.get("relationships", [])
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
     }
     expected_contributions: Set[Tuple[Any, Any, Any]] = set()
     for ballot in fixture.get("ballots", []) if isinstance(fixture.get("ballots"), list) else []:
@@ -3421,6 +3673,16 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             elif rule.get("source_layer") == "grievance":
                 for source_id, grievance in grievance_by_id.items():
                     if rule.get("predicate") == "any" and rule.get("voter_predicate") == "supporter" and voter_id in grievance.get("supporter_ids", []):
+                        expected_contributions.add((ballot_id, rule.get("id"), source_id))
+            elif rule.get("source_layer") == "relationship":
+                captain_id = challenge.get("captain_id") if isinstance(challenge, dict) else None
+                for source_id, relationship in relationship_by_id.items():
+                    if (
+                        rule.get("predicate") == "captain_target"
+                        and rule.get("voter_predicate") == "relationship_source"
+                        and relationship.get("from_id") == voter_id
+                        and relationship.get("to_id") == captain_id
+                    ):
                         expected_contributions.add((ballot_id, rule.get("id"), source_id))
     sums: Dict[str, int] = {}
     contribution_ids: Set[Any] = set()
@@ -3447,11 +3709,26 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             applicable = rule.get("predicate") in ("any", facts[source_id].get("semantic_fact_id"))
         elif rule.get("source_layer") == "grievance" and source_id in grievance_ids:
             applicable = rule.get("predicate") == "any"
+        elif rule.get("source_layer") == "relationship" and source_id in relationship_by_id:
+            relationship = relationship_by_id[source_id]
+            ballot = next(
+                (candidate for candidate in fixture.get("ballots", []) if isinstance(candidate, dict) and candidate.get("id") == contribution.get("ballot_id")),
+                {},
+            )
+            applicable = (
+                rule.get("predicate") == "captain_target"
+                and rule.get("voter_predicate") == "relationship_source"
+                and relationship.get("from_id") == ballot.get("voter_id")
+                and isinstance(challenge, dict)
+                and relationship.get("to_id") == challenge.get("captain_id")
+            )
         if not applicable:
             errors.append(_pdiag("APPRAISAL_RULE_INAPPLICABLE", fixture_id, item, f"source={source_id}"))
-        expected_value = locked_base_by_ballot.get(contribution.get("ballot_id"), rule.get("value"))
+        expected_value = rule.get("value")
+        if rule.get("value_formula") == "trust" and source_id in relationship_by_id:
+            expected_value = relationship_by_id[source_id].get("trust")
         clamp = rule.get("clamp", {})
-        if _is_int(expected_value) and locked_voter_bases is None:
+        if _is_int(expected_value):
             expected_value = max(clamp.get("minimum", expected_value), min(clamp.get("maximum", expected_value), expected_value))
         if contribution.get("value") != expected_value:
             errors.append(_pdiag("CONTRIBUTION_VALUE_MISMATCH", fixture_id, item, f"expected={expected_value}"))
@@ -3600,8 +3877,23 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
     if locked_result is not None:
         expected_captain, expected_challenger, expected_winner, expected_forecast, expected_margins = locked_result
         authored_margins = [margin.get("value") for margin in margins if isinstance(margin, dict)]
+        authored_bases = {
+            ballot.get("voter_id"): ballot.get("base_score")
+            for ballot in ballots if isinstance(ballot, dict)
+        }
+        ballot_id_by_voter = {
+            ballot.get("voter_id"): ballot.get("id")
+            for ballot in ballots if isinstance(ballot, dict)
+        }
+        derived_appraisal_outputs = [
+            sums.get(ballot_id_by_voter.get(voter_id), 0)
+            for voter_id in EXPECTED_LOCKED_VOTE_BASES.get(fixture_id, {})
+        ]
+        golden = fixture.get("golden") if isinstance(fixture.get("golden"), dict) else {}
+        if golden.get("appraisal_outputs") != derived_appraisal_outputs:
+            errors.append(_pdiag("APPRAISAL_OUTPUT_MISMATCH", fixture_id, "golden", "appraisal outputs must recompute from source-derived contributions"))
         if (
-            set(ballot_voters) != set(LOCKED_VOTE_BASES.get(fixture_id, {}))
+            authored_bases != EXPECTED_LOCKED_VOTE_BASES.get(fixture_id, {})
             or fixture.get("forecast") != expected_forecast
             or not isinstance(resolution, dict)
             or resolution.get("captain_weight") != expected_captain
@@ -3610,6 +3902,25 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             or authored_margins != expected_margins
         ):
             errors.append(_pdiag("LOCKED_VOTE_OUTCOME_MISMATCH", fixture_id, "resolution", "locked ballot matrix differs"))
+        emitted = golden.get("emitted_facts")
+        final_event = golden.get("ordered_events", [])[-1] if isinstance(golden.get("ordered_events"), list) and golden.get("ordered_events") else {}
+        expected_semantic = "CaptainDeposedByVote" if losing_vote else "CaptaincyVoteResolved"
+        vote_number = fixture_id.rsplit(".", 1)[-1].split("_", 1)[0]
+        expected_fact_id = f"politics.fact.v{vote_number}.deposed_by_vote" if losing_vote else f"politics.fact.v{vote_number}.captain_retained"
+        vote_fact = emitted[0] if isinstance(emitted, list) and len(emitted) == 1 and isinstance(emitted[0], dict) else None
+        if (
+            not isinstance(vote_fact, dict)
+            or vote_fact.get("id") != expected_fact_id
+            or vote_fact.get("semantic_fact_id") != expected_semantic
+            or vote_fact.get("source_event_id") != final_event.get("id")
+            or vote_fact.get("source_sequence") != final_event.get("seq")
+            or vote_fact.get("watch") != final_event.get("watch")
+            or vote_fact.get("actor_id") != challenge.get("challenger_id")
+            or vote_fact.get("subject_id") != challenge.get("captain_id")
+            or vote_fact.get("causation_id") != challenge.get("id")
+            or vote_fact.get("severity") != (5 if losing_vote else 3)
+        ):
+            errors.append(_pdiag("EMITTED_FACT_BINDING_INVALID", fixture_id, "resolution", "vote fact must bind final event, challenge, result, and loss"))
     errors.extend(_politics_loss_errors(fixture, fixture_id, losing_vote))
     return sorted(set(errors))
 

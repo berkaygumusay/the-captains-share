@@ -1557,6 +1557,36 @@ class PoliticsValidationTests(unittest.TestCase):
         fixture["contributions"][0]["repeat_stack_key"] = "authored.escape"
         self.assert_code(self.verify_vote(fixture), "CONTRIBUTION_REPEAT_KEY_MISMATCH")
 
+    def test_relationship_trust_appraisal_is_source_derived(self):
+        fixture = self.vote_fixture()
+        fixture["relationships"] = [{
+            "id": "relationship.anne.captain",
+            "from_id": "crew.anne",
+            "to_id": "captain.player",
+            "trust": 4,
+            "debt": 0,
+            "fear": 0,
+            "closeness": 0,
+        }]
+        contribution = {
+            "id": "contribution.anne.relationship",
+            "ballot_id": "ballot.anne",
+            "rule_id": "appraisal.relationship_trust",
+            "source_id": "relationship.anne.captain",
+            "value": 4,
+            "repeat_stack_key": "appraisal.relationship_trust:relationship.anne.captain:ballot.anne",
+        }
+        fixture["contributions"].append(contribution)
+        fixture["ballots"][0].update({"base_score": 7, "final_score": 7})
+        fixture["explanation"]["contribution_lines"].append(contribution["id"])
+        self.assertEqual([], self.verify_vote(fixture))
+        contribution["value"] = 3
+        self.assert_code(self.verify_vote(fixture), "CONTRIBUTION_VALUE_MISMATCH")
+        contribution["value"] = 5
+        fixture["relationships"][0]["trust"] = 6
+        fixture["ballots"][0].update({"base_score": 8, "final_score": 8})
+        self.assert_code(self.verify_vote(fixture), "RELATIONSHIP_BOUNDS_INVALID")
+
     def test_rules_file_is_fully_locked(self):
         mutated = copy.deepcopy(self.rules)
         mutated["observation_receipt_schema"]["channels"].append("gossip")
@@ -1942,6 +1972,70 @@ class PoliticsFixtureTests(unittest.TestCase):
         for label, filename, code, mutate in cases:
             with self.subTest(label=label):
                 self.assert_mutation_code(VOTE_FIXTURES_PATH, filename, code, mutate)
+
+    def test_locked_contributions_are_derived_from_relationship_sources(self):
+        for filename in (
+            "001_clear_captain_victory.json",
+            "002_clear_deposition.json",
+            "003_marginal_seeded_vote.json",
+            "004_articles_coalition_vote.json",
+        ):
+            with self.subTest(filename=filename):
+                fixture = self.load(VOTE_FIXTURES_PATH, filename)
+                relationships = {item["id"]: item for item in fixture["relationships"]}
+                self.assertTrue(fixture["contributions"])
+                self.assertTrue(all(item["rule_id"] == "appraisal.relationship_trust" for item in fixture["contributions"]))
+                self.assertTrue(all(item["source_id"] in relationships for item in fixture["contributions"]))
+
+                source_id = fixture["contributions"][0]["source_id"]
+                self.assert_mutation_code(
+                    VOTE_FIXTURES_PATH,
+                    filename,
+                    "CONTRIBUTION_VALUE_MISMATCH",
+                    lambda mutated, source_id=source_id: next(
+                        item for item in mutated["relationships"] if item["id"] == source_id
+                    ).update({"trust": 0}),
+                )
+
+    def test_golden_state_events_and_emitted_fact_bindings_reject_mutation(self):
+        cases = [
+            ("initial state", "001_clear_captain_victory.json", "GOLDEN_INITIAL_STATE_MISMATCH", lambda f: f["golden"]["initial_state"].update({"challenge_stage": "warning"})),
+            ("end state", "001_clear_captain_victory.json", "GOLDEN_END_STATE_MISMATCH", lambda f: f["golden"]["expected_end_state"]["challenge"].update({"stage": "active"})),
+            ("event type", "001_clear_captain_victory.json", "ORDERED_EVENTS_INVALID", lambda f: f["golden"]["ordered_events"][1].update({"type": "InventedEvent"})),
+            ("emitted ID", "001_clear_captain_victory.json", "EMITTED_FACT_BINDING_INVALID", lambda f: f["golden"]["emitted_fact_ids"].__setitem__(0, "fact.forged")),
+            ("pending outcome", "001_clear_captain_victory.json", "PENDING_OUTCOME_MISMATCH", lambda f: f["golden"].update({"pending_outcome": {"result": "invented"}})),
+            ("accepted input", "001_clear_captain_victory.json", "ACCEPTED_INPUT_INVALID", lambda f: f["golden"]["accepted_input"].update({"kind": "invented"})),
+        ]
+        for label, filename, code, mutate in cases:
+            with self.subTest(label=label):
+                self.assert_mutation_code(VOTE_FIXTURES_PATH, filename, code, mutate)
+
+    def test_combat_deferral_requires_exact_resume_schedule(self):
+        self.assert_mutation_code(
+            VOTE_FIXTURES_PATH,
+            "005_combat_deferred_vote.json",
+            "COMBAT_DEFER_SCHEDULE_INVALID",
+            lambda fixture: fixture.update({"pending_politics": []}),
+        )
+        self.assert_mutation_code(
+            VOTE_FIXTURES_PATH,
+            "005_combat_deferred_vote.json",
+            "COMBAT_DEFER_SCHEDULE_INVALID",
+            lambda fixture: fixture["pending_politics"][0].update({"earliest_watch": 99}),
+        )
+
+    def test_golden_end_state_covers_every_canonical_politics_field(self):
+        required = {
+            "fact_instances", "observation_receipts", "beliefs", "relationships",
+            "legitimacy", "promises", "grievances", "intents", "pending_politics",
+            "challenge", "electorate", "contributions", "margins", "ballots",
+            "forecast", "resolution", "run_loss", "loss_reason",
+        }
+        for directory in (GRIEVANCE_FIXTURES_PATH, VOTE_FIXTURES_PATH):
+            for path in sorted(directory.glob("*.json")):
+                with self.subTest(filename=path.name):
+                    fixture = json.loads(path.read_text(encoding="utf-8"))
+                    self.assertEqual(required, set(fixture["golden"]["expected_end_state"]))
 
 
 class EconomyFixtureMutationTests(unittest.TestCase):

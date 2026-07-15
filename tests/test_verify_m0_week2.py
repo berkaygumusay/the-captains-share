@@ -1,5 +1,8 @@
 import copy
+import csv
 import json
+import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -2273,6 +2276,271 @@ class EconomyFixtureMutationTests(unittest.TestCase):
         for label, filename, code, mutate in cases:
             with self.subTest(label=label):
                 self.assert_mutation_code(filename, code, mutate)
+
+
+class RepositoryGateTests(unittest.TestCase):
+    DECISION_HEADER = [
+        "decision_id", "status", "category", "title", "decision", "rule_class",
+        "owner", "reviewer", "source_artifact", "approved_at",
+        "changes_decision_id",
+    ]
+    DEPENDENCY_HEADER = [
+        "work_id", "deliverable", "owner", "reviewer", "depends_on", "blocks",
+        "milestone", "estimated_person_days", "status", "cut_fallback",
+    ]
+    WEEK_TWO_WORK = {f"M0W2-{index:02d}" for index in range(1, 6)}
+    WEEK_TWO_DECISIONS = {
+        "DEC-ECONOMY-001", "DEC-ECONOMY-002", "DEC-ECONOMY-003",
+        "DEC-INTEGRATION-001", "DEC-POLITICS-001", "DEC-POLITICS-002",
+        "DEC-POLITICS-003", "DEC-POLITICS-004", "DEC-POLITICS-005",
+        "DEC-PRODUCT-006", "DEC-M0W2-001", "DEC-VALIDATION-001",
+        "DEC-VALIDATION-002",
+    }
+    ALLOWED_BRANCH_PATHS = {
+        "docs/design/crew-politics-contract.md",
+        "docs/design/economy-ledger-contract.md",
+        "docs/design/game-flow-spec.md",
+        "docs/playtests/m0-week-2-economy-audit.md",
+        "docs/playtests/m0-week-2-politics-audit.md",
+        "docs/production/decision-log.csv",
+        "docs/production/dependency-register.csv",
+        "docs/production/game-development-master-plan.md",
+        "docs/production/m0-week-2-scorecard.md",
+        "docs/superpowers/plans/2026-07-15-m0-week-2-economy-politics.md",
+        "prototypes/economy/ledger-rules.json",
+        "prototypes/politics/politics-rules.json",
+        "tests/test_verify_m0_week2.py",
+        "tools/verify_m0_week2.py",
+    }
+
+    @staticmethod
+    def read_csv(path):
+        with path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            return reader.fieldnames, list(reader)
+
+    @staticmethod
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, text=True, capture_output=True, check=True
+        ).stdout
+
+    @staticmethod
+    def effective_legacy_combat_loss(fixture):
+        closed = [
+            event
+            for turn in fixture.get("turns", [])
+            for event in turn.get("expected_events", [])
+            if event.get("type") == "CombatClosed"
+        ]
+        if not closed:
+            raise AssertionError("legacy combat fixture has no CombatClosed event")
+        terminal = closed[-1]["data"]
+        outcome = terminal.get("outcome")
+        run_loss = terminal.get("run_loss")
+        if outcome == "sunk_in_combat" and run_loss is True:
+            return True, "sunk_in_combat"
+        if run_loss is False and outcome != "sunk_in_combat":
+            return False, None
+        raise AssertionError(f"invalid legacy combat terminal: {terminal}")
+
+    def test_all_week_two_fixtures_are_canonical_and_validator_is_clean(self):
+        self.assertEqual(set(EXPECTED_ECONOMY_FIXTURES), {p.name for p in ECONOMY_FIXTURES_PATH.glob("*.json")})
+        self.assertEqual(set(EXPECTED_GRIEVANCE_FIXTURES), {p.name for p in GRIEVANCE_FIXTURES_PATH.glob("*.json")})
+        self.assertEqual(set(EXPECTED_VOTE_FIXTURES), {p.name for p in VOTE_FIXTURES_PATH.glob("*.json")})
+        for directory in (ECONOMY_FIXTURES_PATH, GRIEVANCE_FIXTURES_PATH, VOTE_FIXTURES_PATH):
+            for path in directory.glob("*.json"):
+                fixture = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIs(type(fixture.get("run_loss")), bool, path)
+                self.assertIn("loss_reason", fixture, path)
+                self.assertEqual(
+                    fixture["loss_reason"],
+                    "deposed_by_vote" if fixture["run_loss"] else None,
+                    path,
+                )
+        result = subprocess.run(
+            ["python3", "tools/verify_m0_week2.py"], cwd=ROOT, text=True,
+            capture_output=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(
+            "M0 Week 2 verification passed: 10 economy fixtures, 5 grievance fixtures, 5 vote fixtures",
+            result.stdout.strip(),
+        )
+
+    def test_legacy_combat_loss_adapter_is_read_only_and_event_derived(self):
+        results = {}
+        for path in sorted((ROOT / "prototypes/combat/fixtures").glob("*.json")):
+            fixture = json.loads(path.read_text(encoding="utf-8"))
+            before = copy.deepcopy(fixture)
+            results[path.name] = self.effective_legacy_combat_loss(fixture)
+            self.assertEqual(before, fixture, path)
+            self.assertNotIn("run_loss", fixture, path)
+            self.assertNotIn("loss_reason", fixture, path)
+        self.assertEqual((True, "sunk_in_combat"), results["005_player_sunk.json"])
+        self.assertTrue(all(value == (False, None) for name, value in results.items() if name != "005_player_sunk.json"))
+
+    def test_dependency_register_closes_only_week_two_and_remains_acyclic(self):
+        path = ROOT / "docs/production/dependency-register.csv"
+        header, rows = self.read_csv(path)
+        self.assertEqual(self.DEPENDENCY_HEADER, header)
+        self.assertTrue(all(set(row) == set(self.DEPENDENCY_HEADER) for row in rows))
+        self.assertEqual(len(rows), len({row["work_id"] for row in rows}))
+        by_id = {row["work_id"]: row for row in rows}
+        self.assertEqual(self.WEEK_TWO_WORK, self.WEEK_TWO_WORK & set(by_id))
+        self.assertTrue(all(by_id[work_id]["status"] == "complete" for work_id in self.WEEK_TWO_WORK))
+
+        base = self.git("merge-base", "main", "HEAD").strip()
+        baseline_text = self.git("show", f"{base}:docs/production/dependency-register.csv")
+        baseline = list(csv.DictReader(baseline_text.splitlines()))
+        self.assertEqual(
+            [row for row in baseline if row["work_id"] not in self.WEEK_TWO_WORK],
+            [row for row in rows if row["work_id"] not in self.WEEK_TWO_WORK],
+        )
+
+        edges = {}
+        for row in rows:
+            dependencies = [] if row["depends_on"] == "none" else row["depends_on"].split("|")
+            blocked = [] if row["blocks"] == "none" else row["blocks"].split("|")
+            self.assertTrue(set(dependencies) <= set(by_id), row)
+            self.assertTrue(set(blocked) <= set(by_id), row)
+            edges[row["work_id"]] = dependencies
+        visiting, visited = set(), set()
+        def visit(work_id):
+            self.assertNotIn(work_id, visiting, f"dependency cycle through {work_id}")
+            if work_id in visited:
+                return
+            visiting.add(work_id)
+            for dependency in edges[work_id]:
+                visit(dependency)
+            visiting.remove(work_id)
+            visited.add(work_id)
+        for work_id in edges:
+            visit(work_id)
+
+    def test_decision_log_has_exact_schema_and_resolvable_governance(self):
+        header, rows = self.read_csv(ROOT / "docs/production/decision-log.csv")
+        self.assertEqual(self.DECISION_HEADER, header)
+        self.assertEqual(len(rows), len({row["decision_id"] for row in rows}))
+        by_id = {row["decision_id"]: row for row in rows}
+        self.assertTrue(self.WEEK_TWO_DECISIONS <= set(by_id))
+        for row in rows:
+            self.assertEqual(set(self.DECISION_HEADER), set(row))
+            if row["status"] == "accepted":
+                self.assertNotEqual(row["owner"], row["reviewer"], row)
+                self.assertTrue((ROOT / row["source_artifact"]).is_file(), row)
+                self.assertRegex(row["rule_class"], r"^\[(?:P|T|E|T/E)\]$")
+            if row["changes_decision_id"]:
+                self.assertIn(row["changes_decision_id"], by_id, row)
+                self.assertNotEqual(row["changes_decision_id"], row["decision_id"], row)
+        for decision_id in self.WEEK_TWO_DECISIONS:
+            row = by_id[decision_id]
+            self.assertEqual("2026-07-15", row["approved_at"])
+            self.assertNotEqual(row["owner"], row["reviewer"])
+            self.assertTrue((ROOT / row["source_artifact"]).is_file(), row)
+        self.assertEqual("[E]", by_id["DEC-VALIDATION-001"]["rule_class"])
+        self.assertEqual("planned", by_id["DEC-VALIDATION-001"]["status"])
+        self.assertIn("M3", by_id["DEC-VALIDATION-001"]["decision"])
+        self.assertEqual("[E]", by_id["DEC-VALIDATION-002"]["rule_class"])
+        self.assertEqual("planned", by_id["DEC-VALIDATION-002"]["status"])
+        self.assertIn("M4", by_id["DEC-VALIDATION-002"]["decision"])
+
+    def test_scorecard_is_fully_checked_with_exact_unconditional_gate_roles(self):
+        text = (ROOT / "docs/production/m0-week-2-scorecard.md").read_text(encoding="utf-8")
+        self.assertNotRegex(text, r"(?m)^\s*- \[ \]")
+        for phrase in (
+            "10 economy fixtures", "5 grievance fixtures", "5 vote fixtures",
+            "Captain's Share", "common reserve", "occurrence idempotency",
+            "evidenced grievances", "electorate conservation", "forecast",
+            "normalized aftermath bridge", "sunk_in_combat", "deposed_by_vote",
+            "not a human playtest", "M0 remains incomplete", "backend remains incomplete",
+            "Godot remains incomplete",
+        ):
+            self.assertIn(phrase, text)
+        role_rows = re.findall(
+            r"^\| (Game Director|Systems/Combat Designer|Technical Director|QA|Producer) \| (APPROVE|REJECT) \|",
+            text,
+            re.MULTILINE,
+        )
+        self.assertEqual(
+            [(role, "APPROVE") for role in (
+                "Game Director", "Systems/Combat Designer", "Technical Director", "QA", "Producer"
+            )],
+            role_rows,
+        )
+        self.assertIn("All five gate passes are unconditional", text)
+        self.assertNotIn("| REJECT |", text)
+        self.assertIn("Gate owner: Producer", text)
+        self.assertIn("Producer approval reviewer is not the gate owner", text)
+
+    def test_audits_record_required_manual_cases_and_unconditional_approvals(self):
+        cases = {
+            "docs/playtests/m0-week-2-economy-audit.md": ("001", "006", "009", "010"),
+            "docs/playtests/m0-week-2-politics-audit.md": (
+                "grievance 002", "grievance 005", "vote 001", "vote 002",
+                "vote 003", "vote 005",
+            ),
+        }
+        for filename, required_cases in cases.items():
+            text = (ROOT / filename).read_text(encoding="utf-8")
+            lower = text.lower()
+            for phrase in ("reviewer identity", "reviewer type", "input packet", "elapsed", "no-oral"):
+                self.assertIn(phrase, lower, filename)
+            for case_id in required_cases:
+                self.assertIn(case_id, lower, filename)
+            self.assertRegex(text, r"(?i)unconditional(?: desk decision| verdict).*\n(?:\n)?\*\*APPROVE")
+            self.assertIn("not a human playtest", lower)
+            self.assertNotIn("REJECT", text)
+
+    def test_flow_and_master_plan_close_week_two_without_closing_later_work(self):
+        flow = (ROOT / "docs/design/game-flow-spec.md").read_text(encoding="utf-8")
+        for phrase in (
+            "article_terms_snapshot", "Article adoption, categories, and conflicts remain incomplete",
+            "normalized aftermath", "not combat state unions", "Prize Integrity",
+            "economy-ledger-contract.md", "crew-politics-contract.md",
+        ):
+            self.assertIn(phrase, flow)
+        master = (ROOT / "docs/production/game-development-master-plan.md").read_text(encoding="utf-8")
+        for phrase in (
+            "Week 2 economy/politics contracts complete", "M0 is not complete",
+            "3. **Complete — Week 2:**", "4. **Complete — Week 2:**",
+            "5. **Incomplete — later M0:**", "6. **Incomplete — later M0:**",
+            "7. **Incomplete — later M0:**", "Track B — Technical ADR and Spikes (incomplete)",
+            "Track C — Visual/UX/Audio Target (incomplete)",
+            "Track D — Production and Commercial Foundation (incomplete)",
+            "Backend implementation begins only after full M0",
+            "Articles categories/conflict matrix", "Crown Pressure and recovery",
+            "Godot presentation production has not begun",
+        ):
+            self.assertIn(phrase, master)
+
+    def test_placeholder_and_branch_scope_scans_are_clean(self):
+        scan_paths = [
+            ROOT / "docs/design",
+            ROOT / "docs/production/m0-week-2-scorecard.md",
+            ROOT / "prototypes/economy",
+            ROOT / "prototypes/politics",
+            ROOT / "tools/verify_m0_week2.py",
+        ]
+        pattern = re.compile(r"TBD|TODO|implement later|placeholder", re.IGNORECASE)
+        findings = []
+        for path in scan_paths:
+            files = path.rglob("*") if path.is_dir() else [path]
+            for file in files:
+                if file.is_file() and pattern.search(file.read_text(encoding="utf-8")):
+                    findings.append(str(file.relative_to(ROOT)))
+        self.assertEqual([], findings)
+
+        base = self.git("merge-base", "main", "HEAD").strip()
+        changed = set(self.git("diff", "--name-only", f"{base}...HEAD").splitlines())
+        allowed = set(self.ALLOWED_BRANCH_PATHS)
+        allowed.update(f"prototypes/economy/fixtures/{name}" for name in EXPECTED_ECONOMY_FIXTURES)
+        allowed.update(f"prototypes/politics/grievance-fixtures/{name}" for name in EXPECTED_GRIEVANCE_FIXTURES)
+        allowed.update(f"prototypes/politics/vote-fixtures/{name}" for name in EXPECTED_VOTE_FIXTURES)
+        self.assertEqual(set(), changed - allowed)
+        self.assertFalse(any(Path(path).suffix in {".cs", ".csproj"} or Path(path).name == "project.godot" for path in changed))
+        forbidden = re.compile(r"(?:^|/)(?:ui|art|audio|llm|network)(?:/|$)", re.IGNORECASE)
+        self.assertFalse(any(forbidden.search(path) for path in changed))
 
 
 if __name__ == "__main__":

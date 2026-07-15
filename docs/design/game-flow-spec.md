@@ -574,6 +574,12 @@ If a boarding defeat would logically capture the player, it resolves as forced c
 7. Add or remove temporary combat cards.
 8. Return to the current Watch or route.
 
+Battle aftermath emits normalized occurrence records for downstream systems.
+Only normalized aftermath bridge records, not combat state unions or Prize Integrity, feed economy. Those records describe the completed consequence and
+provenance; they do not give economy ownership of combat state. The compact
+posting and lot rules are authoritative in the
+[economy ledger contract](economy-ledger-contract.md).
+
 ## 14. Prize and Loot Flow
 
 ```mermaid
@@ -607,6 +613,12 @@ flowchart TD
 - Captured vessel value
 
 ### 14.2 Division Principle
+
+The [economy ledger contract](economy-ledger-contract.md) is authoritative for
+posting legality, conservation, lot and obligation backing, reserve routing,
+and share arithmetic. The flow consumes the structural
+`article_terms_snapshot` recorded for the division. Article adoption, categories, and conflicts remain incomplete and belong to the next Track A package; Week 2
+does not define or simulate those later Article rules.
 
 Articles determine:
 
@@ -685,6 +697,12 @@ Whether the full release supports commanding multiple permanent vessels remains 
 8. Crew composition influences event eligibility, boarding strength, repair capacity, and vote blocs.
 
 ## 16. Crew Model
+
+The [crew-politics contract](crew-politics-contract.md) is authoritative for
+fact instances, observation receipts, beliefs, directed relationships,
+promises, grievances, intents, pending work, challenges, electorates, ballots,
+and votes. These linked record types remain separate: narration and summaries
+are projections, not substitute political state.
 
 ### 16.1 Four Legitimacy Pillars
 
@@ -798,6 +816,13 @@ flowchart TD
 - Battle temporarily grants the captain command authority; a formal vote resolves after immediate combat danger.
 - Killing, marooning, bribing, or discrediting a rival may be available only when allowed by state and Articles. Such actions create proportional political and world consequences.
 - Winning a challenge does not erase the underlying reasons for it.
+
+Formal vote thresholds, eligible electorate weight, forecast bounds, and any
+narrow resolution-time margin are deterministic and visible under the
+[crew-politics contract](crew-politics-contract.md). Immediate combat danger
+defers before electorate lock or margin consumption, and a completed tie
+preserves the captain. Only a completed losing formal captaincy vote produces
+`deposed_by_vote`.
 
 ## 20. Crown Pressure Flow
 

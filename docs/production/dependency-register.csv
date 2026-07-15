@@ -9,8 +9,8 @@ M0W1-07,combat prototype data,Technical Director,Systems/Combat Designer,M0W1-06
 M0W1-08,combat fixtures,QA reviewer,Technical Director,M0W1-07,M0W1-09,M0,1.00,complete,Keep one worked case for each required outcome
 M0W1-09,paper playtest,QA reviewer,Systems/Combat Designer,M0W1-08,M0W1-10,M0,1.00,complete,Run fixture reproduction as a desk audit
 M0W1-10,gate review,Producer,Game Director,M0W1-09,M0W2-01|M0W2-03,M0,0.50,complete,Record gate rejection with the failed check and owner
-M0W2-01,economy ledger contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-02,M0,1.00,planned,Retain one explicit gross-prize-to-Captain's-Share conservation path
-M0W2-02,ten ledger fixtures,QA reviewer,Systems/Combat Designer,M0W2-01,none,M0,1.00,planned,Use ten deterministic tabular cases with no presentation dependency
-M0W2-03,crew politics contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-04|M0W2-05,M0,1.50,planned,Retain visible facts beliefs grievances intents and deterministic vote evidence
-M0W2-04,five grievance fixtures,QA reviewer,Systems/Combat Designer,M0W2-03,none,M0,0.75,planned,Keep five deterministic cases covering the required grievance lifecycle
-M0W2-05,five vote fixtures,QA reviewer,Game Director,M0W2-03,none,M0,0.75,planned,Keep five deterministic visible-evidence vote cases
+M0W2-01,economy ledger contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-02,M0,1.00,complete,Retain one explicit gross-prize-to-Captain's-Share conservation path
+M0W2-02,ten ledger fixtures,QA reviewer,Systems/Combat Designer,M0W2-01,none,M0,1.00,complete,Use ten deterministic tabular cases with no presentation dependency
+M0W2-03,crew politics contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-04|M0W2-05,M0,1.50,complete,Retain visible facts beliefs grievances intents and deterministic vote evidence
+M0W2-04,five grievance fixtures,QA reviewer,Systems/Combat Designer,M0W2-03,none,M0,0.75,complete,Keep five deterministic cases covering the required grievance lifecycle
+M0W2-05,five vote fixtures,QA reviewer,Game Director,M0W2-03,none,M0,0.75,complete,Keep five deterministic visible-evidence vote cases

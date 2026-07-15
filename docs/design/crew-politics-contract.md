@@ -14,6 +14,8 @@ An `ObservationReceipt` records fact instance, observer, channel (`direct`, `rep
 
 Observer eligibility and player exposure are separate derivations. Occurrence visibility decides which named observer may receive a direct/report/record receipt; a legitimate private crew receipt need not be player-visible. Player exposure follows its own closed rule, so hidden canonical crew evidence remains political state without leaking into the captain's explanation.
 
+A report is propagation, not direct observation. Its named reporter must hold an earlier canonical receipt for the same fact occurrence, and the report records that source receipt explicitly. The recipient may be a nonwitness because eligibility comes from the valid report chain, not the original witnesses-only rule.
+
 A `BeliefRecord` holds an observer, typed proposition, bounded integer confidence, stance, supporting and contradicting receipt IDs, update rule, and before/after audit. A wrong belief is legal: belief is not canonical fact authority.
 
 Directed relationships hold bounded trust, explicitly directed debt, fear, and closeness. Legitimacy independently holds bounded Fairness, Fortune, Courage, and Seamanship. Overall confidence is a UI projection, not authoritative state.
@@ -22,11 +24,15 @@ Directed relationships hold bounded trust, explicitly directed debt, fear, and c
 
 A promise follows `offered → active → fulfilled | breached | released`. It requires owner, beneficiary, demand/effect, created/deadline Watch, evidence, stage, and complete history. A missed deadline emits exactly one breach fact and never silently changes a grievance.
 
+The breach fact is a politics-local `PromiseBreached` occurrence bound one-to-one to the exact `active → breached` deadline history event: event ID, sequence, Watch, owner/beneficiary, occurrence ID, and promise causation must all agree. Combat or economy facts cannot stand in for breach causation.
+
 Grievance severity is a magnitude from 1 through 5. It is distinct from lifecycle stage: `forming`, `petition_pending`, `presented`, `deferred`, `resolved`, `withdrawn`, or `escalated`. Every grievance records definition, owner, target, occurrence-specific canonical evidence, demand, severity, stage, created/deadline Watch, supporters, repeat/merge key, resolution paths, and history. Repeat keys merge repeated presentations without erasing occurrences. Terminal history remains auditable.
 
 ## Intent, scheduling, and challenge
 
 Intent is closed to `observe`, `seek_private_answer`, `raise_petition`, `organize_support`, `call_challenge`, `support_captain`, `support_challenger`, and `stand_down`. Intent schedules work; it never resolves a vote or loss. Pending politics records source, kind, created/earliest Watch, priority, and uses stable ID as its final ordering tie-break.
+
+Pending priority is a bounded integer. Its source resolves to a grievance, intent, or challenge authority; when sourced by intent, intent and pending item reference each other and the intent's creation Watch cannot follow the pending creation/earliest boundary.
 
 A challenge follows `warning → organizing → challenge_pending → active → electorate_locked → resolved`, with `active → deferred_for_combat → active`. Only an active formal challenge with an Article terms snapshot may lock the electorate.
 

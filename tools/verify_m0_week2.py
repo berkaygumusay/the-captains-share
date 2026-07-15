@@ -2367,7 +2367,7 @@ POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "3b7da9188d0ec77ad0ff34575afbb051b597cef36bb86aea82e3327896d39bea"
+POLITICS_RULES_V1_SHA256 = "74eaa12cf26421caf4ad9f203dcccb9832cd908e0ef6f0479d75adb3fa351b1c"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
@@ -2655,7 +2655,7 @@ def _politics_common_errors(
                     or fact.get("visibility_rule") == "record_only" and channel == "record"
                     or fact.get("visibility_rule") == "private" and receipt.get("observer_id") in (fact.get("actor_id"), fact.get("subject_id"))
                 )
-                if channel == "rumor":
+                if channel in ("report", "rumor"):
                     observer_eligible = receipt.get("observer_id") in named_ids
                 if not observer_eligible:
                     errors.append(_pdiag("RECEIPT_OBSERVER_INELIGIBLE", fixture_id, str(item), "occurrence visibility does not admit observer"))
@@ -2675,6 +2675,24 @@ def _politics_common_errors(
                 if source_kind == "named_crew":
                     if receipt.get("source_id") not in named_ids:
                         errors.append(_pdiag("RECEIPT_SOURCE_INVALID", fixture_id, str(item), "report/rumor source must be named crew"))
+                provenance = channel_rule.get("provenance")
+                source_receipt_id = receipt.get("source_receipt_id")
+                if provenance == "prior_source_receipt":
+                    source_receipt = receipts.get(source_receipt_id)
+                    if (
+                        not isinstance(source_receipt_id, str)
+                        or source_receipt_id == receipt_id
+                        or not isinstance(source_receipt, Mapping)
+                        or source_receipt.get("fact_instance_id") != receipt.get("fact_instance_id")
+                        or source_receipt.get("observer_id") != receipt.get("source_id")
+                        or source_receipt.get("canonical_evidence") is not True
+                        or not _is_int(source_receipt.get("delivery_watch"))
+                        or not _is_int(receipt.get("delivery_watch"))
+                        or source_receipt.get("delivery_watch") >= receipt.get("delivery_watch")
+                    ):
+                        errors.append(_pdiag("REPORT_PROVENANCE_INVALID", fixture_id, str(item), "reporter requires an earlier canonical receipt for the same occurrence"))
+                elif provenance in ("none", "typed_claim") and source_receipt_id is not None:
+                    errors.append(_pdiag("RECEIPT_PROVENANCE_INVALID", fixture_id, str(item), "channel does not accept a source receipt"))
             fidelity = receipt.get("fidelity")
             if not _is_int(fidelity) or not channel_rule.get("fidelity_minimum", 1) <= fidelity <= channel_rule.get("fidelity_maximum", 0):
                 errors.append(_pdiag("RECEIPT_FIDELITY_INVALID", fixture_id, str(item), "fidelity differs from channel rule"))
@@ -2743,6 +2761,13 @@ def _politics_common_errors(
     pending = fixture.get("pending_politics")
     pending_by_id: Dict[str, Mapping[str, Any]] = {}
     pending_required = set(rules.get("pending_politics_schema", {}).get("required", []))
+    pending_authority_ids: Set[str] = {
+        item.get("id") for collection_name in ("grievances", "intents")
+        for item in (fixture.get(collection_name) if isinstance(fixture.get(collection_name), list) else [])
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+    if isinstance(fixture.get("challenge"), dict) and isinstance(fixture["challenge"].get("id"), str):
+        pending_authority_ids.add(fixture["challenge"]["id"])
     if not isinstance(pending, list):
         errors.append(_pdiag("PENDING_POLITICS_INVALID", fixture_id, "pending", "expected array"))
     else:
@@ -2760,6 +2785,12 @@ def _politics_common_errors(
                 pending_by_id[outcome_id] = outcome
             if outcome.get("kind") not in rules.get("pending_politics_schema", {}).get("kinds", []):
                 errors.append(_pdiag("PENDING_KIND_INVALID", fixture_id, item, "unknown kind"))
+            priority = outcome.get("priority")
+            priority_bounds = rules.get("pending_politics_schema", {}).get("priority", {})
+            if not _is_int(priority) or not priority_bounds.get("minimum", 1) <= priority <= priority_bounds.get("maximum", 0):
+                errors.append(_pdiag("PENDING_PRIORITY_INVALID", fixture_id, item, "priority must be a bounded integer"))
+            if outcome.get("source_id") not in pending_authority_ids:
+                errors.append(_pdiag("PENDING_SOURCE_INVALID", fixture_id, item, "source must resolve to grievance, intent, or challenge authority"))
             if not _is_int(outcome.get("created_watch")) or not _is_int(outcome.get("earliest_watch")) or outcome.get("earliest_watch", -1) < outcome.get("created_watch", 0):
                 errors.append(_pdiag("PENDING_WATCH_INVALID", fixture_id, item, "earliest Watch precedes creation"))
             expected_pending_order.append((outcome.get("earliest_watch"), outcome.get("priority"), outcome_id))
@@ -2771,29 +2802,56 @@ def _politics_common_errors(
     if not isinstance(intents, list):
         errors.append(_pdiag("INTENTS_INVALID", fixture_id, "intents", "expected array"))
     else:
+        intent_ids: Set[str] = set()
+        intent_by_id: Dict[str, Mapping[str, Any]] = {}
         for intent in intents:
             if not isinstance(intent, dict):
                 errors.append(_pdiag("INTENT_INVALID", fixture_id, "intent", "expected object"))
                 continue
             item = str(intent.get("id", "intent"))
             _closed_keys(intent, intent_required, set(), errors, fixture_id, item, "$.intents[]")
+            intent_id = intent.get("id")
+            if not isinstance(intent_id, str) or not intent_id or intent_id in intent_ids:
+                errors.append(_pdiag("INTENT_ID_INVALID", fixture_id, item, "intent stable ID must be unique and nonempty"))
+            else:
+                intent_ids.add(intent_id)
+                intent_by_id[intent_id] = intent
             if intent.get("kind") not in rules.get("intent_schema", {}).get("kinds", []):
                 errors.append(_pdiag("INTENT_KIND_INVALID", fixture_id, item, "unknown intent"))
+            if not _is_int(intent.get("created_watch")) or intent.get("created_watch", -1) < 0:
+                errors.append(_pdiag("INTENT_WATCH_INVALID", fixture_id, item, "created Watch must be nonnegative integer"))
             scheduled = intent.get("scheduled_pending_id")
             if scheduled is not None and scheduled not in pending_by_id:
                 errors.append(_pdiag("INTENT_SCHEDULE_INVALID", fixture_id, item, "scheduled pending result unknown"))
+            elif scheduled is not None:
+                scheduled_outcome = pending_by_id[scheduled]
+                if (
+                    scheduled_outcome.get("source_id") != intent_id
+                    or not _is_int(intent.get("created_watch"))
+                    or not _is_int(scheduled_outcome.get("created_watch"))
+                    or intent.get("created_watch") > scheduled_outcome.get("created_watch")
+                ):
+                    errors.append(_pdiag("INTENT_SCHEDULE_INVALID", fixture_id, item, "intent must precede and authorize scheduled pending outcome"))
+        for pending_id, outcome in pending_by_id.items():
+            source_intent = intent_by_id.get(outcome.get("source_id"))
+            if source_intent is not None and source_intent.get("scheduled_pending_id") != pending_id:
+                errors.append(_pdiag("INTENT_SCHEDULE_INVALID", fixture_id, str(source_intent.get("id")), "pending outcome and source intent must reference each other"))
 
     promise_transitions = set(rules.get("promise_schema", {}).get("transitions", []))
     if not isinstance(fixture.get("promises"), list):
         errors.append(_pdiag("PROMISES_INVALID", fixture_id, "promises", "expected array"))
     promises_by_id: Dict[str, Mapping[str, Any]] = {}
+    claimed_breach_fact_ids: Set[str] = set()
     for promise in fixture.get("promises", []) if isinstance(fixture.get("promises"), list) else []:
         if not isinstance(promise, dict):
             errors.append(_pdiag("PROMISE_INVALID", fixture_id, "promise", "expected object"))
             continue
         item = str(promise.get("id", "promise"))
         if isinstance(promise.get("id"), str):
-            promises_by_id[promise["id"]] = promise
+            if promise["id"] in promises_by_id:
+                errors.append(_pdiag("PROMISE_ID_DUPLICATE", fixture_id, item, "promise ID duplicated"))
+            else:
+                promises_by_id[promise["id"]] = promise
         _closed_keys(promise, set(rules.get("promise_schema", {}).get("required", [])), set(), errors, fixture_id, item, "$.promises[]")
         _closed_array_field_errors(promise, ["evidence_receipt_ids", "history"], errors, fixture_id, item)
         errors.extend(_transition_errors(promise.get("history"), promise_transitions, fixture_id, item, "PROMISE_TRANSITION_INVALID", "offered"))
@@ -2802,10 +2860,58 @@ def _politics_common_errors(
             errors.append(_pdiag("PROMISE_TRANSITION_INVALID", fixture_id, item, "stage must match history"))
         if not _is_int(promise.get("created_watch")) or not _is_int(promise.get("deadline_watch")) or promise.get("deadline_watch", -1) < promise.get("created_watch", 0):
             errors.append(_pdiag("PROMISE_DEADLINE_INVALID", fixture_id, item, "deadline precedes creation"))
-        if promise.get("stage") == "breached" and promise.get("breach_fact_instance_id") not in facts:
-            errors.append(_pdiag("PROMISE_BREACH_FACT_INVALID", fixture_id, item, "one breach fact required"))
+        if promise.get("stage") == "breached":
+            breach_fact_id = promise.get("breach_fact_instance_id")
+            breach_fact = facts.get(breach_fact_id)
+            breach_events = [
+                event for event in promise.get("history", [])
+                if isinstance(event, dict)
+                and event.get("from") == "active"
+                and event.get("to") == "breached"
+                and event.get("fact_instance_id") == breach_fact_id
+            ] if isinstance(promise.get("history"), list) else []
+            definition = next(
+                (
+                    candidate for candidate in rules.get("local_fact_definitions", [])
+                    if isinstance(candidate, dict)
+                    and candidate.get("semantic_fact_id") == "PromiseBreached"
+                ),
+                {},
+            )
+            event = breach_events[0] if len(breach_events) == 1 else None
+            event_keys_valid = isinstance(event, dict) and set(event) == set(definition.get("history_event_required", []))
+            exact_binding = (
+                isinstance(breach_fact_id, str)
+                and isinstance(breach_fact, Mapping)
+                and breach_fact.get("semantic_fact_id") == "PromiseBreached"
+                and breach_fact.get("source_system") == "politics"
+                and event_keys_valid
+                and breach_fact.get("source_event_id") == event.get("id")
+                and breach_fact.get("source_sequence") == event.get("seq")
+                and breach_fact.get("watch") == promise.get("deadline_watch") == event.get("watch")
+                and breach_fact.get("actor_id") == promise.get("owner_id") == event.get("actor_id")
+                and breach_fact.get("subject_id") == promise.get("beneficiary_id") == event.get("subject_id")
+                and breach_fact.get("causation_id") == promise.get("id")
+                and breach_fact.get("id") == event.get("fact_instance_id")
+                and breach_fact_id not in claimed_breach_fact_ids
+            )
+            if not exact_binding:
+                errors.append(_pdiag("PROMISE_BREACH_CAUSATION_INVALID", fixture_id, item, "breach must bind exactly one deadline history occurrence"))
+            if isinstance(breach_fact_id, str):
+                claimed_breach_fact_ids.add(breach_fact_id)
+        elif promise.get("breach_fact_instance_id") is not None:
+            errors.append(_pdiag("PROMISE_BREACH_CAUSATION_INVALID", fixture_id, item, "non-breached promise cannot claim breach fact"))
         if any(receipt_id not in receipts for receipt_id in promise.get("evidence_receipt_ids", []) if isinstance(receipt_id, str)):
             errors.append(_pdiag("PROMISE_EVIDENCE_UNKNOWN", fixture_id, item, "unknown evidence receipt"))
+    for fact_id, fact in facts.items():
+        if fact.get("semantic_fact_id") == "PromiseBreached" and fact.get("source_system") == "politics":
+            reverse_matches = [
+                promise for promise in promises_by_id.values()
+                if promise.get("id") == fact.get("causation_id")
+                and promise.get("breach_fact_instance_id") == fact_id
+            ]
+            if len(reverse_matches) != 1:
+                errors.append(_pdiag("PROMISE_BREACH_CAUSATION_INVALID", fixture_id, fact_id, "local breach occurrence must be claimed by exactly one promise"))
 
     grievance_transitions = set(rules.get("grievance_schema", {}).get("transitions", []))
     if not isinstance(fixture.get("grievances"), list):

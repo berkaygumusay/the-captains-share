@@ -1235,6 +1235,7 @@ class PoliticsValidationTests(unittest.TestCase):
             "channel": channel,
             "delivery_watch": 3,
             "source_id": "captain.player",
+            "source_receipt_id": None,
             "player_visible": False,
             "fidelity": 100,
             "claim": None if channel != "rumor" else {
@@ -1662,6 +1663,108 @@ class PoliticsValidationTests(unittest.TestCase):
         contribution["repeat_stack_key"] = f"appraisal.courage:{fact['id']}:ballot.anne"
         fixture["explanation"]["visible_source_ids"] = []
         self.assertEqual([], self.verify_vote(fixture, catalog))
+
+    def test_breached_promise_binds_exactly_one_local_history_occurrence(self):
+        fixture = self.grievance_fixture()
+        fixture["promises"] = [{
+            "id": "promise.1",
+            "owner_id": "captain.player",
+            "beneficiary_id": "crew.anne",
+            "demand": "Pay arrears.",
+            "effect": "Restore trust.",
+            "created_watch": 3,
+            "deadline_watch": 5,
+            "evidence_receipt_ids": ["receipt.fact.1.crew.anne"],
+            "stage": "breached",
+            "breach_fact_instance_id": "fact.local.promise_breached",
+            "history": [
+                {"from": None, "to": "offered", "watch": 3},
+                {"from": "offered", "to": "active", "watch": 3},
+                {
+                    "id": "history.promise.1.breached",
+                    "seq": 3,
+                    "from": "active",
+                    "to": "breached",
+                    "watch": 5,
+                    "actor_id": "captain.player",
+                    "subject_id": "crew.anne",
+                    "fact_instance_id": "fact.local.promise_breached",
+                },
+            ],
+        }]
+        fixture["fact_instances"].append({
+            "id": "fact.local.promise_breached",
+            "semantic_fact_id": "PromiseBreached",
+            "source_system": "politics",
+            "source_event_id": "history.promise.1.breached",
+            "source_sequence": 3,
+            "watch": 5,
+            "actor_id": "captain.player",
+            "subject_id": "crew.anne",
+            "severity": 3,
+            "interpretation": "The promise deadline passed.",
+            "visibility_rule": "public",
+            "witness_ids": [],
+            "causation_id": "promise.1",
+        })
+        self.assertEqual([], self.verify_grievance(fixture))
+        fixture["promises"][0]["breach_fact_instance_id"] = "fact.1"
+        self.assert_code(self.verify_grievance(fixture), "PROMISE_BREACH_CAUSATION_INVALID")
+        fixture["promises"][0]["breach_fact_instance_id"] = "fact.local.promise_breached"
+        fixture["fact_instances"][-1]["source_sequence"] = 4
+        self.assert_code(self.verify_grievance(fixture), "PROMISE_BREACH_CAUSATION_INVALID")
+
+    def test_report_requires_prior_reporter_receipt_and_can_reach_nonwitness(self):
+        fixture = self.grievance_fixture()
+        fixture["observation_receipts"][0]["source_receipt_id"] = None
+        report = {
+            "id": "receipt.fact.1.crew.bob",
+            "fact_instance_id": "fact.1",
+            "observer_id": "crew.bob",
+            "channel": "report",
+            "delivery_watch": 4,
+            "source_id": "crew.anne",
+            "source_receipt_id": "receipt.fact.1.crew.anne",
+            "player_visible": False,
+            "fidelity": 90,
+            "claim": None,
+            "canonical_evidence": True,
+        }
+        fixture["fact_instances"][0]["witness_ids"] = ["crew.anne"]
+        fixture["observation_receipts"].append(report)
+        self.assertEqual([], self.verify_grievance(fixture))
+        report["source_receipt_id"] = "receipt.missing"
+        self.assert_code(self.verify_grievance(fixture), "REPORT_PROVENANCE_INVALID")
+        report["source_receipt_id"] = "receipt.fact.1.crew.anne"
+        fixture["observation_receipts"][0]["delivery_watch"] = 4
+        self.assert_code(self.verify_grievance(fixture), "REPORT_PROVENANCE_INVALID")
+
+    def test_pending_and_intent_scheduling_are_bounded_and_authorized(self):
+        fixture = self.grievance_fixture()
+        fixture["intents"] = [{
+            "id": "intent.1",
+            "actor_id": "crew.anne",
+            "kind": "raise_petition",
+            "created_watch": 3,
+            "scheduled_pending_id": "pending.1",
+        }]
+        fixture["pending_politics"] = [{
+            "id": "pending.1",
+            "source_id": "intent.1",
+            "kind": "petition",
+            "created_watch": 3,
+            "earliest_watch": 4,
+            "priority": 10,
+        }]
+        self.assertEqual([], self.verify_grievance(fixture))
+        fixture["pending_politics"][0]["priority"] = "high"
+        self.assert_code(self.verify_grievance(fixture), "PENDING_PRIORITY_INVALID")
+        fixture["pending_politics"][0]["priority"] = 10
+        fixture["pending_politics"][0]["source_id"] = "unknown"
+        self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_INVALID")
+        fixture["pending_politics"][0]["source_id"] = "intent.1"
+        fixture["intents"][0]["created_watch"] = 5
+        self.assert_code(self.verify_grievance(fixture), "INTENT_SCHEDULE_INVALID")
 
 
 class EconomyFixtureMutationTests(unittest.TestCase):

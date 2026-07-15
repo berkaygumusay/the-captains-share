@@ -9,16 +9,16 @@
     "severity": {"minimum": 1, "maximum": 5}
   },
   "observation_receipt_schema": {
-    "required": ["id", "fact_instance_id", "observer_id", "channel", "delivery_watch", "source_id", "player_visible", "fidelity", "claim", "canonical_evidence"],
+    "required": ["id", "fact_instance_id", "observer_id", "channel", "delivery_watch", "source_id", "source_receipt_id", "player_visible", "fidelity", "claim", "canonical_evidence"],
     "channels": ["direct", "report", "record", "rumor"],
     "fidelity": {"minimum": 0, "maximum": 100},
     "unique_key": ["fact_instance_id", "observer_id"],
     "rumor_canonical_evidence": false,
     "channel_rules": {
-      "direct": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "fact_actor", "canonical_evidence": true},
-      "report": {"fidelity_minimum": 50, "fidelity_maximum": 99, "source": "named_crew", "canonical_evidence": true},
-      "record": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "source_event", "canonical_evidence": true},
-      "rumor": {"fidelity_minimum": 0, "fidelity_maximum": 99, "source": "named_crew", "canonical_evidence": false}
+      "direct": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "fact_actor", "provenance": "none", "canonical_evidence": true},
+      "report": {"fidelity_minimum": 50, "fidelity_maximum": 99, "source": "named_crew", "provenance": "prior_source_receipt", "canonical_evidence": true},
+      "record": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "source_event", "provenance": "none", "canonical_evidence": true},
+      "rumor": {"fidelity_minimum": 0, "fidelity_maximum": 99, "source": "named_crew", "provenance": "typed_claim", "canonical_evidence": false}
     },
     "observer_eligibility": {"public": "any_named_observer", "witnesses_only": "listed_witness", "record_only": "record_channel", "private": "actor_or_subject"},
     "player_exposure": {"public": "visible", "witnesses_only": "captain_observer_only", "record_only": "captain_observer_only", "private": "captain_observer_only"}
@@ -65,7 +65,9 @@
   "pending_politics_schema": {
     "required": ["id", "source_id", "kind", "created_watch", "earliest_watch", "priority"],
     "kinds": ["deliver_observation", "promise_deadline", "grievance_deadline", "petition", "challenge", "challenge_resume"],
-    "ordering": ["earliest_watch", "priority", "id"]
+    "ordering": ["earliest_watch", "priority", "id"],
+    "priority": {"minimum": -100, "maximum": 100},
+    "source_authorities": ["grievance", "intent", "challenge"]
   },
   "challenge_schema": {
     "required": ["id", "challenger_id", "captain_id", "stage", "article_terms_snapshot_id", "article_terms_snapshot", "history", "combat_danger"],
@@ -107,7 +109,7 @@
   "explanation_schema": {"required": ["visible_source_ids", "contribution_lines", "deadline_lines", "forecast", "electorate_exclusions", "margin_provenance", "resolution_line", "template_fallback"], "llm_unparsed": true, "llm_state_external": true, "llm_optional": true, "template_fallback_required": true, "surface": "CrewPolitics", "location": "port_only"},
   "loss_rule": {"winning_formal_vote": {"run_loss": false, "loss_reason": null}, "losing_formal_vote": {"run_loss": true, "loss_reason": "deposed_by_vote"}, "other_politics": {"run_loss": false, "loss_reason": null}, "forbidden_reason": "sunk_in_combat"},
   "local_fact_definitions": [
-    {"semantic_fact_id": "PromiseBreached", "severity": 3, "visibility_rule": "public", "causation_kind": "promise_deadline"},
+    {"semantic_fact_id": "PromiseBreached", "severity": 3, "visibility_rule": "public", "causation_kind": "promise_deadline", "history_event_required": ["id", "seq", "from", "to", "watch", "actor_id", "subject_id", "fact_instance_id"]},
     {"semantic_fact_id": "GrievanceEscalated", "severity": 4, "visibility_rule": "public", "causation_kind": "grievance_history", "history_event_required": ["id", "seq", "from", "to", "watch", "actor_id", "subject_id", "fact_instance_id"]}
   ],
   "normalization_rules": [

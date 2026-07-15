@@ -1096,6 +1096,48 @@ class EconomyFixtureTests(unittest.TestCase):
             mutate,
         )
 
+    def test_weighted_officer_units_are_individually_locked(self):
+        def mutate(fixture):
+            fixture["article_terms_snapshot"]["claimants"][0]["share_units"] = 15
+            fixture["article_terms_snapshot"]["claimants"][1]["share_units"] = 4
+            for transaction in fixture["transactions"]:
+                if "article_terms_snapshot" in transaction:
+                    transaction["article_terms_snapshot"] = copy.deepcopy(
+                        fixture["article_terms_snapshot"]
+                    )
+                if transaction.get("kind") == "division":
+                    transaction["division"]["allocations"][0]["share_units"] = 15
+                    transaction["division"]["allocations"][0]["amount"] = 75
+                    transaction["division"]["allocations"][1]["share_units"] = 4
+                    transaction["division"]["allocations"][1]["amount"] = 20
+            fixture["facts"][-1]["payload"]["claimants"] = copy.deepcopy(
+                fixture["transactions"][-1]["division"]["allocations"]
+            )
+
+        self.assert_mutation_code(
+            "006_weighted_officer_shares.json",
+            "LOCKED_FIXTURE_MISMATCH",
+            mutate,
+        )
+
+    def test_basic_cash_prize_fact_gross_value_is_bound_to_locked_source(self):
+        self.assert_mutation_code(
+            "001_basic_cash_prize.json",
+            "LOCKED_FIXTURE_MISMATCH",
+            lambda fixture: fixture["facts"][0]["payload"].update(
+                {"gross_value": 121}
+            ),
+        )
+
+    def test_blocked_fixture_reserve_target_is_locked_while_unfunded(self):
+        self.assert_mutation_code(
+            "005_mandatory_reserve.json",
+            "LOCKED_FIXTURE_MISMATCH",
+            lambda fixture: fixture["article_terms_snapshot"][
+                "reserve_rule"
+            ].update({"amount": 15}),
+        )
+
     def test_stable_rejection_codes_cover_repository_fixture_mutations(self):
         def duplicate_transaction(fixture):
             fixture["transactions"].append(copy.deepcopy(fixture["transactions"][0]))

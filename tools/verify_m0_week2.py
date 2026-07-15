@@ -955,6 +955,7 @@ def _validate_quotes(
 LOCKED_ECONOMY_VALUES = {
     "prototype.economy.fixture.001_basic_cash_prize": {
         "postings": {"source": {"company.cash": 120}, "fee": {"company.cash": -12}, "reserve": {"company.common_reserve": 18}, "fund": {"company.distributable_pool": 90}},
+        "gross_fact_value": 120,
         "division": (90, 12, 7, 6, 70, 14),
         "closing": {"company.common_reserve": 24, "crew.distributed_shares": 70, "captain.personal_share": 14},
     },
@@ -979,11 +980,18 @@ LOCKED_ECONOMY_VALUES = {
         "postings": {"source": {"company.cash": 50}, "fee": {"company.cash": -5}, "partial_debt_repay": {"company.cash": -45}},
         "opening": {"company.debt_obligation": -60},
         "closing": {"company.debt_obligation": -15, "company.cash": 0},
+        "reserve_target": 14,
         "blocked": True,
     },
     "prototype.economy.fixture.006_weighted_officer_shares": {
         "postings": {"source": {"company.cash": 160}, "fee": {"company.cash": -16}, "reserve": {"company.common_reserve": 11}, "fund": {"company.distributable_pool": 133}},
         "division": (133, 26, 5, 3, 110, 20),
+        "claimants": (
+            ("crew.ordinary", "crew.distributed_shares", 16),
+            ("officer.quartermaster", "crew.distributed_shares", 3),
+            ("officer.gunner", "crew.distributed_shares", 3),
+            ("captain.player", "captain.personal_share", 4),
+        ),
         "closing": {"company.common_reserve": 14},
     },
     "prototype.economy.fixture.007_prize_vessel_liquidation_risk": {
@@ -1048,6 +1056,43 @@ def _locked_fixture_errors(fixture: Mapping[str, Any], fixture_id: str) -> List[
         for account_id, value in expected.get(state_name, {}).items():
             if accounts.get(account_id, 0) != value:
                 errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, state_name, f"account={account_id} expected={value}"))
+    gross_fact_value = expected.get("gross_fact_value")
+    if gross_fact_value is not None:
+        facts = fixture.get("facts", [])
+        source_facts = [
+            fact
+            for fact in facts
+            if isinstance(fact, dict) and fact.get("fact_id") == "PrizeSecured"
+        ] if isinstance(facts, list) else []
+        actual_gross = (
+            source_facts[0].get("payload", {}).get("gross_value")
+            if len(source_facts) == 1
+            and isinstance(source_facts[0].get("payload"), dict)
+            else None
+        )
+        if actual_gross != gross_fact_value:
+            errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, "opening", f"gross fact={actual_gross} expected={gross_fact_value}"))
+    reserve_target = expected.get("reserve_target")
+    if reserve_target is not None:
+        snapshot = fixture.get("article_terms_snapshot", {})
+        reserve_rule = snapshot.get("reserve_rule", {}) if isinstance(snapshot, dict) else {}
+        if reserve_rule.get("kind") != "fixed" or reserve_rule.get("amount") != reserve_target:
+            errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, "opening", f"reserve target={reserve_rule.get('amount')} expected={reserve_target}"))
+    locked_claimants = expected.get("claimants")
+    if locked_claimants is not None:
+        snapshot = fixture.get("article_terms_snapshot", {})
+        claimants = snapshot.get("claimants", []) if isinstance(snapshot, dict) else []
+        actual_claimants = tuple(
+            (
+                claimant.get("claimant_id"),
+                claimant.get("destination_account_id"),
+                claimant.get("share_units"),
+            )
+            for claimant in claimants
+            if isinstance(claimant, dict)
+        ) if isinstance(claimants, list) else ()
+        if actual_claimants != locked_claimants:
+            errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, "opening", f"claimants={actual_claimants} expected={locked_claimants}"))
     division_expected = expected.get("division")
     if division_expected is not None:
         division_tx = by_suffix.get("division", {})

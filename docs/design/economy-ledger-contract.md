@@ -207,7 +207,10 @@ generic consumption from an unrelated transaction kind.
 At opening and after every transaction, each mapped asset account equals the
 sum of `appraised_value` for its live lots held in that account. Reappraisal
 changes a lot's carrying value only in a `revalue` transaction that contains a
-balancing `external.market_variance` posting.
+balancing `external.market_variance` posting. An `asset_mutations[].op:
+revalue` nested under any other transaction kind rejects before changing the
+lot; balanced postings or correct final backing cannot substitute for the
+required kind boundary.
 
 `capacity_limit` is fixed for the fixture. After each prospective transaction,
 the validator sums `capacity_units` for all live lots. The sum may equal the

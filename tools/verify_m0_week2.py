@@ -663,6 +663,7 @@ def _apply_asset_mutations(
     mutations: Any,
     lots: MutableMapping[str, Dict[str, Any]],
     consumed_ids: Set[str],
+    transaction_kind: Any,
     rules: Mapping[str, Any],
     errors: List[str],
     fixture_id: str,
@@ -731,6 +732,16 @@ def _apply_asset_mutations(
             lot["status"] = mutation["status"]
             _validate_lot(lot, rules, errors, fixture_id, tx_id, path)
         elif op == "revalue":
+            if transaction_kind != "revalue":
+                errors.append(
+                    _diagnostic(
+                        "REVALUE_KIND_REQUIRED",
+                        fixture_id,
+                        tx_id,
+                        f"lot={lot_id} kind={transaction_kind}",
+                    )
+                )
+                continue
             if set(mutation) != {"op", "lot_id", "new_appraised_value"} or not _is_int(mutation.get("new_appraised_value")) or mutation.get("new_appraised_value", -1) < 0:
                 errors.append(_diagnostic("ASSET_REVALUE_INVALID", fixture_id, tx_id, f"lot={lot_id}"))
                 continue
@@ -1372,7 +1383,16 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             for lot in lots.values()
             if lot.get("status") in set(rules.get("live_asset_statuses", []))
         )
-        _apply_asset_mutations(transaction.get("asset_mutations"), staged_lots, staged_consumed, rules, errors, fixture_id, str(tx_id))
+        _apply_asset_mutations(
+            transaction.get("asset_mutations"),
+            staged_lots,
+            staged_consumed,
+            kind,
+            rules,
+            errors,
+            fixture_id,
+            str(tx_id),
+        )
         _apply_obligation_mutations(transaction.get("obligation_mutations"), staged_obligations, rules, errors, fixture_id, str(tx_id))
 
         if kind == "revalue":

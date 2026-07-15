@@ -942,6 +942,60 @@ class LedgerValidationTests(unittest.TestCase):
             any(error.startswith("[STABLE_ID_INVALID]") for error in errors), errors
         )
 
+    def test_revalue_mutation_requires_revalue_transaction_kind(self):
+        fixture = self.liquidation_fixture()
+        fixture["id"] = "test.fixture.cross_kind_revalue"
+        fixture.pop("liquidation_quotes")
+        fixture["transactions"] = [
+            {
+                "id": "tx.test.source_revalue",
+                "stage": "gross_source",
+                "kind": "source",
+                "reason_fact_instance_id": "fact.test.prize",
+                "postings": [
+                    {
+                        "account_id": "ship.carried_cargo",
+                        "delta": 10,
+                        "currency": "piece_of_eight",
+                    },
+                    {
+                        "account_id": "external.prize_origin",
+                        "delta": -10,
+                        "currency": "piece_of_eight",
+                    },
+                ],
+                "asset_mutations": [
+                    {
+                        "op": "revalue",
+                        "lot_id": "lot.test.cargo",
+                        "new_appraised_value": 110,
+                    }
+                ],
+            }
+        ]
+        fixture["facts"][0]["source_transaction_id"] = "tx.test.source_revalue"
+        expected_lot = copy.deepcopy(fixture["opening_state"]["asset_lots"][0])
+        expected_lot["appraised_value"] = 110
+        fixture["expected_closing_state"] = {
+            "accounts": {
+                "ship.carried_cargo": 110,
+                "external.prize_origin": -10,
+            },
+            "asset_lots": [expected_lot],
+            "obligations": [],
+            "in_flight_clearing": {},
+            "live_capacity_units": 1,
+        }
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors,
+            "REVALUE_KIND_REQUIRED",
+            fixture["id"],
+            "tx.test.source_revalue",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

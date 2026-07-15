@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.economy.fixture.003_fees_and_debt",
+  "purpose": "Pay a matured prior debt in full before reserve and division.",
+  "opening_state": {
+    "capacity_limit": 0,
+    "accounts": {
+      "company.debt_obligation": -30
+    },
+    "asset_lots": [],
+    "obligations": [
+      {
+        "id": "obligation.003.prior_debt",
+        "kind": "debt",
+        "claimant_id": "creditor.003",
+        "priority": 20,
+        "maturity": "matured",
+        "mandatory": true,
+        "original_amount": 30,
+        "paid_amount": 0,
+        "remaining_amount": 30,
+        "source_fact_instance_id": "prototype.economy.fact.003.source"
+      }
+    ],
+    "in_flight_clearing": {}
+  },
+  "article_terms_snapshot": {
+    "snapshot_id": "prototype.economy.snapshot.003",
+    "source_article_id": "prototype.article.standard_company",
+    "reserve_rule": {
+      "kind": "fixed",
+      "amount": 21
+    },
+    "claimants": [
+      {
+        "claimant_id": "crew.ordinary",
+        "destination_account_id": "crew.distributed_shares",
+        "share_units": 10
+      },
+      {
+        "claimant_id": "captain.player",
+        "destination_account_id": "captain.personal_share",
+        "share_units": 2
+      }
+    ],
+    "vote_override": null
+  },
+  "normalized_aftermath_inputs": [
+    {
+      "id": "prototype.economy.aftermath.003",
+      "kind": "PrizeSecured",
+      "source_system": "combat",
+      "source_event_id": "prototype.combat.event.003",
+      "fact_instance_id": "prototype.economy.fact.003.source"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "prototype.economy.tx.003.source",
+      "stage": "gross_source",
+      "kind": "source",
+      "reason_fact_instance_id": "prototype.economy.fact.003.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": 150,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.prize_origin",
+          "delta": -150,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.003.fee",
+      "stage": "fees_and_debts",
+      "kind": "expense",
+      "reason_fact_instance_id": "prototype.economy.fact.003.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -15,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.port_fees",
+          "delta": 15,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.003.debt_repay",
+      "stage": "fees_and_debts",
+      "kind": "debt_repay",
+      "reason_fact_instance_id": "prototype.economy.fact.003.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -30,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.debt_obligation",
+          "delta": 30,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "obligation_mutations": [
+        {
+          "op": "repay",
+          "obligation_id": "obligation.003.prior_debt",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.003.reserve",
+      "stage": "mandatory_reserve",
+      "kind": "reserve",
+      "reason_fact_instance_id": "prototype.economy.fact.003.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.003",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 21
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -21,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.common_reserve",
+          "delta": 21,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.003.fund",
+      "stage": "fund_distributable",
+      "kind": "transfer",
+      "reason_fact_instance_id": "prototype.economy.fact.003.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -84,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.distributable_pool",
+          "delta": 84,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "expected_in_flight_clearing": {
+        "company.distributable_pool": 84
+      }
+    },
+    {
+      "id": "prototype.economy.tx.003.division",
+      "stage": "divide_shares",
+      "kind": "division",
+      "reason_fact_instance_id": "prototype.economy.fact.003.source",
+      "article_terms_snapshot": {
+        "snapshot_id": "prototype.economy.snapshot.003",
+        "source_article_id": "prototype.article.standard_company",
+        "reserve_rule": {
+          "kind": "fixed",
+          "amount": 21
+        },
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2
+          }
+        ],
+        "vote_override": null
+      },
+      "postings": [
+        {
+          "account_id": "company.distributable_pool",
+          "delta": -84,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "crew.distributed_shares",
+          "delta": 70,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "captain.personal_share",
+          "delta": 14,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.rounding_remainder",
+          "delta": 0,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "emitted_fact_instance_ids": [
+        "prototype.economy.fact.003.division"
+      ],
+      "division": {
+        "distributable_pool": 84,
+        "total_share_units": 12,
+        "unit_value": 7,
+        "allocations": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10,
+            "amount": 70
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 14
+          }
+        ],
+        "remainder": 0
+      },
+      "expected_in_flight_clearing": {}
+    }
+  ],
+  "facts": [
+    {
+      "fact_instance_id": "prototype.economy.fact.003.source",
+      "fact_id": "PrizeSecured",
+      "source_transaction_id": "prototype.economy.tx.003.source",
+      "visible": true,
+      "payload": {
+        "gross_value": 150
+      }
+    },
+    {
+      "fact_instance_id": "prototype.economy.fact.003.division",
+      "fact_id": "CompanyDivisionCompleted",
+      "source_transaction_id": "prototype.economy.tx.003.division",
+      "visible": true,
+      "payload": {
+        "distributable_pool": 84,
+        "article_snapshot_id": "prototype.economy.snapshot.003",
+        "claimants": [
+          {
+            "claimant_id": "crew.ordinary",
+            "destination_account_id": "crew.distributed_shares",
+            "share_units": 10,
+            "amount": 70
+          },
+          {
+            "claimant_id": "captain.player",
+            "destination_account_id": "captain.personal_share",
+            "share_units": 2,
+            "amount": 14
+          }
+        ],
+        "total_share_units": 12,
+        "unit_value": 7,
+        "remainder": 0,
+        "captain_share_delta": 14
+      }
+    }
+  ],
+  "expected_closing_state": {
+    "accounts": {
+      "external.prize_origin": -150,
+      "company.cash": 0,
+      "external.port_fees": 15,
+      "company.debt_obligation": 0,
+      "company.common_reserve": 21,
+      "company.distributable_pool": 0,
+      "company.rounding_remainder": 0,
+      "crew.distributed_shares": 70,
+      "captain.personal_share": 14
+    },
+    "asset_lots": [],
+    "obligations": [
+      {
+        "id": "obligation.003.prior_debt",
+        "kind": "debt",
+        "claimant_id": "creditor.003",
+        "priority": 20,
+        "maturity": "matured",
+        "mandatory": true,
+        "original_amount": 30,
+        "paid_amount": 30,
+        "remaining_amount": 0,
+        "source_fact_instance_id": "prototype.economy.fact.003.source"
+      }
+    ],
+    "in_flight_clearing": {},
+    "live_capacity_units": 0
+  },
+  "run_loss": false,
+  "loss_reason": null,
+  "audit_explanation": "Gross 150 pays fee 15 and the entire matured debt 30 before reserve 21; pool 84 divides exactly across twelve units."
+}

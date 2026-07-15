@@ -9,6 +9,19 @@ from tools.verify_m0_week2 import verify_ledger_fixture, verify_ledger_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES_PATH = ROOT / "prototypes" / "economy" / "ledger-rules.json"
+ECONOMY_FIXTURES_PATH = ROOT / "prototypes" / "economy" / "fixtures"
+EXPECTED_ECONOMY_FIXTURES = {
+    "001_basic_cash_prize.json": "prototype.economy.fixture.001_basic_cash_prize",
+    "002_retain_supplies_equipment.json": "prototype.economy.fixture.002_retain_supplies_equipment",
+    "003_fees_and_debt.json": "prototype.economy.fixture.003_fees_and_debt",
+    "004_injury_compensation.json": "prototype.economy.fixture.004_injury_compensation",
+    "005_mandatory_reserve.json": "prototype.economy.fixture.005_mandatory_reserve",
+    "006_weighted_officer_shares.json": "prototype.economy.fixture.006_weighted_officer_shares",
+    "007_prize_vessel_liquidation_risk.json": "prototype.economy.fixture.007_prize_vessel_liquidation_risk",
+    "008_cargo_lost_at_sea.json": "prototype.economy.fixture.008_cargo_lost_at_sea",
+    "009_player_surrender_concession.json": "prototype.economy.fixture.009_player_surrender_concession",
+    "010_final_settlement_rounding.json": "prototype.economy.fixture.010_final_settlement_rounding",
+}
 
 
 class LedgerValidationTests(unittest.TestCase):
@@ -995,6 +1008,212 @@ class LedgerValidationTests(unittest.TestCase):
             fixture["id"],
             "tx.test.source_revalue",
         )
+
+
+class EconomyFixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = json.loads(RULES_PATH.read_text(encoding="utf-8"))
+
+    def test_repository_contains_exactly_the_ten_locked_fixtures(self):
+        actual = {
+            path.name for path in ECONOMY_FIXTURES_PATH.glob("*.json")
+        }
+
+        self.assertEqual(set(EXPECTED_ECONOMY_FIXTURES), actual)
+
+    def test_repository_fixtures_use_locked_ids_and_validate(self):
+        for filename, expected_id in EXPECTED_ECONOMY_FIXTURES.items():
+            with self.subTest(filename=filename):
+                path = ECONOMY_FIXTURES_PATH / filename
+                fixture = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(expected_id, fixture.get("id"))
+                self.assertEqual(1, fixture.get("schema_version"))
+                self.assertEqual(1, fixture.get("rules_version"))
+                self.assertNotIn("fixture_version", fixture)
+                self.assertEqual([], verify_ledger_fixture(path, self.rules))
+
+    def verify_mutation(self, filename, mutate):
+        fixture = json.loads(
+            (ECONOMY_FIXTURES_PATH / filename).read_text(encoding="utf-8")
+        )
+        mutate(fixture)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / filename
+            path.write_text(json.dumps(fixture), encoding="utf-8")
+            return verify_ledger_fixture(path, self.rules)
+
+    def assert_mutation_code(self, filename, code, mutate):
+        errors = self.verify_mutation(filename, mutate)
+        self.assertTrue(
+            any(error.startswith(f"[{code}]") for error in errors), errors
+        )
+
+    def test_locked_gross_value_cannot_be_mutated_with_matching_closing_state(self):
+        def mutate(fixture):
+            fixture["transactions"][0]["postings"][0]["delta"] = 121
+            fixture["transactions"][0]["postings"][1]["delta"] = -121
+            fixture["transactions"][1]["postings"][0]["delta"] = -13
+            fixture["transactions"][1]["postings"][1]["delta"] = 13
+            fixture["expected_closing_state"]["accounts"][
+                "external.prize_origin"
+            ] = -121
+            fixture["expected_closing_state"]["accounts"]["external.port_fees"] = 13
+
+        self.assert_mutation_code(
+            "001_basic_cash_prize.json", "LOCKED_FIXTURE_MISMATCH", mutate
+        )
+
+    def test_locked_quote_context_cannot_change(self):
+        self.assert_mutation_code(
+            "007_prize_vessel_liquidation_risk.json",
+            "LOCKED_FIXTURE_MISMATCH",
+            lambda fixture: fixture["liquidation_quotes"][0].update(
+                {"context_id": "context.wrong"}
+            ),
+        )
+
+    def test_surrender_bridge_payload_must_equal_combat_fixture_event(self):
+        def mutate(fixture):
+            fixture["normalized_aftermath_inputs"][0]["source_event"]["data"][
+                "value"
+            ] = 8
+
+        self.assert_mutation_code(
+            "009_player_surrender_concession.json", "COMBAT_BRIDGE_MISMATCH", mutate
+        )
+
+    def test_final_settlement_preserves_locked_opening_captain_share(self):
+        def mutate(fixture):
+            fixture["opening_state"]["accounts"]["captain.personal_share"] = 49
+            fixture["expected_closing_state"]["accounts"][
+                "captain.personal_share"
+            ] = 71
+
+        self.assert_mutation_code(
+            "010_final_settlement_rounding.json",
+            "LOCKED_FIXTURE_MISMATCH",
+            mutate,
+        )
+
+    def test_stable_rejection_codes_cover_repository_fixture_mutations(self):
+        def duplicate_transaction(fixture):
+            fixture["transactions"].append(copy.deepcopy(fixture["transactions"][0]))
+
+        def out_of_order(fixture):
+            fixture["transactions"].append(fixture["transactions"].pop(0))
+
+        def consumed_reuse(fixture):
+            fixture["transactions"].append(
+                {
+                    "id": "prototype.economy.tx.008.reuse",
+                    "stage": "carry_cargo",
+                    "kind": "loss",
+                    "reason_fact_instance_id": "prototype.economy.fact.008.loss",
+                    "postings": [
+                        {
+                            "account_id": "ship.carried_cargo",
+                            "delta": 0,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "external.sea_loss",
+                            "delta": 0,
+                            "currency": "piece_of_eight",
+                        },
+                    ],
+                    "asset_mutations": [
+                        {
+                            "op": "consume",
+                            "lot_id": "lot.008.cargo",
+                            "final_status": "lost",
+                        }
+                    ],
+                    "no_op": True,
+                }
+            )
+
+        def bypass_mandatory_obligation(fixture):
+            fixture["transactions"].append(
+                {
+                    "id": "prototype.economy.tx.005.illegal_fund",
+                    "stage": "fund_distributable",
+                    "kind": "transfer",
+                    "reason_fact_instance_id": "prototype.economy.fact.005.source",
+                    "postings": [
+                        {
+                            "account_id": "company.cash",
+                            "delta": 0,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "company.distributable_pool",
+                            "delta": 0,
+                            "currency": "piece_of_eight",
+                        },
+                    ],
+                    "no_op": True,
+                    "expected_in_flight_clearing": {},
+                }
+            )
+
+        def remove_rounding_path(fixture):
+            transaction = fixture["transactions"][-1]
+            transaction["postings"] = [
+                posting
+                for posting in transaction["postings"]
+                if posting["account_id"] != "company.rounding_remainder"
+            ]
+
+        def redivide_captain_share(fixture):
+            fixture["transactions"].append(
+                {
+                    "id": "prototype.economy.tx.010.redivide",
+                    "stage": "close_settlement",
+                    "kind": "settlement",
+                    "reason_fact_instance_id": "prototype.economy.fact.010.source",
+                    "postings": [
+                        {
+                            "account_id": "captain.personal_share",
+                            "delta": -1,
+                            "currency": "piece_of_eight",
+                        },
+                        {
+                            "account_id": "crew.distributed_shares",
+                            "delta": 1,
+                            "currency": "piece_of_eight",
+                        },
+                    ],
+                }
+            )
+
+        cases = [
+            ("boolean", "001_basic_cash_prize.json", "SCHEMA_VERSION_INVALID", lambda f: f.update({"schema_version": True})),
+            ("float", "001_basic_cash_prize.json", "NON_INTEGER_NUMBER", lambda f: f["transactions"][0]["postings"][0].update({"delta": 120.5})),
+            ("overflow", "001_basic_cash_prize.json", "INTEGER_OVERFLOW", lambda f: f.update({"schema_version": 2**63})),
+            ("unknown key", "001_basic_cash_prize.json", "KEY_UNKNOWN", lambda f: f.update({"fixture_version": 1})),
+            ("unknown enum", "001_basic_cash_prize.json", "STAGE_INVALID", lambda f: f["transactions"][0].update({"stage": "unknown"})),
+            ("duplicate IDs", "001_basic_cash_prize.json", "DUPLICATE_ID", duplicate_transaction),
+            ("unbalanced postings", "001_basic_cash_prize.json", "POSTINGS_UNBALANCED", lambda f: f["transactions"][0]["postings"][0].update({"delta": 119})),
+            ("wrong normal balance", "003_fees_and_debt.json", "NORMAL_BALANCE", lambda f: f["opening_state"]["accounts"].update({"company.debt_obligation": 30})),
+            ("illegal account pairing", "001_basic_cash_prize.json", "ACCOUNT_STAGE_ILLEGAL", lambda f: f["transactions"][1]["postings"][1].update({"account_id": "ship.usable_supplies"})),
+            ("stage order", "001_basic_cash_prize.json", "STAGE_ORDER_INVALID", out_of_order),
+            ("duplicated extracted value", "002_retain_supplies_equipment.json", "ASSET_RESIDUAL_MISMATCH", lambda f: f["transactions"][1]["asset_mutations"][0].update({"residual_appraised_value": 81})),
+            ("consumed asset reuse", "008_cargo_lost_at_sea.json", "ASSET_REUSED", consumed_reuse),
+            ("intermediate capacity", "002_retain_supplies_equipment.json", "CAPACITY_EXCEEDED", lambda f: f["opening_state"].update({"capacity_limit": 2})),
+            ("quote arithmetic", "007_prize_vessel_liquidation_risk.json", "QUOTE_ARITHMETIC_INVALID", lambda f: f["liquidation_quotes"][0].update({"gross_cash_proceeds": 161})),
+            ("mandatory obligation bypass", "005_mandatory_reserve.json", "MANDATORY_OBLIGATION_UNPAID", bypass_mandatory_obligation),
+            ("article snapshot", "001_basic_cash_prize.json", "ARTICLE_SNAPSHOT_MISMATCH", lambda f: f["transactions"][-1]["article_terms_snapshot"].update({"snapshot_id": "wrong"})),
+            ("division arithmetic", "001_basic_cash_prize.json", "DIVISION_ARITHMETIC_INVALID", lambda f: f["transactions"][-1]["division"].update({"remainder": 5})),
+            ("division clearing", "001_basic_cash_prize.json", "DIVISION_REMAINDER_PATH_INVALID", remove_rounding_path),
+            ("emitted division payload", "001_basic_cash_prize.json", "DIVISION_FACT_MISMATCH", lambda f: f["facts"][-1]["payload"].update({"captain_share_delta": 15})),
+            ("final settlement redivision", "010_final_settlement_rounding.json", "CAPTAIN_SHARE_REDISTRIBUTED", redivide_captain_share),
+            ("canonical loss schema", "009_player_surrender_concession.json", "LOSS_SCHEMA_INVALID", lambda f: f.update({"run_loss": True})),
+            ("expected closing state", "001_basic_cash_prize.json", "CLOSING_ACCOUNTS_MISMATCH", lambda f: f["expected_closing_state"]["accounts"].update({"company.cash": 1})),
+        ]
+        for label, filename, code, mutate in cases:
+            with self.subTest(label=label):
+                self.assert_mutation_code(filename, code, mutate)
 
 
 if __name__ == "__main__":

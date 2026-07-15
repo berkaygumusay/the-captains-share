@@ -952,6 +952,154 @@ def _validate_quotes(
     return result
 
 
+LOCKED_ECONOMY_VALUES = {
+    "prototype.economy.fixture.001_basic_cash_prize": {
+        "postings": {"source": {"company.cash": 120}, "fee": {"company.cash": -12}, "reserve": {"company.common_reserve": 18}, "fund": {"company.distributable_pool": 90}},
+        "division": (90, 12, 7, 6, 70, 14),
+        "closing": {"company.common_reserve": 24, "crew.distributed_shares": 70, "captain.personal_share": 14},
+    },
+    "prototype.economy.fixture.002_retain_supplies_equipment": {
+        "postings": {"source": {"ship.carried_prize": 100}, "retain_supplies": {"ship.usable_supplies": 20}, "retain_equipment": {"ship.installed_equipment": 10}, "liquidate": {"company.cash": 70}, "fee": {"company.cash": -7}, "reserve": {"company.common_reserve": 7}, "fund": {"company.distributable_pool": 56}},
+        "division": (56, 8, 7, 0, 42, 14),
+        "closing": {"ship.usable_supplies": 20, "ship.installed_equipment": 10},
+    },
+    "prototype.economy.fixture.003_fees_and_debt": {
+        "postings": {"source": {"company.cash": 150}, "fee": {"company.cash": -15}, "debt_repay": {"company.cash": -30}, "reserve": {"company.common_reserve": 21}, "fund": {"company.distributable_pool": 84}},
+        "division": (84, 12, 7, 0, 70, 14),
+        "opening": {"company.debt_obligation": -30},
+        "closing": {"company.debt_obligation": 0},
+    },
+    "prototype.economy.fixture.004_injury_compensation": {
+        "postings": {"source": {"company.cash": 120}, "fee": {"company.cash": -12}, "injury_repay": {"company.cash": -18}, "reserve": {"company.common_reserve": 18}, "fund": {"company.distributable_pool": 72}},
+        "division": (72, 12, 6, 0, 60, 12),
+        "opening": {"crew.injury_compensation": -18},
+        "closing": {"crew.injury_compensation": 0},
+    },
+    "prototype.economy.fixture.005_mandatory_reserve": {
+        "postings": {"source": {"company.cash": 50}, "fee": {"company.cash": -5}, "partial_debt_repay": {"company.cash": -45}},
+        "opening": {"company.debt_obligation": -60},
+        "closing": {"company.debt_obligation": -15, "company.cash": 0},
+        "blocked": True,
+    },
+    "prototype.economy.fixture.006_weighted_officer_shares": {
+        "postings": {"source": {"company.cash": 160}, "fee": {"company.cash": -16}, "reserve": {"company.common_reserve": 11}, "fund": {"company.distributable_pool": 133}},
+        "division": (133, 26, 5, 3, 110, 20),
+        "closing": {"company.common_reserve": 14},
+    },
+    "prototype.economy.fixture.007_prize_vessel_liquidation_risk": {
+        "postings": {"source": {"ship.carried_prize": 200}, "retain_supplies": {"ship.usable_supplies": 20}, "liquidate": {"company.cash": 160}, "prize_crew_tow": {"company.cash": -20}, "fee": {"company.cash": -16}, "reserve": {"company.common_reserve": 24}, "fund": {"company.distributable_pool": 100}},
+        "division": (100, 10, 10, 0, 80, 20),
+        "closing": {"ship.usable_supplies": 20},
+        "quote": ("context.007.combat_prize_sale", 180, (('market', -12), ('risk', -8)), 160),
+    },
+    "prototype.economy.fixture.008_cargo_lost_at_sea": {
+        "postings": {"source": {"ship.carried_cargo": 80}, "loss": {"external.sea_loss": 80}},
+        "closing": {"ship.carried_cargo": 0, "external.sea_loss": 80},
+        "blocked": True,
+    },
+    "prototype.economy.fixture.009_player_surrender_concession": {
+        "postings": {"forfeit_prize": {"external.enemy_concession": 7}, "forfeit_cargo": {"external.enemy_concession": 5}, "create_debt": {"company.debt_obligation": -20}},
+        "opening": {"ship.carried_prize": 7, "ship.carried_cargo": 5, "company.debt_obligation": -3},
+        "closing": {"ship.carried_prize": 0, "ship.carried_cargo": 0, "company.debt_obligation": -23},
+        "blocked": True,
+    },
+    "prototype.economy.fixture.010_final_settlement_rounding": {
+        "postings": {"source": {"company.cash": 101}, "fee": {"company.cash": -11}, "reserve": {"company.common_reserve": 7}, "fund": {"company.distributable_pool": 83}, "close": {"company.cash": 0, "company.distributable_pool": 0}},
+        "division": (83, 7, 11, 6, 55, 22),
+        "opening": {"captain.personal_share": 50},
+        "closing": {"captain.personal_share": 72, "company.common_reserve": 13},
+    },
+}
+
+
+def _event_objects(value: Any) -> Iterable[Mapping[str, Any]]:
+    if isinstance(value, dict):
+        if set(value) >= {"seq", "step", "type", "data"}:
+            yield value
+        for child in value.values():
+            yield from _event_objects(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _event_objects(child)
+
+
+def _locked_fixture_errors(fixture: Mapping[str, Any], fixture_id: str) -> List[str]:
+    expected = LOCKED_ECONOMY_VALUES.get(fixture_id)
+    if expected is None:
+        return []
+    errors: List[str] = []
+    transactions = fixture.get("transactions", [])
+    transactions = transactions if isinstance(transactions, list) else []
+    by_suffix = {}
+    for transaction in transactions:
+        if isinstance(transaction, dict) and isinstance(transaction.get("id"), str):
+            by_suffix[transaction["id"].rsplit(".", 1)[-1]] = transaction
+    for suffix, account_deltas in expected.get("postings", {}).items():
+        transaction = by_suffix.get(suffix)
+        actual: Dict[str, int] = {}
+        for posting in transaction.get("postings", []) if isinstance(transaction, dict) else []:
+            if isinstance(posting, dict) and isinstance(posting.get("account_id"), str) and _is_int(posting.get("delta")):
+                actual[posting["account_id"]] = actual.get(posting["account_id"], 0) + posting["delta"]
+        if any(actual.get(account_id) != delta for account_id, delta in account_deltas.items()):
+            errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, str(transaction.get("id", suffix)) if isinstance(transaction, dict) else suffix, f"locked postings={account_deltas}"))
+    for state_name, root_key in (("opening", "opening_state"), ("closing", "expected_closing_state")):
+        state = fixture.get(root_key, {})
+        accounts = state.get("accounts", {}) if isinstance(state, dict) else {}
+        for account_id, value in expected.get(state_name, {}).items():
+            if accounts.get(account_id, 0) != value:
+                errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, state_name, f"account={account_id} expected={value}"))
+    division_expected = expected.get("division")
+    if division_expected is not None:
+        division_tx = by_suffix.get("division", {})
+        division = division_tx.get("division", {}) if isinstance(division_tx, dict) else {}
+        allocations = division.get("allocations", []) if isinstance(division, dict) else []
+        crew = sum(item.get("amount", 0) for item in allocations if isinstance(item, dict) and item.get("destination_account_id") == "crew.distributed_shares" and _is_int(item.get("amount")))
+        captain = sum(item.get("amount", 0) for item in allocations if isinstance(item, dict) and item.get("destination_account_id") == "captain.personal_share" and _is_int(item.get("amount")))
+        actual = (division.get("distributable_pool"), division.get("total_share_units"), division.get("unit_value"), division.get("remainder"), crew, captain)
+        if actual != division_expected:
+            errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, str(division_tx.get("id", "division")) if isinstance(division_tx, dict) else "division", f"division={actual} expected={division_expected}"))
+    if expected.get("blocked") and any(isinstance(tx, dict) and tx.get("kind") in {"reserve", "division", "settlement"} for tx in transactions):
+        errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, "closing", "blocked fixture cannot reserve or divide"))
+    quote_expected = expected.get("quote")
+    if quote_expected is not None:
+        quotes = fixture.get("liquidation_quotes", [])
+        quote = quotes[0] if isinstance(quotes, list) and len(quotes) == 1 and isinstance(quotes[0], dict) else {}
+        items = quote.get("revaluation_items", [])
+        actual_quote = (quote.get("context_id"), quote.get("carrying_appraisal"), tuple((item.get("kind"), item.get("amount")) for item in items if isinstance(item, dict)), quote.get("gross_cash_proceeds"))
+        if actual_quote != quote_expected:
+            errors.append(_diagnostic("LOCKED_FIXTURE_MISMATCH", fixture_id, "opening", f"quote={actual_quote} expected={quote_expected}"))
+    if fixture_id.endswith("009_player_surrender_concession"):
+        combat_path = _repository_root() / "prototypes/combat/fixtures/003_player_surrender.json"
+        combat, combat_errors = _load_json(combat_path)
+        source_events = {event.get("seq"): event for event in _event_objects(combat)} if not combat_errors else {}
+        required_sequences = [27, 28, 29]
+        bridge = fixture.get("normalized_aftermath_inputs", [])
+        if not isinstance(bridge, list) or len(bridge) != 3:
+            errors.append(_diagnostic("COMBAT_BRIDGE_MISMATCH", fixture_id, "opening", "three normalized material events required"))
+        else:
+            for index, sequence in enumerate(required_sequences):
+                record = bridge[index]
+                if not isinstance(record, dict) or record.get("source_fixture_id") != "prototypes/combat/fixtures/003_player_surrender.json" or not _structurally_equal(record.get("source_event"), source_events.get(sequence)):
+                    errors.append(_diagnostic("COMBAT_BRIDGE_MISMATCH", fixture_id, "opening", f"index={index} sequence={sequence}"))
+        outcome_facts = [
+            fact for fact in fixture.get("facts", [])
+            if isinstance(fact, dict)
+            and fact.get("fact_id") == "OutcomeSelected"
+        ] if isinstance(fixture.get("facts"), list) else []
+        if (
+            len(outcome_facts) != 1
+            or outcome_facts[0].get("payload", {}).get("outcome") != "player_surrender"
+            or not _structurally_equal(
+                outcome_facts[0].get("payload", {}).get("source_event"),
+                source_events.get(33),
+            )
+        ):
+            errors.append(_diagnostic("COMBAT_BRIDGE_MISMATCH", fixture_id, "opening", "OutcomeSelected seq=33 differs"))
+        if fixture.get("run_loss") is not False or fixture.get("loss_reason") is not None:
+            errors.append(_diagnostic("COMBAT_BRIDGE_MISMATCH", fixture_id, "closing", "player_surrender is not a run loss"))
+    return errors
+
+
 def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
     """Recompute one ledger fixture without mutating caller data or external state."""
     path = Path(path)
@@ -1097,8 +1245,17 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
     if not isinstance(aftermath, list):
         errors.append(_diagnostic("AFTERMATH_INVALID", fixture_id, "opening", "expected=list"))
         aftermath = []
+    aftermath_required = {
+        "id", "kind", "source_system", "source_event_id", "fact_instance_id"
+    }
+    bridge_optional = {"source_fixture_id", "source_event"}
     for index, record in enumerate(aftermath):
-        if not isinstance(record, dict) or set(record) != {"id", "kind", "source_system", "source_event_id", "fact_instance_id"}:
+        if (
+            not isinstance(record, dict)
+            or not aftermath_required.issubset(record)
+            or set(record) - aftermath_required - bridge_optional
+            or (("source_fixture_id" in record) != ("source_event" in record))
+        ):
             errors.append(_diagnostic("AFTERMATH_INVALID", fixture_id, "opening", f"index={index}"))
             continue
         record_id = _stable_id(
@@ -1135,6 +1292,26 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
             aftermath_ids.add(record_id)
         if record_fact_id is not None:
             aftermath_fact_ids.add(record_fact_id)
+
+        if "source_fixture_id" in record:
+            source_fixture_id = record.get("source_fixture_id")
+            source_event = record.get("source_event")
+            if (
+                fixture_id
+                != "prototype.economy.fixture.009_player_surrender_concession"
+                or
+                source_fixture_id
+                != "prototypes/combat/fixtures/003_player_surrender.json"
+                or not isinstance(source_event, dict)
+            ):
+                errors.append(
+                    _diagnostic(
+                        "COMBAT_BRIDGE_MISMATCH",
+                        fixture_id,
+                        "opening",
+                        f"index={index}",
+                    )
+                )
 
     quotes = _validate_quotes(fixture.get("liquidation_quotes"), rules, errors, fixture_id)
     transactions = fixture.get("transactions", [])
@@ -1935,6 +2112,7 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
         or loss_reason not in set(rules.get("loss_reasons", []))
     ):
         errors.append(_diagnostic("LOSS_REASON_INVALID", fixture_id, "closing", f"reason={loss_reason}"))
+    errors.extend(_locked_fixture_errors(fixture, fixture_id))
     return sorted(set(errors))
 
 

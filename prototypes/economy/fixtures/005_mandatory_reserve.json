@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "prototype.economy.fixture.005_mandatory_reserve",
+  "purpose": "Show insufficient proceeds partially paying mandatory debt and blocking reserve/division.",
+  "opening_state": {
+    "capacity_limit": 0,
+    "accounts": {
+      "company.debt_obligation": -60
+    },
+    "asset_lots": [],
+    "obligations": [
+      {
+        "id": "obligation.005.mandatory_debt",
+        "kind": "debt",
+        "claimant_id": "creditor.005",
+        "priority": 20,
+        "maturity": "matured",
+        "mandatory": true,
+        "original_amount": 60,
+        "paid_amount": 0,
+        "remaining_amount": 60,
+        "source_fact_instance_id": "prototype.economy.fact.005.source"
+      }
+    ],
+    "in_flight_clearing": {}
+  },
+  "article_terms_snapshot": {
+    "snapshot_id": "prototype.economy.snapshot.005",
+    "source_article_id": "prototype.article.standard_company",
+    "reserve_rule": {
+      "kind": "fixed",
+      "amount": 14
+    },
+    "claimants": [
+      {
+        "claimant_id": "crew.ordinary",
+        "destination_account_id": "crew.distributed_shares",
+        "share_units": 10
+      },
+      {
+        "claimant_id": "captain.player",
+        "destination_account_id": "captain.personal_share",
+        "share_units": 2
+      }
+    ],
+    "vote_override": null
+  },
+  "normalized_aftermath_inputs": [
+    {
+      "id": "prototype.economy.aftermath.005",
+      "kind": "PrizeSecured",
+      "source_system": "combat",
+      "source_event_id": "prototype.combat.event.005",
+      "fact_instance_id": "prototype.economy.fact.005.source"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "prototype.economy.tx.005.source",
+      "stage": "gross_source",
+      "kind": "source",
+      "reason_fact_instance_id": "prototype.economy.fact.005.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": 50,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.prize_origin",
+          "delta": -50,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.005.fee",
+      "stage": "fees_and_debts",
+      "kind": "expense",
+      "reason_fact_instance_id": "prototype.economy.fact.005.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -5,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "external.port_fees",
+          "delta": 5,
+          "currency": "piece_of_eight"
+        }
+      ]
+    },
+    {
+      "id": "prototype.economy.tx.005.partial_debt_repay",
+      "stage": "fees_and_debts",
+      "kind": "debt_repay",
+      "reason_fact_instance_id": "prototype.economy.fact.005.source",
+      "postings": [
+        {
+          "account_id": "company.cash",
+          "delta": -45,
+          "currency": "piece_of_eight"
+        },
+        {
+          "account_id": "company.debt_obligation",
+          "delta": 45,
+          "currency": "piece_of_eight"
+        }
+      ],
+      "obligation_mutations": [
+        {
+          "op": "repay",
+          "obligation_id": "obligation.005.mandatory_debt",
+          "amount": 45
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "fact_instance_id": "prototype.economy.fact.005.source",
+      "fact_id": "PrizeSecured",
+      "source_transaction_id": "prototype.economy.tx.005.source",
+      "visible": true,
+      "payload": {
+        "gross_value": 50
+      }
+    }
+  ],
+  "expected_closing_state": {
+    "accounts": {
+      "external.prize_origin": -50,
+      "company.cash": 0,
+      "external.port_fees": 5,
+      "company.debt_obligation": -15
+    },
+    "asset_lots": [],
+    "obligations": [
+      {
+        "id": "obligation.005.mandatory_debt",
+        "kind": "debt",
+        "claimant_id": "creditor.005",
+        "priority": 20,
+        "maturity": "matured",
+        "mandatory": true,
+        "original_amount": 60,
+        "paid_amount": 45,
+        "remaining_amount": 15,
+        "source_fact_instance_id": "prototype.economy.fact.005.source"
+      }
+    ],
+    "in_flight_clearing": {},
+    "live_capacity_units": 0
+  },
+  "run_loss": false,
+  "loss_reason": null,
+  "audit_explanation": "Gross 50 pays fee 5 and only 45 of mandatory debt 60. Debt 15 persists, the target reserve 14 is unfunded, distributable pool stays zero, and division is blocked."
+}

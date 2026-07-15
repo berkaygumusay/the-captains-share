@@ -1,5 +1,6 @@
 import copy
 import csv
+import io
 import json
 import re
 import subprocess
@@ -2316,6 +2317,17 @@ class RepositoryGateTests(unittest.TestCase):
     @staticmethod
     def read_csv(path):
         with path.open(newline="", encoding="utf-8") as handle:
+            raw_rows = list(csv.reader(handle))
+            if not raw_rows:
+                raise AssertionError("[CSV_ROW_WIDTH_INVALID] missing header row")
+            expected_width = len(raw_rows[0])
+            for line_number, row in enumerate(raw_rows[1:], start=2):
+                if len(row) != expected_width:
+                    raise AssertionError(
+                        f"[CSV_ROW_WIDTH_INVALID] line {line_number} expected "
+                        f"{expected_width} columns; got {len(row)}"
+                    )
+            handle.seek(0)
             reader = csv.DictReader(handle)
             return reader.fieldnames, list(reader)
 
@@ -2445,6 +2457,30 @@ class RepositoryGateTests(unittest.TestCase):
         self.assertEqual("planned", by_id["DEC-VALIDATION-002"]["status"])
         self.assertIn("M4", by_id["DEC-VALIDATION-002"]["decision"])
 
+    def test_raw_csv_row_width_rejects_truncated_and_overlong_rows(self):
+        cases = (
+            (
+                ROOT / "docs/production/decision-log.csv",
+                lambda row: row[:-1],
+                r"\[CSV_ROW_WIDTH_INVALID\] line 2 expected 11 columns; got 10",
+            ),
+            (
+                ROOT / "docs/production/dependency-register.csv",
+                lambda row: row + ["unexpected"],
+                r"\[CSV_ROW_WIDTH_INVALID\] line 2 expected 10 columns; got 11",
+            ),
+        )
+        for source, mutate, diagnostic in cases:
+            with self.subTest(source=source.name):
+                rows = list(csv.reader(io.StringIO(source.read_text(encoding="utf-8"))))
+                rows[1] = mutate(rows[1])
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / source.name
+                    with path.open("w", newline="", encoding="utf-8") as handle:
+                        csv.writer(handle).writerows(rows)
+                    with self.assertRaisesRegex(AssertionError, diagnostic):
+                        self.read_csv(path)
+
     def test_scorecard_is_fully_checked_with_exact_unconditional_gate_roles(self):
         text = (ROOT / "docs/production/m0-week-2-scorecard.md").read_text(encoding="utf-8")
         self.assertNotRegex(text, r"(?m)^\s*- \[ \]")
@@ -2472,6 +2508,18 @@ class RepositoryGateTests(unittest.TestCase):
         self.assertNotIn("| REJECT |", text)
         self.assertIn("Gate owner: Producer", text)
         self.assertIn("Producer approval reviewer is not the gate owner", text)
+        for exact_row in (
+            "| Game Director | APPROVE | Codex GPT-5 politics-desk reviewer `/root/m0w2_politics_desk_audit` | Politics input packet only:",
+            "| Systems/Combat Designer | APPROVE | Codex economy-desk reviewer `/root/m0w2_economy_desk_audit` | Economy input packet only:",
+            "| Technical Director | APPROVE | Codex Task 1 and Task 3 contract/validator review agents |",
+            "| QA | APPROVE | Codex Task 2 and Task 4 fixture review agents |",
+            "| Producer | APPROVE | Codex Task 5 repository-gate reviewer `/root/m0w2_task5_gate` |",
+        ):
+            self.assertIn(exact_row, text)
+        self.assertNotIn(
+            "Codex economy-desk reviewer `/root/m0w2_economy_desk_audit` | Exact Week 2 closure",
+            text,
+        )
 
     def test_audits_record_required_manual_cases_and_unconditional_approvals(self):
         cases = {

@@ -33,15 +33,15 @@
 
 ## Gate approvals
 
-The role column is the required review lens; the reviewer identity is the agent that performed that pass. Gate owner: Producer. Producer approval reviewer is not the gate owner. No artifact owner approves their own gate pass. All five gate passes are unconditional.
+The role column is the required review lens; each basis is limited to material that reviewer actually inspected. The two independent desk auditors approve only their declared input packets. Task 1–4 review records supply the contract/validator and fixture-quality passes. Gate owner: Producer. Producer approval reviewer is not the gate owner; the Task 5 repository-gate reviewer owns the production-record/open-work pass only after this clean re-review. No artifact owner approves their own gate pass. All five gate passes are unconditional.
 
 | Role | Verdict | Reviewer identity | Review basis |
 |---|---|---|---|
-| Game Director | APPROVE | Codex GPT-5 politics-desk reviewer `/root/m0w2_politics_desk_audit` | Two-loss boundary, visible politics, formal-vote result, and later-M0 boundary |
-| Systems/Combat Designer | APPROVE | Codex economy-desk reviewer `/root/m0w2_economy_desk_audit` | Ledger arithmetic, Captain's Share isolation, aftermath bridge, and combat deferral |
-| Technical Director | APPROVE | Codex Task 5 repository-gate reviewer `/root/m0w2_task5_gate` | Deterministic schemas, references, adapter, validator, and scope containment |
-| QA | APPROVE | Codex GPT-5 politics-desk reviewer `/root/m0w2_politics_desk_audit` | Required grievance/vote manual recomputation and mismatch review |
-| Producer | APPROVE | Codex economy-desk reviewer `/root/m0w2_economy_desk_audit` | Exact Week 2 closure, production records, audit evidence, and open-work preservation |
+| Game Director | APPROVE | Codex GPT-5 politics-desk reviewer `/root/m0w2_politics_desk_audit` | Politics input packet only: grievance 002/005 and vote 001/002/003/005 recomputation from the declared politics rules and source fixtures |
+| Systems/Combat Designer | APPROVE | Codex economy-desk reviewer `/root/m0w2_economy_desk_audit` | Economy input packet only: fixtures 001/006/009/010 arithmetic and contract conformance including the declared combat-003 bridge source |
+| Technical Director | APPROVE | Codex Task 1 and Task 3 contract/validator review agents | Economy and politics contract rules validator determinism schema reference and purity scopes reviewed during Tasks 1 and 3 |
+| QA | APPROVE | Codex Task 2 and Task 4 fixture review agents | Exact economy grievance and vote fixture sets golden recomputation mutation coverage and repository-verifier scopes reviewed during Tasks 2 and 4 |
+| Producer | APPROVE | Codex Task 5 repository-gate reviewer `/root/m0w2_task5_gate` | Production registers scorecard flow/master-plan boundary allowed paths and open-work preservation after clean re-review |
 
 ## Evidence and limitations
 

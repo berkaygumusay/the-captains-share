@@ -34,7 +34,7 @@ Intent is closed to `observe`, `seek_private_answer`, `raise_petition`, `organiz
 
 Pending priority is a bounded integer. Its source resolves to a promise, grievance, intent, or challenge authority; when sourced by intent, intent and pending item reference each other and the intent's creation Watch cannot follow the pending creation/earliest boundary.
 
-Source authority is kind-compatible, not merely ID-valid. Promise deadlines source promises; grievance deadlines source grievances; petition and private-answer work source the grievance or the matching closed intent; and challenge, vote, and resume work source the challenge. Authority IDs are disjoint across these types.
+Source authority is kind-compatible, not merely ID-valid. Promise deadlines source promises; grievance deadlines source grievances; petition and private-answer work source the grievance or the matching closed intent. Challenge creation may source either the challenge or a mutually scheduled `call_challenge` intent, while vote and resume work require challenge authority. Authority IDs are disjoint across these types.
 
 A challenge follows `warning → organizing → challenge_pending → active → electorate_locked → resolved`, with `active → deferred_for_combat → active`. Only an active formal challenge with an Article terms snapshot may lock the electorate.
 

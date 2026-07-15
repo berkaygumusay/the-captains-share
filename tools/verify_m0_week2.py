@@ -2367,7 +2367,7 @@ POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "10993b915763d1c57e8c895e039b9d1cd9b9f3bbb325814efdd6029564798d90"
+POLITICS_RULES_V1_SHA256 = "26576f06b57e769a047575b6cb571ddef6ec3e36a9bd8cf7946bd0b20ef3ee05"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:

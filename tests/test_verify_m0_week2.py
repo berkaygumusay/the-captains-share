@@ -1805,6 +1805,30 @@ class PoliticsValidationTests(unittest.TestCase):
         }]
         self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_KIND_INVALID")
 
+    def test_call_challenge_intent_can_schedule_challenge_but_not_vote(self):
+        fixture = self.grievance_fixture()
+        fixture["intents"] = [{
+            "id": "intent.challenge.1",
+            "actor_id": "crew.anne",
+            "kind": "call_challenge",
+            "created_watch": 4,
+            "scheduled_pending_id": "pending.challenge.1",
+        }]
+        fixture["pending_politics"] = [{
+            "id": "pending.challenge.1",
+            "source_id": "intent.challenge.1",
+            "kind": "challenge",
+            "created_watch": 4,
+            "earliest_watch": 5,
+            "priority": 10,
+        }]
+        self.assertEqual([], self.verify_grievance(fixture))
+        fixture["intents"][0]["kind"] = "organize_support"
+        self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_KIND_INVALID")
+        fixture["intents"][0]["kind"] = "call_challenge"
+        fixture["pending_politics"][0]["kind"] = "vote"
+        self.assert_code(self.verify_grievance(fixture), "PENDING_SOURCE_KIND_INVALID")
+
 
 class EconomyFixtureMutationTests(unittest.TestCase):
     @classmethod

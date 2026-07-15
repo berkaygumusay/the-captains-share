@@ -12,6 +12,8 @@ A `PoliticalFactInstance` is one occurrence. It has a unique instance ID, semant
 
 An `ObservationReceipt` records fact instance, observer, channel (`direct`, `report`, `record`, or `rumor`), delivery Watch, source, player visibility, and fidelity. `(fact_instance_id, observer_id)` is unique. A rumor carries a typed claim and is never canonical grievance evidence.
 
+Observer eligibility and player exposure are separate derivations. Occurrence visibility decides which named observer may receive a direct/report/record receipt; a legitimate private crew receipt need not be player-visible. Player exposure follows its own closed rule, so hidden canonical crew evidence remains political state without leaking into the captain's explanation.
+
 A `BeliefRecord` holds an observer, typed proposition, bounded integer confidence, stance, supporting and contradicting receipt IDs, update rule, and before/after audit. A wrong belief is legal: belief is not canonical fact authority.
 
 Directed relationships hold bounded trust, explicitly directed debt, fear, and closeness. Legitimacy independently holds bounded Fairness, Fortune, Courage, and Seamanship. Overall confidence is a UI projection, not authoritative state.
@@ -27,6 +29,8 @@ Grievance severity is a magnitude from 1 through 5. It is distinct from lifecycl
 Intent is closed to `observe`, `seek_private_answer`, `raise_petition`, `organize_support`, `call_challenge`, `support_captain`, `support_challenger`, and `stand_down`. Intent schedules work; it never resolves a vote or loss. Pending politics records source, kind, created/earliest Watch, priority, and uses stable ID as its final ordering tie-break.
 
 A challenge follows `warning → organizing → challenge_pending → active → electorate_locked → resolved`, with `active → deferred_for_combat → active`. Only an active formal challenge with an Article terms snapshot may lock the electorate.
+
+Activation and all later challenge stages require a nonempty Article snapshot ID and closed snapshot content. Merely matching two null or empty IDs grants no authority to lock an electorate or depose the captain.
 
 Immediate combat danger is checked atomically before lock. Danger changes `active` to `deferred_for_combat`; no snapshot, ballot, contribution, resolution, or margin exists. Repeated danger while deferred is a no-op. Combat end resumes at the next eligible boundary, and each accepted defer/resume appends exactly one history event. Lock and resolution form one prototype boundary, so combat cannot interleave after lock. Winning never erases grievances.
 

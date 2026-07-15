@@ -2367,11 +2367,23 @@ POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "3eae85baaffd5f2ffb3d277d30789a17ecffcb5fe64fb12ac4fae2fd311fd732"
+POLITICS_RULES_V1_SHA256 = "3b7da9188d0ec77ad0ff34575afbb051b597cef36bb86aea82e3327896d39bea"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
     return _diagnostic(code, fixture_id, item_id, detail)
+
+
+def _closed_array_field_errors(
+    value: Mapping[str, Any],
+    fields: Iterable[str],
+    errors: List[str],
+    fixture_id: str,
+    item_id: str,
+) -> None:
+    for field in fields:
+        if not isinstance(value.get(field), list):
+            errors.append(_pdiag("ARRAY_FIELD_INVALID", fixture_id, item_id, f"field={field} expected=array"))
 
 
 def verify_politics_rules(path: Path) -> List[str]:
@@ -2561,6 +2573,7 @@ def _politics_common_errors(
                 errors.append(_pdiag("FACT_INSTANCE_INVALID", fixture_id, str(item), "expected object"))
                 continue
             _closed_keys(fact, fact_required, set(), errors, fixture_id, str(item), f"$.fact_instances[{index}]")
+            _closed_array_field_errors(fact, ["witness_ids"], errors, fixture_id, str(item))
             fact_id = fact.get("id")
             if not isinstance(fact_id, str) or not fact_id or fact_id in facts:
                 errors.append(_pdiag("FACT_INSTANCE_ID_DUPLICATE", fixture_id, str(item), "instance IDs must be unique"))
@@ -2626,16 +2639,32 @@ def _politics_common_errors(
             fact = facts.get(receipt.get("fact_instance_id"))
             channel_rule = rules.get("observation_receipt_schema", {}).get("channel_rules", {}).get(channel, {})
             if isinstance(fact, Mapping):
-                visible = (
-                    fact.get("visibility_rule") == "public"
+                named_ids: Set[Any] = {
+                    candidate
+                    for source_fact in facts.values()
+                    for candidate in [source_fact.get("actor_id"), source_fact.get("subject_id"), *source_fact.get("witness_ids", [])]
+                    if isinstance(candidate, str) and candidate
+                }
+                for source_grievance in fixture.get("grievances", []) if isinstance(fixture.get("grievances"), list) else []:
+                    if isinstance(source_grievance, dict):
+                        named_ids.update([source_grievance.get("owner_id"), source_grievance.get("target_id")])
+                        named_ids.update(source_grievance.get("supporter_ids", []))
+                observer_eligible = (
+                    fact.get("visibility_rule") == "public" and receipt.get("observer_id") in named_ids
                     or fact.get("visibility_rule") == "witnesses_only" and receipt.get("observer_id") in fact.get("witness_ids", [])
                     or fact.get("visibility_rule") == "record_only" and channel == "record"
                     or fact.get("visibility_rule") == "private" and receipt.get("observer_id") in (fact.get("actor_id"), fact.get("subject_id"))
                 )
-                if receipt.get("player_visible") is not visible:
-                    errors.append(_pdiag("RECEIPT_VISIBILITY_INVALID", fixture_id, str(item), "player visibility must derive from occurrence visibility"))
-                if not visible and channel != "rumor":
-                    errors.append(_pdiag("RECEIPT_VISIBILITY_INVALID", fixture_id, str(item), "canonical observation not available to observer"))
+                if channel == "rumor":
+                    observer_eligible = receipt.get("observer_id") in named_ids
+                if not observer_eligible:
+                    errors.append(_pdiag("RECEIPT_OBSERVER_INELIGIBLE", fixture_id, str(item), "occurrence visibility does not admit observer"))
+                player_exposed = (
+                    fact.get("visibility_rule") == "public"
+                    or receipt.get("observer_id") == "captain.player"
+                )
+                if receipt.get("player_visible") is not player_exposed:
+                    errors.append(_pdiag("RECEIPT_PLAYER_EXPOSURE_INVALID", fixture_id, str(item), "player exposure must derive independently from visibility rule and observer"))
                 if not _is_int(receipt.get("delivery_watch")) or receipt.get("delivery_watch", -1) < fact.get("watch", 0):
                     errors.append(_pdiag("RECEIPT_DELIVERY_INVALID", fixture_id, str(item), "delivery cannot precede occurrence Watch"))
                 source_kind = channel_rule.get("source")
@@ -2644,15 +2673,6 @@ def _politics_common_errors(
                 if source_kind == "source_event" and receipt.get("source_id") != fact.get("source_event_id"):
                     errors.append(_pdiag("RECEIPT_SOURCE_INVALID", fixture_id, str(item), "record source must be occurrence event"))
                 if source_kind == "named_crew":
-                    named_ids: Set[Any] = {
-                        candidate
-                        for source_fact in facts.values()
-                        for candidate in [source_fact.get("actor_id"), source_fact.get("subject_id"), *source_fact.get("witness_ids", [])]
-                    }
-                    for source_grievance in fixture.get("grievances", []) if isinstance(fixture.get("grievances"), list) else []:
-                        if isinstance(source_grievance, dict):
-                            named_ids.update([source_grievance.get("owner_id"), source_grievance.get("target_id")])
-                            named_ids.update(source_grievance.get("supporter_ids", []))
                     if receipt.get("source_id") not in named_ids:
                         errors.append(_pdiag("RECEIPT_SOURCE_INVALID", fixture_id, str(item), "report/rumor source must be named crew"))
             fidelity = receipt.get("fidelity")
@@ -2685,6 +2705,7 @@ def _politics_common_errors(
                 continue
             item = str(belief.get("id", "belief"))
             _closed_keys(belief, belief_required, set(), errors, fixture_id, item, "$.beliefs[]")
+            _closed_array_field_errors(belief, ["supporting_receipt_ids", "contradicting_receipt_ids"], errors, fixture_id, item)
             proposition = belief.get("proposition")
             if not isinstance(proposition, dict) or proposition.get("proposition_type") not in rules.get("belief_schema", {}).get("proposition_types", []):
                 errors.append(_pdiag("BELIEF_PROPOSITION_INVALID", fixture_id, item, "typed proposition required"))
@@ -2763,6 +2784,8 @@ def _politics_common_errors(
                 errors.append(_pdiag("INTENT_SCHEDULE_INVALID", fixture_id, item, "scheduled pending result unknown"))
 
     promise_transitions = set(rules.get("promise_schema", {}).get("transitions", []))
+    if not isinstance(fixture.get("promises"), list):
+        errors.append(_pdiag("PROMISES_INVALID", fixture_id, "promises", "expected array"))
     promises_by_id: Dict[str, Mapping[str, Any]] = {}
     for promise in fixture.get("promises", []) if isinstance(fixture.get("promises"), list) else []:
         if not isinstance(promise, dict):
@@ -2772,6 +2795,7 @@ def _politics_common_errors(
         if isinstance(promise.get("id"), str):
             promises_by_id[promise["id"]] = promise
         _closed_keys(promise, set(rules.get("promise_schema", {}).get("required", [])), set(), errors, fixture_id, item, "$.promises[]")
+        _closed_array_field_errors(promise, ["evidence_receipt_ids", "history"], errors, fixture_id, item)
         errors.extend(_transition_errors(promise.get("history"), promise_transitions, fixture_id, item, "PROMISE_TRANSITION_INVALID", "offered"))
         history = promise.get("history")
         if isinstance(history, list) and history and promise.get("stage") != history[-1].get("to"):
@@ -2784,6 +2808,8 @@ def _politics_common_errors(
             errors.append(_pdiag("PROMISE_EVIDENCE_UNKNOWN", fixture_id, item, "unknown evidence receipt"))
 
     grievance_transitions = set(rules.get("grievance_schema", {}).get("transitions", []))
+    if not isinstance(fixture.get("grievances"), list):
+        errors.append(_pdiag("GRIEVANCES_INVALID", fixture_id, "grievances", "expected array"))
     merge_keys: Set[Any] = set()
     grievances_by_id: Dict[str, Mapping[str, Any]] = {}
     for grievance in fixture.get("grievances", []) if isinstance(fixture.get("grievances"), list) else []:
@@ -2794,6 +2820,7 @@ def _politics_common_errors(
         if isinstance(grievance.get("id"), str):
             grievances_by_id[grievance["id"]] = grievance
         _closed_keys(grievance, set(rules.get("grievance_schema", {}).get("required", [])), set(), errors, fixture_id, item, "$.grievances[]")
+        _closed_array_field_errors(grievance, ["evidence_receipt_ids", "supporter_ids", "resolution_paths", "history"], errors, fixture_id, item)
         if not _is_int(grievance.get("severity")) or not 1 <= grievance.get("severity", 0) <= 5:
             errors.append(_pdiag("GRIEVANCE_SEVERITY_INVALID", fixture_id, item, "severity must be 1..5"))
         if grievance.get("stage") not in rules.get("grievance_schema", {}).get("stages", []):
@@ -2816,8 +2843,6 @@ def _politics_common_errors(
                 errors.append(_pdiag("GRIEVANCE_EVIDENCE_UNKNOWN", fixture_id, item, f"receipt={receipt_id}"))
             elif receipt.get("channel") == "rumor" or receipt.get("canonical_evidence") is not True:
                 errors.append(_pdiag("RUMOR_EVIDENCE_INVALID", fixture_id, item, f"receipt={receipt_id}"))
-            elif receipt.get("player_visible") is not True:
-                errors.append(_pdiag("GRIEVANCE_EVIDENCE_HIDDEN", fixture_id, item, f"receipt={receipt_id}"))
 
     for fact_id, fact in facts.items():
         if fact.get("source_system") != "politics":
@@ -2828,7 +2853,32 @@ def _politics_common_errors(
                 errors.append(_pdiag("LOCAL_FACT_CAUSATION_INVALID", fixture_id, fact_id, "promise breach must resolve to breached promise"))
         elif fact.get("semantic_fact_id") == "GrievanceEscalated":
             grievance = grievances_by_id.get(fact.get("causation_id"))
-            if grievance is None or grievance.get("stage") != "escalated":
+            escalation_events = [
+                event for event in grievance.get("history", [])
+                if isinstance(event, dict)
+                and event.get("to") == "escalated"
+                and event.get("fact_instance_id") == fact_id
+            ] if isinstance(grievance, Mapping) else []
+            definition = next(
+                (
+                    candidate for candidate in rules.get("local_fact_definitions", [])
+                    if isinstance(candidate, dict)
+                    and candidate.get("semantic_fact_id") == "GrievanceEscalated"
+                ),
+                {},
+            )
+            event = escalation_events[0] if len(escalation_events) == 1 else None
+            event_keys_valid = isinstance(event, dict) and set(event) == set(definition.get("history_event_required", []))
+            occurrence_matches = event_keys_valid and (
+                fact.get("source_event_id") == event.get("id")
+                and fact.get("source_sequence") == event.get("seq")
+                and fact.get("watch") == event.get("watch")
+                and fact.get("actor_id") == grievance.get("owner_id") == event.get("actor_id")
+                and fact.get("subject_id") == grievance.get("target_id") == event.get("subject_id")
+                and fact.get("causation_id") == grievance.get("id")
+                and fact.get("id") == event.get("fact_instance_id")
+            )
+            if grievance is None or grievance.get("stage") != "escalated" or not occurrence_matches:
                 errors.append(_pdiag("LOCAL_FACT_CAUSATION_INVALID", fixture_id, fact_id, "escalation fact must resolve to escalated grievance"))
 
     challenge = fixture.get("challenge")
@@ -2837,6 +2887,19 @@ def _politics_common_errors(
             errors.append(_pdiag("CHALLENGE_INVALID", fixture_id, "challenge", "expected object or null"))
         else:
             _closed_keys(challenge, set(rules.get("challenge_schema", {}).get("required", [])), set(), errors, fixture_id, str(challenge.get("id", "challenge")), "$.challenge")
+            snapshot_id = challenge.get("article_terms_snapshot_id")
+            snapshot = challenge.get("article_terms_snapshot")
+            snapshot_required = set(rules.get("challenge_schema", {}).get("article_terms_snapshot_required", []))
+            if not isinstance(snapshot_id, str) or not snapshot_id or not isinstance(snapshot, dict):
+                errors.append(_pdiag("ARTICLE_SNAPSHOT_INVALID", fixture_id, str(challenge.get("id", "challenge")), "nonempty Article snapshot ID and content required"))
+            else:
+                _closed_keys(snapshot, snapshot_required, set(), errors, fixture_id, snapshot_id, "$.challenge.article_terms_snapshot")
+                if (
+                    snapshot.get("id") != snapshot_id
+                    or snapshot.get("electorate_rule") != rules.get("challenge_schema", {}).get("electorate_rule")
+                    or snapshot.get("majority_rule") != rules.get("challenge_schema", {}).get("majority_rule")
+                ):
+                    errors.append(_pdiag("ARTICLE_SNAPSHOT_INVALID", fixture_id, snapshot_id, "snapshot content differs from locked Article authority"))
             errors.extend(_transition_errors(challenge.get("history"), set(rules.get("challenge_schema", {}).get("transitions", [])), fixture_id, str(challenge.get("id", "challenge")), "CHALLENGE_TRANSITION_INVALID", "warning"))
             history = challenge.get("history")
             if isinstance(history, list) and history and challenge.get("stage") != history[-1].get("to"):
@@ -2848,6 +2911,7 @@ def _politics_common_errors(
         errors.append(_pdiag("EXPLANATION_INVALID", fixture_id, "explanation", "expected object"))
     else:
         _closed_keys(explanation, required_explanation, set(), errors, fixture_id, "explanation", "$.explanation")
+        _closed_array_field_errors(explanation, ["visible_source_ids", "contribution_lines", "deadline_lines", "electorate_exclusions", "margin_provenance"], errors, fixture_id, "explanation")
         if explanation.get("template_fallback") is not True:
             errors.append(_pdiag("EXPLANATION_FALLBACK_INVALID", fixture_id, "explanation", "template fallback required"))
         expected_visible = sorted(
@@ -2936,8 +3000,14 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         errors.append(_pdiag("ELECTORATE_INVALID", fixture_id, "electorate", "locked snapshot required"))
     else:
         _closed_keys(electorate, set(rules.get("electorate_schema", {}).get("required", [])), set(), errors, fixture_id, "electorate", "$.electorate")
-        if isinstance(challenge, dict) and electorate.get("article_terms_snapshot_id") != challenge.get("article_terms_snapshot_id"):
-            errors.append(_pdiag("ARTICLE_SNAPSHOT_MISMATCH", fixture_id, "electorate", "challenge and electorate articles differ"))
+        _closed_array_field_errors(electorate, ["named_voters", "cohorts", "excluded_members", "membership_proof"], errors, fixture_id, "electorate")
+        if (
+            not isinstance(electorate.get("article_terms_snapshot_id"), str)
+            or not electorate.get("article_terms_snapshot_id")
+            or not isinstance(challenge, dict)
+            or electorate.get("article_terms_snapshot_id") != challenge.get("article_terms_snapshot_id")
+        ):
+            errors.append(_pdiag("ARTICLE_SNAPSHOT_INVALID", fixture_id, "electorate", "locked electorate requires matching nonempty Article authority"))
         named_ids: Set[str] = set()
         member_required = set(rules.get("electorate_schema", {}).get("member_required", []))
         for member in electorate.get("named_voters", []) if isinstance(electorate.get("named_voters"), list) else []:
@@ -2999,6 +3069,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
             errors.append(_pdiag("ELECTORATE_WEIGHT_MISMATCH", fixture_id, "electorate", f"computed={computed_weight}"))
 
     contributions_value = fixture.get("contributions")
+    if not isinstance(contributions_value, list):
+        errors.append(_pdiag("CONTRIBUTIONS_INVALID", fixture_id, "contributions", "expected array"))
     contributions = contributions_value if isinstance(contributions_value, list) else []
     rule_by_id = {rule.get("id"): rule for rule in rules.get("appraisal_rules", []) if isinstance(rule, dict)}
     grievance_by_id = {
@@ -3079,6 +3151,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         errors.append(_pdiag("CONTRIBUTION_ORDER_INVALID", fixture_id, "contributions", "stable priority/rule/ID order required"))
 
     margins_value = fixture.get("margins")
+    if not isinstance(margins_value, list):
+        errors.append(_pdiag("MARGINS_INVALID", fixture_id, "margins", "expected array"))
     margins = margins_value if isinstance(margins_value, list) else []
     margin_by_id: Dict[str, Mapping[str, Any]] = {}
     margin_valid = True
@@ -3100,6 +3174,8 @@ def verify_vote_fixture(path: Path, rules: Mapping[str, Any], source_catalog: An
         errors.append(_pdiag("MARGIN_PROVENANCE_INVALID", fixture_id, "margins", "IDs and cursor provenance must be unique and ordered"))
 
     ballots_value = fixture.get("ballots")
+    if not isinstance(ballots_value, list):
+        errors.append(_pdiag("BALLOTS_INVALID", fixture_id, "ballots", "expected array"))
     ballots = ballots_value if isinstance(ballots_value, list) else []
     consumed: Set[str] = set()
     counts = {"definite_captain": 0, "definite_challenger": 0, "marginal": 0}

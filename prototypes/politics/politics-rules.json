@@ -19,7 +19,9 @@
       "report": {"fidelity_minimum": 50, "fidelity_maximum": 99, "source": "named_crew", "canonical_evidence": true},
       "record": {"fidelity_minimum": 100, "fidelity_maximum": 100, "source": "source_event", "canonical_evidence": true},
       "rumor": {"fidelity_minimum": 0, "fidelity_maximum": 99, "source": "named_crew", "canonical_evidence": false}
-    }
+    },
+    "observer_eligibility": {"public": "any_named_observer", "witnesses_only": "listed_witness", "record_only": "record_channel", "private": "actor_or_subject"},
+    "player_exposure": {"public": "visible", "witnesses_only": "captain_observer_only", "record_only": "captain_observer_only", "private": "captain_observer_only"}
   },
   "belief_schema": {
     "required": ["id", "observer_id", "proposition", "confidence", "stance", "supporting_receipt_ids", "contradicting_receipt_ids", "update_rule_id", "audit"],
@@ -66,7 +68,10 @@
     "ordering": ["earliest_watch", "priority", "id"]
   },
   "challenge_schema": {
-    "required": ["id", "challenger_id", "captain_id", "stage", "article_terms_snapshot_id", "history", "combat_danger"],
+    "required": ["id", "challenger_id", "captain_id", "stage", "article_terms_snapshot_id", "article_terms_snapshot", "history", "combat_danger"],
+    "article_terms_snapshot_required": ["id", "electorate_rule", "majority_rule"],
+    "electorate_rule": "eligible_named_and_cohort_members",
+    "majority_rule": "strict_challenger",
     "stages": ["warning", "organizing", "challenge_pending", "active", "electorate_locked", "resolved", "deferred_for_combat"],
     "transitions": ["warning>organizing", "organizing>challenge_pending", "challenge_pending>active", "active>electorate_locked", "electorate_locked>resolved", "active>deferred_for_combat", "deferred_for_combat>active"],
     "lock_requires_active_formal_challenge_and_articles": true,
@@ -83,7 +88,7 @@
     "excluded_member_required": ["id", "reason"]
   },
   "appraisal_rules": [
-    {"id": "appraisal.courage", "priority": 10, "source_layer": "fact", "predicate": "CaptainRetreated", "voter_predicate": "canonical_observer", "value": 3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}},
+    {"id": "appraisal.courage", "priority": 10, "source_layer": "fact", "predicate": "AftermathRetreatRecorded", "voter_predicate": "canonical_observer", "value": 3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}},
     {"id": "appraisal.grievance", "priority": 20, "source_layer": "grievance", "predicate": "any", "voter_predicate": "supporter", "value": -3, "visibility": "canonical_visible", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}}
   ],
   "contribution_schema": {
@@ -103,7 +108,7 @@
   "loss_rule": {"winning_formal_vote": {"run_loss": false, "loss_reason": null}, "losing_formal_vote": {"run_loss": true, "loss_reason": "deposed_by_vote"}, "other_politics": {"run_loss": false, "loss_reason": null}, "forbidden_reason": "sunk_in_combat"},
   "local_fact_definitions": [
     {"semantic_fact_id": "PromiseBreached", "severity": 3, "visibility_rule": "public", "causation_kind": "promise_deadline"},
-    {"semantic_fact_id": "GrievanceEscalated", "severity": 4, "visibility_rule": "public", "causation_kind": "grievance_history"}
+    {"semantic_fact_id": "GrievanceEscalated", "severity": 4, "visibility_rule": "public", "causation_kind": "grievance_history", "history_event_required": ["id", "seq", "from", "to", "watch", "actor_id", "subject_id", "fact_instance_id"]}
   ],
   "normalization_rules": [
     {"id": "normalize.combat.002.player_escape", "source_collection": "combat_ordered_events", "source_fixture": "prototypes/combat/fixtures/002_player_escape.json", "source_fixture_id": "prototype.fixture.player_escape", "source_event_type": "OutcomeSelected", "source_event_predicate": {"outcome": "player_escape"}, "derived_fact": {"id": "prototype.politics.fact.combat.002.player_escape", "semantic_fact_id": "AftermathRetreatRecorded", "source_system": "combat", "source_event_id": "prototype.fixture.player_escape.event.55", "source_sequence": 55, "watch": 3, "actor_id": "captain.player", "subject_id": "ship.player", "severity": 3, "interpretation": "The captain ordered a retreat from immediate combat.", "visibility_rule": "witnesses_only", "witness_ids": ["crew.anne", "crew.bob"], "causation_id": "prototype.fixture.player_escape.event.55"}, "authoritative_input": "ordered_event_occurrence", "grievance_fixture": "003"},

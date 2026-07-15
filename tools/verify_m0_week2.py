@@ -130,6 +130,13 @@ def _structurally_equal(left: Any, right: Any) -> bool:
     return left == right
 
 
+def _stable_sort_key(item: Any) -> str:
+    if not isinstance(item, dict):
+        return ""
+    value = item.get("id")
+    return value if isinstance(value, str) and value else ""
+
+
 def _validate_clearing_values(
     value: Any,
     errors: List[str],
@@ -469,16 +476,18 @@ def _validate_article_snapshot(
                 claimant.get("claimant_id"), errors, fixture_id, tx_id, f"{claimant_path}.claimant_id"
             )
             claimant_ids.append(claimant_id)
-            _stable_id(
+            destination_id = _stable_id(
                 claimant.get("destination_account_id"),
                 errors,
                 fixture_id,
                 tx_id,
                 f"{claimant_path}.destination_account_id",
             )
-            if claimant.get("destination_account_id") not in rules.get("accounts", {}):
+            if destination_id is None:
+                pass
+            elif destination_id not in rules.get("accounts", {}):
                 errors.append(_diagnostic("ARTICLE_DESTINATION_INVALID", fixture_id, tx_id, f"path={claimant_path}"))
-            elif claimant.get("destination_account_id") not in {
+            elif destination_id not in {
                 "crew.distributed_shares",
                 "captain.personal_share",
             }:
@@ -677,6 +686,16 @@ def _apply_asset_mutations(
             lot_id = _stable_id(lot.get("id"), errors, fixture_id, tx_id, f"{path}.lot.id")
             if lot_id is None:
                 continue
+            if not isinstance(lot.get("status"), str) or lot.get("status") not in set(rules.get("live_asset_statuses", [])):
+                errors.append(
+                    _diagnostic(
+                        "ASSET_TERMINALIZATION_UNAUTHORIZED",
+                        fixture_id,
+                        tx_id,
+                        f"op=create lot={lot_id} status={lot.get('status')}",
+                    )
+                )
+                continue
             if lot_id in lots or lot_id in consumed_ids:
                 errors.append(_diagnostic("ASSET_RECREATED", fixture_id, tx_id, f"lot={lot_id}"))
             else:
@@ -698,6 +717,16 @@ def _apply_asset_mutations(
             if set(mutation) != {"op", "lot_id", "holder_account_id", "status"}:
                 errors.append(_diagnostic("ASSET_MUTATION_KEYS_INVALID", fixture_id, tx_id, f"lot={lot_id}"))
                 continue
+            if not isinstance(mutation.get("status"), str) or mutation.get("status") not in set(rules.get("live_asset_statuses", [])):
+                errors.append(
+                    _diagnostic(
+                        "ASSET_TERMINALIZATION_UNAUTHORIZED",
+                        fixture_id,
+                        tx_id,
+                        f"op=transfer lot={lot_id} status={mutation.get('status')}",
+                    )
+                )
+                continue
             lot["holder_account_id"] = mutation["holder_account_id"]
             lot["status"] = mutation["status"]
             _validate_lot(lot, rules, errors, fixture_id, tx_id, path)
@@ -713,6 +742,16 @@ def _apply_asset_mutations(
             residual = mutation.get("residual_appraised_value")
             extracted = mutation.get("extracted_lot")
             if not _is_int(residual) or residual < 0 or not _validate_lot(extracted, rules, errors, fixture_id, tx_id, f"{path}.extracted_lot"):
+                continue
+            if not isinstance(extracted.get("status"), str) or extracted.get("status") not in set(rules.get("live_asset_statuses", [])):
+                errors.append(
+                    _diagnostic(
+                        "ASSET_TERMINALIZATION_UNAUTHORIZED",
+                        fixture_id,
+                        tx_id,
+                        f"op=extract lot={extracted.get('id')} status={extracted.get('status')}",
+                    )
+                )
                 continue
             if residual + extracted.get("appraised_value", 0) != lot.get("appraised_value"):
                 errors.append(_diagnostic("ASSET_RESIDUAL_MISMATCH", fixture_id, tx_id, f"lot={lot_id}"))
@@ -1564,6 +1603,12 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                     isinstance(claimant_records, list)
                     and all(
                         isinstance(claimant, dict)
+                        and isinstance(claimant.get("claimant_id"), str)
+                        and bool(claimant.get("claimant_id"))
+                        and isinstance(
+                            claimant.get("destination_account_id"), str
+                        )
+                        and bool(claimant.get("destination_account_id"))
                         and _is_int(claimant.get("share_units"))
                         and claimant.get("share_units") >= 0
                         for claimant in claimant_records
@@ -1799,10 +1844,10 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                 f"$.expected_closing_state.asset_lots[{lot_index}]",
             )
         if not _structurally_equal(
-            sorted(lots.values(), key=lambda item: item.get("id", "")),
+            sorted(lots.values(), key=_stable_sort_key),
             sorted(
                 expected_lots,
-                key=lambda item: item.get("id", "") if isinstance(item, dict) else "",
+                key=_stable_sort_key,
             ),
         ):
             errors.append(_diagnostic("CLOSING_ASSETS_MISMATCH", fixture_id, "closing", "asset lots differ"))
@@ -1822,10 +1867,10 @@ def verify_ledger_fixture(path: Path, rules: Mapping[str, Any]) -> List[str]:
                 f"$.expected_closing_state.obligations[{obligation_index}]",
             )
         if not _structurally_equal(
-            sorted(obligations.values(), key=lambda item: item.get("id", "")),
+            sorted(obligations.values(), key=_stable_sort_key),
             sorted(
                 expected_obligations,
-                key=lambda item: item.get("id", "") if isinstance(item, dict) else "",
+                key=_stable_sort_key,
             ),
         ):
             errors.append(_diagnostic("CLOSING_OBLIGATIONS_MISMATCH", fixture_id, "closing", "obligations differ"))

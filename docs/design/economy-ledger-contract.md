@@ -187,6 +187,11 @@ The five atomic mutation forms are:
 - `consume`: contains `lot_id` and terminal `final_status`, then sets its
   appraisal and capacity use to zero.
 
+Mutation-created and extracted lots must begin in a live status, and `transfer`
+must target a live status. A closed status appearing in `create`, `extract`, or
+`transfer` is an unauthorized terminalization; recording a terminal status is
+exclusive to an authorized `consume` operation.
+
 A stable lot ID is created once and consumed once. A consumed lot can never be
 transferred, revalued, extracted, sold, lost, forfeited, or divided again.
 Extraction cannot duplicate value: it reduces residual prize value by exactly

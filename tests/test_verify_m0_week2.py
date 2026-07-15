@@ -842,6 +842,106 @@ class LedgerValidationTests(unittest.TestCase):
             errors,
         )
 
+    def test_ordinary_transfer_cannot_terminalize_asset_lot(self):
+        fixture = self.liquidation_fixture()
+        transaction = fixture["transactions"][0]
+        transaction["stage"] = "carry_cargo"
+        transaction.pop("liquidation_quote_id")
+        transaction["postings"] = [
+            {
+                "account_id": "ship.carried_cargo",
+                "delta": 0,
+                "currency": "piece_of_eight",
+            },
+            {
+                "account_id": "ship.carried_prize",
+                "delta": 0,
+                "currency": "piece_of_eight",
+            },
+        ]
+        transaction["no_op"] = True
+        transaction["asset_mutations"] = [
+            {
+                "op": "transfer",
+                "lot_id": "lot.test.cargo",
+                "holder_account_id": "ship.carried_cargo",
+                "status": "lost",
+            }
+        ]
+        fixture.pop("liquidation_quotes")
+        fixture["expected_closing_state"]["accounts"] = {
+            "ship.carried_cargo": 100
+        }
+        fixture["expected_closing_state"]["asset_lots"][0]["status"] = "lost"
+        fixture["expected_closing_state"]["asset_lots"][0]["appraised_value"] = 100
+        fixture["expected_closing_state"]["asset_lots"][0]["capacity_units"] = 1
+        fixture["expected_closing_state"]["live_capacity_units"] = 0
+
+        errors = self.verify(fixture)
+
+        self.assert_has_prefix(
+            errors,
+            "ASSET_TERMINALIZATION_UNAUTHORIZED",
+            fixture["id"],
+            "tx.test.liquidate",
+        )
+
+    def test_malformed_claimant_destination_id_returns_diagnostic(self):
+        fixture = self.division_fixture()
+        fixture["article_terms_snapshot"]["claimants"][0][
+            "destination_account_id"
+        ] = []
+        fixture["transactions"][1]["article_terms_snapshot"] = copy.deepcopy(
+            fixture["article_terms_snapshot"]
+        )
+        fixture["transactions"][-1]["article_terms_snapshot"] = copy.deepcopy(
+            fixture["article_terms_snapshot"]
+        )
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[STABLE_ID_INVALID]") for error in errors), errors
+        )
+
+    def test_malformed_expected_closing_lot_ids_return_diagnostics(self):
+        fixture = self.liquidation_fixture()
+        first = fixture["expected_closing_state"]["asset_lots"][0]
+        first["id"] = []
+        second = copy.deepcopy(first)
+        second["id"] = {}
+        fixture["expected_closing_state"]["asset_lots"].append(second)
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[STABLE_ID_INVALID]") for error in errors), errors
+        )
+
+    def test_malformed_expected_closing_obligation_ids_return_diagnostics(self):
+        fixture = self.fixture()
+        obligation = {
+            "id": [],
+            "kind": "debt",
+            "claimant_id": "creditor.test",
+            "priority": 20,
+            "maturity": "future",
+            "mandatory": False,
+            "original_amount": 0,
+            "paid_amount": 0,
+            "remaining_amount": 0,
+            "source_fact_instance_id": "fact.test.prize",
+        }
+        second = copy.deepcopy(obligation)
+        second["id"] = {}
+        fixture["expected_closing_state"]["obligations"] = [obligation, second]
+
+        errors = self.verify(fixture)
+
+        self.assertTrue(
+            any(error.startswith("[STABLE_ID_INVALID]") for error in errors), errors
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

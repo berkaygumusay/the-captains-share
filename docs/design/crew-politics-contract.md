@@ -10,7 +10,7 @@ Repository verification derives its source catalog from the ordered combat fixtu
 
 A `PoliticalFactInstance` is one occurrence. It has a unique instance ID, semantic fact ID, source system/event/sequence, Watch, actor, subject, severity, interpretation, visibility rule, witnesses, and causation ID. Two occurrences may share a semantic fact ID; they may not share an instance ID.
 
-An `ObservationReceipt` records fact instance, observer, channel (`direct`, `report`, `record`, or `rumor`), delivery Watch, source, player visibility, and fidelity. `(fact_instance_id, observer_id)` is unique. A rumor carries a typed claim and is never canonical grievance evidence.
+An `ObservationReceipt` records fact instance, observer, channel (`direct`, `report`, `record`, or `rumor`), delivery Watch, source, player visibility, and fidelity. `(fact_instance_id, observer_id)` is unique. A rumor input names the delivering crew source and carries the complete fact/observer/source/fidelity/typed-claim receipt payload; the captain is not a rumor source. The closed `belief.rumor.fidelity` formula sets confidence to `clamp(fidelity, 0, 100)` and binds the belief proposition to that receipt's typed claim. Rumor is never canonical grievance evidence.
 
 Observer eligibility and player exposure are separate derivations. Occurrence visibility decides which named observer may receive a direct/report/record receipt; a legitimate private crew receipt need not be player-visible. Player exposure follows its own closed rule, so hidden canonical crew evidence remains political state without leaking into the captain's explanation.
 
@@ -28,6 +28,8 @@ The breach fact is a politics-local `PromiseBreached` occurrence bound one-to-on
 
 Grievance severity is a magnitude from 1 through 5. It is distinct from lifecycle stage: `forming`, `petition_pending`, `presented`, `deferred`, `resolved`, `withdrawn`, or `escalated`. Every grievance records definition, owner, target, occurrence-specific canonical evidence, demand, severity, stage, created/deadline Watch, supporters, repeat/merge key, resolution paths, and history. Repeat keys merge repeated presentations without erasing occurrences. Terminal history remains auditable.
 
+Deadline escalation is append-only. In locked grievance 002, the existing severity-2 `forming` record becomes severity 3 and appends the legal `forming → petition_pending` transition at Watch 6; the deadline tick cannot replace or synthesize earlier history.
+
 ## Intent, scheduling, and challenge
 
 Intent is closed to `observe`, `seek_private_answer`, `raise_petition`, `organize_support`, `call_challenge`, `support_captain`, `support_challenger`, and `stand_down`. Intent schedules work; it never resolves a vote or loss. Pending politics records source, kind, created/earliest Watch, priority, and uses stable ID as its final ordering tie-break.
@@ -40,17 +42,17 @@ A challenge follows `warning → organizing → challenge_pending → active →
 
 Activation and all later challenge stages require a nonempty Article snapshot ID and closed snapshot content. Merely matching two null or empty IDs grants no authority to lock an electorate or depose the captain.
 
-Immediate combat danger is checked atomically before lock. Danger changes `active` to `deferred_for_combat`; no snapshot, ballot, contribution, resolution, or margin exists. Repeated danger while deferred is a no-op. Combat end resumes at the next eligible boundary, and each accepted defer/resume appends exactly one history event. Lock and resolution form one prototype boundary, so combat cannot interleave after lock. Winning never erases grievances.
+Immediate combat danger is an authoritative boolean on the accepted pre-lock input and is checked atomically before lock. `true` changes `active` to `deferred_for_combat` and derives the next-eligible resume record; no snapshot, ballot, contribution, resolution, or margin exists. Repeated danger while deferred is a no-op. Combat end resumes at the next eligible boundary, and each accepted defer/resume appends exactly one history event. Lock and resolution form one prototype boundary, so combat cannot interleave after lock. Winning never erases grievances.
 
 ## Electorate, appraisal, and ballots
 
-An electorate snapshot lists eligible named voters and cohort members/counts, status and Article eligibility, weight, exclusions, and disjoint membership proof. A named voter cannot also be in a cohort. Dead, missing, incapacitated, and otherwise ineligible members are excluded. Locked eligible weight equals ballot weight.
+The accepted formal-vote input carries the complete pre-lock roster: eligible named voters and cohort members/counts, status, Article eligibility, weight, exclusions, Article snapshot authority, and stable membership order. The electorate snapshot, membership proof, and eligible weight are derived from that input. A named voter cannot also be in a cohort. Dead, missing, incapacitated, and otherwise ineligible members are excluded. Locked eligible weight equals ballot weight.
 
 Each contribution is recomputed from a closed appraisal rule: rule ID, priority, source layer/predicate, signed integer `[T]` value or formula, visibility, repeat/stack key, and clamp. Positive supports captain; negative supports challenger. Base score is the stable priority/rule/contribution-ID ordered sum. Authored totals are expected output only and cannot become authority.
 
 The closed `appraisal.relationship_trust` rule reads the directed voter's relationship to the captain. Its source must be the unique `RelationshipRecord` whose `from_id` is the ballot voter and `to_id` is the challenged captain; its value is that record's integer `trust`, clamped to `-5..5`. Golden ballot fixtures use this source-derived rule for their locked bases. Fixture identity and authored contribution values are never scoring authority.
 
-Scores at least 3 are definite captain; scores at most -3 are definite challenger; -2 through 2 are marginal. Only a marginal ballot consumes exactly one fixture margin in -1 through 1, at accepted resolution, in ballot stable-ID order, with named stream and before/after cursor provenance. Non-marginal and deferred ballots consume none. Production RNG or hashing remains Track B.
+Scores at least 3 are definite captain; scores at most -3 are definite challenger; -2 through 2 are marginal. The accepted resolution input names the margin stream, starting cursor, and stable ballot-ordered draws; complete margin records and cursor provenance derive from it. Only a marginal ballot consumes exactly one fixture margin in -1 through 1, at accepted resolution, in ballot stable-ID order. Non-marginal and deferred ballots consume none. Production RNG or hashing remains Track B.
 
 A marginal final score at least 1 supports captain; otherwise it supports challenger. Abstention does not exist. Forecast bands are:
 

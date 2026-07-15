@@ -2378,7 +2378,7 @@ POLITICS_STATE_FIELDS = (
 
 LOCKED_GRIEVANCE_OUTCOMES = {
     "prototype.politics.grievance.001_injury_compensation_resolved": (2, "resolved", None, [2], ["forming", "presented", "resolved"]),
-    "prototype.politics.grievance.002_broken_promise_escalates": (3, "petition_pending", "crew_politics_petition", [2, 3], ["forming", "deferred", "petition_pending"]),
+    "prototype.politics.grievance.002_broken_promise_escalates": (3, "petition_pending", "crew_politics_petition", [2, 3], ["forming", "petition_pending"]),
     "prototype.politics.grievance.003_retreat_shared_petition": (3, "petition_pending", "crew_politics_petition", [2, 3], ["forming", "petition_pending"]),
     "prototype.politics.grievance.004_articles_violation_challenge": (4, "escalated", "captaincy_challenge", [3, 4], ["forming", "presented", "escalated"]),
     "prototype.politics.grievance.005_rumor_without_evidence_rejected": (None, None, None, [], []),
@@ -2446,7 +2446,7 @@ POLITICS_VOTE_KEYS = {
     "electorate", "contributions", "margins", "ballots", "forecast", "resolution",
 }
 
-POLITICS_RULES_V1_SHA256 = "956d028a04c6326f59b042231e7cd517eeee15b40e04e4fb4d503407dd44fb5f"
+POLITICS_RULES_V1_SHA256 = "406d33fd37981e6f60bdbe0cb1ae0f12445e46c325718d17cdeb270932e4a7ff"
 
 
 def _pdiag(code: str, fixture_id: str, item_id: str, detail: str) -> str:
@@ -2486,6 +2486,7 @@ def verify_politics_rules(path: Path) -> List[str]:
         (isinstance(rules.get("ballot_rule"), dict) and rules["ballot_rule"].get("marginal_captain_minimum") == 1 and rules["ballot_rule"].get("abstention") is False, "ballot_rule"),
         (isinstance(rules.get("resolution_rule"), dict) and rules["resolution_rule"].get("majority") == "strict_challenger" and rules["resolution_rule"].get("tie") == "captain_retained", "resolution_rule"),
         (rules.get("relationship_schema", {}).get("bounds") == {"minimum": -5, "maximum": 5}, "relationship_schema.bounds"),
+        (rules.get("belief_schema", {}).get("rumor_update_rule") == {"id": "belief.rumor.fidelity", "formula": "bounded_fidelity", "minimum": 0, "maximum": 100}, "belief_schema.rumor_update_rule"),
         (next((rule for rule in rules.get("appraisal_rules", []) if isinstance(rule, dict) and rule.get("id") == "appraisal.relationship_trust"), None) == {"id": "appraisal.relationship_trust", "priority": 30, "source_layer": "relationship", "predicate": "captain_target", "voter_predicate": "relationship_source", "value_formula": "trust", "visibility": "crew_private", "repeat_stack_key": "rule_source_ballot", "clamp": {"minimum": -5, "maximum": 5}}, "appraisal.relationship_trust"),
     ]
     for valid, name in locked:
@@ -2760,14 +2761,9 @@ def _expected_initial_politics_state(fixture: Mapping[str, Any], fixture_id: str
         grievance = initial["grievances"][0]
         grievance.update({
             "severity": 2,
-            "stage": "deferred",
+            "stage": "forming",
             "evidence_receipt_ids": ["receipt.g002.promise.mercer"],
-            "history": [
-                {"from": None, "to": "forming", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
-                {"from": "forming", "to": "petition_pending", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
-                {"from": "petition_pending", "to": "presented", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
-                {"from": "presented", "to": "deferred", "watch": 4, "fact_instance_id": "prototype.economy.fact.001.division"},
-            ],
+            "history": grievance["history"][:1],
         })
         initial["pending_politics"] = []
     elif fixture_id.endswith("003_retreat_shared_petition"):
@@ -2795,6 +2791,75 @@ def _expected_initial_politics_state(fixture: Mapping[str, Any], fixture_id: str
             "audit": {"before_confidence": 0, "after_confidence": 0},
         })
     return initial
+
+
+def _electorate_from_accepted_input(
+    fixture: Mapping[str, Any], accepted: Mapping[str, Any]
+) -> Optional[Dict[str, Any]]:
+    roster = accepted.get("pre_lock_roster")
+    challenge = fixture.get("challenge")
+    if not isinstance(roster, dict) or not isinstance(challenge, dict):
+        return None
+    if set(roster) != {
+        "article_terms_snapshot_id", "named_voters", "cohorts",
+        "excluded_members", "membership_order",
+    }:
+        return None
+    named = roster.get("named_voters")
+    cohorts = roster.get("cohorts")
+    excluded = roster.get("excluded_members")
+    order = roster.get("membership_order")
+    if not all(isinstance(value, list) for value in (named, cohorts, excluded, order)):
+        return None
+    members = [*named]
+    for cohort in cohorts:
+        if not isinstance(cohort, dict) or not isinstance(cohort.get("members"), list):
+            return None
+        members.extend(cohort["members"])
+    eligible_ids = [
+        member.get("id") for member in members
+        if isinstance(member, dict)
+        and member.get("status") == "active"
+        and member.get("article_eligible") is True
+        and _is_int(member.get("weight"))
+    ]
+    if len(eligible_ids) != len(members) or set(order) != set(eligible_ids) or len(order) != len(eligible_ids):
+        return None
+    suffix = challenge.get("id", "").removeprefix("challenge.")
+    return {
+        "id": f"electorate.{suffix}",
+        "article_terms_snapshot_id": roster.get("article_terms_snapshot_id"),
+        "named_voters": copy.deepcopy(named),
+        "cohorts": copy.deepcopy(cohorts),
+        "excluded_members": copy.deepcopy(excluded),
+        "eligible_weight": sum(member["weight"] for member in members),
+        "membership_proof": copy.deepcopy(order),
+    }
+
+
+def _margins_from_accepted_input(accepted: Mapping[str, Any]) -> Optional[List[Dict[str, Any]]]:
+    stream = accepted.get("margin_stream")
+    if stream is None:
+        return []
+    if not isinstance(stream, dict) or set(stream) != {"name", "cursor", "draws"}:
+        return None
+    name, cursor, draws = stream.get("name"), stream.get("cursor"), stream.get("draws")
+    if not isinstance(name, str) or not _is_int(cursor) or not isinstance(draws, list):
+        return None
+    result: List[Dict[str, Any]] = []
+    for order, draw in enumerate(draws):
+        if not isinstance(draw, dict) or set(draw) != {"id", "ballot_id", "value"}:
+            return None
+        result.append({
+            "id": draw.get("id"),
+            "stream": name,
+            "ballot_id": draw.get("ballot_id"),
+            "value": draw.get("value"),
+            "order": order,
+            "before_cursor": cursor + order,
+            "after_cursor": cursor + order + 1,
+        })
+    return result
 
 
 def _golden_authority_errors(fixture: Mapping[str, Any], fixture_id: str) -> List[str]:
@@ -2839,8 +2904,91 @@ def _golden_authority_errors(fixture: Mapping[str, Any], fixture_id: str) -> Lis
     derived_pending_outcome = {"result": derived_pending_result} if derived_pending_result is not None else None
     if golden.get("pending_outcome") != derived_pending_outcome:
         errors.append(_pdiag("PENDING_OUTCOME_MISMATCH", fixture_id, "golden", "pending outcome differs from recomputed transition"))
-    if golden.get("accepted_input") != LOCKED_ACCEPTED_INPUTS.get(fixture_id):
+    accepted = golden.get("accepted_input")
+    accepted_base = LOCKED_ACCEPTED_INPUTS.get(fixture_id)
+    if (
+        not isinstance(accepted, dict)
+        or not isinstance(accepted_base, dict)
+        or any(accepted.get(key) != value for key, value in accepted_base.items())
+    ):
         errors.append(_pdiag("ACCEPTED_INPUT_INVALID", fixture_id, "golden", "accepted input kind, Watch, and acceptance differ"))
+    elif isinstance(accepted, dict):
+        expected_keys = set(accepted_base)
+        if fixture_id.endswith("002_broken_promise_escalates"):
+            expected_keys.update({"promise_id", "deadline_watch"})
+        elif fixture_id.endswith("005_rumor_without_evidence_rejected"):
+            expected_keys.update({"named_crew_ids", "rumor_receipt"})
+        elif fixture_id.endswith("005_combat_deferred_vote"):
+            expected_keys.update({"challenge_id", "immediate_combat_danger", "resume_boundary"})
+        elif fixture_id in EXPECTED_LOCKED_VOTE_BASES:
+            expected_keys.update({"challenge_id", "pre_lock_roster"})
+            if fixture.get("margins"):
+                expected_keys.add("margin_stream")
+        if set(accepted) != expected_keys:
+            errors.append(_pdiag("ACCEPTED_INPUT_INVALID", fixture_id, "golden", "accepted input payload must use exact closed fields"))
+
+    if isinstance(accepted, dict) and fixture_id.endswith("002_broken_promise_escalates"):
+        initial_promises = golden.get("initial_state", {}).get("promises", []) if isinstance(golden.get("initial_state"), dict) else []
+        promise = initial_promises[0] if initial_promises and isinstance(initial_promises[0], dict) else {}
+        if (
+            accepted.get("promise_id") != promise.get("id")
+            or accepted.get("deadline_watch") != promise.get("deadline_watch")
+        ):
+            errors.append(_pdiag("DEADLINE_INPUT_MISMATCH", fixture_id, "golden", "deadline tick must identify the active promise and deadline"))
+    if isinstance(accepted, dict) and fixture_id.endswith("005_rumor_without_evidence_rejected"):
+        receipts = fixture.get("observation_receipts")
+        rumor = receipts[0] if isinstance(receipts, list) and len(receipts) == 1 else None
+        named_crew_ids = accepted.get("named_crew_ids")
+        if (
+            not isinstance(rumor, dict)
+            or accepted.get("rumor_receipt") != rumor
+            or not isinstance(named_crew_ids, list)
+            or rumor.get("source_id") not in named_crew_ids
+            or rumor.get("source_id") == "captain.player"
+        ):
+            errors.append(_pdiag("RUMOR_INPUT_MISMATCH", fixture_id, "golden", "accepted rumor must bind the complete receipt and a named crew source"))
+    if isinstance(accepted, dict) and fixture_id in EXPECTED_LOCKED_VOTE_BASES and not fixture_id.endswith("005_combat_deferred_vote"):
+        derived_electorate = _electorate_from_accepted_input(fixture, accepted)
+        challenge = fixture.get("challenge")
+        if (
+            not isinstance(challenge, dict)
+            or accepted.get("challenge_id") != challenge.get("id")
+            or derived_electorate is None
+            or not _structurally_equal(derived_electorate, fixture.get("electorate"))
+        ):
+            errors.append(_pdiag("ELECTORATE_INPUT_MISMATCH", fixture_id, "golden", "locked electorate must derive from complete pre-lock roster input"))
+        derived_margins = _margins_from_accepted_input(accepted)
+        ballots = fixture.get("ballots") if isinstance(fixture.get("ballots"), list) else []
+        marginal_ballot_ids = [
+            ballot.get("id") for ballot in ballots
+            if isinstance(ballot, dict) and ballot.get("classification") == "marginal"
+        ]
+        draw_ballot_ids = [margin.get("ballot_id") for margin in derived_margins] if isinstance(derived_margins, list) else None
+        if (
+            derived_margins is None
+            or not _structurally_equal(derived_margins, fixture.get("margins"))
+            or draw_ballot_ids != marginal_ballot_ids
+        ):
+            errors.append(_pdiag("MARGIN_INPUT_MISMATCH", fixture_id, "golden", "margins must derive from named stream draws in stable marginal-ballot order"))
+    if isinstance(accepted, dict) and fixture_id.endswith("005_combat_deferred_vote"):
+        resume = accepted.get("resume_boundary")
+        expected_pending = [{
+            "id": "pending.v005.resume",
+            "source_id": fixture.get("challenge", {}).get("id") if isinstance(fixture.get("challenge"), dict) else None,
+            "kind": "challenge_resume",
+            "created_watch": accepted.get("watch"),
+            "earliest_watch": resume.get("earliest_watch") if isinstance(resume, dict) else None,
+            "priority": resume.get("priority") if isinstance(resume, dict) else None,
+        }]
+        if (
+            accepted.get("immediate_combat_danger") is not True
+            or accepted.get("challenge_id") != expected_pending[0]["source_id"]
+            or not isinstance(resume, dict)
+            or set(resume) != {"earliest_watch", "priority"}
+            or fixture.get("challenge", {}).get("combat_danger") is not True
+            or not _structurally_equal(expected_pending, fixture.get("pending_politics"))
+        ):
+            errors.append(_pdiag("COMBAT_DANGER_INPUT_INVALID", fixture_id, "golden", "deferral and resume schedule must derive from immediate combat danger input"))
 
     initial = golden.get("initial_state")
     if not isinstance(initial, dict) or set(initial) != set(POLITICS_STATE_FIELDS):
@@ -2870,8 +3018,13 @@ def _golden_authority_errors(fixture: Mapping[str, Any], fixture_id: str) -> Lis
                 errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "injury grievance must begin forming at severity 2"))
         elif fixture_id.endswith("002_broken_promise_escalates"):
             promises, grievances = initial.get("promises"), initial.get("grievances")
-            if not isinstance(promises, list) or not promises or promises[0].get("stage") != "active" or not isinstance(grievances, list) or not grievances or grievances[0].get("stage") != "deferred" or grievances[0].get("severity") != 2 or initial.get("pending_politics") != []:
+            if not isinstance(promises, list) or not promises or promises[0].get("stage") != "active" or not isinstance(grievances, list) or not grievances or grievances[0].get("stage") != "forming" or grievances[0].get("severity") != 2 or initial.get("pending_politics") != []:
                 errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "promise case initial state differs"))
+            elif (
+                len(grievances[0].get("history", [])) >= len(fixture.get("grievances", [{}])[0].get("history", []))
+                or grievances[0].get("history") != fixture.get("grievances", [{}])[0].get("history", [])[:len(grievances[0].get("history", []))]
+            ):
+                errors.append(_pdiag("GOLDEN_HISTORY_PREFIX_INVALID", fixture_id, "golden", "deadline escalation must append to complete grievance history"))
         elif fixture_id.endswith("003_retreat_shared_petition"):
             if initial.get("grievances") != [] or initial.get("intents") != [] or initial.get("pending_politics") != [] or len(initial.get("observation_receipts", [])) != 1:
                 errors.append(_pdiag("GOLDEN_INITIAL_STATE_MISMATCH", fixture_id, "golden", "retreat delivery must begin before shared receipts and grievance"))
@@ -3031,6 +3184,9 @@ def _politics_common_errors(
                     if isinstance(source_grievance, dict):
                         named_ids.update([source_grievance.get("owner_id"), source_grievance.get("target_id")])
                         named_ids.update(source_grievance.get("supporter_ids", []))
+                accepted_input = golden.get("accepted_input") if isinstance(golden, dict) else None
+                if isinstance(accepted_input, dict) and isinstance(accepted_input.get("named_crew_ids"), list):
+                    named_ids.update(accepted_input["named_crew_ids"])
                 electorate = fixture.get("electorate")
                 if isinstance(electorate, dict):
                     named_ids.update(
@@ -3135,6 +3291,26 @@ def _politics_common_errors(
             audit = belief.get("audit")
             if not isinstance(audit, dict) or set(audit) != {"before_confidence", "after_confidence"} or audit.get("after_confidence") != belief.get("confidence"):
                 errors.append(_pdiag("BELIEF_AUDIT_INVALID", fixture_id, item, "before/after audit required"))
+            if belief.get("update_rule_id") == "belief.rumor.fidelity":
+                supporting = belief.get("supporting_receipt_ids")
+                source_receipt = receipts.get(supporting[0]) if isinstance(supporting, list) and len(supporting) == 1 else None
+                formula = rules.get("belief_schema", {}).get("rumor_update_rule")
+                if (
+                    formula != {
+                        "id": "belief.rumor.fidelity",
+                        "formula": "bounded_fidelity",
+                        "minimum": 0,
+                        "maximum": 100,
+                    }
+                    or not isinstance(source_receipt, Mapping)
+                    or source_receipt.get("channel") != "rumor"
+                    or belief.get("proposition") != source_receipt.get("claim")
+                    or not _is_int(source_receipt.get("fidelity"))
+                    or belief.get("confidence") != max(0, min(100, source_receipt.get("fidelity")))
+                    or not isinstance(audit, dict)
+                    or audit.get("after_confidence") != belief.get("confidence")
+                ):
+                    errors.append(_pdiag("BELIEF_CONFIDENCE_FORMULA_MISMATCH", fixture_id, item, "rumor belief confidence must equal bounded receipt fidelity"))
 
     relationships = fixture.get("relationships")
     relationship_required = set(rules.get("relationship_schema", {}).get("required", []))

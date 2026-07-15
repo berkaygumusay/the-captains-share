@@ -27,7 +27,7 @@
       "observer_id": "crew.mercer",
       "channel": "rumor",
       "delivery_watch": 5,
-      "source_id": "captain.player",
+      "source_id": "crew.shaw",
       "source_receipt_id": null,
       "player_visible": true,
       "fidelity": 40,
@@ -50,7 +50,7 @@
         "predicate": "withheld_compensation",
         "object": true
       },
-      "confidence": 45,
+      "confidence": 40,
       "stance": "uncertain",
       "supporting_receipt_ids": [
         "receipt.g005.rumor.mercer"
@@ -59,7 +59,7 @@
       "update_rule_id": "belief.rumor.fidelity",
       "audit": {
         "before_confidence": 0,
-        "after_confidence": 45
+        "after_confidence": 40
       }
     }
   ],
@@ -153,7 +153,28 @@
     "accepted_input": {
       "kind": "rumor_delivery",
       "watch": 5,
-      "accepted": true
+      "accepted": true,
+      "named_crew_ids": [
+        "crew.shaw"
+      ],
+      "rumor_receipt": {
+        "id": "receipt.g005.rumor.mercer",
+        "fact_instance_id": "prototype.economy.fact.004.injury_claim",
+        "observer_id": "crew.mercer",
+        "channel": "rumor",
+        "delivery_watch": 5,
+        "source_id": "crew.shaw",
+        "source_receipt_id": null,
+        "player_visible": true,
+        "fidelity": 40,
+        "claim": {
+          "proposition_type": "entitlement",
+          "subject_id": "captain.player",
+          "predicate": "withheld_compensation",
+          "object": true
+        },
+        "canonical_evidence": false
+      }
     },
     "ordered_events": [
       {
@@ -207,7 +228,7 @@
           "observer_id": "crew.mercer",
           "channel": "rumor",
           "delivery_watch": 5,
-          "source_id": "captain.player",
+          "source_id": "crew.shaw",
           "source_receipt_id": null,
           "player_visible": true,
           "fidelity": 40,
@@ -230,7 +251,7 @@
             "predicate": "withheld_compensation",
             "object": true
           },
-          "confidence": 45,
+          "confidence": 40,
           "stance": "uncertain",
           "supporting_receipt_ids": [
             "receipt.g005.rumor.mercer"
@@ -239,7 +260,7 @@
           "update_rule_id": "belief.rumor.fidelity",
           "audit": {
             "before_confidence": 0,
-            "after_confidence": 45
+            "after_confidence": 40
           }
         }
       ],

@@ -28,6 +28,7 @@
     "proposition_types": ["conduct", "competence", "entitlement", "causation", "future_action"],
     "confidence": {"minimum": -100, "maximum": 100},
     "stances": ["rejects", "uncertain", "accepts"],
+    "rumor_update_rule": {"id": "belief.rumor.fidelity", "formula": "bounded_fidelity", "minimum": 0, "maximum": 100},
     "wrong_belief_legal": true
   },
   "relationship_schema": {

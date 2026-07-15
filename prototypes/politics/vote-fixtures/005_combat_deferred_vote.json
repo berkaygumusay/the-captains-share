@@ -320,7 +320,13 @@
     "accepted_input": {
       "kind": "resolve_formal_vote",
       "watch": 5,
-      "accepted": true
+      "accepted": true,
+      "challenge_id": "challenge.v005",
+      "immediate_combat_danger": true,
+      "resume_boundary": {
+        "earliest_watch": 6,
+        "priority": 10
+      }
     },
     "ordered_events": [
       {

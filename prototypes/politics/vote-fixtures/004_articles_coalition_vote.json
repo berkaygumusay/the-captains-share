@@ -703,7 +703,89 @@
     "accepted_input": {
       "kind": "resolve_formal_vote",
       "watch": 6,
-      "accepted": true
+      "accepted": true,
+      "challenge_id": "challenge.v004",
+      "pre_lock_roster": {
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "named_voters": [
+          {
+            "id": "crew.mercer",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.rooke",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.baptiste",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          }
+        ],
+        "cohorts": [
+          {
+            "id": "cohort.v004.deckhands",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.deckhands",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 8
+              }
+            ]
+          },
+          {
+            "id": "cohort.v004.gunners",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.gunners",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 4
+              }
+            ]
+          },
+          {
+            "id": "cohort.v004.specialists",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.specialists",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 7
+              }
+            ]
+          }
+        ],
+        "excluded_members": [],
+        "membership_order": [
+          "crew.mercer",
+          "crew.rooke",
+          "cohort.deckhands",
+          "crew.baptiste",
+          "cohort.gunners",
+          "cohort.specialists"
+        ]
+      },
+      "margin_stream": {
+        "name": "fixture",
+        "cursor": 0,
+        "draws": [
+          {
+            "id": "margin.v004.01",
+            "ballot_id": "ballot.v004.04.baptiste",
+            "value": -1
+          }
+        ]
+      }
     },
     "ordered_events": [
       {

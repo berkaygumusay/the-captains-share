@@ -2024,6 +2024,102 @@ class PoliticsFixtureTests(unittest.TestCase):
             lambda fixture: fixture["pending_politics"][0].update({"earliest_watch": 99}),
         )
 
+    def test_deadline_escalation_preserves_history_and_uses_legal_transition(self):
+        fixture = self.load(
+            GRIEVANCE_FIXTURES_PATH, "002_broken_promise_escalates.json"
+        )
+        initial = fixture["golden"]["initial_state"]["grievances"][0]
+        final = fixture["grievances"][0]
+        self.assertEqual(("forming", 2), (initial["stage"], initial["severity"]))
+        self.assertEqual(initial["history"], final["history"][: len(initial["history"])])
+        self.assertEqual(
+            ["forming", "petition_pending"],
+            fixture["golden"]["grievance_candidate"]["stage_path"],
+        )
+        self.assert_mutation_code(
+            GRIEVANCE_FIXTURES_PATH,
+            "002_broken_promise_escalates.json",
+            "GOLDEN_HISTORY_PREFIX_INVALID",
+            lambda mutated: mutated["golden"]["initial_state"]["grievances"][0][
+                "history"
+            ].append(copy.deepcopy(mutated["grievances"][0]["history"][-1])),
+        )
+
+    def test_rumor_input_is_authoritative_and_confidence_is_bounded_fidelity(self):
+        fixture = self.load(
+            GRIEVANCE_FIXTURES_PATH, "005_rumor_without_evidence_rejected.json"
+        )
+        receipt = fixture["observation_receipts"][0]
+        belief = fixture["beliefs"][0]
+        self.assertEqual("crew.shaw", receipt["source_id"])
+        self.assertEqual(receipt["fidelity"], belief["confidence"])
+        self.assertEqual(
+            receipt,
+            fixture["golden"]["accepted_input"]["rumor_receipt"],
+        )
+        self.assert_mutation_code(
+            GRIEVANCE_FIXTURES_PATH,
+            "005_rumor_without_evidence_rejected.json",
+            "RUMOR_INPUT_MISMATCH",
+            lambda mutated: mutated["golden"]["accepted_input"]["rumor_receipt"].update(
+                {"fidelity": 41}
+            ),
+        )
+        self.assert_mutation_code(
+            GRIEVANCE_FIXTURES_PATH,
+            "005_rumor_without_evidence_rejected.json",
+            "BELIEF_CONFIDENCE_FORMULA_MISMATCH",
+            lambda mutated: mutated["beliefs"][0].update({"confidence": 39}),
+        )
+
+    def test_resolved_vote_electorates_derive_from_pre_lock_roster_input(self):
+        for filename in (
+            "001_clear_captain_victory.json",
+            "002_clear_deposition.json",
+            "003_marginal_seeded_vote.json",
+        ):
+            with self.subTest(filename=filename):
+                fixture = self.load(VOTE_FIXTURES_PATH, filename)
+                self.assertIn("pre_lock_roster", fixture["golden"]["accepted_input"])
+                self.assert_mutation_code(
+                    VOTE_FIXTURES_PATH,
+                    filename,
+                    "ELECTORATE_INPUT_MISMATCH",
+                    lambda mutated: mutated["golden"]["accepted_input"][
+                        "pre_lock_roster"
+                    ]["named_voters"][0].update({"weight": 65}),
+                )
+
+    def test_seeded_margins_derive_from_named_stream_input_in_ballot_order(self):
+        fixture = self.load(VOTE_FIXTURES_PATH, "003_marginal_seeded_vote.json")
+        stream = fixture["golden"]["accepted_input"]["margin_stream"]
+        self.assertEqual("fixture", stream["name"])
+        self.assertEqual(0, stream["cursor"])
+        self.assertEqual(
+            [ballot["id"] for ballot in fixture["ballots"] if ballot["classification"] == "marginal"],
+            [draw["ballot_id"] for draw in stream["draws"]],
+        )
+        self.assert_mutation_code(
+            VOTE_FIXTURES_PATH,
+            "003_marginal_seeded_vote.json",
+            "MARGIN_INPUT_MISMATCH",
+            lambda mutated: mutated["golden"]["accepted_input"]["margin_stream"].update(
+                {"cursor": 1}
+            ),
+        )
+
+    def test_combat_deferral_derives_from_authoritative_danger_input(self):
+        fixture = self.load(VOTE_FIXTURES_PATH, "005_combat_deferred_vote.json")
+        self.assertIs(True, fixture["golden"]["accepted_input"]["immediate_combat_danger"])
+        self.assert_mutation_code(
+            VOTE_FIXTURES_PATH,
+            "005_combat_deferred_vote.json",
+            "COMBAT_DANGER_INPUT_INVALID",
+            lambda mutated: mutated["golden"]["accepted_input"].update(
+                {"immediate_combat_danger": False}
+            ),
+        )
+
     def test_golden_end_state_covers_every_canonical_politics_field(self):
         required = {
             "fact_instances", "observation_receipts", "beliefs", "relationships",

@@ -71,7 +71,7 @@ Locked grievance outcomes:
 | Fixture | Evidence/result | Severity path | Scheduled outcome |
 |---|---|---|---|
 | 001 | Underpayment fact opens the grievance; `CompanyInjuryCompensationPaid` from economy fixture 004 resolves it | severity 2; `forming→presented→resolved` | none |
-| 002 | Visible promise plus deadline-expiry fact | severity `2→3`; `forming→deferred→petition_pending` | `crew_politics_petition` |
+| 002 | Visible promise plus deadline-expiry fact | severity `2→3`; append legal `forming→petition_pending` at the deadline without rewriting prior history | `crew_politics_petition` |
 | 003 | Retreat fact delivered once each to Mercer, Shaw, and deckhands cohort | severity `2→3`; `forming→petition_pending` | `crew_politics_petition` |
 | 004 | Visible active-Article violation and ledger evidence | severity `3→4`; `forming→presented→escalated` | `captaincy_challenge` |
 | 005 | Rumor changes belief but has no canonical visible evidence | no grievance created | none |

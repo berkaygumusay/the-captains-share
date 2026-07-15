@@ -529,7 +529,52 @@
     "accepted_input": {
       "kind": "resolve_formal_vote",
       "watch": 6,
-      "accepted": true
+      "accepted": true,
+      "challenge_id": "challenge.v002",
+      "pre_lock_roster": {
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "named_voters": [
+          {
+            "id": "crew.mercer",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.baptiste",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.shaw",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          }
+        ],
+        "cohorts": [
+          {
+            "id": "cohort.v002.deckhands",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.deckhands",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 10
+              }
+            ]
+          }
+        ],
+        "excluded_members": [],
+        "membership_order": [
+          "crew.mercer",
+          "crew.baptiste",
+          "cohort.deckhands",
+          "crew.shaw"
+        ]
+      }
     },
     "ordered_events": [
       {

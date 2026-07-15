@@ -639,7 +639,84 @@
     "accepted_input": {
       "kind": "resolve_formal_vote",
       "watch": 6,
-      "accepted": true
+      "accepted": true,
+      "challenge_id": "challenge.v003",
+      "pre_lock_roster": {
+        "article_terms_snapshot_id": "articles.vote.default.v1",
+        "named_voters": [
+          {
+            "id": "crew.mercer",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          },
+          {
+            "id": "crew.shaw",
+            "status": "active",
+            "article_eligible": true,
+            "weight": 1
+          }
+        ],
+        "cohorts": [
+          {
+            "id": "cohort.v003.deckhands",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.deckhands",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 4
+              }
+            ]
+          },
+          {
+            "id": "cohort.v003.specialists",
+            "eligible_count": 1,
+            "members": [
+              {
+                "id": "cohort.specialists",
+                "status": "active",
+                "article_eligible": true,
+                "weight": 3
+              }
+            ]
+          }
+        ],
+        "excluded_members": [],
+        "membership_order": [
+          "crew.mercer",
+          "crew.shaw",
+          "cohort.deckhands",
+          "cohort.specialists"
+        ]
+      },
+      "margin_stream": {
+        "name": "fixture",
+        "cursor": 0,
+        "draws": [
+          {
+            "id": "margin.v003.01",
+            "ballot_id": "ballot.v003.01.mercer",
+            "value": -1
+          },
+          {
+            "id": "margin.v003.02",
+            "ballot_id": "ballot.v003.02.shaw",
+            "value": 1
+          },
+          {
+            "id": "margin.v003.03",
+            "ballot_id": "ballot.v003.03.deckhands",
+            "value": 0
+          },
+          {
+            "id": "margin.v003.04",
+            "ballot_id": "ballot.v003.04.specialists",
+            "value": -1
+          }
+        ]
+      }
     },
     "ordered_events": [
       {

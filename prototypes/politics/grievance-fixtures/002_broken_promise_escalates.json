@@ -268,7 +268,7 @@
           ],
           "demand": "Answer the broken promise before the company.",
           "severity": 2,
-          "stage": "deferred",
+          "stage": "forming",
           "created_watch": 4,
           "deadline_watch": 7,
           "supporter_ids": [
@@ -284,24 +284,6 @@
             {
               "from": null,
               "to": "forming",
-              "watch": 4,
-              "fact_instance_id": "prototype.economy.fact.001.division"
-            },
-            {
-              "from": "forming",
-              "to": "petition_pending",
-              "watch": 4,
-              "fact_instance_id": "prototype.economy.fact.001.division"
-            },
-            {
-              "from": "petition_pending",
-              "to": "presented",
-              "watch": 4,
-              "fact_instance_id": "prototype.economy.fact.001.division"
-            },
-            {
-              "from": "presented",
-              "to": "deferred",
               "watch": 4,
               "fact_instance_id": "prototype.economy.fact.001.division"
             }
@@ -323,7 +305,9 @@
     "accepted_input": {
       "kind": "promise_deadline_tick",
       "watch": 6,
-      "accepted": true
+      "accepted": true,
+      "promise_id": "promise.g002.compensation",
+      "deadline_watch": 6
     },
     "ordered_events": [
       {
@@ -356,7 +340,6 @@
       ],
       "stage_path": [
         "forming",
-        "deferred",
         "petition_pending"
       ]
     },

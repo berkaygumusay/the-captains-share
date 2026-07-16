@@ -51,4 +51,3 @@ class RepositoryPaths:
             return candidate.relative_to(self.root).as_posix()
         except ValueError as error:
             raise PathAccessError("PATH_OUTSIDE_REPOSITORY") from error
-

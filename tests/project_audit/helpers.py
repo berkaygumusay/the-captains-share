@@ -35,4 +35,3 @@ class TemporaryRepositoryTestCase(unittest.TestCase):
 
     def tearDown(self) -> None:
         self._temporary_directory.cleanup()
-

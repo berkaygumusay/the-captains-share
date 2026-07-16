@@ -40,6 +40,16 @@ function openEvidence(title, evidence, trigger) {
     catch { announce("The path could not be copied.", true); }
   });
   drawerContent.append(copy);
+  if (path !== "not recorded" && path !== "unknown" && path !== "." && !path.endsWith("/")) {
+    const open = element("button", "icon-button", "Open in editor");
+    open.addEventListener("click", async () => {
+      try {
+        const result = await api.post("/api/open-file", { path });
+        announce(result.state === "opened" ? `Opened ${path}` : result.message || `Could not open ${path}`, result.state !== "opened");
+      } catch (error) { announce(error.message || "The file could not be opened.", true); }
+    });
+    drawerContent.append(open);
+  }
   drawer.showModal();
 }
 
@@ -105,6 +115,171 @@ function renderOverview(overview) {
   showWarnings(overview.warnings || []);
 }
 
+function setViewHeading(title, eyebrow = "Live repository") {
+  document.querySelector("#view-title").textContent = title;
+  document.querySelector("#view-eyebrow").textContent = eyebrow;
+}
+
+function renderPassage() {
+  clear(content);
+  const list = element("section", "record-list");
+  (lastOverview?.passage || []).forEach((item, index) => {
+    const card = element("article", "record-card");
+    const number = element("span", "record-index", String(index + 1).padStart(2, "0"));
+    const body = element("div"); body.append(element("p", "eyebrow", `${item.track} · ${item.state}`)); body.append(element("h2", "", item.label)); body.append(element("p", "record-summary", item.summary));
+    card.append(number, body, evidenceButton("Evidence", item.evidence)); list.append(card);
+  });
+  content.append(list);
+}
+
+function renderRisks() {
+  clear(content);
+  const risks = (lastOverview?.passage || []).filter((item) => item.state !== "complete");
+  const warnings = lastOverview?.warnings || [];
+  if (!risks.length && !warnings.length) { content.append(emptyState("No explicit open risks are recorded.")); return; }
+  const list = element("section", "record-list");
+  risks.forEach((item) => {
+    const card = element("article", "record-card risk-card");
+    card.append(element("span", "risk-signal", "!"));
+    const body = element("div"); body.append(element("p", "eyebrow", "Incomplete work package")); body.append(element("h2", "", item.label)); body.append(element("p", "record-summary", item.summary));
+    card.append(body, evidenceButton("Authority", item.evidence)); list.append(card);
+  });
+  warnings.forEach((warning) => {
+    const card = element("article", "record-card risk-card"); card.append(element("span", "risk-signal", "!"));
+    const body = element("div"); body.append(element("p", "eyebrow", warning.code)); body.append(element("h2", "", warning.message)); card.append(body); list.append(card);
+  });
+  content.append(list);
+}
+
+function emptyState(message) {
+  const state = element("section", "empty-state"); state.append(element("h2", "", "No records found")); state.append(element("p", "", message)); return state;
+}
+
+function textFilter(label, onInput) {
+  const wrap = element("label", "filter-field"); wrap.append(element("span", "", label));
+  const input = element("input"); input.type = "search"; input.value = new URLSearchParams(location.search).get("query") || ""; input.addEventListener("input", onInput); wrap.append(input); return { wrap, input };
+}
+
+function renderTable(records, columns, onOpen) {
+  if (!records.length) return emptyState("Clear the active search or filter to see more records.");
+  const wrap = element("div", "table-wrap"); const table = element("table", "data-table"); const head = element("thead"); const headRow = element("tr");
+  columns.forEach((column) => headRow.append(element("th", "", column.label))); head.append(headRow); table.append(head); const body = element("tbody");
+  records.forEach((record) => {
+    const row = element("tr"); if (onOpen) { row.tabIndex = 0; row.addEventListener("click", () => onOpen(record, row)); row.addEventListener("keydown", (event) => { if (event.key === "Enter") onOpen(record, row); }); }
+    columns.forEach((column) => { const cell = element("td", "", valueOrUnknown(record[column.key])); cell.dataset.label = column.label; row.append(cell); }); body.append(row);
+  });
+  table.append(body); wrap.append(table); return wrap;
+}
+
+async function renderFiles() {
+  clear(content); const toolbar = element("div", "view-toolbar");
+  const search = textFilter("Filter paths", async () => {
+    updateUrl({ query: search.input.value }, false);
+    const payload = await api.get(`/api/files?query=${encodeURIComponent(search.input.value)}`);
+    results.replaceChildren(renderFileResults(payload.data));
+  });
+  toolbar.append(search.wrap); content.append(toolbar); const results = element("section"); content.append(results);
+  const payload = await api.get(`/api/files?query=${encodeURIComponent(search.input.value)}`); results.append(renderFileResults(payload.data));
+}
+
+function renderFileResults(records) {
+  return renderTable(records, [{ key: "path", label: "Path" }, { key: "suffix", label: "Type" }, { key: "size", label: "Bytes" }], (record, trigger) => openFileDetail(record.path, trigger));
+}
+
+async function openFileDetail(path, trigger) {
+  const payload = await api.get(`/api/file?path=${encodeURIComponent(path)}`);
+  lastDialogTrigger = trigger; drawerTitle.textContent = path; clear(drawerContent);
+  drawerContent.append(element("p", "eyebrow", payload.data.truncated ? "Preview truncated" : "Complete preview"));
+  const pre = element("pre", "source-preview", payload.data.text); drawerContent.append(pre);
+  const actions = element("div", "drawer-actions");
+  const copy = element("button", "icon-button", "Copy path"); copy.addEventListener("click", () => copyPath(path));
+  const open = element("button", "primary-button", "Open in editor"); open.addEventListener("click", () => openEditor(path)); actions.append(copy, open); drawerContent.append(actions); drawer.showModal();
+}
+
+async function copyPath(path) { try { await navigator.clipboard.writeText(path); announce(`Copied ${path}`); } catch { announce("The path could not be copied.", true); } }
+async function openEditor(path) { try { const result = await api.post("/api/open-file", { path }); announce(result.state === "opened" ? `Opened ${path}` : result.message, result.state !== "opened"); } catch (error) { announce(error.message, true); } }
+
+async function renderRecords(kind) {
+  clear(content); const payload = await api.get(`/api/records?kind=${encodeURIComponent(kind)}`); const records = payload.data;
+  const keys = records.length ? Object.keys(records[0]).slice(0, 5) : [];
+  content.append(renderTable(records, keys.map((key) => ({ key, label: key.replaceAll("_", " ") })), (record, trigger) => openRecord(record, trigger)));
+  showWarnings(payload.warnings || []);
+}
+
+function openRecord(record, trigger) {
+  lastDialogTrigger = trigger; drawerTitle.textContent = record.decision_id || record.work_id || record.scope_id || record.research_id || "Record"; clear(drawerContent);
+  const dl = element("dl", "record-detail"); Object.entries(record).forEach(([key, value]) => { dl.append(element("dt", "", key.replaceAll("_", " "))); dl.append(element("dd", "", valueOrUnknown(value))); }); drawerContent.append(dl); drawer.showModal();
+}
+
+async function renderFixtures() {
+  clear(content); const payload = await api.get("/api/fixtures"); const grid = element("section", "fixture-grid");
+  payload.data.forEach((fixture) => {
+    const card = element("article", "fixture-card"); card.append(element("p", "eyebrow", fixture.domain)); card.append(element("h2", "", fixture.id)); card.append(element("p", "record-summary", fixture.purpose));
+    const button = element("button", "source-button", "Inspect fixture"); button.addEventListener("click", () => { lastDialogTrigger = button; drawerTitle.textContent = fixture.id; clear(drawerContent); drawerContent.append(element("pre", "source-preview", JSON.stringify(fixture.raw, null, 2))); drawerContent.append(evidenceButton("Source path", { path: fixture.path })); drawer.showModal(); }); card.append(button); grid.append(card);
+  }); content.append(grid); showWarnings(payload.warnings || []);
+}
+
+function actionPanel(action, title, description) {
+  const panel = element("article", "action-card"); panel.append(element("p", "eyebrow", "Allow-listed local action")); panel.append(element("h2", "", title)); panel.append(element("p", "record-summary", description));
+  const button = element("button", "primary-button", `Run ${title}`); const state = element("p", "action-state", "Not run this session"); const log = element("pre", "action-log", ""); log.hidden = true;
+  button.addEventListener("click", async () => {
+    button.disabled = true; state.textContent = "Running · 00:00"; log.hidden = false; log.textContent = "Starting…";
+    try {
+      const started = await api.post("/api/actions", { action });
+      const final = await api.pollAction(started.run_id, (record) => { state.textContent = `${record.state} · ${record.duration_seconds ?? "…"}s`; log.textContent = record.output || "Waiting for output…"; if (record.output_truncated) state.textContent += " · output truncated"; });
+      announce(`${title}: ${final.state}`, final.state !== "passed");
+    } catch (error) { state.textContent = error.code === "REQUEST_TIMED_OUT" ? "Request timed out" : error.message; announce(state.textContent, true); }
+    finally { button.disabled = false; }
+  }); panel.append(button, state, log); return panel;
+}
+
+function renderTests() {
+  clear(content); const grid = element("section", "action-grid");
+  grid.append(actionPanel("tests", "test suite", "Discover and run all Python unit tests."));
+  grid.append(actionPanel("week2-verifier", "Week 2 verifier", "Recompute all economy, grievance and vote fixtures.")); content.append(grid);
+}
+
+async function renderGitHistory() {
+  clear(content); const payload = await api.get("/api/git/log?limit=50");
+  content.append(renderTable(payload.data, [{ key: "short_hash", label: "Commit" }, { key: "subject", label: "Subject" }, { key: "author", label: "Author" }, { key: "date", label: "Date" }], openRecord)); showWarnings(payload.warnings || []);
+}
+
+async function renderWorkingChanges() {
+  clear(content); const [status, diff] = await Promise.all([api.get("/api/git/status"), api.get("/api/git/diff")]);
+  const grid = element("section", "action-grid"); const statusPanel = element("article", "panel"); statusPanel.append(element("p", "panel-label", "Git status")); statusPanel.append(element("pre", "source-preview", status.data.text || "Working tree clean"));
+  const diffPanel = element("article", "panel"); diffPanel.append(element("p", "panel-label", "Unstaged diff")); diffPanel.append(element("pre", "source-preview", diff.data.text || "No unstaged changes")); grid.append(statusPanel, diffPanel); content.append(grid);
+}
+
+const VIEW_CONFIG = {
+  overview: ["Captain's chart", () => renderOverview(lastOverview)],
+  passage: ["Passage plan", renderPassage], risks: ["Open risks", renderRisks], files: ["Files & contents", renderFiles],
+  decisions: ["Decisions", () => renderRecords("decisions")], dependencies: ["Dependencies", () => renderRecords("dependencies")], scope: ["Scope", () => renderRecords("scope")], research: ["Research", () => renderRecords("research")],
+  fixtures: ["Fixture explorer", renderFixtures], tests: ["Tests & audits", renderTests], "git-history": ["Git history", renderGitHistory], "working-changes": ["Working changes", renderWorkingChanges],
+};
+
+function updateUrl(changes, push = true) {
+  const params = new URLSearchParams(location.search); Object.entries(changes).forEach(([key, value]) => value ? params.set(key, value) : params.delete(key));
+  const url = `${location.pathname}?${params.toString()}`; if (push) history.pushState({}, "", url); else history.replaceState({}, "", url);
+}
+
+async function navigate(view, push = true) {
+  const config = VIEW_CONFIG[view] || VIEW_CONFIG.overview; setViewHeading(config[0]);
+  document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("is-active", button.dataset.view === view)); if (push) updateUrl({ view });
+  clear(content); content.append(element("section", "loading-state", "Reading current sources…"));
+  try { if (!lastOverview) lastOverview = await api.get("/api/overview"); await config[1](); }
+  catch (error) { renderError(error); }
+}
+
+async function performSearch(query) {
+  const results = document.querySelector("#search-results"); clear(results); if (!query.trim()) { results.append(element("p", "", "Type to search the repository.")); return; }
+  try {
+    const payload = await api.get(`/api/files?query=${encodeURIComponent(query)}`); if (!payload.data.length) { results.append(emptyState("No paths match this search.")); return; }
+    payload.data.slice(0, 30).forEach((record) => { const button = element("button", "search-result", record.path); button.addEventListener("click", () => { document.querySelector("#global-search").close(); navigate("files"); updateUrl({ query: query }, false); }); results.append(button); });
+  } catch (error) { results.append(element("p", "", error.message)); }
+}
+
+function restoreDialogFocus() { lastDialogTrigger?.focus(); }
+
 function showWarnings(warnings) {
   if (!warnings.length) { statusBanner.hidden = true; return; }
   statusBanner.hidden = false;
@@ -133,14 +308,27 @@ function announce(message, isError = false) {
   window.setTimeout(() => toast.remove(), 3000);
 }
 
-document.querySelector("#refresh-button").addEventListener("click", refreshOverview);
+document.querySelector("#refresh-button").addEventListener("click", async () => {
+  lastOverview = await api.get("/api/overview");
+  const view = new URLSearchParams(location.search).get("view") || "overview";
+  await navigate(view, false);
+});
+document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
 document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => {
   document.querySelector(`#${button.dataset.closeDialog}`).close();
 }));
-drawer.addEventListener("close", () => lastDialogTrigger?.focus());
+drawer.addEventListener("close", restoreDialogFocus);
 document.querySelector("#search-button").addEventListener("click", (event) => {
   lastDialogTrigger = event.currentTarget; document.querySelector("#global-search").showModal(); document.querySelector("#search-input").focus();
 });
-document.querySelector("#global-search").addEventListener("close", () => lastDialogTrigger?.focus());
+document.querySelector("#global-search").addEventListener("close", restoreDialogFocus);
+document.querySelector("#search-input").addEventListener("input", (event) => performSearch(event.target.value));
+window.addEventListener("popstate", () => navigate(new URLSearchParams(location.search).get("view") || "overview", false));
+window.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault(); lastDialogTrigger = document.activeElement; document.querySelector("#global-search").showModal(); document.querySelector("#search-input").focus();
+  }
+  if (event.key === "Escape") document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+});
 
-refreshOverview();
+navigate(new URLSearchParams(location.search).get("view") || "overview", false);

@@ -51,6 +51,32 @@ class StaticApplicationContractTests(unittest.TestCase):
         self.assertIn("renderOverview", self.app)
         self.assertIn("unknown", self.app)
 
+    def test_detail_views_navigation_search_and_actions_are_present(self) -> None:
+        for marker in (
+            "renderPassage",
+            "renderRisks",
+            "renderFiles",
+            "renderRecords",
+            "renderFixtures",
+            "renderTests",
+            "renderGitHistory",
+            "renderWorkingChanges",
+            "history.pushState",
+            'addEventListener("popstate"',
+            "event.metaKey || event.ctrlKey",
+            "navigator.clipboard.writeText",
+            "api.pollAction",
+            "REQUEST_TIMED_OUT",
+            "output_truncated",
+            "restoreDialogFocus",
+        ):
+            self.assertIn(marker, self.app)
+
+    def test_client_avoids_dynamic_code_html_injection_and_storage(self) -> None:
+        combined = self.api + self.app
+        for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
+            self.assertNotIn(forbidden, combined)
+
 
 if __name__ == "__main__":
     unittest.main()

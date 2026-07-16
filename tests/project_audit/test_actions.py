@@ -72,6 +72,13 @@ class ActionRunnerTests(TemporaryRepositoryTestCase):
         )
         self.assertEqual(runner.command_for("week2-verifier"), ["/python", "tools/verify_m0_week2.py"])
 
+    def test_unexpected_action_failure_clears_active_run(self) -> None:
+        runner = ActionRunner(self.repo, action_specs={"bad": [sys.executable, "-c", "print('ok')"]})
+        runner._execute_process = lambda command: (_ for _ in ()).throw(UnicodeError("decode"))
+        failed = self._wait(runner, runner.start("bad").run_id)
+        self.assertEqual(failed.state, "failed")
+        self.assertIsNotNone(runner.start("bad").run_id)
+
 
 class OpenFileTests(TemporaryRepositoryTestCase):
     def test_valid_file_uses_injected_opener(self) -> None:

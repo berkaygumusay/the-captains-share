@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .paths import PathAccessError, RepositoryPaths
+from .safe_io import read_limited_bytes
 from .sources import (
     FileRecord,
     SourceReadError,
@@ -185,13 +186,25 @@ class ProjectSnapshotBuilder:
 
     def file_detail(self, relative: str) -> dict[str, Any]:
         path = self.paths.resolve_text_path(relative)
-        raw = path.read_bytes()
-        truncated = len(raw) > PREVIEW_LIMIT
-        text = raw[:PREVIEW_LIMIT].decode("utf-8", errors="replace")
+        limited = read_limited_bytes(path, PREVIEW_LIMIT)
+        text = limited.data.decode("utf-8", errors="replace")
         headings = []
         if path.suffix.lower() == ".md":
-            headings = [heading.__dict__ for heading in read_markdown(path, root=self.paths.root).headings]
-        return self._envelope({"path": relative, "text": text, "truncated": truncated, "size": len(raw), "headings": headings})
+            for line_number, line in enumerate(text.splitlines(), start=1):
+                heading = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+                if heading:
+                    headings.append(
+                        {"level": len(heading.group(1)), "title": heading.group(2), "line": line_number}
+                    )
+        return self._envelope(
+            {
+                "path": relative,
+                "text": text,
+                "truncated": limited.truncated,
+                "size": limited.total_size,
+                "headings": headings,
+            }
+        )
 
     def fixtures(self) -> dict[str, Any]:
         data: List[dict[str, Any]] = []
@@ -200,7 +213,8 @@ class ProjectSnapshotBuilder:
             if Path(record.path).parent.name not in FIXTURE_DIRECTORIES or not record.path.endswith(".json"):
                 continue
             try:
-                raw = read_json(self.paths.root / record.path, root=self.paths.root)
+                path = self.paths.resolve_registered_file(record.path, {".json"})
+                raw = read_json(path, root=self.paths.root)
                 if not isinstance(raw, dict):
                     raise SourceReadError(f"{record.path}: FIXTURE_ROOT_NOT_OBJECT")
                 data.append(
@@ -212,6 +226,8 @@ class ProjectSnapshotBuilder:
                         "raw": raw,
                     }
                 )
+            except PathAccessError as error:
+                warnings.append(_warning(str(error), str(error), record.path))
             except SourceReadError as error:
                 warnings.append(_warning("SOURCE_PARSE_FAILED", str(error), record.path))
         return self._envelope(data, warnings)

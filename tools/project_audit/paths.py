@@ -28,6 +28,9 @@ class RepositoryPaths:
             raise PathAccessError("REPOSITORY_ROOT_NOT_DIRECTORY")
 
     def resolve_text_path(self, relative: str) -> Path:
+        return self.resolve_registered_file(relative, TEXT_SUFFIXES)
+
+    def resolve_registered_file(self, relative: str, suffixes: set[str]) -> Path:
         if not isinstance(relative, str) or not relative or "\x00" in relative:
             raise PathAccessError("INVALID_RELATIVE_PATH")
         requested = Path(relative)
@@ -41,7 +44,7 @@ class RepositoryPaths:
             candidate.relative_to(self.root)
         except ValueError as error:
             raise PathAccessError("PATH_OUTSIDE_REPOSITORY") from error
-        if not candidate.is_file() or candidate.suffix.lower() not in TEXT_SUFFIXES:
+        if not candidate.is_file() or candidate.suffix.lower() not in suffixes:
             raise PathAccessError("FILE_TYPE_NOT_PREVIEWABLE")
         return candidate
 

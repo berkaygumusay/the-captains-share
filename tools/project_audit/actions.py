@@ -101,50 +101,52 @@ class ActionRunner:
 
     def _execute(self, record: ActionRecord) -> None:
         began = time.monotonic()
-        process: Optional[subprocess.Popen] = None
         output = ""
         returncode: Optional[int] = None
         state = "failed"
         try:
-            process = subprocess.Popen(
-                self.command_for(record.action),
-                cwd=self.root,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                shell=False,
-                start_new_session=True,
-            )
-            try:
-                output, _ = process.communicate(timeout=self.timeout_seconds)
-                returncode = process.returncode
-                state = "passed" if returncode == 0 else "failed"
-            except subprocess.TimeoutExpired:
-                self._terminate(process)
-                output, _ = process.communicate()
-                returncode = process.returncode
-                state = "timed_out"
-        except (OSError, subprocess.SubprocessError) as error:
+            output, returncode, state = self._execute_process(self.command_for(record.action))
+        except Exception as error:
             output = f"{type(error).__name__}: {error}"
             state = "failed"
-        encoded = output.encode("utf-8", errors="replace")
-        truncated = len(encoded) > self.output_limit
-        if truncated:
-            encoded = encoded[-self.output_limit :]
-            output = encoded.decode("utf-8", errors="replace")
-        finished = replace(
-            record,
-            state=state,
-            finished_at=_now(),
-            duration_seconds=round(time.monotonic() - began, 3),
-            returncode=returncode,
-            output=output,
-            output_truncated=truncated,
+        finally:
+            encoded = output.encode("utf-8", errors="replace")
+            truncated = len(encoded) > self.output_limit
+            if truncated:
+                encoded = encoded[-self.output_limit :]
+                output = encoded.decode("utf-8", errors="replace")
+            finished = replace(
+                record,
+                state=state,
+                finished_at=_now(),
+                duration_seconds=round(time.monotonic() - began, 3),
+                returncode=returncode,
+                output=output,
+                output_truncated=truncated,
+            )
+            with self._lock:
+                self._records[record.run_id] = finished
+                if self._active_run_id == record.run_id:
+                    self._active_run_id = None
+
+    def _execute_process(self, command: Sequence[str]) -> tuple[str, Optional[int], str]:
+        process = subprocess.Popen(
+            command,
+            cwd=self.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            shell=False,
+            start_new_session=True,
         )
-        with self._lock:
-            self._records[record.run_id] = finished
-            if self._active_run_id == record.run_id:
-                self._active_run_id = None
+        try:
+            output, _ = process.communicate(timeout=self.timeout_seconds)
+            returncode = process.returncode
+            return output, returncode, "passed" if returncode == 0 else "failed"
+        except subprocess.TimeoutExpired:
+            self._terminate(process)
+            output, _ = process.communicate()
+            return output, process.returncode, "timed_out"
 
     @staticmethod
     def _terminate(process: subprocess.Popen) -> None:

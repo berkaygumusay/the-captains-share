@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
@@ -84,6 +85,19 @@ class ProjectSnapshotTests(TemporaryRepositoryTestCase):
         fixtures = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).fixtures()["data"]
         self.assertEqual(fixtures[0]["id"], "fixture.001")
         self.assertEqual(fixtures[0]["raw"]["purpose"], "capture")
+
+    def test_fixture_symlink_escape_is_rejected(self) -> None:
+        outside = self.repo.parent / f"{self.repo.name}-outside.json"
+        self.addCleanup(outside.unlink, missing_ok=True)
+        outside.write_text('{"id":"outside"}', encoding="utf-8")
+        existing = self.repo / "prototypes" / "combat" / "fixtures" / "001.json"
+        existing.unlink()
+        link = self.repo / "prototypes" / "combat" / "fixtures" / "escape.json"
+        link.symlink_to(outside)
+        subprocess.run(["git", "add", "-A"], cwd=self.repo, check=True)
+        payload = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).fixtures()
+        self.assertEqual(payload["data"], [])
+        self.assertEqual(payload["warnings"][0]["code"], "PATH_OUTSIDE_REPOSITORY")
 
     def test_git_log_limit_is_bounded_and_diff_path_is_validated(self) -> None:
         builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))

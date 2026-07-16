@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from tests.project_audit.helpers import TemporaryRepositoryTestCase
+from tools.project_audit.paths import RepositoryPaths
+from tools.project_audit.sources import (
+    SourceReadError,
+    list_repository_files,
+    read_csv_records,
+    read_json,
+    read_markdown,
+    run_git_read,
+)
+
+
+class SourceAdapterTests(TemporaryRepositoryTestCase):
+    def test_reads_quoted_csv_and_json(self) -> None:
+        records = read_csv_records(self.repo / "docs" / "records.csv")
+        self.assertEqual(records[0]["title"], "Shares, votes")
+        payload = read_json(self.repo / "prototypes" / "combat" / "fixtures" / "001.json")
+        self.assertEqual(payload["id"], "fixture.001")
+
+    def test_malformed_json_names_source(self) -> None:
+        broken = self.repo / "prototypes" / "broken.json"
+        broken.write_text("{", encoding="utf-8")
+        with self.assertRaisesRegex(SourceReadError, "prototypes/broken.json|broken.json"):
+            read_json(broken, root=self.repo)
+
+    def test_extracts_markdown_headings_and_checklists(self) -> None:
+        document = read_markdown(self.repo / "docs" / "plan.md")
+        self.assertEqual([heading.title for heading in document.headings], ["Plan", "Gate"])
+        self.assertEqual([item.checked for item in document.checklist], [True, False])
+
+    def test_lists_files_stably_with_relative_posix_paths(self) -> None:
+        files = list_repository_files(RepositoryPaths(self.repo))
+        paths = [record.path for record in files]
+        self.assertEqual(paths, sorted(paths))
+        self.assertIn("docs/plan.md", paths)
+        self.assertTrue(all(not Path(path).is_absolute() for path in paths))
+
+    def test_git_read_succeeds_and_failure_is_degraded(self) -> None:
+        result = run_git_read(RepositoryPaths(self.repo), ["status", "--porcelain"])
+        self.assertTrue(result.available)
+        self.assertEqual(result.returncode, 0)
+        failed = run_git_read(RepositoryPaths(self.repo), ["not-a-real-subcommand"])
+        self.assertTrue(failed.available)
+        self.assertNotEqual(failed.returncode, 0)

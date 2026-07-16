@@ -15,6 +15,9 @@ class StaticApplicationContractTests(unittest.TestCase):
         self.css = (STATIC / "styles.css").read_text(encoding="utf-8")
         self.api = (STATIC / "api.js").read_text(encoding="utf-8")
         self.app = (STATIC / "app.js").read_text(encoding="utf-8")
+        self.file_references = (STATIC / "file-references.js").read_text(
+            encoding="utf-8"
+        )
 
     def test_semantic_accessible_shell_is_present(self) -> None:
         self.assertEqual(len(re.findall(r"<main\b", self.html)), 1)
@@ -73,9 +76,18 @@ class StaticApplicationContractTests(unittest.TestCase):
             self.assertIn(marker, self.app)
 
     def test_client_avoids_dynamic_code_html_injection_and_storage(self) -> None:
-        combined = self.api + self.app
+        combined = self.api + self.app + self.file_references
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
+
+    def test_file_reference_module_contract_is_present(self) -> None:
+        for marker in (
+            "createFileReferenceIndex",
+            "tokenizeFileReferences",
+            "new RegExp",
+            "matchAll",
+        ):
+            self.assertIn(marker, self.file_references)
 
     def test_operator_documentation_has_exact_local_contract(self) -> None:
         guide = (ROOT / "docs" / "project-audit-desk.md").read_text(encoding="utf-8")

@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from tests.project_audit.helpers import TemporaryRepositoryTestCase
+from tools.project_audit.paths import RepositoryPaths
+from tools.project_audit.snapshot import ProjectSnapshotBuilder, SnapshotRequestError
+
+
+class ProjectSnapshotTests(TemporaryRepositoryTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        production = self.repo / "docs" / "production"
+        production.mkdir()
+        (production / "game-development-master-plan.md").write_text(
+            "# Master Plan\n\n## 14. Current and Next M0 Work Packages\n\n"
+            "### Track A — Game Contracts\n\n"
+            "1. **Complete — Week 1:** Combat skeleton.\n"
+            "2. **Complete — Week 2:** Economy and politics.\n"
+            "3. **Incomplete — later M0:** Article categories/conflict matrix.\n\n"
+            "### Track B — Technical ADR\n",
+            encoding="utf-8",
+        )
+        (production / "decision-log.csv").write_text(
+            "decision_id,status,area,summary\nDEC-001,accepted,product,Locked scope\n",
+            encoding="utf-8",
+        )
+        (production / "dependency-register.csv").write_text(
+            "work_id,deliverable,status\nM0W1-01,Combat,complete\n",
+            encoding="utf-8",
+        )
+        (production / "scope-register.csv").write_text(
+            "scope_id,decision,summary\nSCOPE-001,keep,One flagship\n", encoding="utf-8"
+        )
+        research = self.repo / "docs" / "research"
+        research.mkdir()
+        (research / "research-register.csv").write_text(
+            "research_id,question,status\nRES-001,What works?,accepted\n", encoding="utf-8"
+        )
+        (self.repo / "docs" / "huge.md").write_text("x" * 300_000, encoding="utf-8")
+        self._commit_changes()
+
+    def _commit_changes(self) -> None:
+        import subprocess
+
+        subprocess.run(["git", "add", "."], cwd=self.repo, check=True)
+        subprocess.run(["git", "commit", "-qm", "production sources"], cwd=self.repo, check=True)
+
+    def test_overview_uses_explicit_sources_and_links_evidence(self) -> None:
+        import subprocess
+
+        payload = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).overview()
+        expected_branch = subprocess.run(
+            ["git", "branch", "--show-current"], cwd=self.repo, check=True, capture_output=True, text=True
+        ).stdout.strip()
+        self.assertEqual(payload["repository"]["branch"], expected_branch)
+        self.assertGreater(payload["counts"]["tracked_files"], 0)
+        self.assertEqual([item["state"] for item in payload["passage"]], ["complete", "complete", "incomplete"])
+        self.assertEqual(payload["next_work"]["label"], "Article categories/conflict matrix.")
+        self.assertTrue(payload["passage"][0]["evidence"]["path"])
+        self.assertNotIn("percent_complete", json.dumps(payload))
+
+    def test_counts_fixture_files_and_test_definitions_without_running_them(self) -> None:
+        payload = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).overview()
+        self.assertEqual(payload["counts"]["fixtures"], 1)
+        self.assertEqual(payload["counts"]["test_definitions"], 1)
+
+    def test_record_kinds_are_closed(self) -> None:
+        builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))
+        self.assertEqual(builder.records("decisions")["data"][0]["decision_id"], "DEC-001")
+        with self.assertRaisesRegex(SnapshotRequestError, "RECORD_KIND_NOT_ALLOWED"):
+            builder.records("secrets")
+
+    def test_file_search_preview_and_truncation(self) -> None:
+        builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))
+        results = builder.files("PLAN")["data"]
+        self.assertIn("docs/plan.md", [record["path"] for record in results])
+        detail = builder.file_detail("docs/huge.md")
+        self.assertTrue(detail["data"]["truncated"])
+        self.assertLessEqual(len(detail["data"]["text"].encode("utf-8")), 131072)
+
+    def test_fixtures_preserve_raw_payload_and_summary(self) -> None:
+        fixtures = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).fixtures()["data"]
+        self.assertEqual(fixtures[0]["id"], "fixture.001")
+        self.assertEqual(fixtures[0]["raw"]["purpose"], "capture")
+
+    def test_git_log_limit_is_bounded_and_diff_path_is_validated(self) -> None:
+        builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))
+        self.assertLessEqual(len(builder.git_log(500)["data"]), 100)
+        with self.assertRaises(Exception):
+            builder.git_diff("../outside.md")
+
+
+class RealRepositorySnapshotTests(TemporaryRepositoryTestCase):
+    def test_real_repository_snapshot_is_serializable_and_evidenced(self) -> None:
+        real_root = Path(__file__).resolve().parents[2]
+        payload = ProjectSnapshotBuilder(RepositoryPaths(real_root)).overview()
+        json.dumps(payload)
+        self.assertGreaterEqual(payload["counts"]["tracked_files"], 63)
+        self.assertTrue(all(item.get("evidence") for item in payload["passage"]))
+        self.assertEqual(payload["next_work"]["label"], "Article categories/conflict matrix.")

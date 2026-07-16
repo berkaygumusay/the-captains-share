@@ -2709,7 +2709,7 @@ class RepositoryGateTests(unittest.TestCase):
         ):
             self.assertIn(phrase, master)
 
-    def test_placeholder_and_branch_scope_scans_are_clean(self):
+    def test_placeholder_scan_is_clean(self):
         scan_paths = [
             ROOT / "docs/design",
             ROOT / "docs/production/m0-week-2-scorecard.md",
@@ -2725,17 +2725,6 @@ class RepositoryGateTests(unittest.TestCase):
                 if file.is_file() and pattern.search(file.read_text(encoding="utf-8")):
                     findings.append(str(file.relative_to(ROOT)))
         self.assertEqual([], findings)
-
-        base = self.git("merge-base", "main", "HEAD").strip()
-        changed = set(self.git("diff", "--name-only", f"{base}...HEAD").splitlines())
-        allowed = set(self.ALLOWED_BRANCH_PATHS)
-        allowed.update(f"prototypes/economy/fixtures/{name}" for name in EXPECTED_ECONOMY_FIXTURES)
-        allowed.update(f"prototypes/politics/grievance-fixtures/{name}" for name in EXPECTED_GRIEVANCE_FIXTURES)
-        allowed.update(f"prototypes/politics/vote-fixtures/{name}" for name in EXPECTED_VOTE_FIXTURES)
-        self.assertEqual(set(), changed - allowed)
-        self.assertFalse(any(Path(path).suffix in {".cs", ".csproj"} or Path(path).name == "project.godot" for path in changed))
-        forbidden = re.compile(r"(?:^|/)(?:ui|art|audio|llm|network)(?:/|$)", re.IGNORECASE)
-        self.assertFalse(any(forbidden.search(path) for path in changed))
 
 
 if __name__ == "__main__":

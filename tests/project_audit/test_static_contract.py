@@ -77,6 +77,20 @@ class StaticApplicationContractTests(unittest.TestCase):
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
 
+    def test_operator_documentation_has_exact_local_contract(self) -> None:
+        guide = (ROOT / "docs" / "project-audit-desk.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for marker in (
+            "python3 tools/run_project_audit.py",
+            "http://127.0.0.1:8765",
+            "Ctrl-C",
+            "tests",
+            "week2-verifier",
+            "read-only",
+        ):
+            self.assertIn(marker, guide)
+        self.assertIn("Project audit desk", readme)
+
 
 if __name__ == "__main__":
     unittest.main()

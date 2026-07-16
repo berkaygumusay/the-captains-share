@@ -7,6 +7,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+import subprocess
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.actions import ActionRunner, OpenFileResult
@@ -118,6 +119,25 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             "/api/open-file", method="POST", body={"path": "docs/plan.md", "extra": True}
         )
         self.assertEqual((status, payload["error"]["code"]), (400, "REQUEST_FIELDS_INVALID"))
+
+    def test_read_endpoints_do_not_change_repository_status(self) -> None:
+        before = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=self.repo, check=True, capture_output=True, text=True
+        ).stdout
+        for path in (
+            "/api/overview",
+            "/api/files",
+            "/api/file?path=docs%2Fplan.md",
+            "/api/fixtures",
+            "/api/git/status",
+            "/api/git/log",
+            "/api/git/diff",
+        ):
+            self.assertEqual(self.request(path)[0], 200)
+        after = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=self.repo, check=True, capture_output=True, text=True
+        ).stdout
+        self.assertEqual(after, before)
 
 
 if __name__ == "__main__":

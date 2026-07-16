@@ -209,10 +209,16 @@ class ActionRunner:
     def _decode_bounded_output(data: bytes, limit: int) -> str:
         if limit <= 0:
             return ""
-        output = data[-limit:].decode("utf-8", errors="replace")
-        while len(output.encode("utf-8")) > limit:
-            output = output[1:]
-        return output
+        decoded = data[-limit:].decode("utf-8", errors="replace")
+        encoded_size = 0
+        start = len(decoded)
+        for index in range(len(decoded) - 1, -1, -1):
+            character_size = len(decoded[index].encode("utf-8"))
+            if encoded_size + character_size > limit:
+                break
+            encoded_size += character_size
+            start = index
+        return decoded[start:]
 
     @staticmethod
     def _terminate(process: subprocess.Popen) -> None:

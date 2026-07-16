@@ -10,6 +10,41 @@ from tools.project_audit.actions import ActionError, ActionRunner, open_file
 from tools.project_audit.paths import PathAccessError, RepositoryPaths
 
 
+class EncodeWorkBudgetString(str):
+    def __new__(cls, value: str, remaining_work: list[int]):
+        instance = super().__new__(cls, value)
+        instance.remaining_work = remaining_work
+        return instance
+
+    def __getitem__(self, key):
+        value = super().__getitem__(key)
+        if isinstance(key, slice):
+            return EncodeWorkBudgetString(value, self.remaining_work)
+        return value
+
+    def encode(self, *args, **kwargs):
+        self.remaining_work[0] -= len(self)
+        if self.remaining_work[0] < 0:
+            raise AssertionError("UTF8_DECODE_WORK_NOT_LINEAR")
+        return super().encode(*args, **kwargs)
+
+
+class ReplacementHeavyBytes(bytes):
+    def __new__(cls, value: bytes, remaining_work: list[int]):
+        instance = super().__new__(cls, value)
+        instance.remaining_work = remaining_work
+        return instance
+
+    def __getitem__(self, key):
+        value = super().__getitem__(key)
+        if isinstance(key, slice):
+            return ReplacementHeavyBytes(value, self.remaining_work)
+        return value
+
+    def decode(self, *args, **kwargs):
+        return EncodeWorkBudgetString(super().decode(*args, **kwargs), self.remaining_work)
+
+
 class ActionRunnerTests(TemporaryRepositoryTestCase):
     def _wait(self, runner: ActionRunner, run_id: str):
         deadline = time.monotonic() + 3
@@ -116,6 +151,15 @@ class ActionRunnerTests(TemporaryRepositoryTestCase):
         self.assertTrue(record.output_truncated)
         self.assertLessEqual(len(record.output.encode("utf-8")), 5)
         self.assertTrue(record.output.endswith("éé"))
+
+    def test_replacement_heavy_decode_stays_within_linear_work_budget(self) -> None:
+        limit = 8192
+        remaining_work = [limit * 4]
+        data = ReplacementHeavyBytes(b"\xff" * (limit - 4) + b"TAIL", remaining_work)
+        output = ActionRunner._decode_bounded_output(data, limit)
+        self.assertEqual(output, "\ufffd" * ((limit - 4) // 3) + "TAIL")
+        self.assertLessEqual(len(output.encode("utf-8")), limit)
+        self.assertGreaterEqual(remaining_work[0], 0)
 
     def test_only_one_action_runs_concurrently(self) -> None:
         runner = ActionRunner(

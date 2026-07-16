@@ -1,74 +1,74 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
-    <title>The Captain's Share · Project Audit Desk</title>
+    <title>The Captain's Share · Proje Kontrol Masası</title>
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to project content</a>
+    <a class="skip-link" href="#main-content">Proje içeriğine geç</a>
     <div class="app-shell">
       <aside class="rail">
         <header class="brand">
           <span class="brand-mark" aria-hidden="true">✦</span>
-          <span>The Captain's Share<small>Project audit desk</small></span>
+          <span>The Captain's Share<small>Proje kontrol masası</small></span>
         </header>
-        <nav aria-label="Primary navigation" id="primary-nav">
-          <p class="nav-label">Quarterdeck</p>
-          <button class="nav-item is-active" data-view="overview"><span>Captain's chart</span><kbd>1</kbd></button>
-          <button class="nav-item" data-view="passage"><span>Passage plan</span></button>
-          <button class="nav-item" data-view="risks"><span>Open risks</span></button>
-          <p class="nav-label">Ship's archive</p>
-          <button class="nav-item" data-view="files"><span>Files & contents</span></button>
-          <button class="nav-item" data-view="decisions"><span>Decisions</span></button>
-          <button class="nav-item" data-view="dependencies"><span>Dependencies</span></button>
-          <button class="nav-item" data-view="scope"><span>Scope</span></button>
-          <button class="nav-item" data-view="research"><span>Research</span></button>
-          <p class="nav-label">Evidence locker</p>
-          <button class="nav-item" data-view="fixtures"><span>Fixtures</span></button>
-          <button class="nav-item" data-view="tests"><span>Tests & audits</span></button>
-          <p class="nav-label">Captain's log</p>
-          <button class="nav-item" data-view="git-history"><span>Git history</span></button>
-          <button class="nav-item" data-view="working-changes"><span>Working changes</span></button>
+        <nav aria-label="Ana gezinme" id="primary-nav">
+          <p class="nav-label">Komuta güvertesi</p>
+          <button class="nav-item is-active" data-view="overview"><span>Kaptanın haritası</span><kbd>1</kbd></button>
+          <button class="nav-item" data-view="passage"><span>İlerleme planı</span></button>
+          <button class="nav-item" data-view="risks"><span>Açık riskler</span></button>
+          <p class="nav-label">Gemi arşivi</p>
+          <button class="nav-item" data-view="files"><span>Dosyalar ve içerikleri</span></button>
+          <button class="nav-item" data-view="decisions"><span>Kararlar</span></button>
+          <button class="nav-item" data-view="dependencies"><span>Bağımlılıklar</span></button>
+          <button class="nav-item" data-view="scope"><span>Kapsam</span></button>
+          <button class="nav-item" data-view="research"><span>Araştırma</span></button>
+          <p class="nav-label">Kanıt dolabı</p>
+          <button class="nav-item" data-view="fixtures"><span>Fixture'lar</span></button>
+          <button class="nav-item" data-view="tests"><span>Testler ve denetimler</span></button>
+          <p class="nav-label">Kaptan günlüğü</p>
+          <button class="nav-item" data-view="git-history"><span>Git geçmişi</span></button>
+          <button class="nav-item" data-view="working-changes"><span>Çalışma değişiklikleri</span></button>
         </nav>
         <footer class="rail-footer">
           <span class="connection-dot" aria-hidden="true"></span>
-          <span id="connection-label">Reading local repository</span>
+          <span id="connection-label">Yerel repo okunuyor</span>
         </footer>
       </aside>
 
       <section class="workspace">
         <header class="topbar">
           <div>
-            <p class="eyebrow" id="view-eyebrow">Quarterdeck / live repository</p>
-            <h1 id="view-title">Captain's chart</h1>
+            <p class="eyebrow" id="view-eyebrow">Komuta güvertesi / canlı repo</p>
+            <h1 id="view-title">Kaptanın haritası</h1>
           </div>
           <div class="top-actions">
-            <button class="icon-button" id="search-button" aria-label="Search project"><span>Search</span><kbd>⌘K</kbd></button>
-            <button class="primary-button" id="refresh-button">Refresh chart</button>
+            <button class="icon-button" id="search-button" aria-label="Projede ara"><span>Ara</span><kbd>⌘K</kbd></button>
+            <button class="primary-button" id="refresh-button">Haritayı yenile</button>
           </div>
         </header>
         <div class="status-banner" id="status-banner" aria-live="polite" hidden></div>
         <main id="main-content" tabindex="-1">
-          <section class="loading-state" aria-label="Loading project status">
+          <section class="loading-state" aria-label="Proje durumu yükleniyor">
             <span class="loading-compass" aria-hidden="true">✦</span>
-            <p>Taking the latest bearings…</p>
+            <p>Güncel konum belirleniyor…</p>
           </section>
         </main>
       </section>
     </div>
 
     <dialog id="evidence-drawer" class="drawer" aria-labelledby="drawer-title">
-      <div class="drawer-head"><div><p class="eyebrow">Source evidence</p><h2 id="drawer-title">Evidence</h2></div><button class="close-button" data-close-dialog="evidence-drawer" aria-label="Close evidence">×</button></div>
+      <div class="drawer-head"><div><p class="eyebrow">Kaynak kanıtı</p><h2 id="drawer-title">Kanıt</h2></div><button class="close-button" data-close-dialog="evidence-drawer" aria-label="Kanıtı kapat">×</button></div>
       <div id="drawer-content" class="drawer-content"></div>
     </dialog>
 
     <dialog id="global-search" class="search-dialog" aria-labelledby="search-title">
-      <div class="search-head"><label for="search-input" id="search-title">Search the ship's archive</label><button class="close-button" data-close-dialog="global-search" aria-label="Close search">×</button></div>
-      <input id="search-input" type="search" autocomplete="off" placeholder="Stable ID, file, heading or phrase">
-      <div id="search-results" class="search-results"><p>Type to search the repository.</p></div>
+      <div class="search-head"><label for="search-input" id="search-title">Gemi arşivinde ara</label><button class="close-button" data-close-dialog="global-search" aria-label="Aramayı kapat">×</button></div>
+      <input id="search-input" type="search" autocomplete="off" placeholder="Stable ID, dosya, başlık veya ifade">
+      <div id="search-results" class="search-results"><p>Repoda aramak için yaz.</p></div>
     </dialog>
 
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>

@@ -20,7 +20,7 @@ class StaticApplicationContractTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<main\b", self.html)), 1)
         for marker in (
             'class="skip-link"',
-            'aria-label="Primary navigation"',
+            'aria-label="Ana gezinme"',
             'aria-live="polite"',
             'id="evidence-drawer"',
             'id="global-search"',
@@ -90,6 +90,38 @@ class StaticApplicationContractTests(unittest.TestCase):
         ):
             self.assertIn(marker, guide)
         self.assertIn("Project audit desk", readme)
+
+    def test_user_interface_copy_is_turkish_and_terms_are_preserved(self) -> None:
+        for marker in (
+            "Proje kontrol masası",
+            "Kaptanın haritası",
+            "Açık riskler",
+            "Projede ara",
+            "Haritayı yenile",
+        ):
+            self.assertIn(marker, self.html)
+
+        for marker in (
+            'toLocaleTimeString("tr-TR")',
+            "Yetkili kaynak",
+            "Kaynak yolunu kopyala",
+            "Kayıt bulunamadı",
+            "Tekrar dene",
+            "Çalışma ağacı temiz",
+        ):
+            self.assertIn(marker, self.app)
+
+        for preserved in ("fixture", "Git"):
+            self.assertIn(preserved, self.html + self.app)
+
+        for dynamic_source in (
+            "item.label",
+            "item.summary",
+            "warning.message",
+            "fixture.purpose",
+            "record[column.key]",
+        ):
+            self.assertIn(dynamic_source, self.app)
 
 
 if __name__ == "__main__":

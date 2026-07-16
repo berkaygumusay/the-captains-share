@@ -56,7 +56,7 @@ class AuditServerTests(TemporaryRepositoryTestCase):
     def test_static_root_and_overview_load(self) -> None:
         status, headers, text = self.request("/")
         self.assertEqual(status, 200)
-        self.assertIn("Project Audit Desk", text)
+        self.assertIn("Proje Kontrol Masası", text)
         status, headers, payload = self.request("/api/overview")
         self.assertEqual(status, 200)
         self.assertTrue(payload["ok"])

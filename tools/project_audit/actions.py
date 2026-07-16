@@ -119,9 +119,10 @@ class ActionRunner:
             encoded = output.encode("utf-8", errors="replace")
             limit = max(0, self.output_limit)
             final_truncated = len(encoded) > limit
+            decoding_truncated = False
             if final_truncated:
-                output = self._decode_bounded_output(encoded, limit)
-            truncated = process_truncated or final_truncated
+                output, decoding_truncated = self._decode_bounded_output(encoded, limit)
+            truncated = process_truncated or decoding_truncated or final_truncated
             finished = replace(
                 record,
                 state=state,
@@ -202,13 +203,13 @@ class ActionRunner:
             raise subprocess.SubprocessError("ACTION_OUTPUT_READER_STUCK")
         if read_errors:
             raise subprocess.SubprocessError("ACTION_OUTPUT_READ_FAILED") from read_errors[0]
-        output = self._decode_bounded_output(bytes(captured), limit)
-        return output, returncode, state, capture_truncated
+        output, decoding_truncated = self._decode_bounded_output(bytes(captured), limit)
+        return output, returncode, state, capture_truncated or decoding_truncated
 
     @staticmethod
-    def _decode_bounded_output(data: bytes, limit: int) -> str:
+    def _decode_bounded_output(data: bytes, limit: int) -> tuple[str, bool]:
         if limit <= 0:
-            return ""
+            return "", bool(data)
         decoded = data[-limit:].decode("utf-8", errors="replace")
         encoded_size = 0
         start = len(decoded)
@@ -218,7 +219,7 @@ class ActionRunner:
                 break
             encoded_size += character_size
             start = index
-        return decoded[start:]
+        return decoded[start:], start > 0
 
     @staticmethod
     def _terminate(process: subprocess.Popen) -> None:

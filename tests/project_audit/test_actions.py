@@ -152,12 +152,31 @@ class ActionRunnerTests(TemporaryRepositoryTestCase):
         self.assertLessEqual(len(record.output.encode("utf-8")), 5)
         self.assertTrue(record.output.endswith("éé"))
 
+    def test_replacement_trimming_marks_action_output_truncated(self) -> None:
+        runner = ActionRunner(
+            self.repo,
+            output_limit=5,
+            action_specs={
+                "invalid": [
+                    sys.executable,
+                    "-c",
+                    "import sys; sys.stdout.buffer.write(b'\\xff' * 5)",
+                ]
+            },
+        )
+        record = self._wait(runner, runner.start("invalid").run_id)
+        self.assertEqual(record.state, "passed")
+        self.assertEqual(record.output, "\ufffd")
+        self.assertTrue(record.output_truncated)
+        self.assertLessEqual(len(record.output.encode("utf-8")), 5)
+
     def test_replacement_heavy_decode_stays_within_linear_work_budget(self) -> None:
         limit = 8192
         remaining_work = [limit * 4]
         data = ReplacementHeavyBytes(b"\xff" * (limit - 4) + b"TAIL", remaining_work)
-        output = ActionRunner._decode_bounded_output(data, limit)
+        output, decoding_truncated = ActionRunner._decode_bounded_output(data, limit)
         self.assertEqual(output, "\ufffd" * ((limit - 4) // 3) + "TAIL")
+        self.assertTrue(decoding_truncated)
         self.assertLessEqual(len(output.encode("utf-8")), limit)
         self.assertGreaterEqual(remaining_work[0], 0)
 

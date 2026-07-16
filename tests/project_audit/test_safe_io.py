@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.safe_io import AtomicWriteError, atomic_replace_many, read_limited_bytes
@@ -18,6 +20,29 @@ class FailOnTarget:
 
 
 class SafeIoTests(TemporaryRepositoryTestCase):
+    def test_read_limited_bytes_rejects_invalid_limit(self) -> None:
+        path = self.repo / "docs" / "small.md"
+        path.write_bytes(b"small")
+        for limit in (0, -1):
+            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, "READ_LIMIT_INVALID"):
+                read_limited_bytes(path, limit)
+
+    def test_read_limited_bytes_exact_limit_is_not_truncated(self) -> None:
+        path = self.repo / "docs" / "exact.md"
+        path.write_bytes(b"exact")
+        result = read_limited_bytes(path, 5)
+        self.assertEqual(result.data, b"exact")
+        self.assertEqual(result.total_size, 5)
+        self.assertFalse(result.truncated)
+
+    def test_read_limited_bytes_short_file_is_not_truncated(self) -> None:
+        path = self.repo / "docs" / "short.md"
+        path.write_bytes(b"short")
+        result = read_limited_bytes(path, 128)
+        self.assertEqual(result.data, b"short")
+        self.assertEqual(result.total_size, 5)
+        self.assertFalse(result.truncated)
+
     def test_read_limited_bytes_never_buffers_past_limit(self) -> None:
         path = self.repo / "docs" / "large.md"
         path.write_bytes(b"x" * 4096)
@@ -38,3 +63,98 @@ class SafeIoTests(TemporaryRepositoryTestCase):
             )
         self.assertEqual(first.read_text(encoding="utf-8"), "one")
         self.assertEqual(second.read_text(encoding="utf-8"), "two")
+
+    def test_atomic_replace_many_replaces_every_file_and_cleans_stages(self) -> None:
+        first = self.repo / "docs" / "one.md"
+        second = self.repo / "docs" / "two.md"
+        first.write_text("one", encoding="utf-8")
+        second.write_text("two", encoding="utf-8")
+        result = atomic_replace_many({second: b"TWO", first: b"ONE"})
+        self.assertEqual(result.replaced, (first, second))
+        self.assertFalse(result.rolled_back)
+        self.assertFalse(result.cleanup_failed)
+        self.assertEqual(first.read_bytes(), b"ONE")
+        self.assertEqual(second.read_bytes(), b"TWO")
+        self.assertEqual(list((self.repo / "docs").glob(".one.md.*")), [])
+        self.assertEqual(list((self.repo / "docs").glob(".two.md.*")), [])
+
+    def test_atomic_replace_many_accepts_empty_change_set(self) -> None:
+        result = atomic_replace_many({})
+        self.assertEqual(result.replaced, ())
+        self.assertFalse(result.rolled_back)
+        self.assertFalse(result.cleanup_failed)
+
+    def test_atomic_replace_many_cleans_first_stage_when_second_staging_fails(self) -> None:
+        first = self.repo / "docs" / "one.md"
+        second = self.repo / "docs" / "two.md"
+        first.write_text("one", encoding="utf-8")
+        second.write_text("two", encoding="utf-8")
+        real_mkstemp = tempfile.mkstemp
+        calls = 0
+
+        def fail_second_stage(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError("stage failed")
+            return real_mkstemp(*args, **kwargs)
+
+        with patch("tools.project_audit.safe_io.tempfile.mkstemp", side_effect=fail_second_stage):
+            with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_REPLACE_FAILED"):
+                atomic_replace_many({first: b"ONE", second: b"TWO"})
+        self.assertEqual(first.read_text(encoding="utf-8"), "one")
+        self.assertEqual(second.read_text(encoding="utf-8"), "two")
+        self.assertEqual(list((self.repo / "docs").glob(".one.md.*")), [])
+
+    def test_atomic_replace_many_reports_rollback_failure_without_stopping_cleanup(self) -> None:
+        first = self.repo / "docs" / "one.md"
+        second = self.repo / "docs" / "two.md"
+        third = self.repo / "docs" / "zthree.md"
+        first.write_text("one", encoding="utf-8")
+        second.write_text("two", encoding="utf-8")
+        third.write_text("three", encoding="utf-8")
+        real_write_bytes = Path.write_bytes
+
+        def fail_second_rollback(path: Path, data: bytes) -> int:
+            if path == second:
+                raise OSError("rollback failed")
+            return real_write_bytes(path, data)
+
+        with patch.object(Path, "write_bytes", new=fail_second_rollback):
+            with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_ROLLBACK_FAILED") as raised:
+                atomic_replace_many(
+                    {first: b"ONE", second: b"TWO", third: b"THREE"},
+                    replacer=FailOnTarget(third),
+                )
+        self.assertTrue(raised.exception.rollback_failed)
+        self.assertEqual(raised.exception.code, "ATOMIC_ROLLBACK_FAILED")
+        self.assertEqual(str(raised.exception.__cause__), "replace failed")
+        self.assertFalse(raised.exception.cleanup_failed)
+        self.assertEqual(first.read_text(encoding="utf-8"), "one")
+        self.assertEqual(second.read_text(encoding="utf-8"), "TWO")
+        self.assertEqual(third.read_text(encoding="utf-8"), "three")
+        self.assertEqual(list((self.repo / "docs").glob(".zthree.md.*")), [])
+
+    def test_atomic_replace_many_cleanup_failure_does_not_mask_success(self) -> None:
+        path = self.repo / "docs" / "one.md"
+        path.write_text("one", encoding="utf-8")
+        with patch.object(Path, "unlink", side_effect=OSError("cleanup failed")):
+            result = atomic_replace_many({path: b"ONE"})
+        self.assertEqual(path.read_bytes(), b"ONE")
+        self.assertTrue(result.cleanup_failed)
+
+    def test_atomic_replace_many_cleanup_failure_preserves_replace_error(self) -> None:
+        first = self.repo / "docs" / "one.md"
+        second = self.repo / "docs" / "two.md"
+        first.write_text("one", encoding="utf-8")
+        second.write_text("two", encoding="utf-8")
+        with patch.object(Path, "unlink", side_effect=OSError("cleanup failed")) as unlink:
+            with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_REPLACE_FAILED") as raised:
+                atomic_replace_many(
+                    {first: b"ONE", second: b"TWO"},
+                    replacer=FailOnTarget(second),
+                )
+        self.assertTrue(raised.exception.cleanup_failed)
+        self.assertFalse(raised.exception.rollback_failed)
+        self.assertEqual(unlink.call_count, 2)
+        self.assertEqual(str(raised.exception.__cause__), "replace failed")

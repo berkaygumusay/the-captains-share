@@ -6,7 +6,8 @@ from pathlib import Path
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.paths import RepositoryPaths
-from tools.project_audit.snapshot import ProjectSnapshotBuilder, SnapshotRequestError
+from tools.project_audit.snapshot import PREVIEW_LIMIT, ProjectSnapshotBuilder, SnapshotRequestError
+from tools.project_audit.sources import read_markdown
 
 
 class ProjectSnapshotTests(TemporaryRepositoryTestCase):
@@ -80,6 +81,23 @@ class ProjectSnapshotTests(TemporaryRepositoryTestCase):
         detail = builder.file_detail("docs/huge.md")
         self.assertTrue(detail["data"]["truncated"])
         self.assertLessEqual(len(detail["data"]["text"].encode("utf-8")), 131072)
+
+    def test_file_detail_heading_parser_matches_shared_markdown_parser(self) -> None:
+        path = self.repo / "docs" / "heading-parity.md"
+        path.write_text(
+            "# Visible\n\n```markdown\n## Fenced by existing contract\n```\n\n### Final\n",
+            encoding="utf-8",
+        )
+        expected = [heading.__dict__ for heading in read_markdown(path, root=self.repo).headings]
+        detail = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).file_detail("docs/heading-parity.md")
+        self.assertEqual(detail["data"]["headings"], expected)
+
+    def test_file_detail_ignores_heading_cut_off_by_preview_limit(self) -> None:
+        path = self.repo / "docs" / "partial-heading.md"
+        path.write_bytes(b"x" * (PREVIEW_LIMIT - 4) + b"\n# Partial heading\n")
+        detail = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).file_detail("docs/partial-heading.md")
+        self.assertTrue(detail["data"]["truncated"])
+        self.assertEqual(detail["data"]["headings"], [])
 
     def test_fixtures_preserve_raw_payload_and_summary(self) -> None:
         fixtures = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).fixtures()["data"]

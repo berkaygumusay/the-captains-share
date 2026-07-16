@@ -104,15 +104,18 @@ class ActionRunner:
         output = ""
         returncode: Optional[int] = None
         state = "failed"
+        process_truncated = False
         try:
-            output, returncode, state = self._execute_process(self.command_for(record.action))
+            output, returncode, state, process_truncated = self._execute_process(
+                self.command_for(record.action)
+            )
         except Exception as error:
             output = f"{type(error).__name__}: {error}"
             state = "failed"
         finally:
             encoded = output.encode("utf-8", errors="replace")
-            truncated = len(encoded) > self.output_limit
-            if truncated:
+            truncated = process_truncated or len(encoded) > self.output_limit
+            if len(encoded) > self.output_limit:
                 encoded = encoded[-self.output_limit :]
                 output = encoded.decode("utf-8", errors="replace")
             finished = replace(
@@ -129,24 +132,60 @@ class ActionRunner:
                 if self._active_run_id == record.run_id:
                     self._active_run_id = None
 
-    def _execute_process(self, command: Sequence[str]) -> tuple[str, Optional[int], str]:
+    def _execute_process(self, command: Sequence[str]) -> tuple[str, Optional[int], str, bool]:
         process = subprocess.Popen(
             command,
             cwd=self.root,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
+            text=False,
             shell=False,
             start_new_session=True,
         )
+        if process.stdout is None:
+            self._terminate(process)
+            raise subprocess.SubprocessError("ACTION_OUTPUT_PIPE_UNAVAILABLE")
+        captured = bytearray()
+        capture_truncated = False
+        read_errors: list[Exception] = []
+
+        def drain_output() -> None:
+            nonlocal capture_truncated
+            try:
+                while True:
+                    chunk = process.stdout.read(65536)
+                    if not chunk:
+                        return
+                    if self.output_limit <= 0:
+                        capture_truncated = True
+                        continue
+                    overflow = len(captured) + len(chunk) - self.output_limit
+                    if overflow > 0:
+                        capture_truncated = True
+                        del captured[: min(overflow, len(captured))]
+                        if len(chunk) > self.output_limit:
+                            chunk = chunk[-self.output_limit :]
+                    captured.extend(chunk)
+            except Exception as error:
+                read_errors.append(error)
+
+        reader = threading.Thread(target=drain_output, daemon=True)
+        reader.start()
+        state = "failed"
         try:
-            output, _ = process.communicate(timeout=self.timeout_seconds)
-            returncode = process.returncode
-            return output, returncode, "passed" if returncode == 0 else "failed"
+            returncode = process.wait(timeout=self.timeout_seconds)
+            state = "passed" if returncode == 0 else "failed"
         except subprocess.TimeoutExpired:
             self._terminate(process)
-            output, _ = process.communicate()
-            return output, process.returncode, "timed_out"
+            returncode = process.returncode
+            state = "timed_out"
+        finally:
+            reader.join()
+            process.stdout.close()
+        if read_errors:
+            raise subprocess.SubprocessError("ACTION_OUTPUT_READ_FAILED") from read_errors[0]
+        output = bytes(captured).decode("utf-8", errors="replace")
+        return output, returncode, state, capture_truncated
 
     @staticmethod
     def _terminate(process: subprocess.Popen) -> None:

@@ -54,6 +54,15 @@ class GitResult:
     stderr: str
 
 
+def parse_markdown_headings(text: str) -> List[MarkdownHeading]:
+    headings: List[MarkdownHeading] = []
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        heading = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if heading:
+            headings.append(MarkdownHeading(len(heading.group(1)), heading.group(2), line_number))
+    return headings
+
+
 def _display_path(path: Path, root: Optional[Path]) -> str:
     if root is None:
         return path.as_posix()
@@ -87,12 +96,9 @@ def read_markdown(path: Path, *, root: Optional[Path] = None) -> MarkdownDocumen
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeError) as error:
         raise SourceReadError(f"{_display_path(Path(path), root)}: MARKDOWN_READ_FAILED") from error
-    headings: List[MarkdownHeading] = []
+    headings = parse_markdown_headings(text)
     checklist: List[ChecklistItem] = []
     for line_number, line in enumerate(text.splitlines(), start=1):
-        heading = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
-        if heading:
-            headings.append(MarkdownHeading(len(heading.group(1)), heading.group(2), line_number))
         item = re.match(r"^\s*- \[([ xX])\]\s+(.+?)\s*$", line)
         if item:
             checklist.append(ChecklistItem(item.group(1).lower() == "x", item.group(2), line_number))

@@ -13,6 +13,7 @@ from .sources import (
     FileRecord,
     SourceReadError,
     list_repository_files,
+    parse_markdown_headings,
     read_csv_records,
     read_json,
     read_markdown,
@@ -190,12 +191,10 @@ class ProjectSnapshotBuilder:
         text = limited.data.decode("utf-8", errors="replace")
         headings = []
         if path.suffix.lower() == ".md":
-            for line_number, line in enumerate(text.splitlines(), start=1):
-                heading = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
-                if heading:
-                    headings.append(
-                        {"level": len(heading.group(1)), "title": heading.group(2), "line": line_number}
-                    )
+            heading_text = text
+            if limited.truncated and limited.data and not limited.data.endswith((b"\n", b"\r")):
+                heading_text = text.rsplit("\n", 1)[0] if "\n" in text else ""
+            headings = [heading.__dict__ for heading in parse_markdown_headings(heading_text)]
         return self._envelope(
             {
                 "path": relative,

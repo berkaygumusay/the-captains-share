@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import subprocess
 import sys
 import time
+from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.actions import ActionError, ActionRunner, open_file
@@ -52,6 +54,29 @@ class ActionRunnerTests(TemporaryRepositoryTestCase):
         self.assertEqual(timed_out.state, "timed_out")
         self.assertTrue(loud.output_truncated)
         self.assertLessEqual(len(loud.output.encode("utf-8")), 64)
+
+    def test_noisy_real_subprocess_capture_keeps_only_bounded_tail(self) -> None:
+        runner = ActionRunner(
+            self.repo,
+            output_limit=64,
+            action_specs={
+                "noisy": [
+                    sys.executable,
+                    "-c",
+                    "import sys; sys.stdout.buffer.write(b'x' * 2_000_000 + b'TAIL')",
+                ]
+            },
+        )
+        with patch.object(
+            subprocess.Popen,
+            "communicate",
+            side_effect=AssertionError("unbounded communicate capture is forbidden"),
+        ):
+            record = self._wait(runner, runner.start("noisy").run_id)
+        self.assertEqual(record.state, "passed")
+        self.assertTrue(record.output_truncated)
+        self.assertLessEqual(len(record.output.encode("utf-8")), 64)
+        self.assertTrue(record.output.endswith("TAIL"))
 
     def test_only_one_action_runs_concurrently(self) -> None:
         runner = ActionRunner(

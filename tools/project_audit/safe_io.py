@@ -10,6 +10,26 @@ from typing import Callable, Mapping
 class AtomicWriteError(OSError):
     """A group of file replacements could not be completed atomically."""
 
+    def __init__(
+        self,
+        code: str,
+        *,
+        rollback_failures: tuple[Path, ...] = (),
+        cleanup_failures: tuple[Path, ...] = (),
+    ):
+        super().__init__(code)
+        self.code = code
+        self.rollback_failures = rollback_failures
+        self.cleanup_failures = cleanup_failures
+
+    @property
+    def rollback_failed(self) -> bool:
+        return bool(self.rollback_failures)
+
+    @property
+    def cleanup_failed(self) -> bool:
+        return bool(self.cleanup_failures)
+
 
 @dataclass(frozen=True)
 class LimitedBytes:
@@ -22,6 +42,11 @@ class LimitedBytes:
 class AtomicWriteResult:
     replaced: tuple[Path, ...]
     rolled_back: bool
+    cleanup_failures: tuple[Path, ...] = ()
+
+    @property
+    def cleanup_failed(self) -> bool:
+        return bool(self.cleanup_failures)
 
 
 def read_limited_bytes(path: Path, limit: int) -> LimitedBytes:
@@ -39,10 +64,14 @@ def atomic_replace_many(
     replacer: Callable[[Path, Path], None] = os.replace,
 ) -> AtomicWriteResult:
     ordered = [(Path(path), content) for path, content in sorted(changes.items(), key=lambda item: str(item[0]))]
-    originals = {path: path.read_bytes() for path, _ in ordered}
+    originals: dict[Path, bytes] = {}
     staged: dict[Path, Path] = {}
     replaced: list[Path] = []
+    primary_error: Exception | None = None
+    rollback_failures: list[Path] = []
+    cleanup_failures: list[Path] = []
     try:
+        originals = {path: path.read_bytes() for path, _ in ordered}
         for path, content in ordered:
             descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
             with os.fdopen(descriptor, "wb") as handle:
@@ -53,11 +82,23 @@ def atomic_replace_many(
         for path, _ in ordered:
             replacer(staged[path], path)
             replaced.append(path)
-        return AtomicWriteResult(tuple(replaced), False)
     except Exception as error:
+        primary_error = error
         for path in reversed(replaced):
-            path.write_bytes(originals[path])
-        raise AtomicWriteError("ATOMIC_REPLACE_FAILED") from error
-    finally:
-        for staged_path in staged.values():
+            try:
+                path.write_bytes(originals[path])
+            except Exception:
+                rollback_failures.append(path)
+    for staged_path in staged.values():
+        try:
             staged_path.unlink(missing_ok=True)
+        except Exception:
+            cleanup_failures.append(staged_path)
+    if primary_error is not None:
+        code = "ATOMIC_ROLLBACK_FAILED" if rollback_failures else "ATOMIC_REPLACE_FAILED"
+        raise AtomicWriteError(
+            code,
+            rollback_failures=tuple(rollback_failures),
+            cleanup_failures=tuple(cleanup_failures),
+        ) from primary_error
+    return AtomicWriteResult(tuple(replaced), False, tuple(cleanup_failures))

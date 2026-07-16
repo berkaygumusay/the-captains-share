@@ -1,4 +1,5 @@
 import { api, ApiError } from "./api.js";
+import { createFileReferenceIndex, tokenizeFileReferences } from "./file-references.js";
 
 const content = document.querySelector("#main-content");
 const statusBanner = document.querySelector("#status-banner");
@@ -8,6 +9,8 @@ const drawerTitle = document.querySelector("#drawer-title");
 const drawerContent = document.querySelector("#drawer-content");
 let lastOverview = null;
 let lastDialogTrigger = null;
+let fileReferenceIndex = createFileReferenceIndex([]);
+let fileIndexLoaded = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -19,6 +22,47 @@ function element(tag, className, text) {
 function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 function valueOrUnknown(value) { return value === null || value === undefined || value === "" ? "bilinmiyor" : String(value); }
 
+async function ensureFileIndex() {
+  if (fileIndexLoaded) return;
+  try {
+    const payload = await api.get("/api/files");
+    fileReferenceIndex = createFileReferenceIndex(payload.data);
+    fileIndexLoaded = true;
+  } catch {
+    fileReferenceIndex = createFileReferenceIndex([]);
+  }
+}
+
+function appendLinkedText(node, value) {
+  tokenizeFileReferences(valueOrUnknown(value), fileReferenceIndex).forEach((token) => {
+    if (token.kind === "text") {
+      node.append(document.createTextNode(token.text));
+      return;
+    }
+    const button = element("button", "file-reference", token.text);
+    button.type = "button";
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (token.paths.length === 1) openFileDetail(token.paths[0], button, token.line);
+      else openFileChoices(token.paths, button, token.line);
+    });
+    node.append(button);
+  });
+  return node;
+}
+
+function linkedTextElement(tag, className, value) {
+  return appendLinkedText(element(tag, className), value);
+}
+
+function rememberDialogTrigger(trigger) {
+  if (!drawer.open) lastDialogTrigger = trigger;
+}
+
+function showDrawer() {
+  if (!drawer.open) drawer.showModal();
+}
+
 function evidenceButton(label, evidence) {
   const button = element("button", "source-button", label);
   button.type = "button";
@@ -27,19 +71,24 @@ function evidenceButton(label, evidence) {
 }
 
 function openEvidence(title, evidence, trigger) {
-  lastDialogTrigger = trigger;
+  rememberDialogTrigger(trigger);
   drawerTitle.textContent = title;
   clear(drawerContent);
   const path = evidence?.path || "not recorded";
   drawerContent.append(element("p", "eyebrow", "Yetkili kaynak"));
-  drawerContent.append(element("h3", "", path === "not recorded" ? "kaydedilmemiş" : path));
-  if (evidence?.line) drawerContent.append(element("p", "", `Satır ${evidence.line}`));
+  const reference = evidence?.line ? `${path}:${evidence.line}` : path;
+  drawerContent.append(linkedTextElement("h3", "", path === "not recorded" ? "kaydedilmemiş" : reference));
   const copy = element("button", "primary-button", "Kaynak yolunu kopyala");
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(path); announce(`${path} kopyalandı`); }
     catch { announce("Yol kopyalanamadı.", true); }
   });
   drawerContent.append(copy);
+  if (fileReferenceIndex.paths.has(path)) {
+    const preview = element("button", "icon-button", "İçeriği görüntüle");
+    preview.addEventListener("click", () => openFileDetail(path, preview, evidence?.line || null));
+    drawerContent.append(preview);
+  }
   if (path !== "not recorded" && path !== "unknown" && path !== "." && !path.endsWith("/")) {
     const open = element("button", "icon-button", "Editörde aç");
     open.addEventListener("click", async () => {
@@ -50,7 +99,7 @@ function openEvidence(title, evidence, trigger) {
     });
     drawerContent.append(open);
   }
-  drawer.showModal();
+  showDrawer();
 }
 
 function renderOverview(overview) {
@@ -91,8 +140,8 @@ function renderOverview(overview) {
 
   const next = element("section", "panel"); next.append(element("p", "panel-label", "Sıradaki emir"));
   const nextBody = element("div", "next-order");
-  nextBody.append(element("h2", "", overview.next_work?.label || "Sıradaki emir kaydedilmemiş"));
-  nextBody.append(element("p", "", overview.next_work?.summary || "Master plan başka bir paket belirtmiyor."));
+  nextBody.append(linkedTextElement("h2", "", overview.next_work?.label || "Sıradaki emir kaydedilmemiş"));
+  nextBody.append(linkedTextElement("p", "", overview.next_work?.summary || "Master plan başka bir paket belirtmiyor."));
   if (overview.next_work?.evidence) nextBody.append(evidenceButton("Yetkili kaynağı aç", overview.next_work.evidence));
   next.append(nextBody); grid.append(next);
 
@@ -100,14 +149,14 @@ function renderOverview(overview) {
   const journalList = element("ul", "journal-list");
   overview.passage.slice(0, 7).forEach((item) => {
     const displayState = item.state === "complete" ? "tamamlandı" : item.state === "incomplete" ? "tamamlanmadı" : item.state;
-    const row = element("li"); row.append(element("span", "", item.label)); row.append(element("span", `state-${item.state}`, displayState)); journalList.append(row);
+    const row = element("li"); row.append(linkedTextElement("span", "", item.label)); row.append(element("span", `state-${item.state}`, displayState)); journalList.append(row);
   });
   journal.append(journalList); grid.append(journal);
 
   const evidence = element("section", "panel"); evidence.append(element("p", "panel-label", "Son kanıtlar"));
   const evidenceList = element("ul", "evidence-list");
   (overview.latest_evidence.length ? overview.latest_evidence : [{ label: "Kayıtlı kanıt yok", state: "bilinmiyor", source: { path: "unknown" } }]).forEach((item) => {
-    const row = element("li"); row.append(element("span", "", item.label)); row.append(evidenceButton(item.state, item.source)); evidenceList.append(row);
+    const row = element("li"); row.append(linkedTextElement("span", "", item.label)); row.append(evidenceButton(item.state, item.source)); evidenceList.append(row);
   });
   evidence.append(evidenceList); grid.append(evidence); content.append(grid);
 
@@ -127,7 +176,7 @@ function renderPassage() {
   (lastOverview?.passage || []).forEach((item, index) => {
     const card = element("article", "record-card");
     const number = element("span", "record-index", String(index + 1).padStart(2, "0"));
-    const body = element("div"); body.append(element("p", "eyebrow", `${item.track} · ${item.state}`)); body.append(element("h2", "", item.label)); body.append(element("p", "record-summary", item.summary));
+    const body = element("div"); body.append(linkedTextElement("p", "eyebrow", `${item.track} · ${item.state}`)); body.append(linkedTextElement("h2", "", item.label)); body.append(linkedTextElement("p", "record-summary", item.summary));
     card.append(number, body, evidenceButton("Kanıt", item.evidence)); list.append(card);
   });
   content.append(list);
@@ -142,12 +191,12 @@ function renderRisks() {
   risks.forEach((item) => {
     const card = element("article", "record-card risk-card");
     card.append(element("span", "risk-signal", "!"));
-    const body = element("div"); body.append(element("p", "eyebrow", "Tamamlanmamış iş paketi")); body.append(element("h2", "", item.label)); body.append(element("p", "record-summary", item.summary));
+    const body = element("div"); body.append(element("p", "eyebrow", "Tamamlanmamış iş paketi")); body.append(linkedTextElement("h2", "", item.label)); body.append(linkedTextElement("p", "record-summary", item.summary));
     card.append(body, evidenceButton("Yetkili kaynak", item.evidence)); list.append(card);
   });
   warnings.forEach((warning) => {
     const card = element("article", "record-card risk-card"); card.append(element("span", "risk-signal", "!"));
-    const body = element("div"); body.append(element("p", "eyebrow", warning.code)); body.append(element("h2", "", warning.message)); card.append(body); list.append(card);
+    const body = element("div"); body.append(element("p", "eyebrow", warning.code)); body.append(linkedTextElement("h2", "", warning.message)); card.append(body); list.append(card);
   });
   content.append(list);
 }
@@ -167,7 +216,7 @@ function renderTable(records, columns, onOpen) {
   columns.forEach((column) => headRow.append(element("th", "", column.label))); head.append(headRow); table.append(head); const body = element("tbody");
   records.forEach((record) => {
     const row = element("tr"); if (onOpen) { row.tabIndex = 0; row.addEventListener("click", () => onOpen(record, row)); row.addEventListener("keydown", (event) => { if (event.key === "Enter") onOpen(record, row); }); }
-    columns.forEach((column) => { const cell = element("td", "", valueOrUnknown(record[column.key])); cell.dataset.label = column.label; row.append(cell); }); body.append(row);
+    columns.forEach((column) => { const cell = linkedTextElement("td", "", record[column.key]); cell.dataset.label = column.label; row.append(cell); }); body.append(row);
   });
   table.append(body); wrap.append(table); return wrap;
 }
@@ -187,14 +236,50 @@ function renderFileResults(records) {
   return renderTable(records, [{ key: "path", label: "Yol" }, { key: "suffix", label: "Tür" }, { key: "size", label: "Bayt" }], (record, trigger) => openFileDetail(record.path, trigger));
 }
 
-async function openFileDetail(path, trigger) {
+function openFileChoices(paths, trigger, line = null) {
+  rememberDialogTrigger(trigger);
+  drawerTitle.textContent = "Dosya seç";
+  clear(drawerContent);
+  drawerContent.append(element("p", "eyebrow", "Birden fazla eşleşme"));
+  const list = element("div", "file-choice-list");
+  paths.forEach((path) => {
+    const button = element("button", "file-choice", path);
+    button.type = "button";
+    button.addEventListener("click", () => openFileDetail(path, button, line));
+    list.append(button);
+  });
+  drawerContent.append(list);
+  showDrawer();
+}
+
+function lineAwarePreview(text, requestedLine) {
+  const preview = element("pre", "source-preview");
+  if (requestedLine === null) {
+    preview.textContent = text;
+    return { preview, target: null };
+  }
+  let target = null;
+  text.split("\n").forEach((line, index) => {
+    const number = index + 1;
+    const row = element("span", number === requestedLine ? "source-line source-line-target" : "source-line", line || " ");
+    row.dataset.line = String(number);
+    preview.append(row);
+    if (number === requestedLine) target = row;
+  });
+  return { preview, target };
+}
+
+async function openFileDetail(path, trigger, line = null) {
   const payload = await api.get(`/api/file?path=${encodeURIComponent(path)}`);
-  lastDialogTrigger = trigger; drawerTitle.textContent = path; clear(drawerContent);
+  rememberDialogTrigger(trigger); drawerTitle.textContent = path; clear(drawerContent);
   drawerContent.append(element("p", "eyebrow", payload.data.truncated ? "Önizleme kısaltıldı" : "Tam önizleme"));
-  const pre = element("pre", "source-preview", payload.data.text); drawerContent.append(pre);
+  const { preview, target } = lineAwarePreview(payload.data.text, line);
+  if (line !== null && !target) drawerContent.append(element("p", "status-banner", `İstenen ${line}. satır mevcut önizlemenin dışında.`));
+  drawerContent.append(preview);
   const actions = element("div", "drawer-actions");
   const copy = element("button", "icon-button", "Yolu kopyala"); copy.addEventListener("click", () => copyPath(path));
-  const open = element("button", "primary-button", "Editörde aç"); open.addEventListener("click", () => openEditor(path)); actions.append(copy, open); drawerContent.append(actions); drawer.showModal();
+  const open = element("button", "primary-button", "Editörde aç"); open.addEventListener("click", () => openEditor(path)); actions.append(copy, open); drawerContent.append(actions); showDrawer();
+  if (target) window.requestAnimationFrame(() => target.scrollIntoView({ block: "center" }));
 }
 
 async function copyPath(path) { try { await navigator.clipboard.writeText(path); announce(`${path} kopyalandı`); } catch { announce("Yol kopyalanamadı.", true); } }
@@ -209,13 +294,13 @@ async function renderRecords(kind) {
 
 function openRecord(record, trigger) {
   lastDialogTrigger = trigger; drawerTitle.textContent = record.decision_id || record.work_id || record.scope_id || record.research_id || "Kayıt"; clear(drawerContent);
-  const dl = element("dl", "record-detail"); Object.entries(record).forEach(([key, value]) => { dl.append(element("dt", "", key.replaceAll("_", " "))); dl.append(element("dd", "", valueOrUnknown(value))); }); drawerContent.append(dl); drawer.showModal();
+  const dl = element("dl", "record-detail"); Object.entries(record).forEach(([key, value]) => { dl.append(element("dt", "", key.replaceAll("_", " "))); dl.append(linkedTextElement("dd", "", value)); }); drawerContent.append(dl); drawer.showModal();
 }
 
 async function renderFixtures() {
   clear(content); const payload = await api.get("/api/fixtures"); const grid = element("section", "fixture-grid");
   payload.data.forEach((fixture) => {
-    const card = element("article", "fixture-card"); card.append(element("p", "eyebrow", fixture.domain)); card.append(element("h2", "", fixture.id)); card.append(element("p", "record-summary", fixture.purpose));
+    const card = element("article", "fixture-card"); card.append(element("p", "eyebrow", fixture.domain)); card.append(element("h2", "", fixture.id)); card.append(linkedTextElement("p", "record-summary", fixture.purpose));
     const button = element("button", "source-button", "Fixture'ı incele"); button.addEventListener("click", () => { lastDialogTrigger = button; drawerTitle.textContent = fixture.id; clear(drawerContent); drawerContent.append(element("pre", "source-preview", JSON.stringify(fixture.raw, null, 2))); drawerContent.append(evidenceButton("Kaynak yolu", { path: fixture.path })); drawer.showModal(); }); card.append(button); grid.append(card);
   }); content.append(grid); showWarnings(payload.warnings || []);
 }
@@ -247,8 +332,8 @@ async function renderGitHistory() {
 
 async function renderWorkingChanges() {
   clear(content); const [status, diff] = await Promise.all([api.get("/api/git/status"), api.get("/api/git/diff")]);
-  const grid = element("section", "action-grid"); const statusPanel = element("article", "panel"); statusPanel.append(element("p", "panel-label", "Git durumu")); statusPanel.append(element("pre", "source-preview", status.data.text || "Çalışma ağacı temiz"));
-  const diffPanel = element("article", "panel"); diffPanel.append(element("p", "panel-label", "Stage edilmemiş fark")); diffPanel.append(element("pre", "source-preview", diff.data.text || "Stage edilmemiş değişiklik yok")); grid.append(statusPanel, diffPanel); content.append(grid);
+  const grid = element("section", "action-grid"); const statusPanel = element("article", "panel"); statusPanel.append(element("p", "panel-label", "Git durumu")); statusPanel.append(linkedTextElement("pre", "linked-pre", status.data.text || "Çalışma ağacı temiz"));
+  const diffPanel = element("article", "panel"); diffPanel.append(element("p", "panel-label", "Stage edilmemiş fark")); diffPanel.append(linkedTextElement("pre", "linked-pre", diff.data.text || "Stage edilmemiş değişiklik yok")); grid.append(statusPanel, diffPanel); content.append(grid);
 }
 
 const VIEW_CONFIG = {
@@ -267,7 +352,7 @@ async function navigate(view, push = true) {
   const config = VIEW_CONFIG[view] || VIEW_CONFIG.overview; setViewHeading(config[0]);
   document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("is-active", button.dataset.view === view)); if (push) updateUrl({ view });
   clear(content); content.append(element("section", "loading-state", "Güncel kaynaklar okunuyor…"));
-  try { if (!lastOverview) lastOverview = await api.get("/api/overview"); await config[1](); }
+  try { if (!lastOverview) lastOverview = await api.get("/api/overview"); await ensureFileIndex(); await config[1](); }
   catch (error) { renderError(error); }
 }
 
@@ -275,7 +360,7 @@ async function performSearch(query) {
   const results = document.querySelector("#search-results"); clear(results); if (!query.trim()) { results.append(element("p", "", "Repoda aramak için yaz.")); return; }
   try {
     const payload = await api.get(`/api/files?query=${encodeURIComponent(query)}`); if (!payload.data.length) { results.append(emptyState("Bu aramayla eşleşen yol yok.")); return; }
-    payload.data.slice(0, 30).forEach((record) => { const button = element("button", "search-result", record.path); button.addEventListener("click", () => { document.querySelector("#global-search").close(); navigate("files"); updateUrl({ query: query }, false); }); results.append(button); });
+    payload.data.slice(0, 30).forEach((record) => { const button = element("button", "search-result", record.path); button.addEventListener("click", () => { const trigger = document.querySelector("#search-button"); document.querySelector("#global-search").close(); openFileDetail(record.path, trigger); }); results.append(button); });
   } catch (error) { results.append(element("p", "", error.message)); }
 }
 
@@ -284,7 +369,11 @@ function restoreDialogFocus() { lastDialogTrigger?.focus(); }
 function showWarnings(warnings) {
   if (!warnings.length) { statusBanner.hidden = true; return; }
   statusBanner.hidden = false;
-  statusBanner.textContent = warnings.map((warning) => `${warning.code}: ${warning.message}`).join(" · ");
+  clear(statusBanner);
+  warnings.forEach((warning, index) => {
+    if (index) statusBanner.append(document.createTextNode(" · "));
+    appendLinkedText(statusBanner, `${warning.code}: ${warning.message}`);
+  });
 }
 
 function renderError(error) {

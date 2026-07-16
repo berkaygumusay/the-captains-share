@@ -96,6 +96,14 @@ h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); font-weight: 500; letter-spac
 .data-table td { max-width: 360px; padding: 13px 14px; overflow-wrap: anywhere; color: #b7c5c2; border-top: 1px solid var(--line); }
 .data-table tbody tr[tabindex] { cursor: pointer; }.data-table tbody tr[tabindex]:hover{background:rgba(233,226,207,.05)}
 .source-preview, .action-log { max-height: 55vh; overflow: auto; padding: 16px; color: #b8d1ca; border: 1px solid #354d4e; border-radius: 8px; background: #0d1e22; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.6 var(--utility); }
+.file-reference { display: inline; min-height: 0; padding: 0; color: #d7b86f; border: 0; border-bottom: 1px dotted currentColor; border-radius: 0; background: transparent; font: inherit; text-align: inherit; cursor: pointer; }
+.file-reference:hover { color: var(--parchment); border-bottom-style: solid; }
+.file-choice-list { display: grid; gap: 8px; }
+.file-choice { width: 100%; justify-content: flex-start; padding: 10px 12px; color: #b9c8c5; border: 1px solid var(--line); background: #0f2226; font: 11px var(--utility); text-align: left; cursor: pointer; }
+.linked-pre { max-height: 55vh; overflow: auto; padding: 16px; color: #b8d1ca; border: 1px solid #354d4e; border-radius: 8px; background: #0d1e22; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.6 var(--utility); }
+.source-line { display: block; min-height: 1.6em; padding-left: 4.5em; position: relative; }
+.source-line::before { position: absolute; left: 0; width: 3.5em; color: #607a78; content: attr(data-line); text-align: right; }
+.source-line-target { color: var(--parchment); background: rgba(215,168,78,.16); outline: 1px solid rgba(215,168,78,.45); }
 .drawer-actions { display: flex; gap: 10px; margin-top: 16px; }.record-detail{display:grid;grid-template-columns:minmax(120px,.45fr) 1fr;gap:0}.record-detail dt,.record-detail dd{margin:0;padding:10px;border-top:1px solid var(--line);font:11px/1.45 var(--utility)}.record-detail dt{color:var(--brass);text-transform:uppercase}.record-detail dd{color:#b9c8c5;overflow-wrap:anywhere}
 .fixture-grid, .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .fixture-card, .action-card { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }

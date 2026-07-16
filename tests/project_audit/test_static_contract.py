@@ -89,6 +89,18 @@ class StaticApplicationContractTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.file_references)
 
+        combined = self.app + self.css
+        for marker in (
+            'from "./file-references.js"',
+            "appendLinkedText",
+            "linkedTextElement",
+            "openFileChoices",
+            "source-line-target",
+            "openFileDetail(record.path",
+        ):
+            self.assertIn(marker, combined)
+        self.assertNotIn('navigate("files")', self.app)
+
     def test_operator_documentation_has_exact_local_contract(self) -> None:
         guide = (ROOT / "docs" / "project-audit-desk.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

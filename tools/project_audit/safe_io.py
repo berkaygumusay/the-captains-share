@@ -74,11 +74,11 @@ def atomic_replace_many(
         originals = {path: path.read_bytes() for path, _ in ordered}
         for path, content in ordered:
             descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+            staged[path] = Path(name)
             with os.fdopen(descriptor, "wb") as handle:
                 handle.write(content)
                 handle.flush()
                 os.fsync(handle.fileno())
-            staged[path] = Path(name)
         for path, _ in ordered:
             replacer(staged[path], path)
             replaced.append(path)

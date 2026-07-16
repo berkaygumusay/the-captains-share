@@ -78,6 +78,45 @@ class ActionRunnerTests(TemporaryRepositoryTestCase):
         self.assertLessEqual(len(record.output.encode("utf-8")), 64)
         self.assertTrue(record.output.endswith("TAIL"))
 
+    def test_descendant_holding_stdout_cannot_block_action_cleanup(self) -> None:
+        runner = ActionRunner(
+            self.repo,
+            timeout_seconds=1,
+            action_specs={
+                "descendant": [
+                    sys.executable,
+                    "-c",
+                    "import subprocess, sys; "
+                    "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(10)']); "
+                    "print('parent done')",
+                ],
+                "quick": [sys.executable, "-c", "print('quick')"],
+            },
+        )
+        record = self._wait(runner, runner.start("descendant").run_id)
+        self.assertEqual(record.state, "failed")
+        self.assertIn("ACTION_OUTPUT_DRAIN_TIMEOUT", record.output)
+        quick = self._wait(runner, runner.start("quick").run_id)
+        self.assertEqual(quick.state, "passed")
+
+    def test_multibyte_tail_respects_output_limit_after_decoding(self) -> None:
+        runner = ActionRunner(
+            self.repo,
+            output_limit=5,
+            action_specs={
+                "unicode": [
+                    sys.executable,
+                    "-c",
+                    "import sys; sys.stdout.buffer.write('ééé'.encode('utf-8'))",
+                ]
+            },
+        )
+        record = self._wait(runner, runner.start("unicode").run_id)
+        self.assertEqual(record.state, "passed")
+        self.assertTrue(record.output_truncated)
+        self.assertLessEqual(len(record.output.encode("utf-8")), 5)
+        self.assertTrue(record.output.endswith("éé"))
+
     def test_only_one_action_runs_concurrently(self) -> None:
         runner = ActionRunner(
             self.repo,

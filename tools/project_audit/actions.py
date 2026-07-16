@@ -15,6 +15,9 @@ from typing import Callable, Dict, List, Mapping, Optional, Sequence
 from .paths import RepositoryPaths
 
 
+OUTPUT_DRAIN_GRACE_SECONDS = 0.25
+
+
 class ActionError(ValueError):
     """An action request is not permitted or cannot be scheduled."""
 
@@ -114,10 +117,11 @@ class ActionRunner:
             state = "failed"
         finally:
             encoded = output.encode("utf-8", errors="replace")
-            truncated = process_truncated or len(encoded) > self.output_limit
-            if len(encoded) > self.output_limit:
-                encoded = encoded[-self.output_limit :]
-                output = encoded.decode("utf-8", errors="replace")
+            limit = max(0, self.output_limit)
+            final_truncated = len(encoded) > limit
+            if final_truncated:
+                output = self._decode_bounded_output(encoded, limit)
+            truncated = process_truncated or final_truncated
             finished = replace(
                 record,
                 state=state,
@@ -148,6 +152,7 @@ class ActionRunner:
         captured = bytearray()
         capture_truncated = False
         read_errors: list[Exception] = []
+        limit = max(0, self.output_limit)
 
         def drain_output() -> None:
             nonlocal capture_truncated
@@ -156,15 +161,15 @@ class ActionRunner:
                     chunk = process.stdout.read(65536)
                     if not chunk:
                         return
-                    if self.output_limit <= 0:
+                    if limit <= 0:
                         capture_truncated = True
                         continue
-                    overflow = len(captured) + len(chunk) - self.output_limit
+                    overflow = len(captured) + len(chunk) - limit
                     if overflow > 0:
                         capture_truncated = True
                         del captured[: min(overflow, len(captured))]
-                        if len(chunk) > self.output_limit:
-                            chunk = chunk[-self.output_limit :]
+                        if len(chunk) > limit:
+                            chunk = chunk[-limit:]
                     captured.extend(chunk)
             except Exception as error:
                 read_errors.append(error)
@@ -180,12 +185,34 @@ class ActionRunner:
             returncode = process.returncode
             state = "timed_out"
         finally:
-            reader.join()
-            process.stdout.close()
+            reader.join(OUTPUT_DRAIN_GRACE_SECONDS)
+            drain_timed_out = reader.is_alive()
+            if drain_timed_out:
+                self._terminate(process)
+                reader.join(OUTPUT_DRAIN_GRACE_SECONDS)
+            if reader.is_alive():
+                self._kill_process_group(process)
+                reader.join(OUTPUT_DRAIN_GRACE_SECONDS)
+            reader_stopped = not reader.is_alive()
+            if reader_stopped:
+                process.stdout.close()
+        if drain_timed_out:
+            raise subprocess.SubprocessError("ACTION_OUTPUT_DRAIN_TIMEOUT")
+        if not reader_stopped:
+            raise subprocess.SubprocessError("ACTION_OUTPUT_READER_STUCK")
         if read_errors:
             raise subprocess.SubprocessError("ACTION_OUTPUT_READ_FAILED") from read_errors[0]
-        output = bytes(captured).decode("utf-8", errors="replace")
+        output = self._decode_bounded_output(bytes(captured), limit)
         return output, returncode, state, capture_truncated
+
+    @staticmethod
+    def _decode_bounded_output(data: bytes, limit: int) -> str:
+        if limit <= 0:
+            return ""
+        output = data[-limit:].decode("utf-8", errors="replace")
+        while len(output.encode("utf-8")) > limit:
+            output = output[1:]
+        return output
 
     @staticmethod
     def _terminate(process: subprocess.Popen) -> None:
@@ -197,6 +224,16 @@ class ActionRunner:
             process.wait(timeout=1)
         except (OSError, subprocess.TimeoutExpired):
             process.kill()
+
+    @staticmethod
+    def _kill_process_group(process: subprocess.Popen) -> None:
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except OSError:
+            pass
 
 
 def _system_opener(path: Path) -> None:

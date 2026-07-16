@@ -106,6 +106,19 @@ class SafeIoTests(TemporaryRepositoryTestCase):
         self.assertEqual(second.read_text(encoding="utf-8"), "two")
         self.assertEqual(list((self.repo / "docs").glob(".one.md.*")), [])
 
+    def test_atomic_replace_many_cleans_stage_when_fsync_fails_after_creation(self) -> None:
+        path = self.repo / "docs" / "one.md"
+        path.write_text("one", encoding="utf-8")
+        with patch("tools.project_audit.safe_io.os.fsync", side_effect=OSError("fsync failed")):
+            with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_REPLACE_FAILED") as raised:
+                atomic_replace_many({path: b"ONE"})
+        self.assertEqual(path.read_text(encoding="utf-8"), "one")
+        self.assertEqual(raised.exception.code, "ATOMIC_REPLACE_FAILED")
+        self.assertEqual(raised.exception.cleanup_failures, ())
+        self.assertFalse(raised.exception.cleanup_failed)
+        self.assertEqual(str(raised.exception.__cause__), "fsync failed")
+        self.assertEqual(list((self.repo / "docs").glob(".one.md.*")), [])
+
     def test_atomic_replace_many_reports_rollback_failure_without_stopping_cleanup(self) -> None:
         first = self.repo / "docs" / "one.md"
         second = self.repo / "docs" / "two.md"

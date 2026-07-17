@@ -305,6 +305,13 @@ class StaticApplicationContractTests(unittest.TestCase):
             "research-register.csv",
         ):
             self.assertIn(marker, self.app)
+        for message in (
+            "Kayıtlı açık risk yok.",
+            "Kayıtlı aksiyon yok.",
+            "Bağımlılık veya blokaj kaydı yok.",
+        ):
+            self.assertIn(message, self.app)
+        self.assertIn("emptyMessage", self.app)
 
     def test_file_reference_module_contract_is_present(self) -> None:
         for marker in (

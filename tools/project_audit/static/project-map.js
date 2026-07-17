@@ -151,9 +151,11 @@ export function renderNodeInspector(graph, selectedNodeId, actions = {}) {
   const outgoing = relationships.filter((edge) => edge.direction === "outgoing");
   const incoming = relationships.filter((edge) => edge.direction === "incoming");
   inspector.dataset.selectedNodeId = node.id;
+  const title = element("h2", "map-inspector-title", node.label);
+  title.tabIndex = -1;
   inspector.append(
     element("p", "map-inspector-kicker", kindLabel(node.kind)),
-    element("h2", "", node.label),
+    title,
     element("p", "map-node-id", node.id),
   );
 
@@ -230,8 +232,19 @@ function defaultSelectedNode(graph, nodes) {
   })[0]?.id;
 }
 
-export function selectNode(root, graph, nodeId, actions = {}) {
-  const nextGraph = { ...graph, selected_node_id: nodeId };
+export function selectNode(root, stateOrGraph, nodeId, actions = {}) {
+  const state = stateOrGraph?.is_map_state
+    ? stateOrGraph
+    : {
+        is_map_state: true,
+        graph: stateOrGraph,
+        selectedNodeId: stateOrGraph?.selected_node_id,
+        focusNodeId: stateOrGraph?.focus_node_id,
+        viewMode: stateOrGraph?.view_mode === "all" ? "all" : "connected",
+      };
+  if (!nodeIndex(state.graph).has(nodeId)) return state.graph;
+  state.selectedNodeId = nodeId;
+  state.graph = { ...state.graph, selected_node_id: nodeId };
   const selected = [...root.querySelectorAll(".map-node")].find((node) => {
     const active = node.dataset.nodeId === nodeId;
     node.setAttribute("aria-pressed", active ? "true" : "false");
@@ -239,12 +252,14 @@ export function selectNode(root, graph, nodeId, actions = {}) {
   });
   const scopedActions = {
     ...actions,
-    selectNode: (nextNodeId) => selectNode(root, nextGraph, nextNodeId, actions),
+    selectNode: (nextNodeId) => selectNode(root, state, nextNodeId, actions),
   };
-  root.querySelector(".map-node-inspector")?.replaceWith(renderNodeInspector(nextGraph, nodeId, scopedActions));
-  selected?.focus({ preventScroll: true });
+  const inspector = renderNodeInspector(state.graph, nodeId, scopedActions);
+  root.querySelector(".map-node-inspector")?.replaceWith(inspector);
+  if (selected) selected.focus({ preventScroll: true });
+  else inspector.querySelector(".map-inspector-title")?.focus({ preventScroll: true });
   actions.onSelect?.(nodeId);
-  return nextGraph;
+  return state.graph;
 }
 
 export function renderProjectMap(root, graph, actions = {}) {
@@ -256,11 +271,18 @@ export function renderProjectMap(root, graph, actions = {}) {
   const focusNodeId = nodes.some((node) => node.id === graph?.focus_node_id)
     ? graph.focus_node_id
     : selectedNodeId;
-  const focusedIds = connectedNodeIds(graph, focusNodeId);
+  const state = {
+    is_map_state: true,
+    graph: { ...graph, selected_node_id: selectedNodeId, focus_node_id: focusNodeId, view_mode: viewMode },
+    selectedNodeId,
+    focusNodeId,
+    viewMode,
+  };
+  const focusedIds = connectedNodeIds(state.graph, focusNodeId);
   const visibleNodes = viewMode === "all" ? nodes : nodes.filter((node) => focusedIds.has(node.id));
   const scopedActions = {
     ...actions,
-    selectNode: (nodeId) => selectNode(root, graph, nodeId, actions),
+    selectNode: (nodeId) => selectNode(root, state, nodeId, actions),
   };
 
   const shell = element("section", "project-map page-enter");
@@ -282,7 +304,10 @@ export function renderProjectMap(root, graph, actions = {}) {
     button.dataset.mode = mode;
     button.setAttribute("aria-pressed", mode === viewMode ? "true" : "false");
     button.addEventListener("click", () => {
-      renderProjectMap(root, { ...graph, selected_node_id: selectedNodeId, focus_node_id: selectedNodeId, view_mode: mode }, actions);
+      state.viewMode = mode;
+      state.focusNodeId = state.selectedNodeId;
+      state.graph = { ...state.graph, selected_node_id: state.selectedNodeId, focus_node_id: state.focusNodeId, view_mode: mode };
+      renderProjectMap(root, state.graph, actions);
       root.querySelector(`.map-mode-button[data-mode="${mode}"]`)?.focus({ preventScroll: true });
     });
     modes.append(button);
@@ -306,7 +331,7 @@ export function renderProjectMap(root, graph, actions = {}) {
   const layout = element("div", "project-map-layout");
   const lanes = element("div", "map-lanes");
   orderedKinds(groups).forEach((kind) => lanes.append(renderLane(kind, groups.get(kind), selectedNodeId, scopedActions)));
-  layout.append(lanes, renderNodeInspector(graph, selectedNodeId, scopedActions));
+  layout.append(lanes, renderNodeInspector(state.graph, selectedNodeId, scopedActions));
   shell.append(layout);
   root.replaceChildren(shell);
 }

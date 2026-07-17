@@ -17,6 +17,7 @@ let lastDialogTrigger = null;
 let fileReferenceIndex = createFileReferenceIndex([]);
 let fileIndexLoaded = false;
 let searchRequestId = 0;
+let searchResultDomId = 0;
 
 async function ensureFileIndex() {
   if (fileIndexLoaded) return;
@@ -243,8 +244,8 @@ function textFilter(label, onInput) {
   const input = element("input"); input.type = "search"; input.value = new URLSearchParams(location.search).get("query") || ""; input.addEventListener("input", onInput); wrap.append(input); return { wrap, input };
 }
 
-function renderTable(records, columns, onOpen) {
-  if (!records.length) return emptyState("Daha fazla kayıt görmek için etkin aramayı veya filtreyi temizle.");
+function renderTable(records, columns, onOpen, emptyMessage = "Daha fazla kayıt görmek için etkin aramayı veya filtreyi temizle.") {
+  if (!records.length) return emptyState(emptyMessage);
   const wrap = element("div", "table-wrap"); const table = element("table", "data-table"); const head = element("thead"); const headRow = element("tr");
   columns.forEach((column) => { const cell = element("th", "", column.label); cell.scope = "col"; headRow.append(cell); });
   if (onOpen) { const actionHead = element("th", "", "Detay"); actionHead.scope = "col"; headRow.append(actionHead); }
@@ -350,7 +351,7 @@ async function renderProjectRecords(kind) {
   );
   const sourceButton = evidenceButton("Kaynağı incele", { path: config.source });
   header.append(heading, sourceButton);
-  content.append(header, renderTable(records, config.columns, (record, trigger) => openRecord(record, trigger)));
+  content.append(header, renderTable(records, config.columns, (record, trigger) => openRecord(record, trigger), config.emptyMessage));
   showWarnings(snapshot.warnings || []);
 }
 
@@ -359,6 +360,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "work",
     source: "docs/production/dependency-register.csv",
     description: "Teslimat, sahiplik ve geçiş durumu",
+    emptyMessage: "Kayıtlı iş paketi yok.",
     columns: [
       { key: "work_id", label: "İş ID" }, { key: "deliverable", label: "Teslimat" },
       { key: "status", label: "Durum" }, { key: "owner", label: "Sahip" },
@@ -370,6 +372,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "risks",
     source: "docs/production/project-command-center.json",
     description: "Açık risklerin etkisi ve sahipliği",
+    emptyMessage: "Kayıtlı açık risk yok.",
     columns: [
       { key: "risk_id", label: "Risk ID" }, { key: "title", label: "Risk" },
       { key: "severity", label: "Şiddet" }, { key: "status", label: "Durum" },
@@ -381,6 +384,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "actions",
     source: "docs/production/project-command-center.json",
     description: "Atanmış aksiyonlar ve teslim tarihleri",
+    emptyMessage: "Kayıtlı aksiyon yok.",
     columns: [
       { key: "action_id", label: "Aksiyon ID" }, { key: "title", label: "Aksiyon" },
       { key: "status", label: "Durum" }, { key: "owner", label: "Sahip" },
@@ -392,6 +396,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "work",
     source: "docs/production/dependency-register.csv",
     description: "İş paketleri arasındaki geçiş ve blokajlar",
+    emptyMessage: "Bağımlılık veya blokaj kaydı yok.",
     columns: [
       { key: "work_id", label: "İş ID" }, { key: "deliverable", label: "Teslimat" },
       { key: "depends_on", label: "Bağımlı olduğu" }, { key: "blocks", label: "Blokladığı" },
@@ -405,6 +410,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "decisions",
     source: "docs/production/decision-log.csv",
     description: "Karar otoritesi ve kaynak izi",
+    emptyMessage: "Kayıtlı karar yok.",
     columns: [
       { key: "decision_id", label: "Karar ID" }, { key: "title", label: "Başlık" },
       { key: "status", label: "Durum" }, { key: "rule_class", label: "Kural sınıfı" },
@@ -416,6 +422,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "scope",
     source: "docs/production/scope-register.csv",
     description: "Ürün sınırları ve karar bağlantıları",
+    emptyMessage: "Kayıtlı kapsam maddesi yok.",
     columns: [
       { key: "scope_id", label: "Kapsam ID" }, { key: "item", label: "Kapsam maddesi" },
       { key: "status", label: "Durum" }, { key: "release", label: "Sürüm" },
@@ -427,6 +434,7 @@ const EXPERT_VIEW_CONFIG = {
     resourceKind: "research",
     source: "docs/research/research-register.csv",
     description: "Araştırma bulguları ve ürün etkisi",
+    emptyMessage: "Kayıtlı araştırma yok.",
     columns: [
       { key: "research_id", label: "Araştırma ID" }, { key: "question", label: "Soru" },
       { key: "status", label: "Durum" }, { key: "finding", label: "Bulgu" },
@@ -547,6 +555,35 @@ const MATCH_KIND_LABELS = {
   text: "Metin",
 };
 
+const MATCH_KIND_PRIORITY = { stable_id: 0, heading: 1, path: 2, text: 3 };
+
+function rankSearchResults(records, query) {
+  const needle = query.trim().toLocaleLowerCase("tr-TR");
+  return [...records].sort((left, right) => {
+    const leftExact = String(left.id || "").trim().toLocaleLowerCase("tr-TR") === needle ? 0 : 1;
+    const rightExact = String(right.id || "").trim().toLocaleLowerCase("tr-TR") === needle ? 0 : 1;
+    if (leftExact !== rightExact) return leftExact - rightExact;
+    const byKind = (MATCH_KIND_PRIORITY[left.match_kind] ?? 9) - (MATCH_KIND_PRIORITY[right.match_kind] ?? 9);
+    if (byKind) return byKind;
+    const byId = String(left.id || "").localeCompare(String(right.id || ""), "tr");
+    if (byId) return byId;
+    const byType = String(left.type || "").localeCompare(String(right.type || ""), "tr");
+    return byType || String(left.source || "").localeCompare(String(right.source || ""), "tr");
+  });
+}
+
+function readableExcerpt(value) {
+  const bounded = String(value || "Eşleşen kaynak kaydı").slice(0, 240);
+  return bounded
+    .replace(/[{}\[\]"]/g, " ")
+    .replace(/\\[nrt]/g, " ")
+    .replace(/\s*[:,]\s*/g, " · ")
+    .replace(/(?:\s*·\s*)+/g, " · ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 180) || "Eşleşen kaynak kaydı";
+}
+
 const SEARCH_TARGET_VIEWS = {
   work: "work", decisions: "decisions", scope: "scope", research: "research",
   risks: "risks", actions: "actions", fixtures: "fixtures", file: "files",
@@ -565,7 +602,7 @@ async function openSearchResult(record) {
   openEvidence(record.label || record.id, { path: record.source }, document.querySelector("#search-button"));
 }
 
-function renderSearchResults(records) {
+function renderSearchResults(records, query = "") {
   const results = document.querySelector("#search-results");
   clear(results);
   results.removeAttribute("aria-busy");
@@ -573,20 +610,24 @@ function renderSearchResults(records) {
     results.append(element("p", "search-empty", "Bu aramayla eşleşen kayıt yok."));
     return;
   }
-  records.forEach((record) => {
+  rankSearchResults(records, query).forEach((record) => {
     const button = element("button", "search-result");
     button.type = "button";
     button.dataset.resultId = record.id;
+    const domId = ++searchResultDomId;
+    const labelId = `search-result-label-${domId}`;
+    const kindId = `search-result-kind-${domId}`;
+    const sourceId = `search-result-source-${domId}`;
+    const excerptId = `search-result-excerpt-${domId}`;
     const heading = element("span", "search-result-head");
-    heading.append(
-      element("strong", "", record.label || record.id),
-      element("span", "search-match-kind", MATCH_KIND_LABELS[record.match_kind] || record.match_kind),
-    );
-    button.append(
-      heading,
-      element("span", "search-result-source", `${record.type} · ${record.source}`),
-      element("span", "search-result-excerpt", record.excerpt || "Eşleşen kaynak kaydı"),
-    );
+    const label = element("strong", "", record.label || record.id); label.id = labelId;
+    const kind = element("span", "search-match-kind", MATCH_KIND_LABELS[record.match_kind] || record.match_kind); kind.id = kindId;
+    const source = element("span", "search-result-source", `${record.type} · ${record.source}`); source.id = sourceId;
+    const excerpt = element("span", "search-result-excerpt", readableExcerpt(record.excerpt)); excerpt.id = excerptId;
+    heading.append(label, kind);
+    button.setAttribute("aria-labelledby", `${labelId} ${kindId}`);
+    button.setAttribute("aria-describedby", `${sourceId} ${excerptId}`);
+    button.append(heading, source, excerpt);
     button.addEventListener("click", () => openSearchResult(record).catch((error) => announce(error.message || "Arama sonucu açılamadı.", true)));
     results.append(button);
   });
@@ -604,7 +645,7 @@ async function performSearch(query) {
   try {
     const records = await api.get(`/api/search?query=${encodeURIComponent(normalized)}`);
     if (requestId !== searchRequestId) return;
-    renderSearchResults(records);
+    renderSearchResults(records, normalized);
   } catch (error) {
     if (requestId !== searchRequestId) return;
     clear(results);

@@ -174,6 +174,7 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
             "edges": [
                 {"source": "work:M0W3-01", "target": "decisions:DEC-001", "type": "authorized_by"},
                 {"source": "work:M0W3-01", "target": "test:tests/test_map.py", "type": "verified_by"},
+                {"source": "decisions:DEC-001", "target": "scope:SCOPE-ISOLATED", "type": "sourced_from"},
             ],
             "limits": {"nodes": 1000, "edges": 3000}, "truncation": {"nodes": 0, "edges": 0},
         }
@@ -189,18 +190,31 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   await page.route("**/api/search**", async route => {{
     const query = new URL(route.request().url()).searchParams.get("query");
     if (query === "ilk") await new Promise(resolve => setTimeout(resolve, 180));
-    const data = query === "son" ? [{{id: "DEC-001", type: "decisions", label: "Son karar", source: "docs/production/decision-log.csv", match_kind: "stable_id", excerpt: "sonuç"}}] : [{{id: "OLD", type: "work", label: "Eski sonuç", source: "docs/production/dependency-register.csv", match_kind: "text", excerpt: "eski"}}];
+    const data = query === "M0W2-02" ? [
+      {{id: "TEXT-01", type: "research", label: "Metin eşleşmesi", source: "docs/research/research-register.csv", match_kind: "text", excerpt: "{{\\\"owner\\\": \\\"Berkay\\\", \\\"finding\\\": \\\"Ham JSON görünmemeli\\\"}}"}},
+      {{id: "PATH-01", type: "work", label: "Yol eşleşmesi", source: "docs/production/dependency-register.csv", match_kind: "path", excerpt: "yetkili yol"}},
+      {{id: "HEADING-01", type: "decisions", label: "Başlık eşleşmesi", source: "docs/production/decision-log.csv", match_kind: "heading", excerpt: "başlık"}},
+      {{id: "STABLE-OTHER", type: "work", label: "Başka Stable ID", source: "docs/production/dependency-register.csv", match_kind: "stable_id", excerpt: "başka kimlik"}},
+      {{id: "M0W2-02", type: "work", label: "Tam iş paketi", source: "docs/production/dependency-register.csv", match_kind: "stable_id", excerpt: "{{\\\"work_id\\\": \\\"M0W2-02\\\", \\\"deliverable\\\": \\\"Komuta merkezi\\\"}}"}},
+    ] : [{{id: "OLD", type: "work", label: "Eski sonuç", source: "docs/production/dependency-register.csv", match_kind: "text", excerpt: "eski"}}];
     await route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data}})}});
   }});
   await page.goto({json.dumps(self.base + "/?view=project-map")}, {{waitUntil: "networkidle"}});
   await page.waitForSelector('.map-node[data-node-id="work:M0W3-01"]');
   const focusedCount = await page.locator(".map-node").count();
-  await page.locator('.map-mode-button[data-mode="all"]').click();
-  const allCount = await page.locator(".map-node").count();
   await page.locator('.map-node[data-node-id="decisions:DEC-001"]').focus();
   await page.keyboard.press("Enter");
+  const hiddenSecondHop = await page.locator('.map-node[data-node-id="scope:SCOPE-ISOLATED"]').count();
+  await page.locator('.relationship-button[data-node-id="scope:SCOPE-ISOLATED"]').click();
+  const secondHop = await page.evaluate(() => ({{
+    inspectorSelected: document.querySelector(".map-node-inspector")?.dataset.selectedNodeId,
+    focusTag: document.activeElement?.tagName,
+    focusInsideInspector: document.querySelector(".map-node-inspector")?.contains(document.activeElement),
+  }}));
+  await page.locator('.map-mode-button[data-mode="all"]').click();
+  const allCount = await page.locator(".map-node").count();
   const selected = await page.evaluate(() => ({{
-    pressed: document.querySelector('.map-node[data-node-id="decisions:DEC-001"]').getAttribute("aria-pressed"),
+    pressed: document.querySelector('.map-node[data-node-id="scope:SCOPE-ISOLATED"]').getAttribute("aria-pressed"),
     inspector: document.querySelector(".map-node-inspector")?.textContent || "",
     pageFits: document.documentElement.scrollWidth <= window.innerWidth,
     laneFits: [...document.querySelectorAll(".map-lane")].every(lane => lane.scrollWidth <= lane.clientWidth),
@@ -208,29 +222,43 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   }}));
   await page.locator("#search-button").click();
   await page.locator("#search-input").fill("ilk");
-  await page.locator("#search-input").fill("son");
-  await page.waitForSelector('.search-result[data-result-id="DEC-001"]');
+  await page.locator("#search-input").fill("  M0W2-02  ");
+  await page.waitForSelector('.search-result[data-result-id="M0W2-02"]');
   await page.waitForTimeout(220);
   const search = await page.evaluate(() => ({{
-    labels: [...document.querySelectorAll(".search-result")].map(node => node.textContent),
+    ids: [...document.querySelectorAll(".search-result")].map(node => node.dataset.resultId),
     kinds: [...document.querySelectorAll(".search-match-kind")].map(node => node.textContent),
+    first: (() => {{
+      const button = document.querySelector(".search-result");
+      const labelled = (button.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent || "").join(" ");
+      const described = (button.getAttribute("aria-describedby") || "").split(/\\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent || "").join(" ");
+      return {{labelled, described, text: button.textContent, excerpt: button.querySelector(".search-result-excerpt")?.textContent || ""}};
+    }})(),
   }}));
   await browser.close();
-  console.log(JSON.stringify({{selected, search, focusedCount, allCount}}));
+  console.log(JSON.stringify({{selected, search, focusedCount, hiddenSecondHop, secondHop, allCount}}));
 }})().catch(error => {{ console.error(error); process.exit(1); }});'''
         result = self.run_browser(script)
         self.assertEqual(result["selected"]["pressed"], "true")
-        self.assertIn("Yerel otorite", result["selected"]["inspector"])
+        self.assertIn("Bağımsız kapsam", result["selected"]["inspector"])
         self.assertIn("Gelen ilişkiler", result["selected"]["inspector"])
         self.assertTrue(result["selected"]["pageFits"])
         self.assertTrue(result["selected"]["laneFits"])
         self.assertEqual(result["selected"]["animations"], ["none", "none"])
         self.assertEqual(result["focusedCount"], 3)
+        self.assertEqual(result["hiddenSecondHop"], 0)
+        self.assertEqual(result["secondHop"]["inspectorSelected"], "scope:SCOPE-ISOLATED")
+        self.assertNotEqual(result["secondHop"]["focusTag"], "BODY")
+        self.assertTrue(result["secondHop"]["focusInsideInspector"])
         self.assertEqual(result["allCount"], 4)
-        self.assertEqual(len(result["search"]["labels"]), 1)
-        self.assertIn("Son karar", result["search"]["labels"][0])
-        self.assertNotIn("Eski sonuç", result["search"]["labels"][0])
-        self.assertEqual(result["search"]["kinds"], ["Stable ID"])
+        self.assertEqual(result["search"]["ids"], ["M0W2-02", "STABLE-OTHER", "HEADING-01", "PATH-01", "TEXT-01"])
+        self.assertEqual(result["search"]["kinds"], ["Stable ID", "Stable ID", "Başlık", "Kaynak yolu", "Metin"])
+        self.assertLess(len(result["search"]["first"]["labelled"]), 80)
+        self.assertNotIn("dependency-register", result["search"]["first"]["labelled"])
+        self.assertIn("dependency-register", result["search"]["first"]["described"])
+        self.assertNotIn("{", result["search"]["first"]["excerpt"])
+        self.assertNotIn('"', result["search"]["first"]["excerpt"])
+        self.assertNotIn("Eski sonuç", result["search"]["first"]["text"])
 
     def test_real_headless_mobile_accessibility_and_layout_contract(self) -> None:
         brief = {
@@ -306,6 +334,7 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
     moreVisible: document.querySelector("#more-navigation-button").getBoundingClientRect().width > 0,
     dialogOpen: document.querySelector("#more-navigation").open,
     headingFocused: document.activeElement?.id === "view-title",
+    emptyText: document.querySelector("#main-content")?.textContent || "",
   }}));
   await browser.close();
   console.log(JSON.stringify({{overview, dialogFocused, escapeFocus, secondary}}));
@@ -332,6 +361,8 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         self.assertTrue(result["secondary"]["moreVisible"])
         self.assertFalse(result["secondary"]["dialogOpen"])
         self.assertTrue(result["secondary"]["headingFocused"])
+        self.assertIn("Kayıtlı aksiyon yok.", result["secondary"]["emptyText"])
+        self.assertNotIn("filtreyi temizle", result["secondary"]["emptyText"])
 
 
 if __name__ == "__main__":

@@ -15,6 +15,10 @@ from .safe_io import read_limited_bytes
 
 
 FIXTURE_DIRECTORIES = frozenset({"fixtures", "grievance-fixtures", "vote-fixtures"})
+COMMAND_CENTER_FIELDS = frozenset(
+    {"schema_version", "risks", "actions", "meeting_notes", "archive"}
+)
+MAX_FIXTURE_FILES = 512
 
 
 class ResourceStoreError(ValueError):
@@ -62,27 +66,29 @@ class ResourceStore:
         if name != "command-center":
             raise ResourceStoreError("RESOURCE_DOCUMENT_NOT_REGISTERED")
         policy = self.registry.policy("risks")
-        payload = self._read_json(policy)
-        if not isinstance(payload, dict):
-            raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
-        return deepcopy(payload)
+        return deepcopy(self._read_command_center(policy))
 
     def list(self, kind: str) -> list[dict[str, Any]]:
         policy = self.registry.policy(kind)
         if policy.format == "csv":
             records = self._read_csv(policy).records
         elif policy.format == "json":
-            document = self._read_json(policy)
-            if not isinstance(document, dict) or policy.collection is None:
+            document = self._read_command_center(policy)
+            if policy.collection is None:
                 raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
             records = document.get(policy.collection)
-            if not isinstance(records, list):
-                raise ResourceStoreError("RESOURCE_COLLECTION_INVALID")
         elif policy.format == "json-directory":
-            records = [self._read_fixture(path, policy) for path in self._fixture_paths(policy)]
+            records = [
+                self._read_fixture(data)
+                for _, data in self._fixture_sources(policy)
+            ]
         else:
             raise ResourceStoreError("RESOURCE_FORMAT_NOT_SUPPORTED")
-        normalized = self._validated_records(policy, records)
+        normalized = self._validated_records(
+            policy,
+            records,
+            enforce_fields=policy.format != "json-directory",
+        )
         return deepcopy(normalized)
 
     def get(self, kind: str, resource_id: str) -> dict[str, Any]:
@@ -117,16 +123,20 @@ class ResourceStore:
                         writer.writerow(record)
             except (csv.Error, ValueError) as error:
                 raise ResourceStoreError("RESOURCE_FIELDS_INVALID") from error
-            return output.getvalue().encode("utf-8")
+            return self._bounded_serialization(
+                output.getvalue().encode("utf-8"),
+                policy.max_bytes,
+            )
         if policy.format == "json":
             if policy.collection is None:
                 raise ResourceStoreError("RESOURCE_COLLECTION_INVALID")
-            document = self._read_json(policy)
-            if not isinstance(document, dict) or policy.collection not in document:
-                raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
+            document = self._read_command_center(policy)
             document[policy.collection] = record_list
-            return (json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode(
-                "utf-8"
+            return self._bounded_serialization(
+                (json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode(
+                    "utf-8"
+                ),
+                policy.max_bytes,
             )
         raise ResourceStoreError("RESOURCE_SERIALIZATION_NOT_SUPPORTED")
 
@@ -134,13 +144,18 @@ class ResourceStore:
         policy = self.registry.policy(kind)
         if policy.format != "json-directory":
             path = self._source_path(policy)
-            return revision_for(kind, path, root=self.paths.root)
+            data = self._read_bytes(path, policy.max_bytes)
+            return ResourceRevision(
+                kind,
+                self.paths.relative(path),
+                hashlib.sha256(data).hexdigest(),
+            )
         digest = hashlib.sha256()
-        for path in self._fixture_paths(policy):
+        for path, data in self._fixture_sources(policy):
             relative = self.paths.relative(path)
             digest.update(relative.encode("utf-8"))
             digest.update(b"\0")
-            digest.update(self._read_bytes(path, policy.max_bytes))
+            digest.update(data)
             digest.update(b"\0")
         return ResourceRevision(kind, policy.path, digest.hexdigest())
 
@@ -164,11 +179,13 @@ class ResourceStore:
         data = self._read_bytes(self._source_path(policy), policy.max_bytes)
         try:
             text = data.decode("utf-8")
-            reader = csv.DictReader(io.StringIO(text, newline=""))
+            reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
             if reader.fieldnames is None or not reader.fieldnames:
                 raise ResourceStoreError("RESOURCE_HEADER_MISSING")
             if len(set(reader.fieldnames)) != len(reader.fieldnames):
                 raise ResourceStoreError("RESOURCE_HEADER_DUPLICATED")
+            if set(reader.fieldnames) != self._record_fields(policy):
+                raise ResourceStoreError("RESOURCE_FIELDS_INVALID")
             physical_lines = text.splitlines(keepends=True)
             previous_line = reader.line_num
             header = self._normalized_csv_lines(physical_lines[:previous_line])
@@ -203,16 +220,41 @@ class ResourceStore:
         except json.JSONDecodeError as error:
             raise ResourceStoreError("RESOURCE_JSON_INVALID") from error
 
+    def _read_command_center(self, policy: ResourcePolicy) -> dict[str, Any]:
+        payload = self._read_json(policy)
+        if not isinstance(payload, dict):
+            raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
+        if set(payload) != COMMAND_CENTER_FIELDS:
+            raise ResourceStoreError("RESOURCE_DOCUMENT_SCHEMA_INVALID")
+        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
+            raise ResourceStoreError("RESOURCE_SCHEMA_VERSION_UNSUPPORTED")
+        for collection in ("risks", "actions", "meeting_notes", "archive"):
+            if not isinstance(payload[collection], list):
+                raise ResourceStoreError("RESOURCE_COLLECTION_INVALID")
+        return payload
+
+    def _record_fields(self, policy: ResourcePolicy) -> set[str]:
+        return {policy.id_field, *policy.mutable_fields}
+
     def _validated_records(
         self,
         policy: ResourcePolicy,
         records: Iterable[Any],
+        *,
+        enforce_fields: bool = True,
     ) -> list[dict[str, Any]]:
         normalized: list[dict[str, Any]] = []
         identifiers: set[str] = set()
         for record in records:
             if not isinstance(record, dict):
                 raise ResourceStoreError("RESOURCE_RECORD_INVALID")
+            if enforce_fields:
+                fields = set(record)
+                allowed_fields = self._record_fields(policy)
+                if not fields.issubset(allowed_fields):
+                    raise ResourceStoreError("RESOURCE_FIELDS_INVALID")
+                if policy.format == "csv" and fields != allowed_fields:
+                    raise ResourceStoreError("RESOURCE_FIELDS_INVALID")
             identifier = record.get(policy.id_field)
             if not isinstance(identifier, str) or not identifier:
                 raise ResourceStoreError("RESOURCE_ID_MISSING")
@@ -230,19 +272,54 @@ class ResourceStore:
             raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
         if not root.is_dir():
             raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID")
-        result: list[Path] = []
-        for candidate in root.rglob("*.json"):
-            if candidate.parent.name not in FIXTURE_DIRECTORIES:
+        fixture_roots: list[Path] = []
+        for directory in root.rglob("*"):
+            if directory.name not in FIXTURE_DIRECTORIES:
                 continue
-            relative = candidate.relative_to(self.paths.root).as_posix()
+            if directory.is_symlink():
+                raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
             try:
-                result.append(self.paths.resolve_registered_file(relative, {".json"}))
-            except PathAccessError as error:
-                raise ResourceStoreError(str(error)) from error
-        return sorted(set(result), key=lambda path: self.paths.relative(path))
+                resolved_directory = directory.resolve(strict=True)
+                resolved_directory.relative_to(root)
+            except (FileNotFoundError, OSError, ValueError) as error:
+                raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
+            if resolved_directory.is_dir():
+                fixture_roots.append(resolved_directory)
+        result: list[Path] = []
+        for fixture_root in sorted(set(fixture_roots), key=lambda path: path.as_posix()):
+            for candidate in fixture_root.rglob("*.json"):
+                if candidate.is_symlink():
+                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
+                try:
+                    resolved = candidate.resolve(strict=True)
+                    resolved.relative_to(fixture_root)
+                    relative = candidate.relative_to(self.paths.root).as_posix()
+                    registered = self.paths.resolve_registered_file(relative, {".json"})
+                except (FileNotFoundError, OSError, ValueError, PathAccessError) as error:
+                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN") from error
+                if registered != resolved:
+                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
+                result.append(resolved)
+                if len(result) > MAX_FIXTURE_FILES:
+                    raise ResourceStoreError("RESOURCE_RECORD_LIMIT_EXCEEDED")
+        paths = sorted(set(result), key=lambda path: self.paths.relative(path))
+        if len(paths) > MAX_FIXTURE_FILES:
+            raise ResourceStoreError("RESOURCE_RECORD_LIMIT_EXCEEDED")
+        return paths
 
-    def _read_fixture(self, path: Path, policy: ResourcePolicy) -> dict[str, Any]:
-        data = self._read_bytes(path, policy.max_bytes)
+    def _fixture_sources(self, policy: ResourcePolicy) -> list[tuple[Path, bytes]]:
+        sources: list[tuple[Path, bytes]] = []
+        total = 0
+        for path in self._fixture_paths(policy):
+            remaining = policy.max_bytes - total
+            if remaining <= 0:
+                raise ResourceStoreError("RESOURCE_SOURCE_TOO_LARGE")
+            data = self._read_bytes(path, remaining)
+            total += len(data)
+            sources.append((path, data))
+        return sources
+
+    def _read_fixture(self, data: bytes) -> dict[str, Any]:
         try:
             payload = json.loads(data.decode("utf-8"))
         except UnicodeError as error:
@@ -252,3 +329,8 @@ class ResourceStore:
         if not isinstance(payload, dict):
             raise ResourceStoreError("RESOURCE_RECORD_INVALID")
         return payload
+
+    def _bounded_serialization(self, data: bytes, max_bytes: int) -> bytes:
+        if len(data) > max_bytes:
+            raise ResourceStoreError("RESOURCE_SERIALIZATION_TOO_LARGE")
+        return data

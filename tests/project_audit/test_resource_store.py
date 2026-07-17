@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 import unittest
+from unittest import mock
 
 from tools.project_audit.authority import AuthorityRegistry, ResourcePolicy
 from tools.project_audit.paths import RepositoryPaths
+from tools.project_audit import resource_store
 from tools.project_audit.resource_store import ResourceStore, ResourceStoreError, revision_for
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
@@ -19,7 +21,7 @@ def test_registry(*, max_bytes: int = 1_048_576) -> AuthorityRegistry:
                 format="csv",
                 id_field="work_id",
                 collection=None,
-                mutable_fields=frozenset({"status", "owner"}),
+                mutable_fields=frozenset({"deliverable", "status", "owner"}),
                 commands=frozenset({"work.transition"}),
                 max_bytes=max_bytes,
             ),
@@ -29,7 +31,7 @@ def test_registry(*, max_bytes: int = 1_048_576) -> AuthorityRegistry:
                 format="csv",
                 id_field="decision_id",
                 collection=None,
-                mutable_fields=frozenset(),
+                mutable_fields=frozenset({"status", "title", "decision"}),
                 commands=frozenset({"decision.append"}),
                 max_bytes=max_bytes,
             ),
@@ -39,8 +41,18 @@ def test_registry(*, max_bytes: int = 1_048_576) -> AuthorityRegistry:
                 format="json",
                 id_field="risk_id",
                 collection="risks",
-                mutable_fields=frozenset({"status"}),
+                mutable_fields=frozenset({"status", "title"}),
                 commands=frozenset({"risk.update"}),
+                max_bytes=max_bytes,
+            ),
+            ResourcePolicy(
+                kind="fixtures",
+                path="prototypes",
+                format="json-directory",
+                id_field="id",
+                collection=None,
+                mutable_fields=frozenset({"purpose"}),
+                commands=frozenset({"fixture.create_or_update"}),
                 max_bytes=max_bytes,
             ),
         )
@@ -93,6 +105,49 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
         self.assertEqual(payload["actions"], [])
         self.assertEqual(payload["meeting_notes"], [])
 
+    def test_command_center_rejects_wrong_version_missing_extra_or_malformed_collections(self) -> None:
+        source = self.repo / "docs" / "production" / "project-command-center.json"
+        invalid_documents = (
+            (
+                {"schema_version": 2, "risks": [], "actions": [], "meeting_notes": [], "archive": []},
+                "RESOURCE_SCHEMA_VERSION_UNSUPPORTED",
+            ),
+            (
+                {"schema_version": True, "risks": [], "actions": [], "meeting_notes": [], "archive": []},
+                "RESOURCE_SCHEMA_VERSION_UNSUPPORTED",
+            ),
+            (
+                {"schema_version": 1, "risks": [], "actions": [], "meeting_notes": []},
+                "RESOURCE_DOCUMENT_SCHEMA_INVALID",
+            ),
+            (
+                {
+                    "schema_version": 1,
+                    "risks": [],
+                    "actions": [],
+                    "meeting_notes": [],
+                    "archive": [],
+                    "unexpected": [],
+                },
+                "RESOURCE_DOCUMENT_SCHEMA_INVALID",
+            ),
+            (
+                {
+                    "schema_version": 1,
+                    "risks": [],
+                    "actions": {},
+                    "meeting_notes": [],
+                    "archive": [],
+                },
+                "RESOURCE_COLLECTION_INVALID",
+            ),
+        )
+        for document, code in invalid_documents:
+            with self.subTest(code=code, document=document):
+                source.write_text(json.dumps(document), encoding="utf-8")
+                with self.assertRaisesRegex(ResourceStoreError, code):
+                    self.store.document("command-center")
+
     def test_csv_round_trip_preserves_header_and_quoting(self) -> None:
         records = self.store.list("decisions")
         encoded = self.store.serialize("decisions", records)
@@ -138,6 +193,30 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
             ).encode("utf-8"),
         )
 
+    def test_json_serialization_rejects_fields_outside_policy_schema(self) -> None:
+        records = [
+            {
+                "risk_id": "RISK-001",
+                "status": "open",
+                "title": "Storm",
+                "injected": "not registered",
+            }
+        ]
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_FIELDS_INVALID"):
+            self.store.serialize("risks", records)
+
+    def test_json_serialization_allows_sparse_registered_fields(self) -> None:
+        try:
+            encoded = self.store.serialize(
+                "risks",
+                [{"risk_id": "RISK-001", "status": "open"}],
+            )
+        except ResourceStoreError as error:
+            self.fail(f"registered sparse JSON fields were rejected: {error}")
+
+        self.assertIn(b'"risk_id": "RISK-001"', encoded)
+
     def test_list_and_get_return_real_records_without_exposing_internal_state(self) -> None:
         records = self.store.list("work")
 
@@ -170,6 +249,100 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
 
         with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_SOURCE_TOO_LARGE"):
             limited.list("work")
+
+    def test_revision_rejects_source_over_policy_limit(self) -> None:
+        limited = ResourceStore(self.paths, test_registry(max_bytes=8))
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_SOURCE_TOO_LARGE"):
+            limited.revision("work")
+
+    def test_csv_source_header_must_match_registered_field_schema(self) -> None:
+        source = self.repo / "docs" / "production" / "dependency-register.csv"
+        invalid_sources = (
+            "work_id,deliverable,status\nM0W3-01,Command center,planned\n",
+            "work_id,deliverable,owner,status,unexpected\nM0W3-01,Command center,Berkay,planned,no\n",
+        )
+        for content in invalid_sources:
+            with self.subTest(header=content.splitlines()[0]):
+                source.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_FIELDS_INVALID"):
+                    self.store.list("work")
+
+    def test_csv_serialization_requires_every_registered_field(self) -> None:
+        records = self.store.list("work")
+        del records[0]["owner"]
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_FIELDS_INVALID"):
+            self.store.serialize("work", records)
+
+    def test_csv_parser_rejects_unterminated_quoted_field(self) -> None:
+        source = self.repo / "docs" / "production" / "dependency-register.csv"
+        source.write_text(
+            'work_id,deliverable,owner,status\nM0W3-01,"unterminated,Berkay,planned\n',
+            encoding="utf-8",
+        )
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_CSV_INVALID"):
+            self.store.list("work")
+
+    def test_csv_serialization_rejects_output_over_policy_limit(self) -> None:
+        limited = ResourceStore(self.paths, test_registry(max_bytes=128))
+        records = limited.list("work")
+        records[0]["owner"] = "x" * 256
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_SERIALIZATION_TOO_LARGE"):
+            limited.serialize("work", records)
+
+    def test_json_serialization_rejects_output_over_policy_limit(self) -> None:
+        limited = ResourceStore(self.paths, test_registry(max_bytes=160))
+        records = [{"risk_id": "RISK-001", "status": "open", "title": "x" * 256}]
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_SERIALIZATION_TOO_LARGE"):
+            limited.serialize("risks", records)
+
+    def test_fixture_alias_to_unregistered_json_is_rejected(self) -> None:
+        unrelated = self.repo / "prototypes" / "unrelated.json"
+        unrelated.write_text('{"id":"unrelated"}\n', encoding="utf-8")
+        alias = self.repo / "prototypes" / "combat" / "fixtures" / "alias.json"
+        alias.symlink_to(unrelated)
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_FIXTURE_ALIAS_FORBIDDEN"):
+            self.store.list("fixtures")
+
+    def test_fixture_count_limit_applies_to_list_and_revision(self) -> None:
+        second = self.repo / "prototypes" / "combat" / "fixtures" / "002.json"
+        second.write_text('{"id":"fixture.002","other":"shape"}\n', encoding="utf-8")
+
+        with mock.patch.object(resource_store, "MAX_FIXTURE_FILES", 1, create=True):
+            with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_RECORD_LIMIT_EXCEEDED"):
+                self.store.list("fixtures")
+            with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_RECORD_LIMIT_EXCEEDED"):
+                self.store.revision("fixtures")
+
+    def test_fixture_aggregate_byte_limit_applies_to_list_and_revision(self) -> None:
+        second = self.repo / "prototypes" / "combat" / "fixtures" / "002.json"
+        second.write_text(
+            '{"id":"fixture.002","payload":"xxxxxxxxxxxxxxxxxxxxxxxx"}\n',
+            encoding="utf-8",
+        )
+        limited = ResourceStore(self.paths, test_registry(max_bytes=80))
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_SOURCE_TOO_LARGE"):
+            limited.list("fixtures")
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_SOURCE_TOO_LARGE"):
+            limited.revision("fixtures")
+
+    def test_fixture_reads_allow_heterogeneous_fields(self) -> None:
+        fixture = self.repo / "prototypes" / "combat" / "fixtures" / "001.json"
+        fixture.write_text(
+            '{"id":"fixture.001","purpose":"capture","system_specific":{"value":1}}\n',
+            encoding="utf-8",
+        )
+
+        self.assertEqual(
+            self.store.list("fixtures")[0]["system_specific"],
+            {"value": 1},
+        )
 
     def test_duplicate_or_missing_stable_ids_are_rejected(self) -> None:
         source = self.repo / "docs" / "production" / "dependency-register.csv"

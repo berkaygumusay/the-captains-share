@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="dark light">
     <title>The Captain's Share · Proje Kontrol Masası</title>
     <link rel="stylesheet" href="/styles.css">
   </head>
@@ -13,23 +13,28 @@
       <aside class="rail">
         <header class="brand">
           <span class="brand-mark" aria-hidden="true">✦</span>
-          <span>The Captain's Share<small>Proje kontrol masası</small></span>
+          <span>The Captain's Share<small>Kaptanın haritası · Proje kontrol masası</small></span>
         </header>
         <nav aria-label="Ana gezinme" id="primary-nav">
-          <p class="nav-label">Komuta güvertesi</p>
-          <button class="nav-item is-active" data-view="overview"><span>Kaptanın haritası</span><kbd>1</kbd></button>
-          <button class="nav-item" data-view="passage"><span>İlerleme planı</span></button>
+          <p class="nav-label">Genel bakış</p>
+          <button class="nav-item is-active" data-view="overview" aria-current="page"><span>Toplantı özeti</span><kbd>1</kbd></button>
+          <p class="nav-label">Plan</p>
+          <button class="nav-item" data-view="work"><span>İşler</span></button>
           <button class="nav-item" data-view="risks"><span>Açık riskler</span></button>
-          <p class="nav-label">Gemi arşivi</p>
-          <button class="nav-item" data-view="files"><span>Dosyalar ve içerikleri</span></button>
-          <button class="nav-item" data-view="decisions"><span>Kararlar</span></button>
+          <button class="nav-item" data-view="actions"><span>Aksiyonlar</span></button>
           <button class="nav-item" data-view="dependencies"><span>Bağımlılıklar</span></button>
+          <p class="nav-label">Kayıtlar</p>
+          <button class="nav-item" data-view="decisions"><span>Kararlar</span></button>
           <button class="nav-item" data-view="scope"><span>Kapsam</span></button>
           <button class="nav-item" data-view="research"><span>Araştırma</span></button>
-          <p class="nav-label">Kanıt dolabı</p>
+          <p class="nav-label">Repo</p>
+          <button class="nav-item" data-view="files"><span>Dosyalar</span></button>
+          <button class="nav-item" data-view="project-map"><span>Proje haritası</span></button>
           <button class="nav-item" data-view="fixtures"><span>Fixture'lar</span></button>
-          <button class="nav-item" data-view="tests"><span>Testler ve denetimler</span></button>
-          <p class="nav-label">Kaptan günlüğü</p>
+          <p class="nav-label">Doğrulama</p>
+          <button class="nav-item" data-view="jobs"><span>İşler ve testler</span></button>
+          <button class="nav-item" data-view="audit"><span>Denetim geçmişi</span></button>
+          <p class="nav-label">Git</p>
           <button class="nav-item" data-view="git-history"><span>Git geçmişi</span></button>
           <button class="nav-item" data-view="working-changes"><span>Çalışma değişiklikleri</span></button>
         </nav>
@@ -43,7 +48,7 @@
         <header class="topbar">
           <div>
             <p class="eyebrow" id="view-eyebrow">Komuta güvertesi / canlı repo</p>
-            <h1 id="view-title">Kaptanın haritası</h1>
+            <h1 id="view-title" tabindex="-1">Toplantı özeti</h1>
           </div>
           <div class="top-actions">
             <button class="icon-button" id="search-button" aria-label="Projede ara"><span>Ara</span><kbd>⌘K</kbd></button>
@@ -59,6 +64,26 @@
         </main>
       </section>
     </div>
+
+    <nav class="mobile-nav" aria-label="Mobil gezinme">
+      <button class="mobile-nav-item is-active" data-view="overview" aria-current="page"><span aria-hidden="true">✦</span>Özet</button>
+      <button class="mobile-nav-item" data-view="work"><span aria-hidden="true">▤</span>İşler</button>
+      <button class="mobile-nav-item" data-view="risks"><span aria-hidden="true">!</span>Riskler</button>
+      <button class="mobile-nav-item" data-view="files"><span aria-hidden="true">⌑</span>Dosyalar</button>
+      <button class="mobile-nav-item" id="more-navigation-button" aria-haspopup="dialog" aria-controls="more-navigation"><span aria-hidden="true">•••</span>Daha fazla</button>
+    </nav>
+
+    <dialog id="more-navigation" class="more-navigation" aria-label="Daha fazla bölüm">
+      <div class="more-head"><div><p class="eyebrow">Tüm güverte</p><h2>Bölümler</h2></div><button class="close-button" data-close-dialog="more-navigation" aria-label="Bölümleri kapat">×</button></div>
+      <nav class="more-grid" aria-label="İkincil gezinme">
+        <button data-view="actions">Aksiyonlar</button><button data-view="dependencies">Bağımlılıklar</button>
+        <button data-view="decisions">Kararlar</button><button data-view="scope">Kapsam</button>
+        <button data-view="research">Araştırma</button><button data-view="project-map">Proje haritası</button>
+        <button data-view="fixtures">Fixture'lar</button><button data-view="jobs">İşler ve testler</button>
+        <button data-view="audit">Denetim geçmişi</button><button data-view="git-history">Git geçmişi</button>
+        <button data-view="working-changes">Çalışma değişiklikleri</button>
+      </nav>
+    </dialog>
 
     <dialog id="evidence-drawer" class="drawer" aria-labelledby="drawer-title">
       <div class="drawer-head"><div><p class="eyebrow">Kaynak kanıtı</p><h2 id="drawer-title">Kanıt</h2></div><button class="close-button" data-close-dialog="evidence-drawer" aria-label="Kanıtı kapat">×</button></div>

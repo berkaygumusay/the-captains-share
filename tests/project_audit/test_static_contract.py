@@ -18,6 +18,13 @@ class StaticApplicationContractTests(unittest.TestCase):
         self.file_references = (STATIC / "file-references.js").read_text(
             encoding="utf-8"
         )
+        self.dom = (STATIC / "dom.js").read_text(encoding="utf-8") if (STATIC / "dom.js").exists() else ""
+        self.state = (STATIC / "state.js").read_text(encoding="utf-8") if (STATIC / "state.js").exists() else ""
+        self.meeting_brief = (
+            (STATIC / "meeting-brief.js").read_text(encoding="utf-8")
+            if (STATIC / "meeting-brief.js").exists()
+            else ""
+        )
 
     def test_semantic_accessible_shell_is_present(self) -> None:
         self.assertEqual(len(re.findall(r"<main\b", self.html)), 1)
@@ -76,9 +83,90 @@ class StaticApplicationContractTests(unittest.TestCase):
             self.assertIn(marker, self.app)
 
     def test_client_avoids_dynamic_code_html_injection_and_storage(self) -> None:
-        combined = self.api + self.app + self.file_references
+        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
+
+    def test_meeting_brief_modules_and_api_contract_are_present(self) -> None:
+        self.assertIn('from "./meeting-brief.js"', self.app)
+        self.assertIn('from "./dom.js"', self.app)
+        self.assertIn('from "./state.js"', self.app)
+        self.assertIn('api.get("/api/meeting-brief")', self.app)
+        self.assertIn("export const appState", self.state)
+        self.assertIn("export function renderMeetingBrief", self.meeting_brief)
+        for marker in (
+            "renderHealthStrip",
+            "renderFocus",
+            "renderAttention",
+            "renderWorkflow",
+            "renderPassage",
+            "renderRecentActivity",
+        ):
+            self.assertIn(marker, self.meeting_brief)
+
+    def test_all_destinations_are_reachable_without_positional_hiding(self) -> None:
+        self.assertNotIn(".nav-item:nth-of-type(n+6)", self.css)
+        self.assertIn('id="more-navigation"', self.html)
+        self.assertIn('aria-label="Daha fazla bölüm"', self.html)
+        for view in (
+            "overview",
+            "work",
+            "risks",
+            "actions",
+            "dependencies",
+            "decisions",
+            "scope",
+            "research",
+            "files",
+            "project-map",
+            "fixtures",
+            "jobs",
+            "audit",
+            "git-history",
+            "working-changes",
+        ):
+            self.assertIn(f'data-view="{view}"', self.html)
+
+    def test_navigation_focus_freshness_and_motion_contract(self) -> None:
+        for marker in (
+            'aria-current="page"',
+            "focusViewHeading",
+            "announceViewChange",
+            "setActiveNavigation",
+            "showFreshness",
+        ):
+            self.assertIn(marker, self.app + self.state)
+        for marker in (
+            "--mist-navy: #142a33",
+            "--deep-sound: #0b1b22",
+            "--navigation-paper: #e8e3d6",
+            "--oxidized-copper: #b86b45",
+            "--signal-teal: #4fa6a1",
+            "--warning-brass: #d0a14a",
+            "--motion-fast: 160ms",
+            "--motion-view: 210ms",
+            "--motion-drawer: 240ms",
+            "--ease-out: cubic-bezier(.22, 1, .36, 1)",
+            ".page-enter",
+            "animation: none",
+            "transition-duration: 0.01ms",
+        ):
+            self.assertIn(marker, self.css)
+
+    def test_refresh_failure_preserves_the_last_successful_brief(self) -> None:
+        for marker in (
+            "showRefreshFailure",
+            "Son başarılı görünüm korunuyor",
+            'addEventListener("click", refreshOverview)',
+        ):
+            self.assertIn(marker, self.app)
+
+    def test_reduced_motion_override_follows_every_animation_rule(self) -> None:
+        reduced_motion = self.css.rfind("@media (prefers-reduced-motion: reduce)")
+        self.assertGreater(reduced_motion, self.css.rfind("@keyframes page-enter"))
+        self.assertGreater(reduced_motion, self.css.rfind("@keyframes drawer-enter"))
+        self.assertGreater(reduced_motion, self.css.rfind("@keyframes rail-rise"))
+        self.assertGreater(reduced_motion, self.css.rfind("@keyframes more-enter"))
 
     def test_file_reference_module_contract_is_present(self) -> None:
         for marker in (

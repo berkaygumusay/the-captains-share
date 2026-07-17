@@ -1,5 +1,8 @@
 import { api, ApiError } from "./api.js";
 import { createFileReferenceIndex, tokenizeFileReferences } from "./file-references.js";
+import { clear, element, valueOrUnknown } from "./dom.js";
+import { renderMeetingBrief } from "./meeting-brief.js";
+import { appState, beginView, receiveMeetingBrief, setActiveNavigation } from "./state.js";
 
 const content = document.querySelector("#main-content");
 const statusBanner = document.querySelector("#status-banner");
@@ -8,19 +11,10 @@ const drawer = document.querySelector("#evidence-drawer");
 const drawerTitle = document.querySelector("#drawer-title");
 const drawerContent = document.querySelector("#drawer-content");
 let lastOverview = null;
+let lastBrief = null;
 let lastDialogTrigger = null;
 let fileReferenceIndex = createFileReferenceIndex([]);
 let fileIndexLoaded = false;
-
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
-function valueOrUnknown(value) { return value === null || value === undefined || value === "" ? "bilinmiyor" : String(value); }
 
 async function ensureFileIndex() {
   if (fileIndexLoaded) return;
@@ -170,6 +164,42 @@ function setViewHeading(title, eyebrow = "Canlı repo") {
   document.querySelector("#view-eyebrow").textContent = eyebrow;
 }
 
+function focusViewHeading() {
+  document.querySelector("#view-title").focus({ preventScroll: true });
+}
+
+function announceViewChange(title) {
+  const region = document.querySelector("#toast-region");
+  region.textContent = `${title} görünümü açıldı`;
+  window.setTimeout(() => { if (region.textContent === `${title} görünümü açıldı`) region.textContent = ""; }, 1200);
+}
+
+function showFreshness(brief) {
+  const freshness = brief?.freshness || {};
+  const warnings = Array.isArray(brief?.warnings) ? brief.warnings : [];
+  if (!freshness.stale && freshness.state !== "partial" && !warnings.length) {
+    statusBanner.hidden = true;
+    return;
+  }
+  statusBanner.hidden = false;
+  clear(statusBanner);
+  const generated = freshness.generated_at
+    ? new Date(freshness.generated_at).toLocaleTimeString("tr-TR")
+    : "bilinmiyor";
+  statusBanner.append(element("strong", "", "Kısmi / eski proje görünümü. "));
+  statusBanner.append(document.createTextNode(`Son okuma: ${generated}. `));
+  warnings.forEach((warning, index) => {
+    if (index) statusBanner.append(document.createTextNode(" · "));
+    appendLinkedText(statusBanner, `${warning.code}: ${warning.message}`);
+  });
+}
+
+function renderCurrentBrief() {
+  renderMeetingBrief(content, lastBrief, { navigate, openEvidence });
+  showFreshness(lastBrief);
+  connectionLabel.textContent = lastBrief.freshness?.stale ? "Kısmi proje görünümü" : "Canlı proje görünümü";
+}
+
 function renderPassage() {
   clear(content);
   const list = element("section", "record-list");
@@ -292,8 +322,17 @@ async function renderRecords(kind) {
   showWarnings(payload.warnings || []);
 }
 
+async function renderProjectRecords(kind) {
+  clear(content);
+  const snapshot = await api.get("/api/snapshot");
+  const records = Array.isArray(snapshot.resources?.[kind]) ? snapshot.resources[kind] : [];
+  const keys = records.length ? Object.keys(records[0]).slice(0, 5) : [];
+  content.append(renderTable(records, keys.map((key) => ({ key, label: key.replaceAll("_", " ") })), (record, trigger) => openRecord(record, trigger)));
+  showWarnings(snapshot.warnings || []);
+}
+
 function openRecord(record, trigger) {
-  lastDialogTrigger = trigger; drawerTitle.textContent = record.decision_id || record.work_id || record.scope_id || record.research_id || "Kayıt"; clear(drawerContent);
+  lastDialogTrigger = trigger; drawerTitle.textContent = record.decision_id || record.work_id || record.risk_id || record.action_id || record.scope_id || record.research_id || "Kayıt"; clear(drawerContent);
   const dl = element("dl", "record-detail"); Object.entries(record).forEach(([key, value]) => { dl.append(element("dt", "", key.replaceAll("_", " "))); dl.append(linkedTextElement("dd", "", value)); }); drawerContent.append(dl); drawer.showModal();
 }
 
@@ -337,11 +376,29 @@ async function renderWorkingChanges() {
 }
 
 const VIEW_CONFIG = {
-  overview: ["Kaptanın haritası", () => renderOverview(lastOverview)],
-  passage: ["İlerleme planı", renderPassage], risks: ["Açık riskler", renderRisks], files: ["Dosyalar ve içerikleri", renderFiles],
-  decisions: ["Kararlar", () => renderRecords("decisions")], dependencies: ["Bağımlılıklar", () => renderRecords("dependencies")], scope: ["Kapsam", () => renderRecords("scope")], research: ["Araştırma", () => renderRecords("research")],
-  fixtures: ["Fixture gezgini", renderFixtures], tests: ["Testler ve denetimler", renderTests], "git-history": ["Git geçmişi", renderGitHistory], "working-changes": ["Çalışma değişiklikleri", renderWorkingChanges],
+  overview: ["Toplantı özeti", renderCurrentBrief],
+  work: ["İşler", () => renderProjectRecords("work")],
+  risks: ["Açık riskler", () => renderProjectRecords("risks")],
+  actions: ["Aksiyonlar", () => renderProjectRecords("actions")],
+  dependencies: ["Bağımlılıklar", () => renderProjectRecords("dependencies")],
+  decisions: ["Kararlar", () => renderProjectRecords("decisions")],
+  scope: ["Kapsam", () => renderProjectRecords("scope")],
+  research: ["Araştırma", () => renderProjectRecords("research")],
+  files: ["Dosyalar ve içerikleri", renderFiles],
+  "project-map": ["Proje haritası", () => renderDeferredView("Proje haritası", "İlişki grafiği bir sonraki uygulama adımında açılacak; yetkili kayıtlar Dosyalar ve Kayıtlar bölümlerinden erişilebilir.")],
+  fixtures: ["Fixture gezgini", renderFixtures],
+  jobs: ["İşler ve testler", renderTests],
+  audit: ["Denetim geçmişi", () => renderDeferredView("Denetim geçmişi", "Kalıcı komut denetimleri düzenleme iş akışıyla birlikte açılacak. Mevcut Git kanıtları erişilebilir.")],
+  "git-history": ["Git geçmişi", renderGitHistory],
+  "working-changes": ["Çalışma değişiklikleri", renderWorkingChanges],
 };
+
+function renderDeferredView(title, message) {
+  clear(content);
+  const state = element("section", "empty-state page-enter");
+  state.append(element("h2", "", title), element("p", "", message));
+  content.append(state);
+}
 
 function updateUrl(changes, push = true) {
   const params = new URLSearchParams(location.search); Object.entries(changes).forEach(([key, value]) => value ? params.set(key, value) : params.delete(key));
@@ -349,10 +406,22 @@ function updateUrl(changes, push = true) {
 }
 
 async function navigate(view, push = true) {
-  const config = VIEW_CONFIG[view] || VIEW_CONFIG.overview; setViewHeading(config[0]);
-  document.querySelectorAll(".nav-item").forEach((button) => button.classList.toggle("is-active", button.dataset.view === view)); if (push) updateUrl({ view });
+  const resolvedView = VIEW_CONFIG[view] ? view : "overview";
+  const config = VIEW_CONFIG[resolvedView];
+  beginView(resolvedView);
+  setViewHeading(config[0]);
+  setActiveNavigation(resolvedView);
+  if (push) updateUrl({ view: resolvedView });
+  const more = document.querySelector("#more-navigation");
+  if (more.open) more.close();
   clear(content); content.append(element("section", "loading-state", "Güncel kaynaklar okunuyor…"));
-  try { if (!lastOverview) lastOverview = await api.get("/api/overview"); await ensureFileIndex(); await config[1](); }
+  try {
+    if (!lastBrief) lastBrief = receiveMeetingBrief(await api.get("/api/meeting-brief"));
+    await ensureFileIndex();
+    await config[1]();
+    focusViewHeading();
+    announceViewChange(config[0]);
+  }
   catch (error) { renderError(error); }
 }
 
@@ -385,10 +454,25 @@ function renderError(error) {
   connectionLabel.textContent = "Harita duraklatıldı";
 }
 
+function showRefreshFailure(error) {
+  statusBanner.hidden = false;
+  clear(statusBanner);
+  statusBanner.append(element("strong", "", "Yenileme tamamlanamadı. "));
+  statusBanner.append(document.createTextNode("Son başarılı görünüm korunuyor. "));
+  statusBanner.append(document.createTextNode(error instanceof ApiError ? `${error.code}: ${error.message}` : "Yerel sunucuya ulaşılamıyor."));
+  connectionLabel.textContent = "Son başarılı görünüm";
+}
+
 async function refreshOverview() {
   document.querySelector("#refresh-button").disabled = true;
-  try { renderOverview(await api.get("/api/overview")); }
-  catch (error) { renderError(error); }
+  try {
+    lastBrief = receiveMeetingBrief(await api.get("/api/meeting-brief"));
+    await navigate(appState.view, false);
+  }
+  catch (error) {
+    if (lastBrief) showRefreshFailure(error);
+    else renderError(error);
+  }
   finally { document.querySelector("#refresh-button").disabled = false; }
 }
 
@@ -398,12 +482,12 @@ function announce(message, isError = false) {
   window.setTimeout(() => toast.remove(), 3000);
 }
 
-document.querySelector("#refresh-button").addEventListener("click", async () => {
-  lastOverview = await api.get("/api/overview");
-  const view = new URLSearchParams(location.search).get("view") || "overview";
-  await navigate(view, false);
+document.querySelector("#refresh-button").addEventListener("click", refreshOverview);
+document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+document.querySelector("#more-navigation-button").addEventListener("click", (event) => {
+  lastDialogTrigger = event.currentTarget;
+  document.querySelector("#more-navigation").showModal();
 });
-document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
 document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => {
   document.querySelector(`#${button.dataset.closeDialog}`).close();
 }));
@@ -412,6 +496,7 @@ document.querySelector("#search-button").addEventListener("click", (event) => {
   lastDialogTrigger = event.currentTarget; document.querySelector("#global-search").showModal(); document.querySelector("#search-input").focus();
 });
 document.querySelector("#global-search").addEventListener("close", restoreDialogFocus);
+document.querySelector("#more-navigation").addEventListener("close", restoreDialogFocus);
 document.querySelector("#search-input").addEventListener("input", (event) => performSearch(event.target.value));
 window.addEventListener("popstate", () => navigate(new URLSearchParams(location.search).get("view") || "overview", false));
 window.addEventListener("keydown", (event) => {

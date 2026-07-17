@@ -168,6 +168,64 @@ class StaticApplicationContractTests(unittest.TestCase):
         self.assertGreater(reduced_motion, self.css.rfind("@keyframes rail-rise"))
         self.assertGreater(reduced_motion, self.css.rfind("@keyframes more-enter"))
 
+    def test_reduced_motion_disables_every_animation_including_loading(self) -> None:
+        reduced = self.css[self.css.rfind("@media (prefers-reduced-motion: reduce)") :]
+        self.assertIn("animation: none !important", reduced)
+        self.assertIn("*, *::before, *::after", reduced)
+        self.assertIn(".loading-compass", self.css)
+        self.assertIn("animation: bearing", self.css)
+
+    def test_mobile_search_control_keeps_a_visible_touch_target(self) -> None:
+        self.assertIn('class="search-icon"', self.html)
+        self.assertIn('class="search-label"', self.html)
+        self.assertIn("#search-button { min-width: 44px", self.css)
+        self.assertIn("#search-button .search-icon { display:", self.css)
+        mobile = self.css[self.css.rfind("@media (max-width: 680px)") : self.css.rfind("@media (prefers-reduced-motion: reduce)")]
+        self.assertIn(".topbar { flex-wrap: wrap", mobile)
+        self.assertIn("#search-button .search-label { display: inline", mobile)
+
+    def test_secondary_mobile_location_and_document_title_are_updated(self) -> None:
+        for marker in (
+            "MOBILE_PRIMARY_VIEWS",
+            'moreButton.setAttribute("aria-pressed", String(secondary))',
+            'moreButton.classList.toggle("is-context-active", secondary)',
+            ".mobile-nav-item.is-context-active",
+            "document.title = `${title} · The Captain's Share`",
+        ):
+            self.assertIn(marker, self.app + self.state + self.css)
+
+    def test_navigation_paper_metadata_uses_aa_contrast_tokens(self) -> None:
+        def color(token: str) -> str:
+            match = re.search(rf"{re.escape(token)}:\s*(#[0-9a-f]{{6}})", self.css)
+            self.assertIsNotNone(match, token)
+            return match.group(1)
+
+        def luminance(value: str) -> float:
+            channels = [int(value[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+            linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+        paper = luminance(color("--navigation-paper"))
+        for token in ("--paper-meta", "--paper-copper", "--paper-route"):
+            foreground = luminance(color(token))
+            ratio = (max(paper, foreground) + 0.05) / (min(paper, foreground) + 0.05)
+            self.assertGreaterEqual(ratio, 4.5, token)
+        for selector in (
+            ".focus-facts dt { color: var(--paper-meta)",
+            ".attention-meta { margin: 7px 0 0; color: var(--paper-meta)",
+            ".passage-state { display: block; color: var(--paper-meta)",
+            ".recent-meta { color: var(--paper-meta)",
+            ".brief-empty { color: var(--paper-meta)",
+        ):
+            self.assertIn(selector, self.css)
+
+    def test_mobile_passage_rail_is_vertical_and_never_clipped(self) -> None:
+        mobile = self.css[self.css.rfind("@media (max-width: 680px)") : self.css.rfind("@media (prefers-reduced-motion: reduce)")]
+        self.assertIn(".passage-rail { grid-template-columns: 1fr; min-width: 0", mobile)
+        self.assertIn(".passage-stop { display: grid", mobile)
+        self.assertNotIn("min-width: 800px", mobile)
+        self.assertNotIn(".brief-passage { overflow-x: auto", mobile)
+
     def test_file_reference_module_contract_is_present(self) -> None:
         for marker in (
             "createFileReferenceIndex",

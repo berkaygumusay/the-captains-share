@@ -18,6 +18,10 @@ function statusLabel(value) {
   return STATUS_LABELS[normalized] || valueOrUnknown(value);
 }
 
+export function localizeFocusLabel(value) {
+  return value === "No active work" ? "Aktif iş yok" : valueOrUnknown(value);
+}
+
 function sectionHead(kicker, title, description) {
   const head = element("header", "brief-section-head");
   const copy = element("div");
@@ -51,7 +55,7 @@ export function renderFocus(focus = {}, actions = {}) {
   section.dataset.passageStage = "focus";
   section.append(sectionHead("01 · Bugünkü rota", "Toplantı odağı", "Önce bu işin çıkış kararını netleştirin."));
   const identity = element("div", "focus-identity");
-  identity.append(element("span", "domain-id", valueOrUnknown(focus.id)), element("h3", "", valueOrUnknown(focus.label)));
+  identity.append(element("span", "domain-id", valueOrUnknown(focus.id)), element("h3", "", localizeFocusLabel(focus.label)));
   const facts = element("dl", "focus-facts");
   [["Sahip", focus.owner], ["Durum", statusLabel(focus.status)], ["Kapı", focus.gate], ["Sonraki adım", focus.next_step]].forEach(([term, value]) => {
     facts.append(element("dt", "", term), element("dd", "", valueOrUnknown(value)));

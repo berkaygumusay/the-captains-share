@@ -5,6 +5,8 @@ export const appState = {
   warnings: [],
 };
 
+export const MOBILE_PRIMARY_VIEWS = new Set(["overview", "work", "risks", "files"]);
+
 export function beginView(view) {
   appState.view = view || "overview";
   return appState.view;
@@ -30,4 +32,11 @@ export function setActiveNavigation(view) {
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
+  const moreButton = document.getElementById("more-navigation-button");
+  if (moreButton) {
+    const secondary = !MOBILE_PRIMARY_VIEWS.has(view);
+    moreButton.classList.toggle("is-context-active", secondary);
+    moreButton.setAttribute("aria-pressed", String(secondary));
+    moreButton.setAttribute("aria-label", secondary ? "Daha fazla, seçili bölüm burada" : "Daha fazla bölüm");
+  }
 }

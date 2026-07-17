@@ -162,6 +162,7 @@ function renderOverview(overview) {
 function setViewHeading(title, eyebrow = "Canlı repo") {
   document.querySelector("#view-title").textContent = title;
   document.querySelector("#view-eyebrow").textContent = eyebrow;
+  document.title = `${title} · The Captain's Share`;
 }
 
 function focusViewHeading() {

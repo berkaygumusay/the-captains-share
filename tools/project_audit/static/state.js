@@ -36,7 +36,8 @@ export function setActiveNavigation(view) {
   if (moreButton) {
     const secondary = !MOBILE_PRIMARY_VIEWS.has(view);
     moreButton.classList.toggle("is-context-active", secondary);
-    moreButton.setAttribute("aria-pressed", String(secondary));
+    if (secondary) moreButton.setAttribute("aria-current", "page");
+    else moreButton.removeAttribute("aria-current");
     moreButton.setAttribute("aria-label", secondary ? "Daha fazla, seçili bölüm burada" : "Daha fazla bölüm");
   }
 }

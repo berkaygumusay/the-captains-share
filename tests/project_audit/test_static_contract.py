@@ -187,12 +187,25 @@ class StaticApplicationContractTests(unittest.TestCase):
     def test_secondary_mobile_location_and_document_title_are_updated(self) -> None:
         for marker in (
             "MOBILE_PRIMARY_VIEWS",
-            'moreButton.setAttribute("aria-pressed", String(secondary))',
+            'moreButton.setAttribute("aria-current", "page")',
+            'moreButton.removeAttribute("aria-current")',
             'moreButton.classList.toggle("is-context-active", secondary)',
             ".mobile-nav-item.is-context-active",
             "document.title = `${title} · The Captain's Share`",
         ):
             self.assertIn(marker, self.app + self.state + self.css)
+        self.assertNotIn("aria-pressed", self.html + self.state)
+
+    def test_view_change_announcement_is_screen_reader_only_and_toasts_clear_mobile_nav(self) -> None:
+        for marker in (
+            'id="view-announcer"',
+            'class="sr-only"',
+            'document.querySelector("#view-announcer")',
+            ".sr-only {",
+        ):
+            self.assertIn(marker, self.html + self.app + self.css)
+        mobile = self.css[self.css.rfind("@media (max-width: 680px)") : self.css.rfind("@media (prefers-reduced-motion: reduce)")]
+        self.assertIn(".toast-region { bottom: calc(82px + env(safe-area-inset-bottom))", mobile)
 
     def test_navigation_paper_metadata_uses_aa_contrast_tokens(self) -> None:
         def color(token: str) -> str:

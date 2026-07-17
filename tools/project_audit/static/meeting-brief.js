@@ -53,6 +53,17 @@ export function renderHealthStrip(health = {}) {
 export function renderFocus(focus = {}, actions = {}) {
   const section = element("section", "brief-focus passage-anchor");
   section.dataset.passageStage = "focus";
+  const hasFocus = focus.id !== null && focus.id !== undefined && String(focus.id).trim() !== "";
+  if (!hasFocus) {
+    section.append(sectionHead("01 · Bugünkü rota", "Toplantı odağı"));
+    const empty = element("div", "focus-empty");
+    empty.append(
+      element("h3", "", "Aktif iş yok"),
+      element("p", "", "Yetkili iş kaydı seçildiğinde toplantı odağı burada görünecek."),
+    );
+    section.append(empty);
+    return section;
+  }
   section.append(sectionHead("01 · Bugünkü rota", "Toplantı odağı", "Önce bu işin çıkış kararını netleştirin."));
   const identity = element("div", "focus-identity");
   identity.append(element("span", "domain-id", valueOrUnknown(focus.id)), element("h3", "", localizeFocusLabel(focus.label)));

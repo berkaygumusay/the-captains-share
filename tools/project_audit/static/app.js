@@ -170,7 +170,7 @@ function focusViewHeading() {
 }
 
 function announceViewChange(title) {
-  const region = document.querySelector("#toast-region");
+  const region = document.querySelector("#view-announcer");
   region.textContent = `${title} görünümü açıldı`;
   window.setTimeout(() => { if (region.textContent === `${title} görünümü açıldı`) region.textContent = ""; }, 1200);
 }

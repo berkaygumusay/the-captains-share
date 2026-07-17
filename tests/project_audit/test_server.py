@@ -8,6 +8,7 @@ import unittest
 import urllib.error
 import urllib.request
 import subprocess
+from pathlib import Path
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.actions import ActionRunner, OpenFileResult
@@ -17,6 +18,34 @@ from tools.project_audit.server import create_server
 class AuditServerTests(TemporaryRepositoryTestCase):
     def setUp(self) -> None:
         super().setUp()
+        production = self.repo / "docs" / "production"
+        production.mkdir()
+        (production / "dependency-register.csv").write_text(
+            "work_id,deliverable,owner,reviewer,depends_on,blocks,milestone,estimated_person_days,status,cut_fallback\n"
+            "M0W3-01,Command center,Berkay,QA,none,none,M0,1.0,planned,Cut it\n",
+            encoding="utf-8",
+        )
+        (production / "decision-log.csv").write_text(
+            "decision_id,status,category,title,decision,rule_class,owner,reviewer,source_artifact,approved_at,changes_decision_id\n"
+            "DEC-001,accepted,product,Read plane,Expose state,[P],Berkay,QA,docs/plan.md,2026-07-17,\n",
+            encoding="utf-8",
+        )
+        (production / "scope-register.csv").write_text(
+            "scope_id,status,item,release,reason,replacement_required,owner,reviewer,decision_id\n"
+            "SCOPE-001,keep,Read plane,1.0,Approved,no,Berkay,QA,DEC-001\n",
+            encoding="utf-8",
+        )
+        research = self.repo / "docs" / "research"
+        research.mkdir()
+        (research / "research-register.csv").write_text(
+            "research_id,question,source_url,source_type,published_or_updated,accessed_at,finding,product_implication,owner,reviewer,status,decision_id\n"
+            "RES-001,Why?,https://example.test,primary,2026-07-17,2026-07-17,Bound reads,Use it,Berkay,QA,accepted,DEC-001\n",
+            encoding="utf-8",
+        )
+        (production / "project-command-center.json").write_text(
+            '{"schema_version":1,"risks":[],"actions":[],"meeting_notes":[],"archive":[]}\n',
+            encoding="utf-8",
+        )
         self.runner = ActionRunner(
             self.repo,
             action_specs={
@@ -78,6 +107,44 @@ class AuditServerTests(TemporaryRepositoryTestCase):
         status, _, payload = self.request("/api/nope")
         self.assertEqual(status, 404)
         self.assertEqual(payload["error"]["code"], "ROUTE_NOT_FOUND")
+
+    def test_new_routes_have_one_standard_envelope(self) -> None:
+        for path in (
+            "/api/capabilities",
+            "/api/snapshot",
+            "/api/meeting-brief",
+            "/api/project-map",
+            "/api/search?query=M0W3",
+        ):
+            with self.subTest(path=path):
+                status, _, payload = self.request(path)
+                self.assertEqual(status, 200)
+                self.assertEqual(
+                    set(payload),
+                    {"ok", "generated_at", "snapshot_id", "data", "warnings"},
+                )
+                self.assertTrue(payload["snapshot_id"])
+
+    def test_new_read_routes_validate_queries_and_do_not_mutate(self) -> None:
+        before = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=self.repo,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        status, _, payload = self.request("/api/search?query=" + "x" * 257)
+        self.assertEqual((status, payload["error"]["code"]), (400, "SEARCH_QUERY_TOO_LONG"))
+        status, _, payload = self.request("/api/project-map?path=..%2Fsecret")
+        self.assertEqual((status, payload["error"]["code"]), (400, "QUERY_PARAMETER_UNKNOWN"))
+        after = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=self.repo,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        self.assertEqual(after, before)
 
     def test_bad_parameters_have_stable_errors(self) -> None:
         status, _, payload = self.request("/api/records?kind=secrets")

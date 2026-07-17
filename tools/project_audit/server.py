@@ -9,8 +9,11 @@ from typing import Any, Callable, Optional
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from .actions import ActionError, ActionRunner, OpenFileResult, open_file
+from .authority import default_authority_registry
 from .paths import PathAccessError, RepositoryPaths
-from .snapshot import ProjectSnapshotBuilder, SnapshotRequestError
+from .project_state import ProjectStateBuilder, ProjectStateError
+from .resource_store import ResourceStore, ResourceStoreError
+from .snapshot import ProjectSnapshotBuilder, SnapshotRequestError, generated_at
 
 
 MAX_BODY_BYTES = 4096
@@ -27,12 +30,14 @@ class AuditHTTPServer(ThreadingHTTPServer):
         *,
         paths: RepositoryPaths,
         snapshot: ProjectSnapshotBuilder,
+        project_state: ProjectStateBuilder,
         actions: ActionRunner,
         file_opener: Callable[[str], OpenFileResult],
     ):
         super().__init__(address, handler)
         self.paths = paths
         self.snapshot = snapshot
+        self.project_state = project_state
         self.actions = actions
         self.file_opener = file_opener
 
@@ -51,7 +56,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 self._handle_get_api(parsed.path, parse_qs(parsed.query, keep_blank_values=True))
             else:
                 self._serve_static(parsed.path)
-        except (PathAccessError, SnapshotRequestError, ActionError, ValueError) as error:
+        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, ValueError) as error:
             self._error(HTTPStatus.BAD_REQUEST, str(error) or type(error).__name__)
         except Exception:
             self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The audit request could not be completed.")
@@ -71,14 +76,34 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.OK, result.to_dict())
                 return
             self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
-        except (PathAccessError, SnapshotRequestError, ActionError, ValueError) as error:
+        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, ValueError) as error:
             self._error(HTTPStatus.BAD_REQUEST, str(error) or type(error).__name__)
         except Exception:
             self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The audit request could not be completed.")
 
     def _handle_get_api(self, path: str, query: dict[str, list[str]]) -> None:
         snapshot = self.server.snapshot
-        if path == "/api/overview":
+        project_state = self.server.project_state
+        if path == "/api/capabilities":
+            self._require_query_keys(query, set())
+            self._project_json(project_state.capabilities())
+        elif path == "/api/snapshot":
+            self._require_query_keys(query, set())
+            data = project_state.snapshot()
+            self._project_json(data, snapshot_id=data["snapshot_id"])
+        elif path == "/api/meeting-brief":
+            self._require_query_keys(query, set())
+            data = project_state.meeting_brief()
+            self._project_json(data, snapshot_id=data["snapshot_id"])
+        elif path == "/api/project-map":
+            self._require_query_keys(query, set())
+            data = project_state.project_map()
+            self._project_json(data, snapshot_id=data["snapshot_id"])
+        elif path == "/api/search":
+            self._require_query_keys(query, {"query"})
+            data = project_state.search(self._one(query, "query", required=True))
+            self._project_json(data)
+        elif path == "/api/overview":
             self._json(HTTPStatus.OK, snapshot.overview())
         elif path == "/api/files":
             self._json(HTTPStatus.OK, snapshot.files(self._one(query, "query", default="")))
@@ -102,6 +127,11 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.OK, self.server.actions.get(run_id).to_dict())
         else:
             self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
+
+    @staticmethod
+    def _require_query_keys(query: dict[str, list[str]], allowed: set[str]) -> None:
+        if not set(query).issubset(allowed):
+            raise ValueError("QUERY_PARAMETER_UNKNOWN")
 
     @staticmethod
     def _one(query: dict[str, list[str]], key: str, *, default: str = "", required: bool = False) -> str:
@@ -180,6 +210,27 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _project_json(self, data: Any, *, snapshot_id: Optional[str] = None) -> None:
+        current_snapshot_id = snapshot_id
+        if current_snapshot_id is None:
+            current_snapshot_id = self.server.project_state.snapshot()["snapshot_id"]
+        warnings = data.get("warnings", []) if isinstance(data, dict) else []
+        payload = {
+            "ok": True,
+            "generated_at": generated_at(),
+            "snapshot_id": current_snapshot_id,
+            "data": data,
+            "warnings": warnings,
+        }
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(raw)
+
     def _error(self, status: HTTPStatus, code: str, message: Optional[str] = None) -> None:
         payload = {"ok": False, "error": {"code": code, "message": message or code.replace("_", " ").title()}}
         raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -200,6 +251,8 @@ def create_server(
 ) -> AuditHTTPServer:
     paths = RepositoryPaths(Path(root))
     snapshot = ProjectSnapshotBuilder(paths)
+    registry = default_authority_registry()
+    project_state = ProjectStateBuilder(paths, registry, ResourceStore(paths, registry))
     actions = action_runner or ActionRunner(paths.root)
     opener = file_opener or (lambda relative: open_file(relative, paths))
     return AuditHTTPServer(
@@ -207,6 +260,7 @@ def create_server(
         AuditRequestHandler,
         paths=paths,
         snapshot=snapshot,
+        project_state=project_state,
         actions=actions,
         file_opener=opener,
     )

@@ -35,8 +35,12 @@ FIXTURE_DIRECTORIES = {"fixtures", "grievance-fixtures", "vote-fixtures"}
 PREVIEW_LIMIT = 131072
 
 
-def _now() -> str:
+def generated_at() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _now() -> str:
+    return generated_at()
 
 
 def _warning(code: str, message: str, source: Optional[str] = None) -> dict[str, str]:

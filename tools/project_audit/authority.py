@@ -4,6 +4,27 @@ from dataclasses import dataclass
 from typing import Iterable, Optional
 
 
+PROJECT_LINK_COMPATIBILITY = {
+    "depends_on": frozenset({("work", "work")}),
+    "authorized_by": frozenset({("work", "decisions")}),
+    "implemented_in": frozenset({("work", "file")}),
+    "verified_by": frozenset({("work", "test"), ("work", "fixtures")}),
+    "evidenced_by": frozenset({("work", "evidence")}),
+    "sourced_from": frozenset({("decisions", "file")}),
+    "documented_in": frozenset({("decisions", "file")}),
+}
+
+
+def project_link_validation_code(record: dict[str, object]) -> Optional[str]:
+    relation = record.get("relation")
+    if not isinstance(relation, str) or relation not in PROJECT_LINK_COMPATIBILITY:
+        return "PROJECT_LINK_RELATION_INVALID"
+    pair = (record.get("source_kind"), record.get("target_kind"))
+    if pair not in PROJECT_LINK_COMPATIBILITY[relation]:
+        return "PROJECT_LINK_RELATION_INCOMPATIBLE"
+    return None
+
+
 class AuthorityError(ValueError):
     """A requested project resource is outside the registered authority."""
 

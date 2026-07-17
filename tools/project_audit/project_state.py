@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import stat
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from pathlib import PurePosixPath
 from typing import Any, Optional, Sequence
 
-from .authority import AuthorityRegistry
+from .authority import AuthorityRegistry, project_link_validation_code
 from .paths import PathAccessError, RepositoryPaths
 from .resource_store import ResourceRevision, ResourceStore, ResourceStoreError
 from .snapshot import generated_at
@@ -37,17 +39,6 @@ RESOURCE_KINDS = (
 GRAPH_RESOURCE_KINDS = tuple(kind for kind in RESOURCE_KINDS if kind != "project-links")
 LABEL_FIELDS = ("title", "deliverable", "item", "question", "purpose", "label")
 PATH_NODE_KINDS = frozenset({"file", "test", "evidence"})
-PROJECT_LINK_RELATIONS = frozenset(
-    {
-        "depends_on",
-        "authorized_by",
-        "implemented_in",
-        "verified_by",
-        "evidenced_by",
-        "sourced_from",
-        "documented_in",
-    }
-)
 PASSAGE_PATTERN = re.compile(
     r"^\s*(\d+)\.\s+\*\*(Complete|Incomplete)(?:\s+—\s+([^*]+))?:\*\*\s+(.+?)\s*$",
     re.M,
@@ -295,7 +286,20 @@ class ProjectStateBuilder:
         warnings: list[dict[str, str]] = []
         for kind in RESOURCE_KINDS:
             try:
-                resources[kind], revision = self.store.read_with_revision(kind)
+                if kind == "project-links":
+                    resources[kind], revision, invalid = (
+                        self.store.read_project_links_with_revision()
+                    )
+                    for link_id, code in invalid:
+                        warnings.append(
+                            _warning(
+                                code,
+                                "Project link relation is invalid for its endpoint kinds.",
+                                link_id,
+                            )
+                        )
+                else:
+                    resources[kind], revision = self.store.read_with_revision(kind)
                 revisions.append(revision)
             except ResourceStoreError as error:
                 resources[kind] = []
@@ -463,8 +467,105 @@ class ProjectStateBuilder:
     def _hash_worktree_path(
         self, relative: str, warnings: list[dict[str, str]]
     ) -> str:
-        if not (self.paths.root / relative).exists():
-            return hashlib.sha256(b"deleted").hexdigest()
+        if not isinstance(relative, str) or not relative or "\x00" in relative:
+            warnings.append(
+                _warning(
+                    "WORKTREE_PATH_INVALID",
+                    "Changed path is not a valid repository-relative path.",
+                    str(relative),
+                )
+            )
+            return hashlib.sha256(b"invalid\0").hexdigest()
+        requested = PurePosixPath(relative)
+        if (
+            requested.is_absolute()
+            or ".." in requested.parts
+            or relative != requested.as_posix()
+        ):
+            warnings.append(
+                _warning(
+                    "WORKTREE_PATH_INVALID",
+                    "Changed path is not a valid repository-relative path.",
+                    relative,
+                )
+            )
+            return hashlib.sha256(b"invalid\0" + relative.encode("utf-8")).hexdigest()
+        candidate = self.paths.root
+        final_stat: Optional[os.stat_result] = None
+        for index, component in enumerate(requested.parts):
+            candidate = candidate / component
+            try:
+                component_stat = candidate.lstat()
+            except FileNotFoundError:
+                if index == len(requested.parts) - 1:
+                    return hashlib.sha256(b"deleted\0" + relative.encode("utf-8")).hexdigest()
+                warnings.append(
+                    _warning(
+                        "WORKTREE_PATH_UNAVAILABLE",
+                        "Changed path component is unavailable.",
+                        relative,
+                    )
+                )
+                return hashlib.sha256(b"unavailable\0" + relative.encode("utf-8")).hexdigest()
+            except OSError:
+                warnings.append(
+                    _warning(
+                        "WORKTREE_PATH_UNAVAILABLE",
+                        "Changed path component could not be inspected.",
+                        relative,
+                    )
+                )
+                return hashlib.sha256(b"unavailable\0" + relative.encode("utf-8")).hexdigest()
+            if index < len(requested.parts) - 1 and stat.S_ISLNK(component_stat.st_mode):
+                warnings.append(
+                    _warning(
+                        "WORKTREE_PATH_ALIAS_FORBIDDEN",
+                        "Changed path contains a symlinked directory component.",
+                        relative,
+                    )
+                )
+                return hashlib.sha256(b"alias\0" + relative.encode("utf-8")).hexdigest()
+            final_stat = component_stat
+        assert final_stat is not None
+        if stat.S_ISLNK(final_stat.st_mode):
+            try:
+                target = os.readlink(candidate)
+            except OSError:
+                warnings.append(
+                    _warning(
+                        "WORKTREE_PATH_UNAVAILABLE",
+                        "Changed symlink target could not be read.",
+                        relative,
+                    )
+                )
+                return hashlib.sha256(b"symlink-unavailable\0").hexdigest()
+            target_bytes = os.fsencode(target)
+            return hashlib.sha256(b"symlink\0" + target_bytes).hexdigest()
+        if stat.S_ISDIR(final_stat.st_mode):
+            return hashlib.sha256(b"directory\0" + relative.encode("utf-8")).hexdigest()
+        if not stat.S_ISREG(final_stat.st_mode):
+            warnings.append(
+                _warning(
+                    "WORKTREE_PATH_TYPE_UNSUPPORTED",
+                    "Changed path is not a regular file.",
+                    relative,
+                )
+            )
+            return hashlib.sha256(
+                b"special\0" + str(stat.S_IFMT(final_stat.st_mode)).encode("ascii")
+            ).hexdigest()
+        try:
+            resolved = candidate.resolve(strict=True)
+            resolved.relative_to(self.paths.root)
+        except (FileNotFoundError, OSError, ValueError):
+            warnings.append(
+                _warning(
+                    "WORKTREE_PATH_OUTSIDE_REPOSITORY",
+                    "Changed file did not canonicalize inside the repository.",
+                    relative,
+                )
+            )
+            return hashlib.sha256(b"outside\0" + relative.encode("utf-8")).hexdigest()
         result = run_git_read(
             self.paths,
             ["hash-object", "--no-filters", "--", relative],
@@ -644,7 +745,8 @@ class ProjectStateBuilder:
             target_kind = str(link.get("target_kind", ""))
             target_id = str(link.get("target_id", ""))
             relation = str(link.get("relation", ""))
-            if relation not in PROJECT_LINK_RELATIONS:
+            validation_code = project_link_validation_code(link)
+            if validation_code == "PROJECT_LINK_RELATION_INVALID":
                 graph_warnings.append(
                     _warning(
                         "PROJECT_LINK_RELATION_INVALID",
@@ -653,11 +755,11 @@ class ProjectStateBuilder:
                     )
                 )
                 continue
-            if source_kind == "decisions" and relation == "implemented_in":
+            if validation_code == "PROJECT_LINK_RELATION_INCOMPATIBLE":
                 graph_warnings.append(
                     _warning(
-                        "PROJECT_LINK_RELATION_INVALID",
-                        "Decision artifacts cannot use implemented_in.",
+                        "PROJECT_LINK_RELATION_INCOMPATIBLE",
+                        "Project link relation is incompatible with its endpoint kinds.",
                         link_id,
                     )
                 )

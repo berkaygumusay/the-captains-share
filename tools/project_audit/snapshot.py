@@ -33,6 +33,7 @@ RECORD_SOURCES = {
 }
 FIXTURE_DIRECTORIES = {"fixtures", "grievance-fixtures", "vote-fixtures"}
 PREVIEW_LIMIT = 131072
+MAX_TEST_SOURCE_BYTES = 1_048_576
 
 
 def generated_at() -> str:
@@ -56,7 +57,7 @@ class ProjectSnapshotBuilder:
 
     def overview(self) -> dict[str, Any]:
         warnings: List[dict[str, str]] = []
-        files = list_repository_files(self.paths)
+        files = list_repository_files(self.paths, warnings=warnings)
         passage = self._passage(warnings)
         repository = self._repository(warnings)
         next_item = next((item for item in passage if item["state"] != "complete"), None)
@@ -148,8 +149,21 @@ class ProjectSnapshotBuilder:
             if not record.path.startswith("tests/") or not record.path.endswith(".py"):
                 continue
             try:
-                tree = ast.parse((self.paths.root / record.path).read_text(encoding="utf-8"), filename=record.path)
-            except (OSError, UnicodeError, SyntaxError) as error:
+                limited = read_limited_bytes(
+                    self.paths.root / record.path, MAX_TEST_SOURCE_BYTES
+                )
+                if limited.truncated:
+                    warnings.append(
+                        _warning(
+                            "TEST_SOURCE_TOO_LARGE",
+                            "Test source exceeded its parse limit.",
+                            record.path,
+                        )
+                    )
+                    continue
+                source = limited.data.decode("utf-8")
+                tree = ast.parse(source, filename=record.path)
+            except (OSError, ValueError, UnicodeError, SyntaxError) as error:
                 warnings.append(_warning("TEST_SOURCE_PARSE_FAILED", str(error), record.path))
                 continue
             total += sum(
@@ -183,11 +197,12 @@ class ProjectSnapshotBuilder:
     def files(self, query: str = "") -> dict[str, Any]:
         needle = query.casefold().strip()
         data = []
-        for record in list_repository_files(self.paths):
+        warnings: List[dict[str, str]] = []
+        for record in list_repository_files(self.paths, warnings=warnings):
             if needle and needle not in record.path.casefold():
                 continue
             data.append({"path": record.path, "suffix": record.suffix, "size": record.size, "modified_ns": record.modified_ns})
-        return self._envelope(data)
+        return self._envelope(data, warnings)
 
     def file_detail(self, relative: str) -> dict[str, Any]:
         path = self.paths.resolve_text_path(relative)
@@ -212,7 +227,7 @@ class ProjectSnapshotBuilder:
     def fixtures(self) -> dict[str, Any]:
         data: List[dict[str, Any]] = []
         warnings: List[dict[str, str]] = []
-        for record in list_repository_files(self.paths):
+        for record in list_repository_files(self.paths, warnings=warnings):
             if Path(record.path).parent.name not in FIXTURE_DIRECTORIES or not record.path.endswith(".json"):
                 continue
             try:

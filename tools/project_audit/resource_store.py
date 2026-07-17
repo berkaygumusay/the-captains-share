@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
-from .authority import AuthorityRegistry, ResourcePolicy
+from .authority import AuthorityRegistry, ResourcePolicy, project_link_validation_code
 from .paths import PathAccessError, RepositoryPaths
 from .safe_io import read_limited_bytes
 
@@ -141,6 +141,24 @@ class ResourceStore:
             self.paths.relative(path),
             hashlib.sha256(limited.data).hexdigest(),
         )
+
+    def read_project_links_with_revision(
+        self,
+    ) -> tuple[
+        list[dict[str, Any]],
+        ResourceRevision,
+        list[tuple[str, str]],
+    ]:
+        records, revision = self.read_with_revision("project-links")
+        valid: list[dict[str, Any]] = []
+        invalid: list[tuple[str, str]] = []
+        for record in records:
+            code = project_link_validation_code(record)
+            if code is None:
+                valid.append(record)
+            else:
+                invalid.append((str(record.get("link_id", "")), code))
+        return valid, revision, invalid
 
     def get(self, kind: str, resource_id: str) -> dict[str, Any]:
         policy = self.registry.policy(kind)

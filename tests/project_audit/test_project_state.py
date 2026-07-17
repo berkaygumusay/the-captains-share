@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import hashlib
 import subprocess
+import os
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -182,6 +183,47 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         second = self.builder.snapshot()["snapshot_id"]
         self.assertNotEqual(first, second)
 
+    def test_worktree_hash_never_follows_symlinks_or_aliased_components(self) -> None:
+        outside = self.repo.parent / f"{self.repo.name}-outside"
+        outside.mkdir()
+        self.addCleanup(lambda: __import__("shutil").rmtree(outside, ignore_errors=True))
+        first_target = outside / "first.bin"
+        second_target = outside / "second.bin"
+        first_target.write_bytes(b"external-one")
+        second_target.write_bytes(b"external-two")
+        link = self.repo / "external-link"
+        link.symlink_to(first_target)
+        warnings = []
+        with patch("tools.project_audit.project_state.run_git_read") as git_read:
+            first = self.builder._hash_worktree_path("external-link", warnings)
+        git_read.assert_not_called()
+        expected = hashlib.sha256(
+            b"symlink\0" + os.fsencode(os.readlink(link))
+        ).hexdigest()
+        self.assertEqual(first, expected)
+        first_snapshot = self.builder.snapshot()["snapshot_id"]
+        first_target.write_bytes(b"changed external bytes")
+        self.assertEqual(
+            first, self.builder._hash_worktree_path("external-link", [])
+        )
+        self.assertEqual(first_snapshot, self.builder.snapshot()["snapshot_id"])
+        link.unlink()
+        link.symlink_to(second_target)
+        self.assertNotEqual(
+            first, self.builder._hash_worktree_path("external-link", [])
+        )
+        self.assertNotEqual(first_snapshot, self.builder.snapshot()["snapshot_id"])
+        directory_link = self.repo / "aliased-directory"
+        directory_link.symlink_to(outside, target_is_directory=True)
+        warnings = []
+        with patch("tools.project_audit.project_state.run_git_read") as git_read:
+            self.builder._hash_worktree_path("aliased-directory/first.bin", warnings)
+        git_read.assert_not_called()
+        self.assertIn(
+            "WORKTREE_PATH_ALIAS_FORBIDDEN",
+            {warning["code"] for warning in warnings},
+        )
+
     def test_snapshot_retries_a_torn_resource_capture(self) -> None:
         path = self.repo / "docs" / "production" / "dependency-register.csv"
 
@@ -283,6 +325,28 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.assertTrue(all(edge["source"] in node_ids and edge["target"] in node_ids for edge in graph["edges"]))
         self.assertTrue(graph["truncation"]["nodes"] or graph["truncation"]["edges"])
         self.assertIn("PROJECT_MAP_TRUNCATED", {warning["code"] for warning in graph["warnings"]})
+
+    def test_project_map_rejects_every_incompatible_relation_family(self) -> None:
+        baseline = self.builder.project_map()
+        register = self.repo / "docs" / "production" / "project-link-register.csv"
+        with register.open("a", encoding="utf-8") as handle:
+            handle.write(
+                "BAD-DEPENDS,work,M0W3-01,decisions,DEC-001,depends_on\n"
+                "BAD-AUTH,decisions,DEC-001,file,docs/plan.md,authorized_by\n"
+                "BAD-IMPL,decisions,DEC-001,file,docs/production/dependency-register.csv,implemented_in\n"
+                "BAD-VERIFY,work,M0W3-01,evidence,docs/plan.md,verified_by\n"
+                "BAD-EVIDENCE,work,M0W3-01,file,docs/plan.md,evidenced_by\n"
+                "BAD-DOCUMENT,work,M0W3-01,file,docs/plan.md,documented_in\n"
+                "BAD-SOURCE,work,M0W3-01,file,docs/plan.md,sourced_from\n"
+            )
+        graph = self.builder.project_map()
+        self.assertEqual(graph["edges"], baseline["edges"])
+        incompatible = [
+            warning
+            for warning in graph["warnings"]
+            if warning["code"] == "PROJECT_LINK_RELATION_INCOMPATIBLE"
+        ]
+        self.assertEqual(len(incompatible), 7)
 
     def test_search_matches_registered_ids_headings_paths_and_text(self) -> None:
         self.assertIn("stable_id", {item["match_kind"] for item in self.builder.search("M0W3-01")})

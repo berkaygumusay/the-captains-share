@@ -3,11 +3,13 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.paths import RepositoryPaths
 from tools.project_audit.snapshot import PREVIEW_LIMIT, ProjectSnapshotBuilder, SnapshotRequestError
 from tools.project_audit.sources import read_markdown
+from tools.project_audit.sources import GitResult
 
 
 class ProjectSnapshotTests(TemporaryRepositoryTestCase):
@@ -67,6 +69,31 @@ class ProjectSnapshotTests(TemporaryRepositoryTestCase):
         payload = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).overview()
         self.assertEqual(payload["counts"]["fixtures"], 1)
         self.assertEqual(payload["counts"]["test_definitions"], 1)
+
+    def test_overview_bounds_test_source_reads_before_ast_parse(self) -> None:
+        huge = self.repo / "tests" / "test_huge.py"
+        huge.write_bytes(b"#" + b"x" * 1_048_576)
+        self._commit_changes()
+        payload = ProjectSnapshotBuilder(RepositoryPaths(self.repo)).overview()
+        self.assertIn(
+            "TEST_SOURCE_TOO_LARGE",
+            {warning["code"] for warning in payload["warnings"]},
+        )
+
+    def test_file_listing_fallback_limit_is_reported_by_legacy_projections(self) -> None:
+        result = GitResult(True, 0, "docs/plan.md\0", "", True)
+        with patch("tools.project_audit.sources.run_git_read", return_value=result), patch(
+            "tools.project_audit.sources.MAX_REPOSITORY_FILES", 2
+        ):
+            builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))
+            overview = builder.overview()
+            files = builder.files()
+            fixtures = builder.fixtures()
+        for payload in (overview, files, fixtures):
+            self.assertIn(
+                "GIT_FILE_LIST_TRUNCATED",
+                {warning["code"] for warning in payload["warnings"]},
+            )
 
     def test_record_kinds_are_closed(self) -> None:
         builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 import re
@@ -13,6 +14,15 @@ from pathlib import Path
 from typing import Any, Iterable, List, Mapping, Optional
 
 from .paths import RepositoryPaths
+from .safe_io import read_limited_bytes
+
+
+MAX_CSV_BYTES = 1_048_576
+MAX_JSON_BYTES = 1_048_576
+MAX_MARKDOWN_BYTES = 1_048_576
+MAX_GIT_FILE_LIST_BYTES = 1_048_576
+MAX_REPOSITORY_FILES = 10_000
+MAX_REPOSITORY_DIRECTORIES = 5_000
 
 
 class SourceReadError(ValueError):
@@ -78,37 +88,61 @@ def _display_path(path: Path, root: Optional[Path]) -> str:
 
 
 def read_csv_records(path: Path, *, root: Optional[Path] = None) -> List[dict[str, str]]:
+    source = Path(path)
     try:
-        with Path(path).open("r", encoding="utf-8", newline="") as handle:
-            reader = csv.DictReader(handle)
-            if reader.fieldnames is None:
-                raise SourceReadError(f"{_display_path(Path(path), root)}: CSV_HEADER_MISSING")
-            return [{str(key): value or "" for key, value in row.items()} for row in reader]
-    except (OSError, UnicodeError, csv.Error) as error:
-        raise SourceReadError(f"{_display_path(Path(path), root)}: CSV_READ_FAILED") from error
+        limited = read_limited_bytes(source, MAX_CSV_BYTES)
+    except (OSError, ValueError) as error:
+        raise SourceReadError(f"{_display_path(source, root)}: CSV_READ_FAILED") from error
+    if limited.truncated:
+        raise SourceReadError(f"{_display_path(source, root)}: CSV_TOO_LARGE")
+    try:
+        text = limited.data.decode("utf-8")
+        reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+        if reader.fieldnames is None:
+            raise SourceReadError(f"{_display_path(source, root)}: CSV_HEADER_MISSING")
+        return [{str(key): value or "" for key, value in row.items()} for row in reader]
+    except UnicodeError as error:
+        raise SourceReadError(f"{_display_path(source, root)}: CSV_ENCODING_INVALID") from error
+    except csv.Error as error:
+        raise SourceReadError(f"{_display_path(source, root)}: CSV_READ_FAILED") from error
 
 
 def read_json(path: Path, *, root: Optional[Path] = None) -> Any:
+    source = Path(path)
     try:
-        with Path(path).open("r", encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise SourceReadError(f"{_display_path(Path(path), root)}: JSON_READ_FAILED") from error
+        limited = read_limited_bytes(source, MAX_JSON_BYTES)
+    except (OSError, ValueError) as error:
+        raise SourceReadError(f"{_display_path(source, root)}: JSON_READ_FAILED") from error
+    if limited.truncated:
+        raise SourceReadError(f"{_display_path(source, root)}: JSON_TOO_LARGE")
+    try:
+        return json.loads(limited.data.decode("utf-8"))
+    except UnicodeError as error:
+        raise SourceReadError(f"{_display_path(source, root)}: JSON_ENCODING_INVALID") from error
+    except json.JSONDecodeError as error:
+        raise SourceReadError(f"{_display_path(source, root)}: JSON_READ_FAILED") from error
 
 
 def read_markdown(path: Path, *, root: Optional[Path] = None) -> MarkdownDocument:
+    source = Path(path)
     try:
-        text = Path(path).read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as error:
-        raise SourceReadError(f"{_display_path(Path(path), root)}: MARKDOWN_READ_FAILED") from error
+        limited = read_limited_bytes(source, MAX_MARKDOWN_BYTES)
+    except (OSError, ValueError) as error:
+        raise SourceReadError(f"{_display_path(source, root)}: MARKDOWN_READ_FAILED") from error
+    if limited.truncated:
+        raise SourceReadError(f"{_display_path(source, root)}: MARKDOWN_TOO_LARGE")
+    try:
+        text = limited.data.decode("utf-8")
+    except UnicodeError as error:
+        raise SourceReadError(f"{_display_path(source, root)}: MARKDOWN_ENCODING_INVALID") from error
     headings = parse_markdown_headings(text)
     checklist: List[ChecklistItem] = []
     for line_number, line in enumerate(text.splitlines(), start=1):
         item = re.match(r"^\s*- \[([ xX])\]\s+(.+?)\s*$", line)
         if item:
             checklist.append(ChecklistItem(item.group(1).lower() == "x", item.group(2), line_number))
-    title = headings[0].title if headings else Path(path).stem
-    return MarkdownDocument(_display_path(Path(path), root), title, headings, checklist, text)
+    title = headings[0].title if headings else source.stem
+    return MarkdownDocument(_display_path(source, root), title, headings, checklist, text)
 
 
 def run_git_read(
@@ -155,7 +189,7 @@ def run_git_read(
                 allowed = min(len(chunk), max_bytes - total)
                 output[key.data].extend(chunk[:allowed])
                 total += allowed
-                if allowed < len(chunk) or total >= max_bytes:
+                if allowed < len(chunk):
                     truncated = True
                     break
             if truncated:
@@ -218,22 +252,96 @@ def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
         pass
 
 
-def list_repository_files(paths: RepositoryPaths) -> List[FileRecord]:
-    git_files = run_git_read(paths, ["ls-files", "-z"])
-    if git_files.available and git_files.returncode == 0:
-        relative_paths = [value for value in git_files.stdout.split("\x00") if value]
+def list_repository_files(
+    paths: RepositoryPaths,
+    *,
+    warnings: Optional[List[dict[str, str]]] = None,
+) -> List[FileRecord]:
+    scoped_warnings = warnings if warnings is not None else []
+    git_files = run_git_read(
+        paths, ["ls-files", "-z"], max_bytes=MAX_GIT_FILE_LIST_BYTES
+    )
+    if git_files.available and git_files.returncode == 0 and not git_files.truncated:
+        relative_paths = sorted(
+            {value for value in git_files.stdout.split("\x00") if value}
+        )
+        if len(relative_paths) > MAX_REPOSITORY_FILES:
+            relative_paths = relative_paths[:MAX_REPOSITORY_FILES]
+            scoped_warnings.append(
+                {
+                    "code": "REPOSITORY_FILE_LIMIT_REACHED",
+                    "message": "Repository file enumeration reached its limit.",
+                    "source": "git-ls-files",
+                }
+            )
     else:
-        relative_paths = [
-            candidate.relative_to(paths.root).as_posix()
-            for candidate in paths.root.rglob("*")
-            if candidate.is_file() and ".git" not in candidate.parts
-        ]
+        code = (
+            "GIT_FILE_LIST_TRUNCATED"
+            if git_files.truncated
+            else "GIT_FILE_LIST_UNAVAILABLE"
+        )
+        scoped_warnings.extend(
+            [
+                {
+                    "code": code,
+                    "message": "Git file enumeration was incomplete.",
+                    "source": "git-ls-files",
+                },
+                {
+                    "code": "REPOSITORY_FILE_LIST_FALLBACK",
+                    "message": "A bounded filesystem file listing was used.",
+                    "source": "repository",
+                },
+            ]
+        )
+        relative_paths = _bounded_repository_walk(paths, scoped_warnings)
     records: List[FileRecord] = []
-    for relative in sorted(set(relative_paths)):
+    for relative in relative_paths:
         candidate = paths.root / relative
         try:
-            stat = candidate.stat()
+            stat = candidate.lstat()
         except OSError:
             continue
         records.append(FileRecord(relative, candidate.suffix.lower(), stat.st_size, stat.st_mtime_ns))
     return records
+
+
+def _bounded_repository_walk(
+    paths: RepositoryPaths, warnings: List[dict[str, str]]
+) -> List[str]:
+    relative_paths: List[str] = []
+    directory_count = 0
+    limit_reached = False
+    for root, directories, files in os.walk(paths.root, topdown=True, followlinks=False):
+        directory_count += 1
+        directories[:] = sorted(
+            directory
+            for directory in directories
+            if directory != ".git" and not (Path(root) / directory).is_symlink()
+        )
+        if directory_count > MAX_REPOSITORY_DIRECTORIES:
+            directories[:] = []
+            limit_reached = True
+            break
+        for filename in sorted(files):
+            candidate = Path(root) / filename
+            try:
+                relative = candidate.relative_to(paths.root).as_posix()
+            except ValueError:
+                continue
+            relative_paths.append(relative)
+            if len(relative_paths) >= MAX_REPOSITORY_FILES:
+                directories[:] = []
+                limit_reached = True
+                break
+        if limit_reached:
+            break
+    if limit_reached:
+        warnings.append(
+            {
+                "code": "REPOSITORY_FILE_LIMIT_REACHED",
+                "message": "Repository file enumeration reached its limit.",
+                "source": "repository",
+            }
+        )
+    return sorted(set(relative_paths))

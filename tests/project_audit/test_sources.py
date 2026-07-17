@@ -3,10 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 import subprocess
 import time
+from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.paths import RepositoryPaths
 from tools.project_audit.sources import (
+    GitResult,
     SourceReadError,
     list_repository_files,
     read_csv_records,
@@ -56,6 +58,18 @@ class SourceAdapterTests(TemporaryRepositoryTestCase):
         self.assertLessEqual(len(result.stdout.encode("utf-8")), 128)
         self.assertTrue(result.truncated)
 
+    def test_git_read_exact_limit_is_not_truncated(self) -> None:
+        subprocess.run(
+            ["git", "config", "alias.exact", "!printf 12345678"],
+            cwd=self.repo,
+            check=True,
+        )
+        result = run_git_read(
+            RepositoryPaths(self.repo), ["exact"], max_bytes=8
+        )
+        self.assertEqual(result.stdout, "12345678")
+        self.assertFalse(result.truncated)
+
     def test_git_read_terminates_a_noisy_process_at_the_combined_cap(self) -> None:
         subprocess.run(
             ["git", "config", "alias.noisy", "!yes noisy-output"],
@@ -72,3 +86,37 @@ class SourceAdapterTests(TemporaryRepositoryTestCase):
             4096,
         )
         self.assertLess(time.monotonic() - started, 2)
+
+    def test_legacy_parsers_reject_sources_before_unbounded_decode_or_parse(self) -> None:
+        huge_markdown = self.repo / "docs" / "too-large.md"
+        huge_markdown.write_bytes(b"x" * 1_048_577)
+        with self.assertRaisesRegex(SourceReadError, "MARKDOWN_TOO_LARGE"):
+            read_markdown(huge_markdown, root=self.repo)
+        huge_json = self.repo / "docs" / "too-large.json"
+        huge_json.write_bytes(b'"' + b"x" * 1_048_576 + b'"')
+        with self.assertRaisesRegex(SourceReadError, "JSON_TOO_LARGE"):
+            read_json(huge_json, root=self.repo)
+        huge_csv = self.repo / "docs" / "too-large.csv"
+        huge_csv.write_bytes(b"id,value\n1," + b"x" * 1_048_576 + b"\n")
+        with self.assertRaisesRegex(SourceReadError, "CSV_TOO_LARGE"):
+            read_csv_records(huge_csv, root=self.repo)
+
+    def test_repository_file_fallback_is_bounded_and_does_not_follow_symlink_dirs(self) -> None:
+        outside = self.repo.parent / f"{self.repo.name}-outside-tree"
+        outside.mkdir()
+        self.addCleanup(lambda: __import__("shutil").rmtree(outside, ignore_errors=True))
+        (outside / "secret.txt").write_text("secret", encoding="utf-8")
+        (self.repo / "linked-tree").symlink_to(outside, target_is_directory=True)
+        warnings = []
+        unavailable = GitResult(False, 127, "", "unavailable")
+        with patch("tools.project_audit.sources.run_git_read", return_value=unavailable), patch(
+            "tools.project_audit.sources.MAX_REPOSITORY_FILES", 2
+        ):
+            files = list_repository_files(
+                RepositoryPaths(self.repo), warnings=warnings
+            )
+        self.assertLessEqual(len(files), 2)
+        self.assertFalse(any("secret.txt" in item.path for item in files))
+        codes = {warning["code"] for warning in warnings}
+        self.assertIn("REPOSITORY_FILE_LIST_FALLBACK", codes)
+        self.assertIn("REPOSITORY_FILE_LIMIT_REACHED", codes)

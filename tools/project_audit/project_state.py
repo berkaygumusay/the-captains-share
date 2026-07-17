@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -490,23 +491,55 @@ class ProjectStateBuilder:
                 )
             )
             return hashlib.sha256(b"invalid\0" + relative.encode("utf-8")).hexdigest()
-        candidate = self.paths.root
-        final_stat: Optional[os.stat_result] = None
-        for index, component in enumerate(requested.parts):
-            candidate = candidate / component
-            try:
-                component_stat = candidate.lstat()
-            except FileNotFoundError:
-                if index == len(requested.parts) - 1:
-                    return hashlib.sha256(b"deleted\0" + relative.encode("utf-8")).hexdigest()
-                warnings.append(
-                    _warning(
-                        "WORKTREE_PATH_UNAVAILABLE",
-                        "Changed path component is unavailable.",
-                        relative,
-                    )
+        descriptors: list[int] = []
+        try:
+            directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+            root_fd = os.open(self.paths.root, directory_flags)
+            descriptors.append(root_fd)
+        except OSError:
+            warnings.append(
+                _warning(
+                    "WORKTREE_PATH_UNAVAILABLE",
+                    "Repository root could not be opened for changed-path inspection.",
+                    relative,
                 )
-                return hashlib.sha256(b"unavailable\0" + relative.encode("utf-8")).hexdigest()
+            )
+            return hashlib.sha256(b"unavailable\0" + relative.encode("utf-8")).hexdigest()
+        try:
+            parent_fd = root_fd
+            for component in requested.parts[:-1]:
+                try:
+                    next_fd = os.open(component, directory_flags, dir_fd=parent_fd)
+                except OSError as error:
+                    code = (
+                        "WORKTREE_PATH_ALIAS_FORBIDDEN"
+                        if error.errno in {errno.ELOOP, errno.ENOTDIR}
+                        else "WORKTREE_PATH_UNAVAILABLE"
+                    )
+                    message = (
+                        "Changed path contains an aliased or non-directory component."
+                        if code == "WORKTREE_PATH_ALIAS_FORBIDDEN"
+                        else "Changed path component is unavailable."
+                    )
+                    warnings.append(_warning(code, message, relative))
+                    marker = (
+                        b"alias\0"
+                        if code == "WORKTREE_PATH_ALIAS_FORBIDDEN"
+                        else b"unavailable\0"
+                    )
+                    return hashlib.sha256(marker + relative.encode("utf-8")).hexdigest()
+                descriptors.append(next_fd)
+                parent_fd = next_fd
+
+            final_name = requested.parts[-1]
+            try:
+                final_stat = os.stat(
+                    final_name, dir_fd=parent_fd, follow_symlinks=False
+                )
+            except FileNotFoundError:
+                return hashlib.sha256(
+                    b"deleted\0" + relative.encode("utf-8")
+                ).hexdigest()
             except OSError:
                 warnings.append(
                     _warning(
@@ -515,74 +548,82 @@ class ProjectStateBuilder:
                         relative,
                     )
                 )
-                return hashlib.sha256(b"unavailable\0" + relative.encode("utf-8")).hexdigest()
-            if index < len(requested.parts) - 1 and stat.S_ISLNK(component_stat.st_mode):
+                return hashlib.sha256(
+                    b"unavailable\0" + relative.encode("utf-8")
+                ).hexdigest()
+
+            if stat.S_ISLNK(final_stat.st_mode):
+                try:
+                    target = os.readlink(final_name, dir_fd=parent_fd)
+                except OSError:
+                    warnings.append(
+                        _warning(
+                            "WORKTREE_PATH_UNAVAILABLE",
+                            "Changed symlink target could not be read.",
+                            relative,
+                        )
+                    )
+                    return hashlib.sha256(
+                        b"symlink-unavailable\0" + relative.encode("utf-8")
+                    ).hexdigest()
+                return hashlib.sha256(
+                    b"symlink\0" + os.fsencode(target)
+                ).hexdigest()
+            if stat.S_ISDIR(final_stat.st_mode):
+                return hashlib.sha256(
+                    b"directory\0" + relative.encode("utf-8")
+                ).hexdigest()
+            if not stat.S_ISREG(final_stat.st_mode):
                 warnings.append(
                     _warning(
-                        "WORKTREE_PATH_ALIAS_FORBIDDEN",
-                        "Changed path contains a symlinked directory component.",
+                        "WORKTREE_PATH_TYPE_UNSUPPORTED",
+                        "Changed path is not a regular file.",
                         relative,
                     )
                 )
-                return hashlib.sha256(b"alias\0" + relative.encode("utf-8")).hexdigest()
-            final_stat = component_stat
-        assert final_stat is not None
-        if stat.S_ISLNK(final_stat.st_mode):
+                return hashlib.sha256(
+                    b"special\0"
+                    + str(stat.S_IFMT(final_stat.st_mode)).encode("ascii")
+                ).hexdigest()
+
+            file_flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
             try:
-                target = os.readlink(candidate)
+                file_fd = os.open(final_name, file_flags, dir_fd=parent_fd)
+                descriptors.append(file_fd)
+                opened_stat = os.fstat(file_fd)
+                if not stat.S_ISREG(opened_stat.st_mode):
+                    raise OSError(errno.EINVAL, "changed path is no longer regular")
+                digest = hashlib.sha1()
+                digest.update(
+                    b"blob " + str(opened_stat.st_size).encode("ascii") + b"\0"
+                )
+                remaining = opened_stat.st_size
+                while remaining:
+                    chunk = os.read(file_fd, min(131_072, remaining))
+                    if not chunk:
+                        raise OSError(errno.EIO, "changed file shortened while hashing")
+                    digest.update(chunk)
+                    remaining -= len(chunk)
+                if os.read(file_fd, 1):
+                    raise OSError(errno.EFBIG, "changed file grew while hashing")
+                return digest.hexdigest()
             except OSError:
                 warnings.append(
                     _warning(
-                        "WORKTREE_PATH_UNAVAILABLE",
-                        "Changed symlink target could not be read.",
+                        "WORKTREE_FILE_UNAVAILABLE",
+                        "Changed file could not be hashed.",
                         relative,
                     )
                 )
-                return hashlib.sha256(b"symlink-unavailable\0").hexdigest()
-            target_bytes = os.fsencode(target)
-            return hashlib.sha256(b"symlink\0" + target_bytes).hexdigest()
-        if stat.S_ISDIR(final_stat.st_mode):
-            return hashlib.sha256(b"directory\0" + relative.encode("utf-8")).hexdigest()
-        if not stat.S_ISREG(final_stat.st_mode):
-            warnings.append(
-                _warning(
-                    "WORKTREE_PATH_TYPE_UNSUPPORTED",
-                    "Changed path is not a regular file.",
-                    relative,
-                )
-            )
-            return hashlib.sha256(
-                b"special\0" + str(stat.S_IFMT(final_stat.st_mode)).encode("ascii")
-            ).hexdigest()
-        try:
-            resolved = candidate.resolve(strict=True)
-            resolved.relative_to(self.paths.root)
-        except (FileNotFoundError, OSError, ValueError):
-            warnings.append(
-                _warning(
-                    "WORKTREE_PATH_OUTSIDE_REPOSITORY",
-                    "Changed file did not canonicalize inside the repository.",
-                    relative,
-                )
-            )
-            return hashlib.sha256(b"outside\0" + relative.encode("utf-8")).hexdigest()
-        result = run_git_read(
-            self.paths,
-            ["hash-object", "--no-filters", "--", relative],
-            timeout=5,
-            max_bytes=256,
-        )
-        value = result.stdout.strip()
-        if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40,64}", value):
-            return value
-        warnings.append(
-            _warning(
-                "WORKTREE_FILE_UNAVAILABLE",
-                "Changed file could not be hashed.",
-                relative,
-            )
-        )
-        return hashlib.sha256(b"unavailable").hexdigest()
+                return hashlib.sha256(
+                    b"unavailable\0" + relative.encode("utf-8")
+                ).hexdigest()
+        finally:
+            for descriptor in reversed(descriptors):
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
 
     @staticmethod
     def _parse_git_log(result: GitResult) -> list[dict[str, str]]:

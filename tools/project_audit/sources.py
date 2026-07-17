@@ -10,7 +10,7 @@ import signal
 import subprocess
 import time
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Iterable, List, Mapping, Optional
 
 from .paths import RepositoryPaths
@@ -312,30 +312,39 @@ def _bounded_repository_walk(
     relative_paths: List[str] = []
     directory_count = 0
     limit_reached = False
-    for root, directories, files in os.walk(paths.root, topdown=True, followlinks=False):
+    pending: List[tuple[Path, PurePosixPath]] = [(paths.root, PurePosixPath())]
+    while pending and not limit_reached:
+        root, relative_root = pending.pop()
         directory_count += 1
-        directories[:] = sorted(
-            directory
-            for directory in directories
-            if directory != ".git" and not (Path(root) / directory).is_symlink()
-        )
         if directory_count > MAX_REPOSITORY_DIRECTORIES:
-            directories[:] = []
             limit_reached = True
             break
-        for filename in sorted(files):
-            candidate = Path(root) / filename
-            try:
-                relative = candidate.relative_to(paths.root).as_posix()
-            except ValueError:
-                continue
-            relative_paths.append(relative)
-            if len(relative_paths) >= MAX_REPOSITORY_FILES:
-                directories[:] = []
-                limit_reached = True
-                break
-        if limit_reached:
-            break
+        try:
+            entries = os.scandir(root)
+        except OSError:
+            continue
+        with entries:
+            for entry in entries:
+                relative_entry = relative_root / entry.name
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        if entry.name == ".git":
+                            continue
+                        if directory_count + len(pending) >= MAX_REPOSITORY_DIRECTORIES:
+                            limit_reached = True
+                            break
+                        pending.append((root / entry.name, relative_entry))
+                        continue
+                    if not (
+                        entry.is_file(follow_symlinks=False) or entry.is_symlink()
+                    ):
+                        continue
+                except OSError:
+                    continue
+                relative_paths.append(relative_entry.as_posix())
+                if len(relative_paths) >= MAX_REPOSITORY_FILES:
+                    limit_reached = True
+                    break
     if limit_reached:
         warnings.append(
             {

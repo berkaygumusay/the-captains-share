@@ -224,6 +224,97 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
             {warning["code"] for warning in warnings},
         )
 
+    def test_worktree_hash_rejects_final_symlink_swap_after_inspection(self) -> None:
+        outside = self.repo.parent / f"{self.repo.name}-race-target"
+        outside.write_bytes(b"external-secret-bytes")
+        self.addCleanup(outside.unlink)
+        changed = self.repo / "racy-file.bin"
+        changed.write_bytes(b"repository-bytes")
+        external_blob = hashlib.sha1(
+            b"blob " + str(outside.stat().st_size).encode("ascii") + b"\0" + outside.read_bytes()
+        ).hexdigest()
+        real_stat = os.stat
+        swapped = False
+
+        def swap_after_stat(path, *args, **kwargs):
+            nonlocal swapped
+            result = real_stat(path, *args, **kwargs)
+            if path == "racy-file.bin" and kwargs.get("follow_symlinks") is False:
+                changed.unlink()
+                changed.symlink_to(outside)
+                swapped = True
+            return result
+
+        warnings = []
+        with patch("tools.project_audit.project_state.os.stat", side_effect=swap_after_stat), patch(
+            "tools.project_audit.project_state.run_git_read",
+            return_value=GitResult(True, 0, external_blob, ""),
+        ) as git_read:
+            digest = self.builder._hash_worktree_path("racy-file.bin", warnings)
+        self.assertTrue(swapped)
+        git_read.assert_not_called()
+        self.assertNotEqual(digest, external_blob)
+        self.assertIn(
+            "WORKTREE_FILE_UNAVAILABLE",
+            {warning["code"] for warning in warnings},
+        )
+
+    def test_worktree_regular_file_uses_descriptor_git_blob_hash(self) -> None:
+        changed = self.repo / "descriptor-hash.bin"
+        payload = b"descriptor-bound-content\x00with-binary"
+        changed.write_bytes(payload)
+        expected = hashlib.sha1(
+            b"blob " + str(len(payload)).encode("ascii") + b"\0" + payload
+        ).hexdigest()
+        warnings = []
+        with patch("tools.project_audit.project_state.run_git_read") as git_read:
+            digest = self.builder._hash_worktree_path(
+                "descriptor-hash.bin", warnings
+            )
+        self.assertEqual(digest, expected)
+        self.assertEqual(warnings, [])
+        git_read.assert_not_called()
+
+    def test_worktree_hash_rejects_intermediate_directory_swap(self) -> None:
+        inside = self.repo / "racy-directory"
+        inside.mkdir()
+        (inside / "payload.bin").write_bytes(b"repository-bytes")
+        outside = self.repo.parent / f"{self.repo.name}-race-directory"
+        outside.mkdir()
+        self.addCleanup(lambda: __import__("shutil").rmtree(outside, ignore_errors=True))
+        secret = outside / "payload.bin"
+        secret.write_bytes(b"external-secret-bytes")
+        external_blob = hashlib.sha1(
+            b"blob " + str(secret.stat().st_size).encode("ascii") + b"\0" + secret.read_bytes()
+        ).hexdigest()
+        parked = self.repo / "parked-racy-directory"
+        real_open = os.open
+        swapped = False
+
+        def swap_before_open(path, flags, mode=0o777, *, dir_fd=None):
+            nonlocal swapped
+            if path == "racy-directory" and dir_fd is not None and not swapped:
+                inside.rename(parked)
+                inside.symlink_to(outside, target_is_directory=True)
+                swapped = True
+            return real_open(path, flags, mode, dir_fd=dir_fd)
+
+        warnings = []
+        with patch("tools.project_audit.project_state.os.open", side_effect=swap_before_open), patch(
+            "tools.project_audit.project_state.run_git_read",
+            return_value=GitResult(True, 0, external_blob, ""),
+        ) as git_read:
+            digest = self.builder._hash_worktree_path(
+                "racy-directory/payload.bin", warnings
+            )
+        self.assertTrue(swapped)
+        git_read.assert_not_called()
+        self.assertNotEqual(digest, external_blob)
+        self.assertIn(
+            "WORKTREE_PATH_ALIAS_FORBIDDEN",
+            {warning["code"] for warning in warnings},
+        )
+
     def test_snapshot_retries_a_torn_resource_capture(self) -> None:
         path = self.repo / "docs" / "production" / "dependency-register.csv"
 

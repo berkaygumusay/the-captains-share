@@ -120,3 +120,45 @@ class SourceAdapterTests(TemporaryRepositoryTestCase):
         codes = {warning["code"] for warning in warnings}
         self.assertIn("REPOSITORY_FILE_LIST_FALLBACK", codes)
         self.assertIn("REPOSITORY_FILE_LIMIT_REACHED", codes)
+
+    def test_repository_fallback_stops_consuming_a_large_directory_at_budget(self) -> None:
+        consumed = 0
+
+        class FakeEntry:
+            def __init__(self, index: int):
+                self.name = f"file-{index:05d}.txt"
+
+            def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+                return False
+
+            def is_file(self, *, follow_symlinks: bool = True) -> bool:
+                return True
+
+        class CountingScandir:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                nonlocal consumed
+                if consumed >= 10_000:
+                    raise StopIteration
+                consumed += 1
+                return FakeEntry(consumed)
+
+        warnings = []
+        unavailable = GitResult(False, 127, "", "unavailable")
+        with patch("tools.project_audit.sources.run_git_read", return_value=unavailable), patch(
+            "tools.project_audit.sources.MAX_REPOSITORY_FILES", 3
+        ), patch("tools.project_audit.sources.os.scandir", return_value=CountingScandir()):
+            list_repository_files(RepositoryPaths(self.repo), warnings=warnings)
+        self.assertLessEqual(consumed, 4)
+        self.assertIn(
+            "REPOSITORY_FILE_LIMIT_REACHED",
+            {warning["code"] for warning in warnings},
+        )

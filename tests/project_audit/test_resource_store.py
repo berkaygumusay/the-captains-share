@@ -285,6 +285,30 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
         with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_CSV_INVALID"):
             self.store.list("work")
 
+    def test_csv_parser_rejects_row_with_missing_trailing_field(self) -> None:
+        source = self.repo / "docs" / "production" / "dependency-register.csv"
+        source.write_text(
+            "work_id,deliverable,owner,status\n"
+            "M0W3-01,Command center,Berkay\n",
+            encoding="utf-8",
+        )
+
+        with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_FIELDS_INVALID"):
+            self.store.list("work")
+
+    def test_csv_explicit_empty_trailing_field_reads_and_round_trips(self) -> None:
+        source = self.repo / "docs" / "production" / "dependency-register.csv"
+        source.write_text(
+            "work_id,deliverable,owner,status\n"
+            "M0W3-01,Command center,Berkay,\n",
+            encoding="utf-8",
+        )
+
+        records = self.store.list("work")
+
+        self.assertEqual(records[0]["status"], "")
+        self.assertEqual(self.store.serialize("work", records), source.read_bytes())
+
     def test_csv_serialization_rejects_output_over_policy_limit(self) -> None:
         limited = ResourceStore(self.paths, test_registry(max_bytes=128))
         records = limited.list("work")
@@ -308,6 +332,20 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
 
         with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_FIXTURE_ALIAS_FORBIDDEN"):
             self.store.list("fixtures")
+
+    def test_registered_fixture_root_alias_is_rejected_by_list_and_revision(self) -> None:
+        registered = self.repo / "prototypes"
+        unrelated = self.repo / "unrelated-fixture-data"
+        registered.rename(unrelated)
+        registered.symlink_to(unrelated, target_is_directory=True)
+
+        for operation in (self.store.list, self.store.revision):
+            with self.subTest(operation=operation.__name__):
+                with self.assertRaisesRegex(
+                    ResourceStoreError,
+                    "RESOURCE_FIXTURE_ALIAS_FORBIDDEN",
+                ):
+                    operation("fixtures")
 
     def test_fixture_count_limit_applies_to_list_and_revision(self) -> None:
         second = self.repo / "prototypes" / "combat" / "fixtures" / "002.json"

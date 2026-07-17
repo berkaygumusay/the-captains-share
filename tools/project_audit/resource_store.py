@@ -192,7 +192,7 @@ class ResourceStore:
             records = []
             rows = []
             for row in reader:
-                if None in row:
+                if None in row or any(value is None for value in row.values()):
                     raise ResourceStoreError("RESOURCE_FIELDS_INVALID")
                 records.append({field: row.get(field) or "" for field in reader.fieldnames})
                 rows.append(
@@ -265,13 +265,7 @@ class ResourceStore:
         return normalized
 
     def _fixture_paths(self, policy: ResourcePolicy) -> list[Path]:
-        try:
-            root = (self.paths.root / policy.path).resolve(strict=True)
-            root.relative_to(self.paths.root)
-        except (FileNotFoundError, OSError, ValueError) as error:
-            raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
-        if not root.is_dir():
-            raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID")
+        root = self._registered_directory(policy)
         fixture_roots: list[Path] = []
         for directory in root.rglob("*"):
             if directory.name not in FIXTURE_DIRECTORIES:
@@ -306,6 +300,26 @@ class ResourceStore:
         if len(paths) > MAX_FIXTURE_FILES:
             raise ResourceStoreError("RESOURCE_RECORD_LIMIT_EXCEEDED")
         return paths
+
+    def _registered_directory(self, policy: ResourcePolicy) -> Path:
+        requested = Path(policy.path)
+        if requested.is_absolute() or not requested.parts or ".." in requested.parts:
+            raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID")
+        registered = self.paths.root
+        try:
+            for part in requested.parts:
+                registered = registered / part
+                if registered.is_symlink():
+                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
+            resolved = registered.resolve(strict=True)
+            resolved.relative_to(self.paths.root)
+        except ResourceStoreError:
+            raise
+        except (FileNotFoundError, OSError, ValueError) as error:
+            raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
+        if resolved != registered or not resolved.is_dir():
+            raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID")
+        return resolved
 
     def _fixture_sources(self, policy: ResourcePolicy) -> list[tuple[Path, bytes]]:
         sources: list[tuple[Path, bytes]] = []

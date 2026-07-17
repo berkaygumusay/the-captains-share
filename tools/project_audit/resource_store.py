@@ -69,19 +69,44 @@ class ResourceStore:
         return deepcopy(self._read_command_center(policy))
 
     def list(self, kind: str) -> list[dict[str, Any]]:
+        records, _ = self.read_with_revision(kind)
+        return records
+
+    def read_with_revision(
+        self, kind: str
+    ) -> tuple[list[dict[str, Any]], ResourceRevision]:
+        """Parse records and compute their revision from the exact same bytes."""
         policy = self.registry.policy(kind)
         if policy.format == "csv":
-            records = self._read_csv(policy).records
+            path = self._source_path(policy)
+            data = self._read_bytes(path, policy.max_bytes)
+            records = self._parse_csv(policy, data).records
+            revision = ResourceRevision(
+                kind, self.paths.relative(path), hashlib.sha256(data).hexdigest()
+            )
         elif policy.format == "json":
-            document = self._read_command_center(policy)
+            path = self._source_path(policy)
+            data = self._read_bytes(path, policy.max_bytes)
+            document = self._parse_command_center(policy, data)
             if policy.collection is None:
                 raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
             records = document.get(policy.collection)
+            revision = ResourceRevision(
+                kind, self.paths.relative(path), hashlib.sha256(data).hexdigest()
+            )
         elif policy.format == "json-directory":
+            sources = self._fixture_sources(policy)
             records = [
                 self._read_fixture(data)
-                for _, data in self._fixture_sources(policy)
+                for _, data in sources
             ]
+            digest = hashlib.sha256()
+            for path, data in sources:
+                digest.update(self.paths.relative(path).encode("utf-8"))
+                digest.update(b"\0")
+                digest.update(data)
+                digest.update(b"\0")
+            revision = ResourceRevision(kind, policy.path, digest.hexdigest())
         else:
             raise ResourceStoreError("RESOURCE_FORMAT_NOT_SUPPORTED")
         normalized = self._validated_records(
@@ -89,7 +114,7 @@ class ResourceStore:
             records,
             enforce_fields=policy.format != "json-directory",
         )
-        return deepcopy(normalized)
+        return deepcopy(normalized), revision
 
     def get(self, kind: str, resource_id: str) -> dict[str, Any]:
         policy = self.registry.policy(kind)
@@ -177,6 +202,9 @@ class ResourceStore:
 
     def _read_csv(self, policy: ResourcePolicy) -> _CsvSource:
         data = self._read_bytes(self._source_path(policy), policy.max_bytes)
+        return self._parse_csv(policy, data)
+
+    def _parse_csv(self, policy: ResourcePolicy, data: bytes) -> _CsvSource:
         try:
             text = data.decode("utf-8")
             reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
@@ -221,7 +249,18 @@ class ResourceStore:
             raise ResourceStoreError("RESOURCE_JSON_INVALID") from error
 
     def _read_command_center(self, policy: ResourcePolicy) -> dict[str, Any]:
-        payload = self._read_json(policy)
+        data = self._read_bytes(self._source_path(policy), policy.max_bytes)
+        return self._parse_command_center(policy, data)
+
+    def _parse_command_center(
+        self, policy: ResourcePolicy, data: bytes
+    ) -> dict[str, Any]:
+        try:
+            payload = json.loads(data.decode("utf-8"))
+        except UnicodeError as error:
+            raise ResourceStoreError("RESOURCE_ENCODING_INVALID") from error
+        except json.JSONDecodeError as error:
+            raise ResourceStoreError("RESOURCE_JSON_INVALID") from error
         if not isinstance(payload, dict):
             raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
         if set(payload) != COMMAND_CENTER_FIELDS:

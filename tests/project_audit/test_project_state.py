@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import subprocess
+from datetime import date, timedelta
+from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.authority import default_authority_registry
@@ -103,14 +106,74 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.append_dependency_row("M0W3-03")
         second = self.builder.snapshot()["snapshot_id"]
         self.assertNotEqual(first, second)
-        (self.repo / "docs" / "plan.md").write_text("# changed worktree\n", encoding="utf-8")
-        self.assertNotEqual(second, self.builder.snapshot()["snapshot_id"])
+        (self.repo / "docs" / "plan.md").write_text("# unrelated worktree\n", encoding="utf-8")
+        self.assertEqual(second, self.builder.snapshot()["snapshot_id"])
+
+    def test_snapshot_hashes_master_plan_bytes_even_when_dirty_status_is_unchanged(self) -> None:
+        plan = self.repo / "docs" / "production" / "game-development-master-plan.md"
+        plan.write_text(plan.read_text(encoding="utf-8") + "\nfirst content\n", encoding="utf-8")
+        first = self.builder.snapshot()["snapshot_id"]
+        plan.write_text(plan.read_text(encoding="utf-8").replace("first content", "other content"), encoding="utf-8")
+        second = self.builder.snapshot()["snapshot_id"]
+        self.assertNotEqual(first, second)
+
+    def test_snapshot_retries_a_torn_resource_capture(self) -> None:
+        path = self.repo / "docs" / "production" / "dependency-register.csv"
+
+        class RacingStore(ResourceStore):
+            changed = False
+
+            def read_with_revision(inner_self, kind):
+                result = super(RacingStore, inner_self).read_with_revision(kind)
+                if kind == "work" and not inner_self.changed:
+                    inner_self.changed = True
+                    with path.open("a", encoding="utf-8") as handle:
+                        handle.write("M0W3-09,Raced update,Berkay,QA,none,none,M0,1.0,planned,Cut\n")
+                return result
+
+        paths = RepositoryPaths(self.repo)
+        registry = default_authority_registry()
+        builder = ProjectStateBuilder(paths, registry, RacingStore(paths, registry))
+        snapshot = builder.snapshot()
+        self.assertIn("M0W3-09", {item["work_id"] for item in snapshot["resources"]["work"]})
+        revision = next(item for item in snapshot["revisions"] if item["kind"] == "work")
+        self.assertEqual(revision["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_meeting_brief_orders_attention_by_actionability(self) -> None:
         brief = self.builder.meeting_brief()
         self.assertEqual(brief["attention"][0]["kind"], "blocker")
         self.assertIn("owner", brief["focus"])
         self.assertIn("verification", brief["health"])
+
+    def test_attention_is_signal_only_and_partial_freshness_propagates(self) -> None:
+        command_center = self.repo / "docs" / "production" / "project-command-center.json"
+        payload = json.loads(command_center.read_text(encoding="utf-8"))
+        payload["actions"].append(
+            {
+                "action_id": "ACTION-002",
+                "title": "Future ordinary action",
+                "status": "open",
+                "owner": "Berkay",
+                "due_date": (date.today() + timedelta(days=10)).isoformat(),
+                "work_ids": [],
+                "decision_ids": [],
+            }
+        )
+        command_center.write_text(json.dumps(payload), encoding="utf-8")
+        decisions = self.repo / "docs" / "production" / "decision-log.csv"
+        with decisions.open("a", encoding="utf-8") as handle:
+            handle.write("DEC-002,pending,product,Pending choice,Choose,[P],Berkay,QA,docs/plan.md,,\n")
+        (self.repo / "docs" / "production" / "scope-register.csv").unlink()
+        brief = self.builder.meeting_brief()
+        kinds = {item["kind"] for item in brief["attention"]}
+        ids = {item["id"] for item in brief["attention"]}
+        self.assertIn("overdue_action", kinds)
+        self.assertIn("pending_decision", kinds)
+        self.assertIn("stale_verification", kinds)
+        self.assertNotIn("ACTION-002", ids)
+        self.assertEqual(brief["freshness"]["state"], "partial")
+        self.assertTrue(brief["freshness"]["stale"])
+        self.assertTrue(brief["warnings"])
 
     def test_project_map_connects_registered_work_to_authority_source_and_evidence(self) -> None:
         graph = self.builder.project_map()
@@ -130,21 +193,50 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         )
         self.assertLessEqual(len(graph["nodes"]), 1000)
         self.assertLessEqual(len(graph["edges"]), 3000)
+        implemented = [edge for edge in graph["edges"] if edge["type"] == "implemented_in"]
+        self.assertTrue(implemented)
+        self.assertTrue(all(edge["source"].startswith("decisions:") for edge in implemented))
+        self.assertTrue(all(edge["target"].startswith("source_artifact:") for edge in implemented))
+        self.assertFalse(
+            any(
+                edge["type"] == "authorized_by"
+                and edge["source"] == edge["target"]
+                for edge in graph["edges"]
+            )
+        )
+
+    def test_project_map_caps_never_leave_dangling_edges_and_report_truncation(self) -> None:
+        with patch("tools.project_audit.project_state.MAX_GRAPH_NODES", 6), patch(
+            "tools.project_audit.project_state.MAX_GRAPH_EDGES", 2
+        ):
+            graph = self.builder.project_map()
+        node_ids = {node["id"] for node in graph["nodes"]}
+        self.assertTrue(all(edge["source"] in node_ids and edge["target"] in node_ids for edge in graph["edges"]))
+        self.assertTrue(graph["truncation"]["nodes"] or graph["truncation"]["edges"])
+        self.assertIn("PROJECT_MAP_TRUNCATED", {warning["code"] for warning in graph["warnings"]})
 
     def test_search_matches_registered_ids_headings_paths_and_text(self) -> None:
-        self.assertIn("stable_id", {item["match_kind"] for item in self.builder.search("M0W3-01")})
-        self.assertIn("heading", {item["match_kind"] for item in self.builder.search("Command center")})
-        self.assertIn("path", {item["match_kind"] for item in self.builder.search("dependency-register")})
-        self.assertIn("text", {item["match_kind"] for item in self.builder.search("Berkay")})
+        self.assertIn("stable_id", {item["match_kind"] for item in self.builder.search("M0W3-01")["results"]})
+        self.assertIn("heading", {item["match_kind"] for item in self.builder.search("Command center")["results"]})
+        self.assertIn("path", {item["match_kind"] for item in self.builder.search("dependency-register")["results"]})
+        self.assertIn("text", {item["match_kind"] for item in self.builder.search("Berkay")["results"]})
         (self.repo / "docs" / "secret.md").write_text("PRIVATE-NEEDLE", encoding="utf-8")
-        self.assertEqual(self.builder.search("PRIVATE-NEEDLE"), [])
+        self.assertEqual(self.builder.search("PRIVATE-NEEDLE")["results"], [])
 
     def test_search_is_bounded_and_rejects_unbounded_input(self) -> None:
         for index in range(120):
             self.append_dependency_row(f"M0W3-{index + 10:03d}")
-        self.assertLessEqual(len(self.builder.search("planned")), 100)
+        self.assertLessEqual(len(self.builder.search("planned")["results"]), 100)
         with self.assertRaisesRegex(ProjectStateError, "SEARCH_QUERY_TOO_LONG"):
             self.builder.search("x" * 257)
+
+    def test_partial_search_remains_usable_and_reports_same_snapshot(self) -> None:
+        (self.repo / "docs" / "production" / "scope-register.csv").unlink()
+        result = self.builder.search("M0W3-01")
+        self.assertTrue(result["results"])
+        self.assertEqual(result["freshness"]["state"], "partial")
+        self.assertTrue(result["warnings"])
+        self.assertRegex(result["snapshot_id"], r"^[0-9a-f]{24}$")
 
     def test_capabilities_are_explicitly_read_only_and_bounded(self) -> None:
         capabilities = self.builder.capabilities()

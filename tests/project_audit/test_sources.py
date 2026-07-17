@@ -46,3 +46,10 @@ class SourceAdapterTests(TemporaryRepositoryTestCase):
         failed = run_git_read(RepositoryPaths(self.repo), ["not-a-real-subcommand"])
         self.assertTrue(failed.available)
         self.assertNotEqual(failed.returncode, 0)
+
+    def test_git_read_caps_output_before_exposing_it(self) -> None:
+        result = run_git_read(
+            RepositoryPaths(self.repo), ["ls-files"], max_bytes=8
+        )
+        self.assertLessEqual(len(result.stdout.encode("utf-8")), 128)
+        self.assertTrue(result.truncated)

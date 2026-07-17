@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, List, Mapping, Optional
@@ -52,6 +53,7 @@ class GitResult:
     returncode: int
     stdout: str
     stderr: str
+    truncated: bool = False
 
 
 def parse_markdown_headings(text: str) -> List[MarkdownHeading]:
@@ -106,17 +108,46 @@ def read_markdown(path: Path, *, root: Optional[Path] = None) -> MarkdownDocumen
     return MarkdownDocument(_display_path(Path(path), root), title, headings, checklist, text)
 
 
-def run_git_read(paths: RepositoryPaths, arguments: Iterable[str], *, timeout: int = 10) -> GitResult:
+def run_git_read(
+    paths: RepositoryPaths,
+    arguments: Iterable[str],
+    *,
+    timeout: int = 10,
+    max_bytes: int = 1_048_576,
+) -> GitResult:
+    if max_bytes <= 0:
+        raise ValueError("GIT_OUTPUT_LIMIT_INVALID")
     try:
-        result = subprocess.run(
-            ["git", *list(arguments)],
-            cwd=paths.root,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-        return GitResult(True, result.returncode, result.stdout, result.stderr)
+        # File-backed pipes keep child output out of process memory until the
+        # bounded reads below. This also avoids stdout/stderr pipe deadlocks.
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            process = subprocess.Popen(
+                ["git", *list(arguments)],
+                cwd=paths.root,
+                stdout=stdout_file,
+                stderr=stderr_file,
+            )
+            try:
+                returncode = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                return GitResult(False, 124, "", "TimeoutExpired")
+            stdout_size = stdout_file.tell()
+            stderr_size = stderr_file.tell()
+            stdout_file.seek(0)
+            stdout_data = stdout_file.read(max_bytes)
+            remaining = max(0, max_bytes - len(stdout_data))
+            stderr_file.seek(0)
+            stderr_data = stderr_file.read(remaining)
+            truncated = stdout_size + stderr_size > max_bytes
+            return GitResult(
+                True,
+                returncode,
+                stdout_data.decode("utf-8", errors="replace"),
+                stderr_data.decode("utf-8", errors="replace"),
+                truncated,
+            )
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError) as error:
         return GitResult(False, 127, "", type(error).__name__)
 

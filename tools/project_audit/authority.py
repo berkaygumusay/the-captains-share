@@ -205,5 +205,15 @@ def default_authority_registry() -> AuthorityRegistry:
                 ),
                 commands=frozenset({"fixture.create_or_update"}),
             ),
+            ResourcePolicy(
+                kind="master-plan",
+                path="docs/production/game-development-master-plan.md",
+                format="markdown",
+                id_field="passage_id",
+                collection=None,
+                mutable_fields=frozenset(),
+                commands=frozenset(),
+                max_bytes=262_144,
+            ),
         )
     )

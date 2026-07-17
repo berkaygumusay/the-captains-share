@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,6 +18,17 @@ from .snapshot import ProjectSnapshotBuilder, SnapshotRequestError, generated_at
 
 
 MAX_BODY_BYTES = 4096
+MAX_PROJECT_RESPONSE_BYTES = 2_097_152
+MAX_CONCURRENT_PROJECT_READS = 4
+PROJECT_READ_ROUTES = frozenset(
+    {
+        "/api/capabilities",
+        "/api/snapshot",
+        "/api/meeting-brief",
+        "/api/project-map",
+        "/api/search",
+    }
+)
 STATIC_ROOT = Path(__file__).with_name("static")
 
 
@@ -38,6 +50,8 @@ class AuditHTTPServer(ThreadingHTTPServer):
         self.paths = paths
         self.snapshot = snapshot
         self.project_state = project_state
+        self.max_project_reads = MAX_CONCURRENT_PROJECT_READS
+        self.project_read_slots = threading.BoundedSemaphore(self.max_project_reads)
         self.actions = actions
         self.file_opener = file_opener
 
@@ -84,49 +98,68 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
     def _handle_get_api(self, path: str, query: dict[str, list[str]]) -> None:
         snapshot = self.server.snapshot
         project_state = self.server.project_state
-        if path == "/api/capabilities":
-            self._require_query_keys(query, set())
-            self._project_json(project_state.capabilities())
-        elif path == "/api/snapshot":
-            self._require_query_keys(query, set())
-            data = project_state.snapshot()
-            self._project_json(data, snapshot_id=data["snapshot_id"])
-        elif path == "/api/meeting-brief":
-            self._require_query_keys(query, set())
-            data = project_state.meeting_brief()
-            self._project_json(data, snapshot_id=data["snapshot_id"])
-        elif path == "/api/project-map":
-            self._require_query_keys(query, set())
-            data = project_state.project_map()
-            self._project_json(data, snapshot_id=data["snapshot_id"])
-        elif path == "/api/search":
-            self._require_query_keys(query, {"query"})
-            data = project_state.search(self._one(query, "query", required=True))
-            self._project_json(data)
-        elif path == "/api/overview":
-            self._json(HTTPStatus.OK, snapshot.overview())
-        elif path == "/api/files":
-            self._json(HTTPStatus.OK, snapshot.files(self._one(query, "query", default="")))
-        elif path == "/api/file":
-            self._json(HTTPStatus.OK, snapshot.file_detail(self._one(query, "path", required=True)))
-        elif path == "/api/fixtures":
-            self._json(HTTPStatus.OK, snapshot.fixtures())
-        elif path == "/api/records":
-            self._json(HTTPStatus.OK, snapshot.records(self._one(query, "kind", required=True)))
-        elif path == "/api/git/status":
-            self._json(HTTPStatus.OK, snapshot.git_status())
-        elif path == "/api/git/log":
-            self._json(HTTPStatus.OK, snapshot.git_log(int(self._one(query, "limit", default="30"))))
-        elif path == "/api/git/diff":
-            relative = self._one(query, "path", default="") or None
-            self._json(HTTPStatus.OK, snapshot.git_diff(relative))
-        elif path.startswith("/api/actions/"):
-            run_id = unquote(path.removeprefix("/api/actions/"))
-            if not run_id or "/" in run_id:
-                raise ActionError("ACTION_RUN_NOT_FOUND")
-            self._json(HTTPStatus.OK, self.server.actions.get(run_id).to_dict())
-        else:
-            self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
+        acquired = False
+        if path in PROJECT_READ_ROUTES:
+            acquired = self.server.project_read_slots.acquire(blocking=False)
+            if not acquired:
+                self._error(
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                    "PROJECT_STATE_BUSY",
+                    "The project read limit is currently saturated.",
+                )
+                return
+        try:
+            if path == "/api/capabilities":
+                self._require_query_keys(query, set())
+                captured = project_state.capture()
+                self._project_json(
+                    project_state.capabilities(),
+                    snapshot_id=captured.snapshot_id,
+                    warnings=captured.warnings,
+                )
+            elif path == "/api/snapshot":
+                self._require_query_keys(query, set())
+                data = project_state.snapshot()
+                self._project_json(data, snapshot_id=data["snapshot_id"])
+            elif path == "/api/meeting-brief":
+                self._require_query_keys(query, set())
+                data = project_state.meeting_brief()
+                self._project_json(data, snapshot_id=data["snapshot_id"])
+            elif path == "/api/project-map":
+                self._require_query_keys(query, set())
+                data = project_state.project_map()
+                self._project_json(data, snapshot_id=data["snapshot_id"])
+            elif path == "/api/search":
+                self._require_query_keys(query, {"query"})
+                data = project_state.search(self._one(query, "query", required=True))
+                self._project_json(data, snapshot_id=data["snapshot_id"])
+            elif path == "/api/overview":
+                self._json(HTTPStatus.OK, snapshot.overview())
+            elif path == "/api/files":
+                self._json(HTTPStatus.OK, snapshot.files(self._one(query, "query", default="")))
+            elif path == "/api/file":
+                self._json(HTTPStatus.OK, snapshot.file_detail(self._one(query, "path", required=True)))
+            elif path == "/api/fixtures":
+                self._json(HTTPStatus.OK, snapshot.fixtures())
+            elif path == "/api/records":
+                self._json(HTTPStatus.OK, snapshot.records(self._one(query, "kind", required=True)))
+            elif path == "/api/git/status":
+                self._json(HTTPStatus.OK, snapshot.git_status())
+            elif path == "/api/git/log":
+                self._json(HTTPStatus.OK, snapshot.git_log(int(self._one(query, "limit", default="30"))))
+            elif path == "/api/git/diff":
+                relative = self._one(query, "path", default="") or None
+                self._json(HTTPStatus.OK, snapshot.git_diff(relative))
+            elif path.startswith("/api/actions/"):
+                run_id = unquote(path.removeprefix("/api/actions/"))
+                if not run_id or "/" in run_id:
+                    raise ActionError("ACTION_RUN_NOT_FOUND")
+                self._json(HTTPStatus.OK, self.server.actions.get(run_id).to_dict())
+            else:
+                self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
+        finally:
+            if acquired:
+                self.server.project_read_slots.release()
 
     @staticmethod
     def _require_query_keys(query: dict[str, list[str]], allowed: set[str]) -> None:
@@ -210,19 +243,36 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def _project_json(self, data: Any, *, snapshot_id: Optional[str] = None) -> None:
+    def _project_json(
+        self,
+        data: Any,
+        *,
+        snapshot_id: Optional[str] = None,
+        warnings: Optional[list[dict[str, str]]] = None,
+    ) -> None:
         current_snapshot_id = snapshot_id
+        if current_snapshot_id is None and isinstance(data, dict):
+            current_snapshot_id = data.get("snapshot_id")
         if current_snapshot_id is None:
-            current_snapshot_id = self.server.project_state.snapshot()["snapshot_id"]
-        warnings = data.get("warnings", []) if isinstance(data, dict) else []
+            current_snapshot_id = "capabilities"
+        response_warnings = warnings
+        if response_warnings is None:
+            response_warnings = data.get("warnings", []) if isinstance(data, dict) else []
         payload = {
             "ok": True,
             "generated_at": generated_at(),
             "snapshot_id": current_snapshot_id,
             "data": data,
-            "warnings": warnings,
+            "warnings": response_warnings,
         }
-        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        raw = self._limited_json(payload, MAX_PROJECT_RESPONSE_BYTES)
+        if raw is None:
+            self._error(
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                "RESPONSE_TOO_LARGE",
+                "The bounded project response is too large to serialize.",
+            )
+            return
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
@@ -230,6 +280,17 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(raw)
+
+    @staticmethod
+    def _limited_json(payload: Any, limit: int) -> Optional[bytes]:
+        raw = bytearray()
+        encoder = json.JSONEncoder(ensure_ascii=False, separators=(",", ":"))
+        for chunk in encoder.iterencode(payload):
+            encoded = chunk.encode("utf-8")
+            if len(raw) + len(encoded) > limit:
+                return None
+            raw.extend(encoded)
+        return bytes(raw)
 
     def _error(self, status: HTTPStatus, code: str, message: Optional[str] = None) -> None:
         payload = {"ok": False, "error": {"code": code, "message": message or code.replace("_", " ").title()}}

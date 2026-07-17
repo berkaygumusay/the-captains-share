@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.actions import ActionRunner, OpenFileResult
@@ -123,7 +124,23 @@ class AuditServerTests(TemporaryRepositoryTestCase):
                     set(payload),
                     {"ok", "generated_at", "snapshot_id", "data", "warnings"},
                 )
-                self.assertTrue(payload["snapshot_id"])
+                self.assertRegex(payload["snapshot_id"], r"^[0-9a-f]{24}$")
+                if path.startswith("/api/search"):
+                    self.assertEqual(payload["snapshot_id"], payload["data"]["snapshot_id"])
+
+    def test_project_routes_have_stable_busy_and_response_too_large_errors(self) -> None:
+        slots = self.server.project_read_slots
+        acquired = [slots.acquire(blocking=False) for _ in range(self.server.max_project_reads)]
+        try:
+            status, _, payload = self.request("/api/snapshot")
+            self.assertEqual((status, payload["error"]["code"]), (503, "PROJECT_STATE_BUSY"))
+        finally:
+            for held in acquired:
+                if held:
+                    slots.release()
+        with patch("tools.project_audit.server.MAX_PROJECT_RESPONSE_BYTES", 128):
+            status, _, payload = self.request("/api/snapshot")
+        self.assertEqual((status, payload["error"]["code"]), (413, "RESPONSE_TOO_LARGE"))
 
     def test_new_read_routes_validate_queries_and_do_not_mutate(self) -> None:
         before = subprocess.run(

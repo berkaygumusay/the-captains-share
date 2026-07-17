@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import subprocess
+import time
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.paths import RepositoryPaths
@@ -53,3 +55,20 @@ class SourceAdapterTests(TemporaryRepositoryTestCase):
         )
         self.assertLessEqual(len(result.stdout.encode("utf-8")), 128)
         self.assertTrue(result.truncated)
+
+    def test_git_read_terminates_a_noisy_process_at_the_combined_cap(self) -> None:
+        subprocess.run(
+            ["git", "config", "alias.noisy", "!yes noisy-output"],
+            cwd=self.repo,
+            check=True,
+        )
+        started = time.monotonic()
+        result = run_git_read(
+            RepositoryPaths(self.repo), ["noisy"], max_bytes=4096, timeout=5
+        )
+        self.assertTrue(result.truncated)
+        self.assertLessEqual(
+            len(result.stdout.encode("utf-8")) + len(result.stderr.encode("utf-8")),
+            4096,
+        )
+        self.assertLess(time.monotonic() - started, 2)

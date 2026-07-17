@@ -11,6 +11,7 @@ from tools.project_audit.authority import default_authority_registry
 from tools.project_audit.paths import RepositoryPaths
 from tools.project_audit.project_state import ProjectStateBuilder, ProjectStateError
 from tools.project_audit.resource_store import ResourceStore
+from tools.project_audit.sources import GitResult
 
 
 class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
@@ -32,6 +33,17 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         (production / "scope-register.csv").write_text(
             "scope_id,status,item,release,reason,replacement_required,owner,reviewer,decision_id\n"
             "SCOPE-001,keep,Local read plane,1.0,Safe visibility,no,Berkay,QA,DEC-001\n",
+            encoding="utf-8",
+        )
+        (production / "project-link-register.csv").write_text(
+            "link_id,source_kind,source_id,target_kind,target_id,relation\n"
+            "LINK-001,work,M0W3-02,work,M0W3-01,depends_on\n"
+            "LINK-002,work,M0W3-01,decisions,DEC-001,authorized_by\n"
+            "LINK-003,work,M0W3-01,file,docs/plan.md,implemented_in\n"
+            "LINK-004,work,M0W3-01,test,tests/test_sample.py,verified_by\n"
+            "LINK-005,work,M0W3-01,fixtures,fixture.001,verified_by\n"
+            "LINK-006,work,M0W3-01,evidence,docs/plan.md,evidenced_by\n"
+            "LINK-007,decisions,DEC-001,file,docs/production/dependency-register.csv,documented_in\n",
             encoding="utf-8",
         )
         research = self.repo / "docs" / "research"
@@ -107,7 +119,60 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         second = self.builder.snapshot()["snapshot_id"]
         self.assertNotEqual(first, second)
         (self.repo / "docs" / "plan.md").write_text("# unrelated worktree\n", encoding="utf-8")
-        self.assertEqual(second, self.builder.snapshot()["snapshot_id"])
+        third = self.builder.snapshot()["snapshot_id"]
+        self.assertNotEqual(second, third)
+        (self.repo / "docs" / "plan.md").write_text("# other unrelated bytes\n", encoding="utf-8")
+        self.assertNotEqual(third, self.builder.snapshot()["snapshot_id"])
+
+    def test_snapshot_identity_includes_branch_clean_and_upstream_state(self) -> None:
+        first = self.builder.snapshot()
+        subprocess.run(["git", "branch", "same-head"], cwd=self.repo, check=True)
+        subprocess.run(["git", "switch", "-q", "same-head"], cwd=self.repo, check=True)
+        second = self.builder.snapshot()
+        self.assertNotEqual(first["snapshot_id"], second["snapshot_id"])
+        self.assertEqual(second["repository"]["branch"], "same-head")
+        self.assertIn("upstream", second["repository"])
+        self.assertIn("ahead", second["repository"])
+        self.assertIn("behind", second["repository"])
+        subprocess.run(
+            [
+                "git",
+                "branch",
+                f"--set-upstream-to={first['repository']['branch']}",
+                "same-head",
+            ],
+            cwd=self.repo,
+            check=True,
+            capture_output=True,
+        )
+        tracked = self.builder.snapshot()
+        self.assertEqual(
+            tracked["repository"]["upstream"], first["repository"]["branch"]
+        )
+        self.assertEqual(tracked["repository"]["ahead"], 0)
+        self.assertEqual(tracked["repository"]["behind"], 0)
+        self.assertNotEqual(second["snapshot_id"], tracked["snapshot_id"])
+        clean_id = tracked["snapshot_id"]
+        unrelated = self.repo / "untracked.bin"
+        unrelated.write_bytes(b"\x00" * 1024)
+        self.assertNotEqual(clean_id, self.builder.snapshot()["snapshot_id"])
+        unrelated.unlink()
+        self.assertEqual(clean_id, self.builder.snapshot()["snapshot_id"])
+
+    def test_changed_path_cap_allows_exact_limit_and_warns_only_beyond_it(self) -> None:
+        exact = GitResult(
+            True,
+            0,
+            "".join(f"?? file-{index}\0" for index in range(512)),
+            "",
+        )
+        paths, warning = self.builder._status_paths(exact)
+        self.assertEqual(len(paths), 512)
+        self.assertIsNone(warning)
+        over = GitResult(True, 0, exact.stdout + "?? file-513\0", "")
+        paths, warning = self.builder._status_paths(over)
+        self.assertEqual(len(paths), 512)
+        self.assertEqual(warning["code"], "CHANGED_PATHS_TRUNCATED")
 
     def test_snapshot_hashes_master_plan_bytes_even_when_dirty_status_is_unchanged(self) -> None:
         plan = self.repo / "docs" / "production" / "game-development-master-plan.md"
@@ -169,11 +234,12 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         ids = {item["id"] for item in brief["attention"]}
         self.assertIn("overdue_action", kinds)
         self.assertIn("pending_decision", kinds)
-        self.assertIn("stale_verification", kinds)
+        self.assertNotIn("stale_verification", kinds)
         self.assertNotIn("ACTION-002", ids)
         self.assertEqual(brief["freshness"]["state"], "partial")
         self.assertTrue(brief["freshness"]["stale"])
         self.assertTrue(brief["warnings"])
+        self.assertEqual(brief["health"]["verification"], "not_run")
 
     def test_project_map_connects_registered_work_to_authority_source_and_evidence(self) -> None:
         graph = self.builder.project_map()
@@ -195,8 +261,11 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.assertLessEqual(len(graph["edges"]), 3000)
         implemented = [edge for edge in graph["edges"] if edge["type"] == "implemented_in"]
         self.assertTrue(implemented)
-        self.assertTrue(all(edge["source"].startswith("decisions:") for edge in implemented))
-        self.assertTrue(all(edge["target"].startswith("source_artifact:") for edge in implemented))
+        self.assertTrue(all(edge["source"].startswith("work:") for edge in implemented))
+        self.assertTrue(all(edge["target"].startswith("file:") for edge in implemented))
+        self.assertIn("evidenced_by", edge_types)
+        self.assertIn("documented_in", edge_types)
+        self.assertTrue(any(node["kind"] == "test" for node in graph["nodes"]))
         self.assertFalse(
             any(
                 edge["type"] == "authorized_by"
@@ -216,27 +285,28 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.assertIn("PROJECT_MAP_TRUNCATED", {warning["code"] for warning in graph["warnings"]})
 
     def test_search_matches_registered_ids_headings_paths_and_text(self) -> None:
-        self.assertIn("stable_id", {item["match_kind"] for item in self.builder.search("M0W3-01")["results"]})
-        self.assertIn("heading", {item["match_kind"] for item in self.builder.search("Command center")["results"]})
-        self.assertIn("path", {item["match_kind"] for item in self.builder.search("dependency-register")["results"]})
-        self.assertIn("text", {item["match_kind"] for item in self.builder.search("Berkay")["results"]})
+        self.assertIn("stable_id", {item["match_kind"] for item in self.builder.search("M0W3-01")})
+        self.assertIn("heading", {item["match_kind"] for item in self.builder.search("Command center")})
+        self.assertIn("path", {item["match_kind"] for item in self.builder.search("dependency-register")})
+        self.assertIn("text", {item["match_kind"] for item in self.builder.search("Berkay")})
+        self.assertIn("master-plan", {item["type"] for item in self.builder.search("Current and Next M0")})
         (self.repo / "docs" / "secret.md").write_text("PRIVATE-NEEDLE", encoding="utf-8")
-        self.assertEqual(self.builder.search("PRIVATE-NEEDLE")["results"], [])
+        self.assertEqual(self.builder.search("PRIVATE-NEEDLE"), [])
 
     def test_search_is_bounded_and_rejects_unbounded_input(self) -> None:
         for index in range(120):
             self.append_dependency_row(f"M0W3-{index + 10:03d}")
-        self.assertLessEqual(len(self.builder.search("planned")["results"]), 100)
+        self.assertLessEqual(len(self.builder.search("planned")), 100)
         with self.assertRaisesRegex(ProjectStateError, "SEARCH_QUERY_TOO_LONG"):
             self.builder.search("x" * 257)
 
     def test_partial_search_remains_usable_and_reports_same_snapshot(self) -> None:
         (self.repo / "docs" / "production" / "scope-register.csv").unlink()
-        result = self.builder.search("M0W3-01")
-        self.assertTrue(result["results"])
-        self.assertEqual(result["freshness"]["state"], "partial")
-        self.assertTrue(result["warnings"])
-        self.assertRegex(result["snapshot_id"], r"^[0-9a-f]{24}$")
+        captured, results = self.builder.search_with_state("M0W3-01")
+        self.assertTrue(results)
+        self.assertEqual(captured.freshness["state"], "partial")
+        self.assertTrue(captured.warnings)
+        self.assertRegex(captured.snapshot_id, r"^[0-9a-f]{24}$")
 
     def test_capabilities_are_explicitly_read_only_and_bounded(self) -> None:
         capabilities = self.builder.capabilities()

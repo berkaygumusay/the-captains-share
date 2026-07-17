@@ -116,6 +116,32 @@ class ResourceStore:
         )
         return deepcopy(normalized), revision
 
+    def read_text_with_revision(
+        self, kind: str
+    ) -> tuple[str, ResourceRevision]:
+        policy = self.registry.policy(kind)
+        if policy.format not in {"markdown", "text"}:
+            raise ResourceStoreError("RESOURCE_FORMAT_NOT_SUPPORTED")
+        try:
+            path = self.paths.resolve_registered_file(policy.path, {".md", ".txt"})
+        except PathAccessError as error:
+            raise ResourceStoreError("MASTER_PLAN_UNAVAILABLE") from error
+        try:
+            limited = read_limited_bytes(path, policy.max_bytes)
+        except (OSError, ValueError) as error:
+            raise ResourceStoreError("MASTER_PLAN_UNAVAILABLE") from error
+        if limited.truncated:
+            raise ResourceStoreError("MASTER_PLAN_TOO_LARGE")
+        try:
+            text = limited.data.decode("utf-8")
+        except UnicodeError as error:
+            raise ResourceStoreError("MASTER_PLAN_ENCODING_INVALID") from error
+        return text, ResourceRevision(
+            kind,
+            self.paths.relative(path),
+            hashlib.sha256(limited.data).hexdigest(),
+        )
+
     def get(self, kind: str, resource_id: str) -> dict[str, Any]:
         policy = self.registry.policy(kind)
         for record in self.list(kind):

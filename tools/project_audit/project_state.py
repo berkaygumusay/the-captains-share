@@ -6,20 +6,14 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 from typing import Any, Optional, Sequence
 
 from .authority import AuthorityRegistry
 from .paths import PathAccessError, RepositoryPaths
-from .resource_store import (
-    FIXTURE_DIRECTORIES,
-    ResourceRevision,
-    ResourceStore,
-    ResourceStoreError,
-)
-from .safe_io import read_limited_bytes
+from .resource_store import ResourceRevision, ResourceStore, ResourceStoreError
 from .snapshot import generated_at
-from .sources import GitResult, run_git_read
+from .sources import GitResult, parse_markdown_headings, run_git_read
 
 
 MAX_SEARCH_QUERY_LENGTH = 256
@@ -38,9 +32,22 @@ RESOURCE_KINDS = (
     "actions",
     "meeting-notes",
     "fixtures",
+    "project-links",
 )
+GRAPH_RESOURCE_KINDS = tuple(kind for kind in RESOURCE_KINDS if kind != "project-links")
 LABEL_FIELDS = ("title", "deliverable", "item", "question", "purpose", "label")
-STABLE_ID_PATTERN = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b")
+PATH_NODE_KINDS = frozenset({"file", "test", "evidence"})
+PROJECT_LINK_RELATIONS = frozenset(
+    {
+        "depends_on",
+        "authorized_by",
+        "implemented_in",
+        "verified_by",
+        "evidenced_by",
+        "sourced_from",
+        "documented_in",
+    }
+)
 PASSAGE_PATTERN = re.compile(
     r"^\s*(\d+)\.\s+\*\*(Complete|Incomplete)(?:\s+—\s+([^*]+))?:\*\*\s+(.+?)\s*$",
     re.M,
@@ -89,19 +96,14 @@ def _record_text(record: dict[str, Any]) -> str:
     return json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def _typed_ids(value: Any) -> set[str]:
-    if isinstance(value, str):
-        return set(STABLE_ID_PATTERN.findall(value))
-    if isinstance(value, list):
-        return {item for item in value if isinstance(item, str) and STABLE_ID_PATTERN.fullmatch(item)}
-    return set()
-
-
 @dataclass(frozen=True)
 class _GitState:
     head: str
     branch: str
     clean: bool
+    upstream: Optional[str]
+    ahead: Optional[int]
+    behind: Optional[int]
     worktree_fingerprint: str
     signature: str
     recent_activity: list[dict[str, str]]
@@ -118,6 +120,7 @@ class CapturedProjectState:
     revisions: list[ResourceRevision]
     resources: dict[str, list[dict[str, Any]]]
     passage: list[dict[str, Any]]
+    master_plan_text: str
     warnings: list[dict[str, str]]
     recent_activity: list[dict[str, str]]
 
@@ -184,7 +187,7 @@ class ProjectStateBuilder:
         for _ in range(MAX_CAPTURE_ATTEMPTS):
             before = self._git_state()
             resources, revisions, warnings = self._read_resources()
-            passage, passage_revision, passage_warnings = self._read_passage()
+            passage, master_plan_text, passage_revision, passage_warnings = self._read_passage()
             revisions.extend(passage_revision)
             warnings.extend(passage_warnings)
             after = self._git_state()
@@ -198,7 +201,13 @@ class ProjectStateBuilder:
                     )
                 )
             latest = self._captured(
-                after, resources, revisions, passage, warnings, coherent=coherent
+                after,
+                resources,
+                revisions,
+                passage,
+                master_plan_text,
+                warnings,
+                coherent=coherent,
             )
             if coherent:
                 return latest
@@ -218,6 +227,7 @@ class ProjectStateBuilder:
         resources: dict[str, list[dict[str, Any]]],
         revisions: list[ResourceRevision],
         passage: list[dict[str, Any]],
+        master_plan_text: str,
         warnings: list[dict[str, str]],
         *,
         coherent: bool,
@@ -242,11 +252,15 @@ class ProjectStateBuilder:
                 "head": git.head,
                 "branch": git.branch,
                 "clean": git.clean,
+                "upstream": git.upstream,
+                "ahead": git.ahead,
+                "behind": git.behind,
                 "worktree_fingerprint": git.worktree_fingerprint,
             },
             revisions,
             resources,
             passage,
+            master_plan_text,
             deduplicated,
             git.recent_activity,
         )
@@ -264,6 +278,7 @@ class ProjectStateBuilder:
             captured.revisions,
             captured.resources,
             captured.passage,
+            captured.master_plan_text,
             warnings,
             captured.recent_activity,
         )
@@ -289,25 +304,22 @@ class ProjectStateBuilder:
 
     def _read_passage(
         self,
-    ) -> tuple[list[dict[str, Any]], list[ResourceRevision], list[dict[str, str]]]:
+    ) -> tuple[
+        list[dict[str, Any]],
+        str,
+        list[ResourceRevision],
+        list[dict[str, str]],
+    ]:
         policy = self.registry.policy("master-plan")
         try:
-            path = self.paths.resolve_registered_file(policy.path, {".md"})
-            limited = read_limited_bytes(path, policy.max_bytes)
-            if limited.truncated:
-                raise ValueError("MASTER_PLAN_TOO_LARGE")
-            data = limited.data
-            text = data.decode("utf-8")
-        except (PathAccessError, OSError, UnicodeError, ValueError) as error:
-            code = str(error) or "MASTER_PLAN_UNAVAILABLE"
-            return [], [], [_warning(code, code, policy.path)]
-        revision = ResourceRevision(
-            "master-plan", policy.path, hashlib.sha256(data).hexdigest()
-        )
+            text, revision = self.store.read_text_with_revision("master-plan")
+        except ResourceStoreError as error:
+            code = str(error)
+            return [], "", [], [_warning(code, code, policy.path)]
         start = text.find("## 14. Current and Next M0 Work Packages")
         track_start = text.find("### Track A", max(0, start)) if start >= 0 else -1
         if start < 0 or track_start < 0:
-            return [], [revision], [
+            return [], text, [revision], [
                 _warning("M0_SECTION_MISSING", "Current M0 work section was not found.", policy.path)
             ]
         track = text[track_start:]
@@ -330,7 +342,7 @@ class ProjectStateBuilder:
                     },
                 }
             )
-        return passage, [revision], []
+        return passage, text, [revision], []
 
     def _git_state(self) -> _GitState:
         head_result = run_git_read(
@@ -338,6 +350,16 @@ class ProjectStateBuilder:
         )
         branch_result = run_git_read(
             self.paths, ["branch", "--show-current"], max_bytes=1024
+        )
+        upstream_result = run_git_read(
+            self.paths,
+            ["rev-parse", "--abbrev-ref", "@{upstream}"],
+            max_bytes=1024,
+        )
+        counts_result = run_git_read(
+            self.paths,
+            ["rev-list", "--left-right", "--count", "HEAD...@{upstream}"],
+            max_bytes=1024,
         )
         status_result = run_git_read(
             self.paths,
@@ -364,31 +386,49 @@ class ProjectStateBuilder:
         if path_warning:
             warnings.append(path_warning)
         digest = hashlib.sha256()
-        for relative in paths:
-            if not self._is_relevant_path(relative):
-                continue
-            digest.update(relative.encode("utf-8"))
-            digest.update(b"\0")
-            digest.update(self._hash_relevant_path(relative, warnings).encode("ascii"))
-            digest.update(b"\0")
-        fingerprint = digest.hexdigest()[:16]
         head = head_result.stdout.strip() if head_result.returncode == 0 else "unknown"
         branch = branch_result.stdout.strip() if branch_result.returncode == 0 else "unknown"
+        upstream = (
+            upstream_result.stdout.strip() if upstream_result.returncode == 0 else None
+        )
+        ahead = behind = None
+        if counts_result.returncode == 0:
+            pieces = counts_result.stdout.strip().split()
+            if len(pieces) == 2:
+                try:
+                    ahead, behind = int(pieces[0]), int(pieces[1])
+                except ValueError:
+                    ahead = behind = None
+        digest.update(head.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(branch.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update((upstream or "").encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(str(ahead).encode("ascii"))
+        digest.update(b"\0")
+        digest.update(str(behind).encode("ascii"))
+        digest.update(b"\0")
+        digest.update(status_result.stdout.encode("utf-8"))
+        digest.update(b"\0")
+        for relative in paths:
+            digest.update(relative.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(self._hash_worktree_path(relative, warnings).encode("ascii"))
+            digest.update(b"\0")
+        fingerprint = digest.hexdigest()[:16]
         clean = status_result.returncode == 0 and not status_result.stdout
-        signature_digest = hashlib.sha256()
-        signature_digest.update(head.encode("utf-8"))
-        signature_digest.update(b"\0")
-        signature_digest.update(branch.encode("utf-8"))
-        signature_digest.update(b"\0")
-        signature_digest.update(str(clean).encode("ascii"))
-        signature_digest.update(b"\0")
-        signature_digest.update(fingerprint.encode("ascii"))
         return _GitState(
             head,
             branch,
             clean,
+            upstream,
+            ahead,
+            behind,
             fingerprint,
-            signature_digest.hexdigest(),
+            hashlib.sha256(
+                (fingerprint + "\0" + str(clean)).encode("ascii")
+            ).hexdigest(),
             self._parse_git_log(log_result),
             warnings,
         )
@@ -412,47 +452,36 @@ class ProjectStateBuilder:
             paths.append(entry[3:])
             if "R" in status or "C" in status:
                 index += 1
-            if len(paths) >= MAX_CHANGED_PATHS:
-                return paths, _warning(
+            if len(paths) > MAX_CHANGED_PATHS:
+                return paths[:MAX_CHANGED_PATHS], _warning(
                     "CHANGED_PATHS_TRUNCATED",
                     "Changed path enumeration exceeded its limit.",
                     "git-status",
                 )
         return paths, None
 
-    def _is_relevant_path(self, relative: str) -> bool:
-        exact = {
-            self.registry.policy(kind).path
-            for kind in RESOURCE_KINDS
-            if self.registry.policy(kind).format != "json-directory"
-        }
-        exact.add(self.registry.policy("master-plan").path)
-        path = PurePosixPath(relative)
-        return relative in exact or (
-            relative.startswith(self.registry.policy("fixtures").path + "/")
-            and path.suffix == ".json"
-            and any(part in FIXTURE_DIRECTORIES for part in path.parts)
-        )
-
-    def _hash_relevant_path(
+    def _hash_worktree_path(
         self, relative: str, warnings: list[dict[str, str]]
     ) -> str:
         if not (self.paths.root / relative).exists():
             return hashlib.sha256(b"deleted").hexdigest()
-        suffix = Path(relative).suffix
-        try:
-            path = self.paths.resolve_registered_file(relative, {suffix})
-            max_bytes = self.registry.policy("master-plan").max_bytes
-            if relative != self.registry.policy("master-plan").path:
-                max_bytes = 1_048_576
-            limited = read_limited_bytes(path, max_bytes)
-            if limited.truncated:
-                warnings.append(_warning("WORKTREE_FILE_TOO_LARGE", "Changed file exceeded its hash limit.", relative))
-                return hashlib.sha256(b"too-large").hexdigest()
-            return hashlib.sha256(limited.data).hexdigest()
-        except (PathAccessError, OSError, ValueError):
-            warnings.append(_warning("WORKTREE_FILE_UNAVAILABLE", "Changed file could not be hashed.", relative))
-            return hashlib.sha256(b"unavailable").hexdigest()
+        result = run_git_read(
+            self.paths,
+            ["hash-object", "--no-filters", "--", relative],
+            timeout=5,
+            max_bytes=256,
+        )
+        value = result.stdout.strip()
+        if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40,64}", value):
+            return value
+        warnings.append(
+            _warning(
+                "WORKTREE_FILE_UNAVAILABLE",
+                "Changed file could not be hashed.",
+                relative,
+            )
+        )
+        return hashlib.sha256(b"unavailable").hexdigest()
 
     @staticmethod
     def _parse_git_log(result: GitResult) -> list[dict[str, str]]:
@@ -469,7 +498,7 @@ class ProjectStateBuilder:
         captured = self.capture()
         resources = captured.resources
         work = resources["work"]
-        attention = self._attention_items(resources, captured.freshness["stale"])
+        attention = self._attention_items(resources)
         focus_record = next(
             (item for item in work if str(item.get("status", "")).casefold() == "blocked"),
             next((item for item in work if str(item.get("status", "")).casefold() not in {"complete", "completed", "done"}), {}),
@@ -490,7 +519,7 @@ class ProjectStateBuilder:
                 },
                 "decisions": {"accepted": accepted, "total": len(resources["decisions"])},
                 "open_risks": open_risks,
-                "verification": "stale" if captured.freshness["stale"] else "not_run",
+                "verification": "not_run",
             },
             "focus": {
                 "id": focus_record.get("work_id"),
@@ -509,7 +538,6 @@ class ProjectStateBuilder:
     def _attention_items(
         self,
         resources: dict[str, list[dict[str, Any]]],
-        stale: bool,
     ) -> list[dict[str, Any]]:
         attention: list[dict[str, Any]] = []
         for item in resources["work"]:
@@ -528,8 +556,6 @@ class ProjectStateBuilder:
         for item in resources["decisions"]:
             if str(item.get("status", "")).casefold() not in {"accepted", "approved", "rejected", "superseded", "archived"}:
                 attention.append({"id": item["decision_id"], "kind": "pending_decision", "priority": 3, "label": _record_label(item, item["decision_id"]), "owner": item.get("owner", "")})
-        if stale:
-            attention.append({"id": "verification", "kind": "stale_verification", "priority": 4, "label": "Project verification is stale", "owner": ""})
         return sorted(attention, key=lambda item: (item["priority"], item.get("due_date") or "9999-12-31", item["id"]))
 
     def project_map(self) -> dict[str, Any]:
@@ -568,7 +594,7 @@ class ProjectStateBuilder:
             edges.add(candidate)
 
         index: dict[tuple[str, str], str] = {}
-        for kind in RESOURCE_KINDS:
+        for kind in GRAPH_RESOURCE_KINDS:
             policy = self.registry.policy(kind)
             for record in resources[kind]:
                 identifier = str(record.get(policy.id_field, ""))
@@ -579,35 +605,86 @@ class ProjectStateBuilder:
                     index[(kind, identifier)] = node_id
 
         graph_warnings = list(captured.warnings)
-        for decision in resources["decisions"]:
-            decision_id = str(decision.get("decision_id", ""))
-            source = index.get(("decisions", decision_id))
-            artifact = self._safe_artifact(str(decision.get("source_artifact", "")))
-            if decision.get("source_artifact") and artifact is None:
-                graph_warnings.append(_warning("SOURCE_ARTIFACT_INVALID", "Decision source_artifact is not a safe relative path.", decision_id))
-            if artifact:
-                target = add_node("source_artifact", artifact, artifact, "recorded", artifact)
-                if target:
-                    index[("source_artifact", artifact)] = target
-                add_edge(source, target, "implemented_in")
+        decisions = {
+            str(record.get("decision_id", "")): record
+            for record in resources["decisions"]
+        }
 
-        for work in resources["work"]:
-            source = index.get(("work", str(work.get("work_id", ""))))
-            for dependency in _typed_ids(work.get("depends_on")):
-                add_edge(source, index.get(("work", dependency)), "depends_on")
-        for kind in RESOURCE_KINDS:
-            if kind == "decisions":
+        def endpoint(kind: str, identifier: str, link_id: str) -> Optional[str]:
+            if kind in GRAPH_RESOURCE_KINDS:
+                return index.get((kind, identifier))
+            if kind in PATH_NODE_KINDS:
+                artifact = self._safe_artifact(identifier)
+                if artifact is None:
+                    graph_warnings.append(
+                        _warning(
+                            "PROJECT_LINK_TARGET_INVALID",
+                            "Project link path target is not a safe repository file.",
+                            link_id,
+                        )
+                    )
+                    return None
+                node_id = add_node(kind, artifact, artifact, "recorded", artifact)
+                if node_id:
+                    index[(kind, artifact)] = node_id
+                return node_id
+            graph_warnings.append(
+                _warning(
+                    "PROJECT_LINK_KIND_INVALID",
+                    "Project link endpoint kind is not registered.",
+                    link_id,
+                )
+            )
+            return None
+
+        for link in resources["project-links"]:
+            link_id = str(link.get("link_id", ""))
+            source_kind = str(link.get("source_kind", ""))
+            source_id = str(link.get("source_id", ""))
+            target_kind = str(link.get("target_kind", ""))
+            target_id = str(link.get("target_id", ""))
+            relation = str(link.get("relation", ""))
+            if relation not in PROJECT_LINK_RELATIONS:
+                graph_warnings.append(
+                    _warning(
+                        "PROJECT_LINK_RELATION_INVALID",
+                        "Project link relation is not supported.",
+                        link_id,
+                    )
+                )
                 continue
-            for record in resources[kind]:
-                source = index.get((kind, str(record.get(self.registry.policy(kind).id_field, ""))))
-                decision_ids = _typed_ids(record.get("decision_id")) | _typed_ids(record.get("decision_ids"))
-                for decision_id in decision_ids:
-                    add_edge(source, index.get(("decisions", decision_id)), "authorized_by")
-        for fixture in resources["fixtures"]:
-            fixture = dict(fixture)
-            target = index.get(("fixtures", str(fixture.get("id", ""))))
-            for work_id in _typed_ids(fixture.get("work_ids")):
-                add_edge(index.get(("work", work_id)), target, "verified_by")
+            if source_kind == "decisions" and relation == "implemented_in":
+                graph_warnings.append(
+                    _warning(
+                        "PROJECT_LINK_RELATION_INVALID",
+                        "Decision artifacts cannot use implemented_in.",
+                        link_id,
+                    )
+                )
+                continue
+            if source_kind == "decisions" and relation in {"sourced_from", "documented_in"}:
+                source_artifact = str(decisions.get(source_id, {}).get("source_artifact", ""))
+                if target_kind != "file" or source_artifact != target_id:
+                    graph_warnings.append(
+                        _warning(
+                            "PROJECT_LINK_SOURCE_ARTIFACT_MISMATCH",
+                            "Decision artifact link does not match source_artifact.",
+                            link_id,
+                        )
+                    )
+                    continue
+            source = endpoint(source_kind, source_id, link_id)
+            target = endpoint(target_kind, target_id, link_id)
+            if source is None or target is None:
+                graph_warnings.append(
+                    _warning(
+                        "PROJECT_LINK_ENDPOINT_MISSING",
+                        "Project link endpoint does not exist in captured state.",
+                        link_id,
+                    )
+                )
+                continue
+            add_edge(source, target, relation)
 
         if omitted_nodes or omitted_edges:
             graph_warnings.append(_warning("PROJECT_MAP_TRUNCATED", "Project map exceeded its node or edge limit."))
@@ -634,7 +711,13 @@ class ProjectStateBuilder:
             return None
         return canonical if canonical == value else None
 
-    def search(self, query: str) -> dict[str, Any]:
+    def search(self, query: str) -> list[dict[str, Any]]:
+        _, results = self.search_with_state(query)
+        return results
+
+    def search_with_state(
+        self, query: str
+    ) -> tuple[CapturedProjectState, list[dict[str, Any]]]:
         if not isinstance(query, str):
             raise ProjectStateError("SEARCH_QUERY_INVALID")
         needle = query.strip().casefold()
@@ -665,9 +748,33 @@ class ProjectStateBuilder:
                         break
                 if len(results) >= MAX_SEARCH_RESULTS:
                     break
-        return {
-            "snapshot_id": captured.snapshot_id,
-            "freshness": captured.freshness,
-            "warnings": captured.warnings,
-            "results": results,
-        }
+            if len(results) < MAX_SEARCH_RESULTS and captured.master_plan_text:
+                policy = self.registry.policy("master-plan")
+                headings = parse_markdown_headings(captured.master_plan_text)
+                matched_heading = next(
+                    (heading.title for heading in headings if needle in heading.title.casefold()),
+                    None,
+                )
+                if needle in policy.path.casefold():
+                    match_kind = "path"
+                elif matched_heading is not None:
+                    match_kind = "heading"
+                elif needle in captured.master_plan_text.casefold():
+                    match_kind = "text"
+                else:
+                    match_kind = ""
+                if match_kind:
+                    folded = captured.master_plan_text.casefold()
+                    offset = max(0, folded.find(needle) - 80)
+                    results.append(
+                        {
+                            "id": "master-plan",
+                            "type": "master-plan",
+                            "label": matched_heading
+                            or (headings[0].title if headings else "Master Plan"),
+                            "source": policy.path,
+                            "match_kind": match_kind,
+                            "excerpt": captured.master_plan_text[offset : offset + 240],
+                        }
+                    )
+        return captured, results

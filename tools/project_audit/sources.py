@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
+import selectors
+import signal
 import subprocess
-import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, List, Mapping, Optional
@@ -117,39 +120,102 @@ def run_git_read(
 ) -> GitResult:
     if max_bytes <= 0:
         raise ValueError("GIT_OUTPUT_LIMIT_INVALID")
+    process: Optional[subprocess.Popen[bytes]] = None
     try:
-        # File-backed pipes keep child output out of process memory until the
-        # bounded reads below. This also avoids stdout/stderr pipe deadlocks.
-        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
-            process = subprocess.Popen(
-                ["git", *list(arguments)],
-                cwd=paths.root,
-                stdout=stdout_file,
-                stderr=stderr_file,
-            )
+        process = subprocess.Popen(
+            ["git", *list(arguments)],
+            cwd=paths.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
+        assert process.stdout is not None and process.stderr is not None
+        output = {"stdout": bytearray(), "stderr": bytearray()}
+        selector = selectors.DefaultSelector()
+        selector.register(process.stdout, selectors.EVENT_READ, "stdout")
+        selector.register(process.stderr, selectors.EVENT_READ, "stderr")
+        deadline = time.monotonic() + timeout
+        total = 0
+        truncated = False
+        timed_out = False
+        while selector.get_map():
+            remaining_time = deadline - time.monotonic()
+            if remaining_time <= 0:
+                timed_out = True
+                break
+            events = selector.select(min(0.1, remaining_time))
+            if not events and process.poll() is not None:
+                # Pipes may still contain final buffered bytes; continue until EOF.
+                continue
+            for key, _ in events:
+                chunk = os.read(key.fileobj.fileno(), min(65_536, max_bytes - total + 1))
+                if not chunk:
+                    selector.unregister(key.fileobj)
+                    continue
+                allowed = min(len(chunk), max_bytes - total)
+                output[key.data].extend(chunk[:allowed])
+                total += allowed
+                if allowed < len(chunk) or total >= max_bytes:
+                    truncated = True
+                    break
+            if truncated:
+                break
+        selector.close()
+        if truncated or timed_out:
+            _terminate_process_group(process)
+        else:
             try:
-                returncode = process.wait(timeout=timeout)
+                process.wait(timeout=max(0.1, deadline - time.monotonic()))
             except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-                return GitResult(False, 124, "", "TimeoutExpired")
-            stdout_size = stdout_file.tell()
-            stderr_size = stderr_file.tell()
-            stdout_file.seek(0)
-            stdout_data = stdout_file.read(max_bytes)
-            remaining = max(0, max_bytes - len(stdout_data))
-            stderr_file.seek(0)
-            stderr_data = stderr_file.read(remaining)
-            truncated = stdout_size + stderr_size > max_bytes
-            return GitResult(
-                True,
-                returncode,
-                stdout_data.decode("utf-8", errors="replace"),
-                stderr_data.decode("utf-8", errors="replace"),
-                truncated,
-            )
+                timed_out = True
+                _terminate_process_group(process)
+        if timed_out:
+            return GitResult(False, 124, "", "TimeoutExpired")
+        return GitResult(
+            True,
+            process.returncode if process.returncode is not None else 127,
+            bytes(output["stdout"]).decode("utf-8", errors="replace"),
+            bytes(output["stderr"]).decode("utf-8", errors="replace"),
+            truncated,
+        )
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError) as error:
+        if process is not None:
+            _terminate_process_group(process)
         return GitResult(False, 127, "", type(error).__name__)
+    finally:
+        if process is not None:
+            if process.stdout is not None:
+                process.stdout.close()
+            if process.stderr is not None:
+                process.stderr.close()
+
+
+def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    except PermissionError:
+        if process.poll() is None:
+            process.terminate()
+    if process.poll() is not None:
+        return
+    try:
+        process.wait(timeout=0.25)
+        return
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except PermissionError:
+        if process.poll() is None:
+            process.kill()
+    try:
+        process.wait(timeout=0.25)
+    except subprocess.TimeoutExpired:
+        pass
 
 
 def list_repository_files(paths: RepositoryPaths) -> List[FileRecord]:

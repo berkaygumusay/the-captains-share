@@ -36,6 +36,12 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             "SCOPE-001,keep,Read plane,1.0,Approved,no,Berkay,QA,DEC-001\n",
             encoding="utf-8",
         )
+        (production / "project-link-register.csv").write_text(
+            "link_id,source_kind,source_id,target_kind,target_id,relation\n"
+            "LINK-001,work,M0W3-01,decisions,DEC-001,authorized_by\n"
+            "LINK-002,work,M0W3-01,test,tests/test_sample.py,verified_by\n",
+            encoding="utf-8",
+        )
         research = self.repo / "docs" / "research"
         research.mkdir()
         (research / "research-register.csv").write_text(
@@ -126,13 +132,15 @@ class AuditServerTests(TemporaryRepositoryTestCase):
                 )
                 self.assertRegex(payload["snapshot_id"], r"^[0-9a-f]{24}$")
                 if path.startswith("/api/search"):
-                    self.assertEqual(payload["snapshot_id"], payload["data"]["snapshot_id"])
+                    self.assertIsInstance(payload["data"], list)
 
     def test_project_routes_have_stable_busy_and_response_too_large_errors(self) -> None:
         slots = self.server.project_read_slots
         acquired = [slots.acquire(blocking=False) for _ in range(self.server.max_project_reads)]
         try:
             status, _, payload = self.request("/api/snapshot")
+            self.assertEqual((status, payload["error"]["code"]), (503, "PROJECT_STATE_BUSY"))
+            status, _, payload = self.request("/api/files")
             self.assertEqual((status, payload["error"]["code"]), (503, "PROJECT_STATE_BUSY"))
         finally:
             for held in acquired:
@@ -141,6 +149,17 @@ class AuditServerTests(TemporaryRepositoryTestCase):
         with patch("tools.project_audit.server.MAX_PROJECT_RESPONSE_BYTES", 128):
             status, _, payload = self.request("/api/snapshot")
         self.assertEqual((status, payload["error"]["code"]), (413, "RESPONSE_TOO_LARGE"))
+        with patch("tools.project_audit.server.MAX_PROJECT_RESPONSE_BYTES", 128):
+            status, _, payload = self.request("/api/files")
+        self.assertEqual((status, payload["error"]["code"]), (413, "RESPONSE_TOO_LARGE"))
+
+    def test_partial_search_keeps_list_data_and_propagates_warnings(self) -> None:
+        (self.repo / "docs" / "production" / "scope-register.csv").unlink()
+        status, _, payload = self.request("/api/search?query=M0W3")
+        self.assertEqual(status, 200)
+        self.assertIsInstance(payload["data"], list)
+        self.assertTrue(payload["data"])
+        self.assertTrue(payload["warnings"])
 
     def test_new_read_routes_validate_queries_and_do_not_mutate(self) -> None:
         before = subprocess.run(

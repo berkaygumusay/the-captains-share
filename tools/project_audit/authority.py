@@ -215,5 +215,22 @@ def default_authority_registry() -> AuthorityRegistry:
                 commands=frozenset(),
                 max_bytes=262_144,
             ),
+            ResourcePolicy(
+                kind="project-links",
+                path="docs/production/project-link-register.csv",
+                format="csv",
+                id_field="link_id",
+                collection=None,
+                mutable_fields=frozenset(
+                    {
+                        "source_kind",
+                        "source_id",
+                        "target_kind",
+                        "target_id",
+                        "relation",
+                    }
+                ),
+                commands=frozenset(),
+            ),
         )
     )

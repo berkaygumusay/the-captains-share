@@ -27,6 +27,14 @@ PROJECT_READ_ROUTES = frozenset(
         "/api/meeting-brief",
         "/api/project-map",
         "/api/search",
+        "/api/overview",
+        "/api/files",
+        "/api/file",
+        "/api/fixtures",
+        "/api/records",
+        "/api/git/status",
+        "/api/git/log",
+        "/api/git/diff",
     }
 )
 STATIC_ROOT = Path(__file__).with_name("static")
@@ -131,8 +139,14 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 self._project_json(data, snapshot_id=data["snapshot_id"])
             elif path == "/api/search":
                 self._require_query_keys(query, {"query"})
-                data = project_state.search(self._one(query, "query", required=True))
-                self._project_json(data, snapshot_id=data["snapshot_id"])
+                captured, data = project_state.search_with_state(
+                    self._one(query, "query", required=True)
+                )
+                self._project_json(
+                    data,
+                    snapshot_id=captured.snapshot_id,
+                    warnings=captured.warnings,
+                )
             elif path == "/api/overview":
                 self._json(HTTPStatus.OK, snapshot.overview())
             elif path == "/api/files":
@@ -234,7 +248,14 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
     def _json(self, status: HTTPStatus, data: Any) -> None:
         warnings = data.get("warnings", []) if isinstance(data, dict) else []
         payload = {"ok": True, "data": data, "warnings": warnings}
-        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        raw = self._limited_json(payload, MAX_PROJECT_RESPONSE_BYTES)
+        if raw is None:
+            self._error(
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                "RESPONSE_TOO_LARGE",
+                "The bounded response is too large to serialize.",
+            )
+            return
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))

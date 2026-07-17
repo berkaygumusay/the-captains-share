@@ -1,0 +1,8 @@
+link_id,source_kind,source_id,target_kind,target_id,relation
+LINK-M0W1-02-AUTH,work,M0W1-02,decisions,DEC-PRODUCT-001,authorized_by
+LINK-M0W2-01-IMPL,work,M0W2-01,file,prototypes/economy/ledger-rules.json,implemented_in
+LINK-M0W2-02-TEST,work,M0W2-02,test,tests/test_verify_m0_week2.py,verified_by
+LINK-M0W2-02-FIXTURE,work,M0W2-02,fixtures,prototype.economy.fixture.001_basic_cash_prize,verified_by
+LINK-M0W2-02-EVIDENCE,work,M0W2-02,evidence,docs/playtests/m0-week-2-economy-audit.md,evidenced_by
+LINK-M0W2-02-DEPENDS,work,M0W2-02,work,M0W2-01,depends_on
+LINK-DEC-PRODUCT-001-DOC,decisions,DEC-PRODUCT-001,file,docs/production/game-development-master-plan.md,documented_in

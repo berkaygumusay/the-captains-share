@@ -55,6 +55,16 @@ def test_registry(*, max_bytes: int = 1_048_576) -> AuthorityRegistry:
                 commands=frozenset({"fixture.create_or_update"}),
                 max_bytes=max_bytes,
             ),
+            ResourcePolicy(
+                kind="master-plan",
+                path="docs/production/game-development-master-plan.md",
+                format="markdown",
+                id_field="passage_id",
+                collection=None,
+                mutable_fields=frozenset(),
+                commands=frozenset(),
+                max_bytes=max_bytes,
+            ),
         )
     )
 
@@ -88,6 +98,9 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
             )
             + "\n",
             encoding="utf-8",
+        )
+        (production / "game-development-master-plan.md").write_text(
+            "# Master Plan\n\n## Current work\n", encoding="utf-8"
         )
         self.paths = RepositoryPaths(self.repo)
         self.store = ResourceStore(self.paths, test_registry())
@@ -243,6 +256,23 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
                 root=self.repo,
             ),
         )
+
+    def test_registered_text_read_has_same_byte_revision_and_stable_errors(self) -> None:
+        source = self.repo / "docs" / "production" / "game-development-master-plan.md"
+        text, revision = self.store.read_text_with_revision("master-plan")
+        self.assertIn("Master Plan", text)
+        self.assertEqual(revision, revision_for("master-plan", source, root=self.repo))
+        source.write_bytes(b"\xff")
+        with self.assertRaisesRegex(ResourceStoreError, "MASTER_PLAN_ENCODING_INVALID"):
+            self.store.read_text_with_revision("master-plan")
+        source.unlink()
+        with self.assertRaisesRegex(ResourceStoreError, "MASTER_PLAN_UNAVAILABLE"):
+            self.store.read_text_with_revision("master-plan")
+
+    def test_registered_text_read_reports_master_plan_too_large(self) -> None:
+        limited = ResourceStore(self.paths, test_registry(max_bytes=8))
+        with self.assertRaisesRegex(ResourceStoreError, "MASTER_PLAN_TOO_LARGE"):
+            limited.read_text_with_revision("master-plan")
 
     def test_reads_are_rejected_before_parsing_when_policy_limit_is_exceeded(self) -> None:
         limited = ResourceStore(self.paths, test_registry(max_bytes=8))

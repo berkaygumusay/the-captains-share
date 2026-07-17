@@ -25,6 +25,11 @@ class StaticApplicationContractTests(unittest.TestCase):
             if (STATIC / "meeting-brief.js").exists()
             else ""
         )
+        self.project_map = (
+            (STATIC / "project-map.js").read_text(encoding="utf-8")
+            if (STATIC / "project-map.js").exists()
+            else ""
+        )
 
     def test_semantic_accessible_shell_is_present(self) -> None:
         self.assertEqual(len(re.findall(r"<main\b", self.html)), 1)
@@ -83,7 +88,7 @@ class StaticApplicationContractTests(unittest.TestCase):
             self.assertIn(marker, self.app)
 
     def test_client_avoids_dynamic_code_html_injection_and_storage(self) -> None:
-        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief
+        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief + self.project_map
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
 
@@ -238,6 +243,68 @@ class StaticApplicationContractTests(unittest.TestCase):
         self.assertIn(".passage-stop { display: grid", mobile)
         self.assertNotIn("min-width: 800px", mobile)
         self.assertNotIn(".brief-passage { overflow-x: auto", mobile)
+
+    def test_project_map_module_has_selection_relationship_and_context_contract(self) -> None:
+        self.assertIn('from "./project-map.js"', self.app)
+        for marker in (
+            "renderProjectMap",
+            "selectNode",
+            "connectedEdges",
+            "renderNodeInspector",
+            "copyCodexContext",
+            "aria-pressed",
+            "incoming",
+            "outgoing",
+        ):
+            self.assertIn(marker, self.project_map)
+        self.assertNotIn("<svg", self.project_map.lower())
+        self.assertNotIn("innerHTML", self.project_map)
+
+    def test_project_map_uses_deterministic_kind_lanes_and_mobile_safe_layout(self) -> None:
+        combined = self.project_map + self.css
+        for marker in (
+            "map-lanes",
+            "map-lane",
+            "map-node",
+            "map-node-inspector",
+            "map-mode-button",
+            "connectedNodeIds",
+            "grid-template-columns",
+            "minmax(0, 1fr)",
+            "--motion-fast: 160ms",
+            "--motion-view: 210ms",
+        ):
+            self.assertIn(marker, combined)
+        mobile = self.css[self.css.rfind("@media (max-width: 680px)") : self.css.rfind("@media (prefers-reduced-motion: reduce)")]
+        self.assertIn(".project-map-layout { grid-template-columns: minmax(0, 1fr)", mobile)
+        self.assertIn(".map-lanes { grid-template-columns: minmax(0, 1fr)", mobile)
+        self.assertNotIn("min-width: 800px", mobile)
+
+    def test_global_search_uses_normalized_api_request_ordering_and_match_kinds(self) -> None:
+        self.assertIn("/api/search?query=", self.app)
+        self.assertIn("searchRequestId", self.app)
+        self.assertIn("requestId !== searchRequestId", self.app)
+        self.assertIn("renderSearchResults", self.app)
+        self.assertIn("match_kind", self.app)
+        search_source = self.app[
+            self.app.index("async function performSearch") : self.app.index("function restoreDialogFocus")
+        ]
+        self.assertNotIn("/api/files?query=", search_source)
+
+    def test_record_views_define_deliberate_columns_and_authoritative_sources(self) -> None:
+        for kind in ("work", "decisions", "dependencies", "scope", "research"):
+            self.assertIn(f"{kind}: {{", self.app)
+        for marker in (
+            "EXPERT_VIEW_CONFIG",
+            "columns:",
+            "source:",
+            "Yetkili kaynak",
+            "dependency-register.csv",
+            "decision-log.csv",
+            "scope-register.csv",
+            "research-register.csv",
+        ):
+            self.assertIn(marker, self.app)
 
     def test_file_reference_module_contract_is_present(self) -> None:
         for marker in (

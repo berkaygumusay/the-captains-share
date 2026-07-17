@@ -2,6 +2,7 @@ import { api, ApiError } from "./api.js";
 import { createFileReferenceIndex, tokenizeFileReferences } from "./file-references.js";
 import { clear, element, valueOrUnknown } from "./dom.js";
 import { renderMeetingBrief } from "./meeting-brief.js";
+import { renderProjectMap } from "./project-map.js";
 import { appState, beginView, receiveMeetingBrief, setActiveNavigation } from "./state.js";
 
 const content = document.querySelector("#main-content");
@@ -15,6 +16,7 @@ let lastBrief = null;
 let lastDialogTrigger = null;
 let fileReferenceIndex = createFileReferenceIndex([]);
 let fileIndexLoaded = false;
+let searchRequestId = 0;
 
 async function ensureFileIndex() {
   if (fileIndexLoaded) return;
@@ -244,10 +246,18 @@ function textFilter(label, onInput) {
 function renderTable(records, columns, onOpen) {
   if (!records.length) return emptyState("Daha fazla kayıt görmek için etkin aramayı veya filtreyi temizle.");
   const wrap = element("div", "table-wrap"); const table = element("table", "data-table"); const head = element("thead"); const headRow = element("tr");
-  columns.forEach((column) => headRow.append(element("th", "", column.label))); head.append(headRow); table.append(head); const body = element("tbody");
+  columns.forEach((column) => { const cell = element("th", "", column.label); cell.scope = "col"; headRow.append(cell); });
+  if (onOpen) { const actionHead = element("th", "", "Detay"); actionHead.scope = "col"; headRow.append(actionHead); }
+  head.append(headRow); table.append(head); const body = element("tbody");
   records.forEach((record) => {
-    const row = element("tr"); if (onOpen) { row.tabIndex = 0; row.addEventListener("click", () => onOpen(record, row)); row.addEventListener("keydown", (event) => { if (event.key === "Enter") onOpen(record, row); }); }
-    columns.forEach((column) => { const cell = linkedTextElement("td", "", record[column.key]); cell.dataset.label = column.label; row.append(cell); }); body.append(row);
+    const row = element("tr");
+    columns.forEach((column) => { const cell = linkedTextElement("td", "", record[column.key]); cell.dataset.label = column.label; row.append(cell); });
+    if (onOpen) {
+      const actionCell = element("td"); actionCell.dataset.label = "Detay";
+      const open = element("button", "table-record-button", "Kaydı incele"); open.type = "button";
+      open.addEventListener("click", () => onOpen(record, open)); actionCell.append(open); row.append(actionCell);
+    }
+    body.append(row);
   });
   table.append(body); wrap.append(table); return wrap;
 }
@@ -326,10 +336,114 @@ async function renderRecords(kind) {
 async function renderProjectRecords(kind) {
   clear(content);
   const snapshot = await api.get("/api/snapshot");
-  const records = Array.isArray(snapshot.resources?.[kind]) ? snapshot.resources[kind] : [];
-  const keys = records.length ? Object.keys(records[0]).slice(0, 5) : [];
-  content.append(renderTable(records, keys.map((key) => ({ key, label: key.replaceAll("_", " ") })), (record, trigger) => openRecord(record, trigger)));
+  const config = EXPERT_VIEW_CONFIG[kind];
+  const sourceRecords = Array.isArray(snapshot.resources?.[config.resourceKind])
+    ? snapshot.resources[config.resourceKind]
+    : [];
+  const records = config.select(sourceRecords);
+  const header = element("section", "expert-view-head page-enter");
+  const heading = element("div");
+  heading.append(
+    element("p", "eyebrow", "Yetkili kaynak"),
+    element("h2", "", config.description),
+    element("p", "expert-source", config.source),
+  );
+  const sourceButton = evidenceButton("Kaynağı incele", { path: config.source });
+  header.append(heading, sourceButton);
+  content.append(header, renderTable(records, config.columns, (record, trigger) => openRecord(record, trigger)));
   showWarnings(snapshot.warnings || []);
+}
+
+const EXPERT_VIEW_CONFIG = {
+  work: {
+    resourceKind: "work",
+    source: "docs/production/dependency-register.csv",
+    description: "Teslimat, sahiplik ve geçiş durumu",
+    columns: [
+      { key: "work_id", label: "İş ID" }, { key: "deliverable", label: "Teslimat" },
+      { key: "status", label: "Durum" }, { key: "owner", label: "Sahip" },
+      { key: "milestone", label: "Kilometre taşı" }, { key: "reviewer", label: "İnceleyen" },
+    ],
+    select: (records) => records,
+  },
+  risks: {
+    resourceKind: "risks",
+    source: "docs/production/project-command-center.json",
+    description: "Açık risklerin etkisi ve sahipliği",
+    columns: [
+      { key: "risk_id", label: "Risk ID" }, { key: "title", label: "Risk" },
+      { key: "severity", label: "Şiddet" }, { key: "status", label: "Durum" },
+      { key: "owner", label: "Sahip" }, { key: "work_ids", label: "Etkilenen işler" },
+    ],
+    select: (records) => records,
+  },
+  actions: {
+    resourceKind: "actions",
+    source: "docs/production/project-command-center.json",
+    description: "Atanmış aksiyonlar ve teslim tarihleri",
+    columns: [
+      { key: "action_id", label: "Aksiyon ID" }, { key: "title", label: "Aksiyon" },
+      { key: "status", label: "Durum" }, { key: "owner", label: "Sahip" },
+      { key: "due_date", label: "Termin" }, { key: "work_ids", label: "Bağlı işler" },
+    ],
+    select: (records) => records,
+  },
+  dependencies: {
+    resourceKind: "work",
+    source: "docs/production/dependency-register.csv",
+    description: "İş paketleri arasındaki geçiş ve blokajlar",
+    columns: [
+      { key: "work_id", label: "İş ID" }, { key: "deliverable", label: "Teslimat" },
+      { key: "depends_on", label: "Bağımlı olduğu" }, { key: "blocks", label: "Blokladığı" },
+      { key: "status", label: "Durum" }, { key: "owner", label: "Sahip" },
+    ],
+    select: (records) => records.filter((record) =>
+      !["", "none", "bilinmiyor"].includes(String(record.depends_on || "").toLocaleLowerCase("tr-TR"))
+      || !["", "none", "bilinmiyor"].includes(String(record.blocks || "").toLocaleLowerCase("tr-TR"))),
+  },
+  decisions: {
+    resourceKind: "decisions",
+    source: "docs/production/decision-log.csv",
+    description: "Karar otoritesi ve kaynak izi",
+    columns: [
+      { key: "decision_id", label: "Karar ID" }, { key: "title", label: "Başlık" },
+      { key: "status", label: "Durum" }, { key: "rule_class", label: "Kural sınıfı" },
+      { key: "owner", label: "Sahip" }, { key: "source_artifact", label: "Kaynak eser" },
+    ],
+    select: (records) => records,
+  },
+  scope: {
+    resourceKind: "scope",
+    source: "docs/production/scope-register.csv",
+    description: "Ürün sınırları ve karar bağlantıları",
+    columns: [
+      { key: "scope_id", label: "Kapsam ID" }, { key: "item", label: "Kapsam maddesi" },
+      { key: "status", label: "Durum" }, { key: "release", label: "Sürüm" },
+      { key: "decision_id", label: "Karar" }, { key: "owner", label: "Sahip" },
+    ],
+    select: (records) => records,
+  },
+  research: {
+    resourceKind: "research",
+    source: "docs/research/research-register.csv",
+    description: "Araştırma bulguları ve ürün etkisi",
+    columns: [
+      { key: "research_id", label: "Araştırma ID" }, { key: "question", label: "Soru" },
+      { key: "status", label: "Durum" }, { key: "finding", label: "Bulgu" },
+      { key: "decision_id", label: "Karar" }, { key: "owner", label: "Sahip" },
+    ],
+    select: (records) => records,
+  },
+};
+
+async function renderProjectMapView() {
+  clear(content);
+  const graph = await api.get("/api/project-map");
+  renderProjectMap(content, graph, {
+    announce,
+    openSource: (node, trigger) => openEvidence(node.label, { path: node.source }, trigger),
+  });
+  showFreshness(graph);
 }
 
 function openRecord(record, trigger) {
@@ -386,7 +500,7 @@ const VIEW_CONFIG = {
   scope: ["Kapsam", () => renderProjectRecords("scope")],
   research: ["Araştırma", () => renderProjectRecords("research")],
   files: ["Dosyalar ve içerikleri", renderFiles],
-  "project-map": ["Proje haritası", () => renderDeferredView("Proje haritası", "İlişki grafiği bir sonraki uygulama adımında açılacak; yetkili kayıtlar Dosyalar ve Kayıtlar bölümlerinden erişilebilir.")],
+  "project-map": ["Proje haritası", renderProjectMapView],
   fixtures: ["Fixture gezgini", renderFixtures],
   jobs: ["İşler ve testler", renderTests],
   audit: ["Denetim geçmişi", () => renderDeferredView("Denetim geçmişi", "Kalıcı komut denetimleri düzenleme iş akışıyla birlikte açılacak. Mevcut Git kanıtları erişilebilir.")],
@@ -426,12 +540,77 @@ async function navigate(view, push = true) {
   catch (error) { renderError(error); }
 }
 
+const MATCH_KIND_LABELS = {
+  stable_id: "Stable ID",
+  path: "Kaynak yolu",
+  heading: "Başlık",
+  text: "Metin",
+};
+
+const SEARCH_TARGET_VIEWS = {
+  work: "work", decisions: "decisions", scope: "scope", research: "research",
+  risks: "risks", actions: "actions", fixtures: "fixtures", file: "files",
+  test: "project-map", evidence: "project-map", "project-links": "project-map",
+  "meeting-notes": "overview", "master-plan": "overview",
+};
+
+async function openSearchResult(record) {
+  document.querySelector("#global-search").close();
+  const targetView = SEARCH_TARGET_VIEWS[record.type] || "overview";
+  await navigate(targetView);
+  if (record.type === "file") {
+    await openFileDetail(record.source, document.querySelector("#search-button"));
+    return;
+  }
+  openEvidence(record.label || record.id, { path: record.source }, document.querySelector("#search-button"));
+}
+
+function renderSearchResults(records) {
+  const results = document.querySelector("#search-results");
+  clear(results);
+  results.removeAttribute("aria-busy");
+  if (!Array.isArray(records) || !records.length) {
+    results.append(element("p", "search-empty", "Bu aramayla eşleşen kayıt yok."));
+    return;
+  }
+  records.forEach((record) => {
+    const button = element("button", "search-result");
+    button.type = "button";
+    button.dataset.resultId = record.id;
+    const heading = element("span", "search-result-head");
+    heading.append(
+      element("strong", "", record.label || record.id),
+      element("span", "search-match-kind", MATCH_KIND_LABELS[record.match_kind] || record.match_kind),
+    );
+    button.append(
+      heading,
+      element("span", "search-result-source", `${record.type} · ${record.source}`),
+      element("span", "search-result-excerpt", record.excerpt || "Eşleşen kaynak kaydı"),
+    );
+    button.addEventListener("click", () => openSearchResult(record).catch((error) => announce(error.message || "Arama sonucu açılamadı.", true)));
+    results.append(button);
+  });
+  if (records.length >= 100) results.append(element("p", "search-limit", "İlk 100 eşleşme gösteriliyor; sorguyu daralt."));
+}
+
 async function performSearch(query) {
-  const results = document.querySelector("#search-results"); clear(results); if (!query.trim()) { results.append(element("p", "", "Repoda aramak için yaz.")); return; }
+  const requestId = ++searchRequestId;
+  const results = document.querySelector("#search-results");
+  clear(results);
+  const normalized = query.trim();
+  if (!normalized) { results.removeAttribute("aria-busy"); results.append(element("p", "", "Projede aramak için yaz.")); return; }
+  results.setAttribute("aria-busy", "true");
+  results.append(element("p", "search-pending", "Yetkili kayıtlar taranıyor…"));
   try {
-    const payload = await api.get(`/api/files?query=${encodeURIComponent(query)}`); if (!payload.data.length) { results.append(emptyState("Bu aramayla eşleşen yol yok.")); return; }
-    payload.data.slice(0, 30).forEach((record) => { const button = element("button", "search-result", record.path); button.addEventListener("click", () => { const trigger = document.querySelector("#search-button"); document.querySelector("#global-search").close(); openFileDetail(record.path, trigger); }); results.append(button); });
-  } catch (error) { results.append(element("p", "", error.message)); }
+    const records = await api.get(`/api/search?query=${encodeURIComponent(normalized)}`);
+    if (requestId !== searchRequestId) return;
+    renderSearchResults(records);
+  } catch (error) {
+    if (requestId !== searchRequestId) return;
+    clear(results);
+    results.removeAttribute("aria-busy");
+    results.append(element("p", "", error.message));
+  }
 }
 
 function restoreDialogFocus() { lastDialogTrigger?.focus(); }

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "tools" / "project_audit" / "static"
 STATE_MODULE = (STATIC / "state.js").as_uri()
 MEETING_BRIEF_MODULE = (STATIC / "meeting-brief.js").as_uri()
+PROJECT_MAP_MODULE = (STATIC / "project-map.js").as_uri()
 PLAYWRIGHT = Path("/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright")
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
@@ -137,6 +138,99 @@ console.log(JSON.stringify({{
                 text=True,
             )
             self.assertEqual(completed.returncode, 0, f"{path.name}: {completed.stderr}")
+
+    def test_project_map_relationship_helper_is_direction_aware(self) -> None:
+        result = self.run_module(
+            f'''import {{ connectedEdges }} from {json.dumps(PROJECT_MAP_MODULE)};
+const graph = {{edges: [
+  {{source: "work:A", target: "decisions:D", type: "authorized_by"}},
+  {{source: "test:T", target: "work:A", type: "verifies"}},
+  {{source: "work:B", target: "file:F", type: "implemented_in"}}
+]}};
+console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
+        )
+        self.assertEqual([edge["direction"] for edge in result], ["outgoing", "incoming"])
+        self.assertEqual([edge["other_node_id"] for edge in result], ["decisions:D", "test:T"])
+
+    def test_real_headless_project_map_selection_mobile_fit_and_search_ordering(self) -> None:
+        brief = {
+            "snapshot_id": "map-browser-contract",
+            "freshness": {"state": "fresh", "stale": False, "generated_at": "2026-07-17T10:00:00Z"},
+            "warnings": [],
+            "health": {"progress": {"complete": 1, "total": 2}, "decisions": {"accepted": 1, "total": 1}, "open_risks": 0, "verification": "not_run"},
+            "focus": {"id": "M0W3-01", "label": "Komuta merkezi", "owner": "Berkay", "status": "in_progress", "gate": "M0", "next_step": "Haritayı doğrula"},
+            "attention": [], "workflow": {}, "passage": [], "recent_activity": [],
+        }
+        graph = {
+            "snapshot_id": "map-browser-contract",
+            "freshness": {"state": "fresh", "stale": False},
+            "warnings": [],
+            "nodes": [
+                {"id": "work:M0W3-01", "kind": "work", "label": "Komuta merkezi", "state": "in_progress", "source": "docs/production/dependency-register.csv"},
+                {"id": "decisions:DEC-001", "kind": "decisions", "label": "Yerel otorite", "state": "accepted", "source": "docs/production/decision-log.csv"},
+                {"id": "test:tests/test_map.py", "kind": "test", "label": "tests/test_map.py", "state": "recorded", "source": "tests/test_map.py"},
+                {"id": "scope:SCOPE-ISOLATED", "kind": "scope", "label": "Bağımsız kapsam", "state": "keep", "source": "docs/production/scope-register.csv"},
+            ],
+            "edges": [
+                {"source": "work:M0W3-01", "target": "decisions:DEC-001", "type": "authorized_by"},
+                {"source": "work:M0W3-01", "target": "test:tests/test_map.py", "type": "verified_by"},
+            ],
+            "limits": {"nodes": 1000, "edges": 3000}, "truncation": {"nodes": 0, "edges": 0},
+        }
+        script = f'''const {{ chromium }} = require({json.dumps(str(PLAYWRIGHT))});
+(async () => {{
+  const browser = await chromium.launch({{headless: true, executablePath: {json.dumps(str(CHROME))}}});
+  const context = await browser.newContext({{viewport: {{width: 390, height: 844}}, reducedMotion: "reduce"}});
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {{origin: {json.dumps(self.base)}}});
+  const page = await context.newPage();
+  await page.route("**/api/meeting-brief", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}}));
+  await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
+  await page.route("**/api/project-map", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(graph)}}})}}));
+  await page.route("**/api/search**", async route => {{
+    const query = new URL(route.request().url()).searchParams.get("query");
+    if (query === "ilk") await new Promise(resolve => setTimeout(resolve, 180));
+    const data = query === "son" ? [{{id: "DEC-001", type: "decisions", label: "Son karar", source: "docs/production/decision-log.csv", match_kind: "stable_id", excerpt: "sonuç"}}] : [{{id: "OLD", type: "work", label: "Eski sonuç", source: "docs/production/dependency-register.csv", match_kind: "text", excerpt: "eski"}}];
+    await route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data}})}});
+  }});
+  await page.goto({json.dumps(self.base + "/?view=project-map")}, {{waitUntil: "networkidle"}});
+  await page.waitForSelector('.map-node[data-node-id="work:M0W3-01"]');
+  const focusedCount = await page.locator(".map-node").count();
+  await page.locator('.map-mode-button[data-mode="all"]').click();
+  const allCount = await page.locator(".map-node").count();
+  await page.locator('.map-node[data-node-id="decisions:DEC-001"]').focus();
+  await page.keyboard.press("Enter");
+  const selected = await page.evaluate(() => ({{
+    pressed: document.querySelector('.map-node[data-node-id="decisions:DEC-001"]').getAttribute("aria-pressed"),
+    inspector: document.querySelector(".map-node-inspector")?.textContent || "",
+    pageFits: document.documentElement.scrollWidth <= window.innerWidth,
+    laneFits: [...document.querySelectorAll(".map-lane")].every(lane => lane.scrollWidth <= lane.clientWidth),
+    animations: [".project-map", ".map-node"].map(selector => getComputedStyle(document.querySelector(selector)).animationName),
+  }}));
+  await page.locator("#search-button").click();
+  await page.locator("#search-input").fill("ilk");
+  await page.locator("#search-input").fill("son");
+  await page.waitForSelector('.search-result[data-result-id="DEC-001"]');
+  await page.waitForTimeout(220);
+  const search = await page.evaluate(() => ({{
+    labels: [...document.querySelectorAll(".search-result")].map(node => node.textContent),
+    kinds: [...document.querySelectorAll(".search-match-kind")].map(node => node.textContent),
+  }}));
+  await browser.close();
+  console.log(JSON.stringify({{selected, search, focusedCount, allCount}}));
+}})().catch(error => {{ console.error(error); process.exit(1); }});'''
+        result = self.run_browser(script)
+        self.assertEqual(result["selected"]["pressed"], "true")
+        self.assertIn("Yerel otorite", result["selected"]["inspector"])
+        self.assertIn("Gelen ilişkiler", result["selected"]["inspector"])
+        self.assertTrue(result["selected"]["pageFits"])
+        self.assertTrue(result["selected"]["laneFits"])
+        self.assertEqual(result["selected"]["animations"], ["none", "none"])
+        self.assertEqual(result["focusedCount"], 3)
+        self.assertEqual(result["allCount"], 4)
+        self.assertEqual(len(result["search"]["labels"]), 1)
+        self.assertIn("Son karar", result["search"]["labels"][0])
+        self.assertNotIn("Eski sonuç", result["search"]["labels"][0])
+        self.assertEqual(result["search"]["kinds"], ["Stable ID"])
 
     def test_real_headless_mobile_accessibility_and_layout_contract(self) -> None:
         brief = {

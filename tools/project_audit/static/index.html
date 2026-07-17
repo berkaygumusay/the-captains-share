@@ -92,8 +92,9 @@
 
     <dialog id="global-search" class="search-dialog" aria-labelledby="search-title">
       <div class="search-head"><label for="search-input" id="search-title">Gemi arşivinde ara</label><button class="close-button" data-close-dialog="global-search" aria-label="Aramayı kapat">×</button></div>
-      <input id="search-input" type="search" autocomplete="off" placeholder="Stable ID, dosya, başlık veya ifade">
-      <div id="search-results" class="search-results"><p>Repoda aramak için yaz.</p></div>
+      <input id="search-input" type="search" autocomplete="off" maxlength="256" placeholder="Stable ID, dosya, başlık veya ifade">
+      <p class="search-help">Stable ID, başlık, kayıt metni ve yetkili kaynak yolları birlikte aranır.</p>
+      <div id="search-results" class="search-results" aria-live="polite"><p>Projede aramak için yaz.</p></div>
     </dialog>
 
     <div id="view-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>

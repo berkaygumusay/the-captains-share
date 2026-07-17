@@ -275,6 +275,33 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.assertEqual(warnings, [])
         git_read.assert_not_called()
 
+    def test_worktree_large_sparse_file_is_not_read_and_marks_snapshot_partial(self) -> None:
+        changed = self.repo / "large-sparse.bin"
+        with changed.open("wb") as handle:
+            handle.truncate(1_048_577)
+        metadata = changed.stat()
+        marker = (
+            b"hash-limit\0large-sparse.bin\0"
+            + f"{metadata.st_size}:{metadata.st_mtime_ns}:{metadata.st_mode}".encode(
+                "ascii"
+            )
+        )
+        warnings = []
+        with patch("tools.project_audit.project_state.os.read") as descriptor_read:
+            digest = self.builder._hash_worktree_path("large-sparse.bin", warnings)
+        descriptor_read.assert_not_called()
+        self.assertEqual(digest, hashlib.sha256(marker).hexdigest())
+        self.assertIn(
+            "WORKTREE_FILE_HASH_LIMIT",
+            {warning["code"] for warning in warnings},
+        )
+        snapshot = self.builder.snapshot()
+        self.assertEqual(snapshot["freshness"]["state"], "partial")
+        self.assertIn(
+            "WORKTREE_FILE_HASH_LIMIT",
+            {warning["code"] for warning in snapshot["warnings"]},
+        )
+
     def test_worktree_hash_rejects_intermediate_directory_swap(self) -> None:
         inside = self.repo / "racy-directory"
         inside.mkdir()

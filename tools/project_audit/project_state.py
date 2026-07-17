@@ -26,6 +26,7 @@ MAX_GRAPH_EDGES = 3000
 MAX_CAPTURE_ATTEMPTS = 3
 MAX_CHANGED_PATHS = 512
 MAX_GIT_OUTPUT_BYTES = 262_144
+MAX_WORKTREE_HASH_BYTES = 1_048_576
 RESOURCE_KINDS = (
     "work",
     "decisions",
@@ -593,6 +594,24 @@ class ProjectStateBuilder:
                 opened_stat = os.fstat(file_fd)
                 if not stat.S_ISREG(opened_stat.st_mode):
                     raise OSError(errno.EINVAL, "changed path is no longer regular")
+                if opened_stat.st_size > MAX_WORKTREE_HASH_BYTES:
+                    warnings.append(
+                        _warning(
+                            "WORKTREE_FILE_HASH_LIMIT",
+                            "Changed file exceeded its content hash limit.",
+                            relative,
+                        )
+                    )
+                    marker = (
+                        b"hash-limit\0"
+                        + relative.encode("utf-8")
+                        + b"\0"
+                        + (
+                            f"{opened_stat.st_size}:{opened_stat.st_mtime_ns}:"
+                            f"{opened_stat.st_mode}"
+                        ).encode("ascii")
+                    )
+                    return hashlib.sha256(marker).hexdigest()
                 digest = hashlib.sha1()
                 digest.update(
                     b"blob " + str(opened_stat.st_size).encode("ascii") + b"\0"

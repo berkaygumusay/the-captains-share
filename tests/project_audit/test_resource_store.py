@@ -387,6 +387,59 @@ class ResourceStoreTests(TemporaryRepositoryTestCase):
             with self.assertRaisesRegex(ResourceStoreError, "RESOURCE_RECORD_LIMIT_EXCEEDED"):
                 self.store.revision("fixtures")
 
+    def test_fixture_scan_stops_consuming_irrelevant_entries_at_budget(self) -> None:
+        consumed = 0
+
+        class FakeEntry:
+            def __init__(self, index: int):
+                self.name = f"irrelevant-{index:05d}.txt"
+
+            def is_symlink(self) -> bool:
+                return False
+
+            def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+                return False
+
+        class CountingScandir:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                nonlocal consumed
+                if consumed >= 10_000:
+                    raise StopIteration
+                consumed += 1
+                return FakeEntry(consumed)
+
+        with mock.patch.object(resource_store, "MAX_FIXTURE_SCAN_ENTRIES", 3, create=True), mock.patch.object(
+            resource_store, "MAX_FIXTURE_DIRECTORIES", 10, create=True
+        ), mock.patch("os.scandir", return_value=CountingScandir()):
+            with self.assertRaisesRegex(
+                ResourceStoreError, "RESOURCE_SCAN_LIMIT_EXCEEDED"
+            ):
+                self.store.list("fixtures")
+        self.assertLessEqual(consumed, 4)
+
+    def test_fixture_scan_preserves_all_twenty_six_registered_fixtures(self) -> None:
+        fixture_root = self.repo / "prototypes" / "combat" / "fixtures"
+        for index in range(2, 27):
+            (fixture_root / f"{index:03d}.json").write_text(
+                json.dumps({"id": f"fixture.{index:03d}"}) + "\n",
+                encoding="utf-8",
+            )
+        records = self.store.list("fixtures")
+        self.assertEqual(len(records), 26)
+        self.assertEqual(
+            {record["id"] for record in records},
+            {f"fixture.{index:03d}" for index in range(1, 27)},
+        )
+
     def test_fixture_aggregate_byte_limit_applies_to_list_and_revision(self) -> None:
         second = self.repo / "prototypes" / "combat" / "fixtures" / "002.json"
         second.write_text(

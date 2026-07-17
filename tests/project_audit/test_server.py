@@ -115,6 +115,11 @@ class AuditServerTests(TemporaryRepositoryTestCase):
         self.assertEqual(status, 404)
         self.assertEqual(payload["error"]["code"], "ROUTE_NOT_FOUND")
 
+    def test_git_log_rejects_non_numeric_limit_with_stable_code(self) -> None:
+        status, _, payload = self.request("/api/git/log?limit=not-a-number")
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["error"]["code"], "GIT_LOG_LIMIT_INVALID")
+
     def test_new_routes_have_one_standard_envelope(self) -> None:
         for path in (
             "/api/capabilities",

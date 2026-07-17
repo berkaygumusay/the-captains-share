@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +20,8 @@ COMMAND_CENTER_FIELDS = frozenset(
     {"schema_version", "risks", "actions", "meeting_notes", "archive"}
 )
 MAX_FIXTURE_FILES = 512
+MAX_FIXTURE_SCAN_ENTRIES = 20_000
+MAX_FIXTURE_DIRECTORIES = 2_000
 
 
 class ResourceStoreError(ValueError):
@@ -349,39 +352,90 @@ class ResourceStore:
 
     def _fixture_paths(self, policy: ResourcePolicy) -> list[Path]:
         root = self._registered_directory(policy)
-        fixture_roots: list[Path] = []
-        for directory in root.rglob("*"):
-            if directory.name not in FIXTURE_DIRECTORIES:
-                continue
-            if directory.is_symlink():
-                raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
-            try:
-                resolved_directory = directory.resolve(strict=True)
-                resolved_directory.relative_to(root)
-            except (FileNotFoundError, OSError, ValueError) as error:
-                raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
-            if resolved_directory.is_dir():
-                fixture_roots.append(resolved_directory)
         result: list[Path] = []
-        for fixture_root in sorted(set(fixture_roots), key=lambda path: path.as_posix()):
-            for candidate in fixture_root.rglob("*.json"):
-                if candidate.is_symlink():
-                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
-                try:
-                    resolved = candidate.resolve(strict=True)
-                    resolved.relative_to(fixture_root)
-                    relative = candidate.relative_to(self.paths.root).as_posix()
-                    registered = self.paths.resolve_registered_file(relative, {".json"})
-                except (FileNotFoundError, OSError, ValueError, PathAccessError) as error:
-                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN") from error
-                if registered != resolved:
-                    raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
-                result.append(resolved)
-                if len(result) > MAX_FIXTURE_FILES:
-                    raise ResourceStoreError("RESOURCE_RECORD_LIMIT_EXCEEDED")
+        pending: list[tuple[Path, Optional[Path]]] = [(root, None)]
+        scanned_entries = 0
+        scanned_directories = 0
+        while pending:
+            directory, fixture_root = pending.pop()
+            scanned_directories += 1
+            if scanned_directories > MAX_FIXTURE_DIRECTORIES:
+                raise ResourceStoreError("RESOURCE_SCAN_LIMIT_EXCEEDED")
+            try:
+                entries = os.scandir(directory)
+            except OSError as error:
+                raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
+            with entries:
+                for entry in entries:
+                    scanned_entries += 1
+                    if scanned_entries > MAX_FIXTURE_SCAN_ENTRIES:
+                        raise ResourceStoreError("RESOURCE_SCAN_LIMIT_EXCEEDED")
+                    candidate = directory / entry.name
+                    try:
+                        is_symlink = entry.is_symlink()
+                        is_directory = entry.is_dir(follow_symlinks=False)
+                    except OSError as error:
+                        raise ResourceStoreError("RESOURCE_DIRECTORY_INVALID") from error
+                    if is_symlink:
+                        if entry.name in FIXTURE_DIRECTORIES or (
+                            fixture_root is not None
+                            and candidate.suffix.lower() == ".json"
+                        ):
+                            raise ResourceStoreError(
+                                "RESOURCE_FIXTURE_ALIAS_FORBIDDEN"
+                            )
+                        continue
+                    if is_directory:
+                        try:
+                            resolved_directory = candidate.resolve(strict=True)
+                            resolved_directory.relative_to(root)
+                        except (FileNotFoundError, OSError, ValueError) as error:
+                            raise ResourceStoreError(
+                                "RESOURCE_DIRECTORY_INVALID"
+                            ) from error
+                        if resolved_directory != candidate:
+                            raise ResourceStoreError(
+                                "RESOURCE_FIXTURE_ALIAS_FORBIDDEN"
+                            )
+                        if (
+                            scanned_directories + len(pending)
+                            >= MAX_FIXTURE_DIRECTORIES
+                        ):
+                            raise ResourceStoreError(
+                                "RESOURCE_SCAN_LIMIT_EXCEEDED"
+                            )
+                        nested_fixture_root = fixture_root
+                        if (
+                            nested_fixture_root is None
+                            and entry.name in FIXTURE_DIRECTORIES
+                        ):
+                            nested_fixture_root = resolved_directory
+                        pending.append((resolved_directory, nested_fixture_root))
+                        continue
+                    if fixture_root is None or candidate.suffix.lower() != ".json":
+                        continue
+                    try:
+                        resolved = candidate.resolve(strict=True)
+                        resolved.relative_to(fixture_root)
+                        relative = candidate.relative_to(self.paths.root).as_posix()
+                        registered = self.paths.resolve_registered_file(
+                            relative, {".json"}
+                        )
+                    except (
+                        FileNotFoundError,
+                        OSError,
+                        ValueError,
+                        PathAccessError,
+                    ) as error:
+                        raise ResourceStoreError(
+                            "RESOURCE_FIXTURE_ALIAS_FORBIDDEN"
+                        ) from error
+                    if registered != resolved:
+                        raise ResourceStoreError("RESOURCE_FIXTURE_ALIAS_FORBIDDEN")
+                    if len(result) >= MAX_FIXTURE_FILES:
+                        raise ResourceStoreError("RESOURCE_RECORD_LIMIT_EXCEEDED")
+                    result.append(resolved)
         paths = sorted(set(result), key=lambda path: self.paths.relative(path))
-        if len(paths) > MAX_FIXTURE_FILES:
-            raise ResourceStoreError("RESOURCE_RECORD_LIMIT_EXCEEDED")
         return paths
 
     def _registered_directory(self, policy: ResourcePolicy) -> Path:

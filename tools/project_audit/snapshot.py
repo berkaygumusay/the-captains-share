@@ -253,7 +253,9 @@ class ProjectSnapshotBuilder:
     def git_status(self) -> dict[str, Any]:
         result = run_git_read(self.paths, ["status", "--porcelain=v1", "--branch"])
         warning = [] if result.available else [_warning("GIT_UNAVAILABLE", "Git metadata is unavailable.")]
-        return self._envelope({"available": result.available, "returncode": result.returncode, "text": result.stdout}, warning)
+        if result.truncated:
+            warning.append(_warning("GIT_OUTPUT_TRUNCATED", "Git status output was truncated."))
+        return self._envelope({"available": result.available, "returncode": result.returncode, "text": result.stdout, "truncated": result.truncated}, warning)
 
     def git_log(self, limit: int = 30) -> dict[str, Any]:
         bounded = min(100, max(1, int(limit)))
@@ -266,6 +268,8 @@ class ProjectSnapshotBuilder:
                 if len(pieces) == 5:
                     data.append(dict(zip(("hash", "short_hash", "author", "date", "subject"), pieces)))
         warning = [] if result.available else [_warning("GIT_UNAVAILABLE", "Git history is unavailable.")]
+        if result.truncated:
+            warning.append(_warning("GIT_OUTPUT_TRUNCATED", "Git history output was truncated."))
         return self._envelope(data, warning)
 
     def git_diff(self, relative: Optional[str] = None) -> dict[str, Any]:
@@ -274,4 +278,7 @@ class ProjectSnapshotBuilder:
             self.paths.resolve_text_path(relative)
             arguments.append(relative)
         result = run_git_read(self.paths, arguments)
-        return self._envelope({"path": relative, "text": result.stdout, "returncode": result.returncode})
+        warnings = []
+        if result.truncated:
+            warnings.append(_warning("GIT_OUTPUT_TRUNCATED", "Git diff output was truncated."))
+        return self._envelope({"path": relative, "text": result.stdout, "returncode": result.returncode, "truncated": result.truncated}, warnings)

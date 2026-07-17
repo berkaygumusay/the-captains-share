@@ -150,6 +150,21 @@ class ProjectSnapshotTests(TemporaryRepositoryTestCase):
         with self.assertRaises(Exception):
             builder.git_diff("../outside.md")
 
+    def test_legacy_git_views_report_truncated_output(self) -> None:
+        builder = ProjectSnapshotBuilder(RepositoryPaths(self.repo))
+        truncated = GitResult(True, 0, "partial", "", truncated=True)
+        with patch("tools.project_audit.snapshot.run_git_read", return_value=truncated):
+            status = builder.git_status()
+            log = builder.git_log()
+            diff = builder.git_diff()
+        for payload in (status, log, diff):
+            self.assertIn(
+                "GIT_OUTPUT_TRUNCATED",
+                {warning["code"] for warning in payload["warnings"]},
+            )
+        self.assertTrue(status["data"]["truncated"])
+        self.assertTrue(diff["data"]["truncated"])
+
 
 class RealRepositorySnapshotTests(TemporaryRepositoryTestCase):
     def test_real_repository_snapshot_is_serializable_and_evidenced(self) -> None:

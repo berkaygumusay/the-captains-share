@@ -160,7 +160,12 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             elif path == "/api/git/status":
                 self._json(HTTPStatus.OK, snapshot.git_status())
             elif path == "/api/git/log":
-                self._json(HTTPStatus.OK, snapshot.git_log(int(self._one(query, "limit", default="30"))))
+                raw_limit = self._one(query, "limit", default="30")
+                try:
+                    limit = int(raw_limit)
+                except ValueError as error:
+                    raise ValueError("GIT_LOG_LIMIT_INVALID") from error
+                self._json(HTTPStatus.OK, snapshot.git_log(limit))
             elif path == "/api/git/diff":
                 relative = self._one(query, "path", default="") or None
                 self._json(HTTPStatus.OK, snapshot.git_diff(relative))

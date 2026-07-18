@@ -237,7 +237,7 @@ EXPECTED_HOOK_PAYLOADS = {
 }
 
 KNOWN_CAPABILITIES = {"eligible_officer_concurrence"}
-EXCLUDED_MEMBER_STATUSES = {"dead", "missing", "incapacitated", "ineligible"}
+EXCLUDED_MEMBER_REASONS = {"dead", "missing", "incapacitated", "ineligible"}
 
 
 def _diagnostic(code: str, detail: str) -> str:
@@ -290,6 +290,10 @@ def _closed_keys(
 
 def _nonempty_string(value: Any) -> bool:
     return isinstance(value, str) and bool(value)
+
+
+def _closed_string(value: Any, allowed: Set[str]) -> bool:
+    return isinstance(value, str) and value in allowed
 
 
 def _duplicates(values: Iterable[Any]) -> Set[str]:
@@ -625,7 +629,10 @@ def _catalog_hook_valid(definition_id: str, hook_kind: str, payload: Any) -> boo
                 "adoption_margin",
             }
             and payload.get("electorate_rule") == "eligible_named_and_cohort_members"
-            and payload.get("adoption_majority_rule") in {"strict_yes", "two_thirds_yes"}
+            and _closed_string(
+                payload.get("adoption_majority_rule"),
+                {"strict_yes", "two_thirds_yes"},
+            )
             and payload.get("challenge_majority_rule") == "strict_challenger"
             and payload.get("adoption_margin") is None
         )
@@ -639,13 +646,19 @@ def _catalog_hook_valid(definition_id: str, hook_kind: str, payload: Any) -> boo
             }
             and payload.get("immediate_danger_authority") == "captain"
             and all(
-                payload.get(key) in {"captain", "eligible_officer_concurrence"}
+                _closed_string(
+                    payload.get(key),
+                    {"captain", "eligible_officer_concurrence"},
+                )
                 for key in ("ordinary_attack_authority", "pursuit_authority", "flagship_change_authority")
             )
         )
     if hook_kind == "conduct.discipline_rule":
         expected_keys = {"action_id", "enforcement", "severity", "visibility_rule", "restitution_demand"}
-        if set(payload) != expected_keys or payload.get("enforcement") not in {"hard_guard", "breachable"}:
+        if set(payload) != expected_keys or not _closed_string(
+            payload.get("enforcement"),
+            {"hard_guard", "breachable"},
+        ):
             return False
         if payload["enforcement"] == "breachable":
             return (
@@ -1204,12 +1217,9 @@ def _derive_electorate(electorate: Any, ballots: Any) -> Optional[Tuple[Dict[str
     for member in excluded:
         if (
             not isinstance(member, dict)
-            or set(member) != {"id", "status", "article_eligible", "weight"}
+            or set(member) != {"id", "reason"}
             or not _nonempty_string(member.get("id"))
-            or member.get("status") not in EXCLUDED_MEMBER_STATUSES
-            or member.get("article_eligible") is not False
-            or type(member.get("weight")) is not int
-            or not 1 <= member["weight"] <= 64
+            or not _closed_string(member.get("reason"), EXCLUDED_MEMBER_REASONS)
             or member["id"] in excluded_ids
             or member["id"] in member_ids
         ):
@@ -1405,8 +1415,24 @@ def resolve_article_transaction(
     ):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_BLOCKED", "port call missing mismatched or already resolved")
     proposed_id = payload.get("proposed_definition_id")
+    if not _nonempty_string(proposed_id):
+        return _state_failure(
+            before,
+            fixture_id,
+            transaction_id,
+            "ARTICLE_ADOPTION_INPUT_INVALID",
+            "proposal definition identity invalid",
+        )
     proposed = definitions.get(proposed_id)
-    if proposed is None or payload.get("change_kind") not in {"amendment", "replacement"}:
+    proposed_diagnostics = _validate_consumed_definition(
+        proposed_id,
+        proposed,
+        fixture_id,
+        transaction_id,
+    )
+    if proposed_diagnostics:
+        return copy.deepcopy(before), [], _artifact_sort(proposed_diagnostics)
+    if payload.get("change_kind") not in {"amendment", "replacement"}:
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "proposal definition or kind invalid")
     current_instances = current_set.get("instances", [])
     current_by_category = {item.get("category"): item for item in current_instances if isinstance(item, dict)}

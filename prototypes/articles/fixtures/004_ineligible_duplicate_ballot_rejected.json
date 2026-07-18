@@ -168,9 +168,7 @@
               "excluded_members": [
                 {
                   "id": "crew.dead",
-                  "status": "dead",
-                  "article_eligible": false,
-                  "weight": 1
+                  "reason": "dead"
                 }
               ],
               "eligible_weight": 10,

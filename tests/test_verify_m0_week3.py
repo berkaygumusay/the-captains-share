@@ -719,11 +719,32 @@ class ArticleCatalogValidationTests(unittest.TestCase):
                 ].update({"adoption_majority_rule": "captain_decides"}),
             ),
             (
+                "object majority",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[2]]["hooks"][0][
+                    "payload"
+                ].update({"adoption_majority_rule": {}}),
+            ),
+            (
+                "object command authority",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[3]]["hooks"][0][
+                    "payload"
+                ].update({"ordinary_attack_authority": {}}),
+            ),
+            (
                 "unknown enforcement",
                 "ARTICLE_HOOK_INVALID",
                 lambda definitions: definitions[BASELINE_DEFINITION_IDS[4]]["hooks"][0][
                     "payload"
                 ].update({"enforcement": "spectacle"}),
+            ),
+            (
+                "object enforcement",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[4]]["hooks"][0][
+                    "payload"
+                ].update({"enforcement": {}}),
             ),
             (
                 "untyped payload",
@@ -1057,6 +1078,24 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
             path.write_text(json.dumps(malformed), encoding="utf-8")
             self.assertTrue(verify_article_fixture(path, self.rules, self.definitions, self.matrix))
 
+    def test_malformed_prospective_definition_rejects_before_category_or_lineage_access(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        definitions = copy.deepcopy(self.definitions)
+        definitions["article.prize.deep_chest.v1"] = []
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, case["before"], case["submitted_inputs"][0]),
+            self.rules,
+            definitions,
+            self.matrix,
+        )
+        self.assertTrue(
+            diagnostics[0].startswith("[ARTICLE_CATALOG_INVALID]"),
+            msg="\n".join(diagnostics),
+        )
+        self.assertEqual(case["before"], after)
+        self.assertEqual([], events)
+
     def test_new_identity_roles_are_nonempty_fresh_and_namespace_distinct(self):
         fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
         case = fixture["cases"][0]
@@ -1156,20 +1195,25 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
                 self.assertEqual(case["before"], after)
                 self.assertEqual([], events)
 
-    def test_excluded_roster_uses_closed_week_two_status_and_integer_vocabulary(self):
+    def test_excluded_roster_uses_canonical_week_two_id_reason_schema(self):
         fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
         case = fixture["cases"][0]
         valid_excluded = {
             "id": "crew.excluded.test",
-            "status": "dead",
-            "article_eligible": False,
-            "weight": 1,
+            "reason": "dead",
         }
-        for status in ("dead", "missing", "incapacitated", "ineligible"):
-            with self.subTest(valid_status=status):
+        locked_invalid_fixture = self.load_fixture(FIXTURE_NAMES_001_004[3])
+        self.assertEqual(
+            [{"id": "crew.dead", "reason": "dead"}],
+            locked_invalid_fixture["cases"][0]["submitted_inputs"][0]["payload"][
+                "electorate"
+            ]["excluded_members"],
+        )
+        for reason in ("dead", "missing", "incapacitated", "ineligible"):
+            with self.subTest(valid_reason=reason):
                 submitted_input = copy.deepcopy(case["submitted_inputs"][0])
                 member = copy.deepcopy(valid_excluded)
-                member["status"] = status
+                member["reason"] = reason
                 submitted_input["payload"]["electorate"]["excluded_members"] = [member]
                 _after, _events, diagnostics = resolve_article_transaction(
                     self.transaction(fixture, case, case["before"], submitted_input),
@@ -1180,15 +1224,15 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
                 self.assertEqual([], diagnostics)
 
         mutations = [
-            ("active status", lambda member: member.update({"status": "active"})),
-            ("unknown status", lambda member: member.update({"status": "marooned"})),
-            ("eligible excluded", lambda member: member.update({"article_eligible": True})),
-            ("null eligibility", lambda member: member.update({"article_eligible": None})),
-            ("Boolean weight", lambda member: member.update({"weight": True})),
-            ("zero weight", lambda member: member.update({"weight": 0})),
-            ("large weight", lambda member: member.update({"weight": 65})),
+            ("active reason", lambda member: member.update({"reason": "active"})),
+            ("unknown reason", lambda member: member.update({"reason": "marooned"})),
+            ("object reason", lambda member: member.update({"reason": {}})),
+            ("Boolean reason", lambda member: member.update({"reason": True})),
+            ("null reason", lambda member: member.update({"reason": None})),
+            ("empty ID", lambda member: member.update({"id": ""})),
             ("named overlap", lambda member: member.update({"id": "crew.mercer"})),
-            ("unknown key", lambda member: member.update({"reason": "copy only"})),
+            ("legacy weight key", lambda member: member.update({"weight": 1})),
+            ("unknown key", lambda member: member.update({"note": "copy only"})),
         ]
         for label, mutate in mutations:
             with self.subTest(label=label):

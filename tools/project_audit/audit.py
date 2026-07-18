@@ -21,8 +21,22 @@ class AuditError(ValueError):
 
 
 class AuditJournal:
-    def __init__(self, path: Path):
-        self.path = Path(path)
+    def __init__(self, path: Path, *, root: Path):
+        try:
+            self.root = Path(root).resolve(strict=True)
+            requested = Path(path)
+            if not requested.is_absolute():
+                requested = self.root / requested
+            if requested.is_symlink():
+                raise AuditError("AUDIT_PATH_INVALID")
+            self.path = requested.parent.resolve(strict=True) / requested.name
+            self._relative = self.path.relative_to(self.root)
+            if not self._relative.parts or self._relative.name in {"", ".", ".."}:
+                raise AuditError("AUDIT_PATH_INVALID")
+        except AuditError:
+            raise
+        except (FileNotFoundError, OSError, ValueError) as error:
+            raise AuditError("AUDIT_PATH_INVALID") from error
         self._lock = threading.RLock()
         self._validate_path(create=True)
 
@@ -51,11 +65,10 @@ class AuditJournal:
             self._validate_path(create=True)
             if self._find(audit_id) is not None:
                 raise AuditError("AUDIT_ID_DUPLICATED")
-            flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
-            if hasattr(os, "O_NOFOLLOW"):
-                flags |= os.O_NOFOLLOW
             try:
-                descriptor = os.open(self.path, flags, 0o600)
+                descriptor = self._open_file(
+                    os.O_WRONLY | os.O_APPEND | os.O_CREAT, mode=0o600
+                )
                 try:
                     mode = os.fstat(descriptor).st_mode
                     if not stat.S_ISREG(mode):
@@ -100,10 +113,7 @@ class AuditJournal:
         self._validate_path(create=False)
         descriptor = -1
         try:
-            flags = os.O_RDONLY
-            if hasattr(os, "O_NOFOLLOW"):
-                flags |= os.O_NOFOLLOW
-            descriptor = os.open(self.path, flags)
+            descriptor = self._open_file(os.O_RDONLY)
             metadata = os.fstat(descriptor)
             if not stat.S_ISREG(metadata.st_mode):
                 raise AuditError("AUDIT_PATH_INVALID")
@@ -112,9 +122,18 @@ class AuditJournal:
                 return []
             if size > MAX_AUDIT_READ_BYTES:
                 raise AuditError("AUDIT_HISTORY_TOO_LARGE")
-            with os.fdopen(descriptor, "rb") as handle:
-                descriptor = -1
-                raw = handle.read(MAX_AUDIT_READ_BYTES)
+            if os.pread(descriptor, 1, size - 1) != b"\n":
+                raise AuditError("AUDIT_HISTORY_INVALID")
+            newest: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for line in self._reverse_lines(descriptor, size):
+                record, audit_id = self._decode_history_line(line)
+                if audit_id in seen:
+                    raise AuditError("AUDIT_HISTORY_INVALID")
+                seen.add(audit_id)
+                if limit is None or len(newest) < limit:
+                    newest.append(record)
+            return list(reversed(newest))
         except AuditError:
             raise
         except OSError as error:
@@ -122,35 +141,44 @@ class AuditJournal:
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
-        if not raw.endswith(b"\n"):
+
+    @staticmethod
+    def _reverse_lines(descriptor: int, size: int):
+        position = size
+        carry = b""
+        skip_terminal_empty = True
+        while position > 0:
+            amount = min(65_536, position)
+            position -= amount
+            block = os.pread(descriptor, amount, position) + carry
+            parts = block.split(b"\n")
+            carry = parts[0]
+            for line in reversed(parts[1:]):
+                if skip_terminal_empty:
+                    skip_terminal_empty = False
+                    if line == b"":
+                        continue
+                yield line
+        yield carry
+
+    def _decode_history_line(self, line: bytes) -> tuple[dict[str, Any], str]:
+        if not line or len(line) + 1 > MAX_AUDIT_RECORD_BYTES:
             raise AuditError("AUDIT_HISTORY_INVALID")
-        lines = raw.splitlines()
-        if limit is not None:
-            lines = lines[-limit:]
-        records: list[dict[str, Any]] = []
-        seen: set[str] = set()
-        for line in lines:
-            if not line or len(line) + 1 > MAX_AUDIT_RECORD_BYTES:
-                raise AuditError("AUDIT_HISTORY_INVALID")
-            try:
-                record = json.loads(
-                    line.decode("utf-8"),
-                    object_pairs_hook=self._unique_object,
-                    parse_constant=self._reject_constant,
-                )
-            except (UnicodeError, json.JSONDecodeError, ValueError) as error:
-                raise AuditError("AUDIT_HISTORY_INVALID") from error
-            if not isinstance(record, dict):
-                raise AuditError("AUDIT_HISTORY_INVALID")
-            try:
-                audit_id = self._validate_record(record, append=False)
-            except AuditError as error:
-                raise AuditError("AUDIT_HISTORY_INVALID")
-            if audit_id in seen:
-                raise AuditError("AUDIT_HISTORY_INVALID")
-            seen.add(audit_id)
-            records.append(record)
-        return records
+        try:
+            record = json.loads(
+                line.decode("utf-8"),
+                object_pairs_hook=self._unique_object,
+                parse_constant=self._reject_constant,
+            )
+        except (UnicodeError, json.JSONDecodeError, ValueError) as error:
+            raise AuditError("AUDIT_HISTORY_INVALID") from error
+        if not isinstance(record, dict):
+            raise AuditError("AUDIT_HISTORY_INVALID")
+        try:
+            audit_id = self._validate_record(record, append=False)
+        except AuditError as error:
+            raise AuditError("AUDIT_HISTORY_INVALID") from error
+        return record, audit_id
 
     @staticmethod
     def _validate_record(record: dict[str, Any], *, append: bool) -> str:
@@ -178,19 +206,30 @@ class AuditJournal:
         raise ValueError(f"invalid JSON constant: {value}")
 
     def _validate_path(self, *, create: bool) -> None:
+        parent_descriptor = -1
         try:
-            parent = self.path.parent
-            if not parent.resolve(strict=True).is_dir():
-                raise AuditError("AUDIT_PATH_INVALID")
-            if self.path.exists() or self.path.is_symlink():
-                mode = self.path.lstat().st_mode
-                if self.path.is_symlink() or not stat.S_ISREG(mode):
+            parent_descriptor = self._open_parent()
+            try:
+                metadata = os.stat(
+                    self._relative.name,
+                    dir_fd=parent_descriptor,
+                    follow_symlinks=False,
+                )
+            except FileNotFoundError:
+                metadata = None
+            if metadata is not None:
+                if not stat.S_ISREG(metadata.st_mode):
                     raise AuditError("AUDIT_PATH_INVALID")
             elif create:
                 flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
                 if hasattr(os, "O_NOFOLLOW"):
                     flags |= os.O_NOFOLLOW
-                descriptor = os.open(self.path, flags, 0o600)
+                descriptor = os.open(
+                    self._relative.name,
+                    flags,
+                    0o600,
+                    dir_fd=parent_descriptor,
+                )
                 os.close(descriptor)
             else:
                 raise AuditError("AUDIT_PATH_INVALID")
@@ -198,3 +237,48 @@ class AuditJournal:
             raise
         except OSError as error:
             raise AuditError("AUDIT_PATH_INVALID") from error
+        finally:
+            if parent_descriptor >= 0:
+                os.close(parent_descriptor)
+
+    def _open_parent(self) -> int:
+        flags = os.O_RDONLY
+        if hasattr(os, "O_DIRECTORY"):
+            flags |= os.O_DIRECTORY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        descriptor = os.open(self.root, flags)
+        try:
+            for part in self._relative.parent.parts:
+                if part in {"", "."}:
+                    continue
+                child = os.open(part, flags, dir_fd=descriptor)
+                metadata = os.fstat(child)
+                if not stat.S_ISDIR(metadata.st_mode):
+                    os.close(child)
+                    raise AuditError("AUDIT_PATH_INVALID")
+                os.close(descriptor)
+                descriptor = child
+            return descriptor
+        except Exception:
+            os.close(descriptor)
+            raise
+
+    def _open_file(self, flags: int, *, mode: int = 0o600) -> int:
+        parent_descriptor = self._open_parent()
+        try:
+            if hasattr(os, "O_NOFOLLOW"):
+                flags |= os.O_NOFOLLOW
+            descriptor = os.open(
+                self._relative.name,
+                flags,
+                mode,
+                dir_fd=parent_descriptor,
+            )
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode):
+                os.close(descriptor)
+                raise AuditError("AUDIT_PATH_INVALID")
+            return descriptor
+        finally:
+            os.close(parent_descriptor)

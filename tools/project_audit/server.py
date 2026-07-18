@@ -315,12 +315,29 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         if length <= 0 or length > MAX_BODY_BYTES:
             raise RequestError("REQUEST_BODY_SIZE_INVALID")
         try:
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (UnicodeError, json.JSONDecodeError) as error:
+            body = json.loads(
+                self.rfile.read(length).decode("utf-8"),
+                object_pairs_hook=self._unique_json_object,
+                parse_constant=self._reject_json_constant,
+            )
+        except (UnicodeError, json.JSONDecodeError, ValueError) as error:
             raise RequestError("REQUEST_JSON_INVALID") from error
         if not isinstance(body, dict):
             raise RequestError("REQUEST_JSON_OBJECT_REQUIRED")
         return body
+
+    @staticmethod
+    def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key")
+            result[key] = value
+        return result
+
+    @staticmethod
+    def _reject_json_constant(value: str) -> None:
+        raise ValueError(f"invalid JSON constant: {value}")
 
     def _require_local_mutation(self) -> None:
         host = self._single_header("Host", "HOST_NOT_ALLOWED")
@@ -496,7 +513,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             status = HTTPStatus.CONFLICT
         elif code == "COMMAND_EXPIRED":
             status = HTTPStatus.GONE
-        elif code == "COMMAND_SERVICE_BLOCKED":
+        elif code == "COMMAND_PLANE_RECOVERY_REQUIRED":
             status = HTTPStatus.SERVICE_UNAVAILABLE
         self._error(status, code)
 
@@ -534,7 +551,10 @@ def create_server(
     registry = default_authority_registry()
     store = ResourceStore(paths, registry)
     project_state = ProjectStateBuilder(paths, registry, store)
-    journal = AuditJournal(paths.root / "docs" / "production" / "project-command-audit.jsonl")
+    journal = AuditJournal(
+        paths.root / "docs" / "production" / "project-command-audit.jsonl",
+        root=paths.root,
+    )
     command_service = CommandService(store, registry, journal)
     actions = action_runner or ActionRunner(paths.root)
     opener = file_opener or (lambda relative: open_file(relative, paths))

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
-from tools.project_audit.safe_io import AtomicWriteError, atomic_replace_many, read_limited_bytes
+from tools.project_audit.safe_io import AtomicWriteError, atomic_replace_many, read_exact_regular_bytes, read_limited_bytes
 
 
 class FailOnTarget:
@@ -97,6 +97,29 @@ class SafeIoTests(TemporaryRepositoryTestCase):
 
         self.assertEqual(first.read_bytes(), b"one")
         self.assertEqual(second.read_bytes(), b"two")
+
+    def test_exact_regular_read_rejects_symlink_and_size_before_buffering(self) -> None:
+        target = self.repo / "docs" / "target.md"
+        alias = self.repo / "docs" / "alias.md"
+        target.write_bytes(b"target")
+        alias.symlink_to(target)
+        with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_TARGET_INVALID"):
+            read_exact_regular_bytes(alias, 1024)
+
+        large = self.repo / "docs" / "large.md"
+        large.write_bytes(b"x" * 1024)
+        with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_TARGET_TOO_LARGE"):
+            read_exact_regular_bytes(large, 16)
+
+    def test_atomic_original_limit_rejects_huge_target_without_replacing(self) -> None:
+        path = self.repo / "docs" / "large.md"
+        original = b"x" * 1024
+        path.write_bytes(original)
+        with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_REPLACE_FAILED") as raised:
+            atomic_replace_many({path: b"replacement"}, max_original_bytes=16)
+        self.assertEqual(str(raised.exception.__cause__), "ATOMIC_TARGET_TOO_LARGE")
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(list(path.parent.glob(f".{path.name}.*")), [])
 
     def test_atomic_replace_many_replaces_every_file_and_cleans_stages(self) -> None:
         first = self.repo / "docs" / "one.md"

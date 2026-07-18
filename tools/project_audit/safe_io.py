@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Callable, Mapping, Optional
 
 
+MAX_ATOMIC_ORIGINAL_BYTES = 16_777_216
+
+
 class AtomicWriteError(OSError):
     """A group of file replacements could not be completed atomically."""
 
@@ -59,12 +62,70 @@ def read_limited_bytes(path: Path, limit: int) -> LimitedBytes:
     return LimitedBytes(data[:limit], total_size, len(data) > limit or total_size > limit)
 
 
+def read_exact_regular_bytes(path: Path, limit: int) -> bytes:
+    data, _ = _read_exact_regular(path, limit)
+    return data
+
+
+def _read_exact_regular(path: Path, limit: int) -> tuple[bytes, os.stat_result]:
+    if type(limit) is not int or limit <= 0:
+        raise ValueError("READ_LIMIT_INVALID")
+    descriptor = -1
+    try:
+        flags = os.O_RDONLY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        descriptor = os.open(Path(path), flags)
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise AtomicWriteError("ATOMIC_TARGET_INVALID")
+        if before.st_size > limit:
+            raise AtomicWriteError("ATOMIC_TARGET_TOO_LARGE")
+        chunks: list[bytes] = []
+        total = 0
+        while total <= limit:
+            chunk = os.read(descriptor, min(65_536, limit + 1 - total))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+        if total > limit:
+            raise AtomicWriteError("ATOMIC_TARGET_TOO_LARGE")
+        after = os.fstat(descriptor)
+        identity_before = (
+            before.st_dev,
+            before.st_ino,
+            before.st_size,
+            before.st_mtime_ns,
+            before.st_ctime_ns,
+        )
+        identity_after = (
+            after.st_dev,
+            after.st_ino,
+            after.st_size,
+            after.st_mtime_ns,
+            after.st_ctime_ns,
+        )
+        data = b"".join(chunks)
+        if identity_after != identity_before or len(data) != before.st_size:
+            raise AtomicWriteError("ATOMIC_TARGET_CHANGED")
+        return data, before
+    except AtomicWriteError:
+        raise
+    except OSError as error:
+        raise AtomicWriteError("ATOMIC_TARGET_INVALID") from error
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+
+
 def atomic_replace_many(
     changes: Mapping[Path, bytes],
     *,
     replacer: Callable[[Path, Path], None] = os.replace,
     precondition: Optional[Callable[[], None]] = None,
     validator: Optional[Callable[[], None]] = None,
+    max_original_bytes: int = MAX_ATOMIC_ORIGINAL_BYTES,
 ) -> AtomicWriteResult:
     ordered = [
         (Path(path), content)
@@ -81,12 +142,9 @@ def atomic_replace_many(
     cleanup_failures: list[Path] = []
     try:
         for path, _ in ordered:
-            if path.is_symlink() or not path.is_file():
-                raise OSError("ATOMIC_TARGET_INVALID")
-            metadata = path.lstat()
-            if not stat.S_ISREG(metadata.st_mode):
-                raise OSError("ATOMIC_TARGET_INVALID")
-            originals[path] = path.read_bytes()
+            originals[path], metadata = _read_exact_regular(
+                path, max_original_bytes
+            )
             modes[path] = stat.S_IMODE(metadata.st_mode)
         for path, content in ordered:
             descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)

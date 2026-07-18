@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
-from tools.project_audit.audit import AuditJournal
+from tools.project_audit.audit import AuditError, AuditJournal
 from tools.project_audit.authority import default_authority_registry
 from tools.project_audit.commands import CommandError, CommandService, PreparedCommand
 from tools.project_audit.paths import RepositoryPaths
@@ -63,7 +63,7 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
         self.paths = RepositoryPaths(self.repo)
         self.registry = default_authority_registry()
         self.store = ResourceStore(self.paths, self.registry)
-        self.journal = AuditJournal(self.audit_path)
+        self.journal = AuditJournal(self.audit_path, root=self.repo.resolve())
         self.now = [datetime(2026, 7, 18, 12, 0, tzinfo=timezone.utc)]
         self.ids = DeterministicIds()
         self.service = CommandService(
@@ -259,11 +259,11 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
     def test_change_between_apply_recheck_and_replace_becomes_conflict(self) -> None:
         from tools.project_audit.safe_io import atomic_replace_many
 
-        def racing_writer(changes, *, precondition=None, validator=None):
+        def racing_writer(changes, *, precondition=None, validator=None, **options):
             with self.source.open("a", encoding="utf-8") as handle:
                 handle.write("M0W3-99,Racing row,Berkay,QA,none,none,M0,1.0,planned,Cut it\n")
             return atomic_replace_many(
-                changes, precondition=precondition, validator=validator
+                changes, precondition=precondition, validator=validator, **options
             )
 
         service = CommandService(
@@ -280,8 +280,31 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
         self.assertEqual(service.get(prepared.command_id).state, "conflict")
         self.assertIn("M0W3-99", self.source.read_text(encoding="utf-8"))
 
+    def test_huge_swap_before_precondition_is_rejected_without_buffer_or_replace(self) -> None:
+        from tools.project_audit.safe_io import atomic_replace_many
+
+        swapped = b"x" * (self.registry.policy("work").max_bytes + 1)
+
+        def huge_writer(changes, **options):
+            self.source.write_bytes(swapped)
+            return atomic_replace_many(changes, **options)
+
+        service = CommandService(
+            self.store,
+            self.registry,
+            self.journal,
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+            writer=huge_writer,
+        )
+        prepared = service.prepare(self.work_payload())
+        with self.assertRaisesRegex(CommandError, "ATOMIC_REPLACE_FAILED"):
+            service.apply(prepared.command_id)
+        self.assertEqual(self.source.read_bytes(), swapped)
+        self.assertEqual(service.get(prepared.command_id).state, "failed")
+
     def test_rollback_failure_is_audited_and_blocks_all_future_commands(self) -> None:
-        def broken_writer(changes, *, precondition=None, validator=None):
+        def broken_writer(changes, *, precondition=None, validator=None, **options):
             raise AtomicWriteError("ATOMIC_ROLLBACK_FAILED", rollback_failures=(self.source,))
 
         service = CommandService(self.store, self.registry, self.journal, clock=lambda: self.now[0], id_factory=self.ids, writer=broken_writer)
@@ -291,8 +314,93 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
         failed = service.get(prepared.command_id)
         self.assertEqual(failed.state, "failed")
         self.assertEqual(self.journal.get(failed.audit_id or "")["state"], "failed")
-        with self.assertRaisesRegex(CommandError, "COMMAND_SERVICE_BLOCKED"):
+        with self.assertRaisesRegex(CommandError, "COMMAND_PLANE_RECOVERY_REQUIRED"):
             service.prepare(self.work_payload())
+
+    def test_audit_failure_rollback_preserves_external_edit_and_requires_recovery(self) -> None:
+        external = self.source.read_bytes().replace(b"planned", b"blocked")
+
+        class RacingFailingJournal:
+            def append(inner_self, record):
+                self.source.write_bytes(external)
+                raise AuditError("AUDIT_APPEND_FAILED")
+
+        service = CommandService(
+            self.store,
+            self.registry,
+            RacingFailingJournal(),  # type: ignore[arg-type]
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+        )
+        prepared = service.prepare(self.work_payload())
+
+        with self.assertRaisesRegex(
+            CommandError, "COMMAND_PLANE_RECOVERY_REQUIRED"
+        ):
+            service.apply(prepared.command_id)
+
+        self.assertEqual(self.source.read_bytes(), external)
+        failed = service.get(prepared.command_id)
+        self.assertEqual(failed.state, "failed")
+        self.assertEqual(failed.error_code, "COMMAND_PLANE_RECOVERY_REQUIRED")
+        self.assertIsNone(failed.audit_id)
+        with self.assertRaisesRegex(
+            CommandError, "COMMAND_PLANE_RECOVERY_REQUIRED"
+        ):
+            service.prepare(self.work_payload())
+
+    def test_expired_drafts_are_pruned_and_terminal_metadata_is_bounded(self) -> None:
+        service = CommandService(
+            self.store,
+            self.registry,
+            self.journal,
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+            ttl_seconds=1,
+            max_active_commands=8,
+            max_terminal_commands=32,
+        )
+        first_id = ""
+        last_id = ""
+        for index in range(1000):
+            prepared = service.prepare(self.work_payload())
+            if index == 0:
+                first_id = prepared.command_id
+            last_id = prepared.command_id
+            self.now[0] += timedelta(seconds=2)
+
+        self.assertEqual(service.get(last_id).state, "expired")
+        self.assertEqual(len(service._drafts), 0)
+        self.assertLessEqual(len(service._commands), 32)
+        with self.assertRaisesRegex(CommandError, "COMMAND_NOT_FOUND"):
+            service.get(first_id)
+
+    def test_active_count_and_total_draft_bytes_have_hard_caps(self) -> None:
+        count_limited = CommandService(
+            self.store,
+            self.registry,
+            self.journal,
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+            max_active_commands=2,
+        )
+        count_limited.prepare(self.work_payload())
+        count_limited.prepare(self.work_payload())
+        with self.assertRaisesRegex(CommandError, "COMMAND_CAPACITY_EXCEEDED"):
+            count_limited.prepare(self.work_payload())
+
+        byte_limited = CommandService(
+            self.store,
+            self.registry,
+            self.journal,
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+            max_draft_bytes=1,
+        )
+        with self.assertRaisesRegex(
+            CommandError, "COMMAND_DRAFT_CAPACITY_EXCEEDED"
+        ):
+            byte_limited.prepare(self.work_payload())
 
 
 if __name__ == "__main__":

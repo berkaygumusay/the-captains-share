@@ -12,7 +12,7 @@ from typing import Any, Iterable, Optional
 
 from .authority import AuthorityRegistry, ResourcePolicy, project_link_validation_code
 from .paths import PathAccessError, RepositoryPaths
-from .safe_io import read_limited_bytes
+from .safe_io import AtomicWriteError, read_exact_regular_bytes, read_limited_bytes
 
 
 FIXTURE_DIRECTORIES = frozenset({"fixtures", "grievance-fixtures", "vote-fixtures"})
@@ -175,7 +175,15 @@ class ResourceStore:
         if policy.format not in {"csv", "json"}:
             raise ResourceStoreError("RESOURCE_SERIALIZATION_NOT_SUPPORTED")
         path = self._source_path(policy)
-        data = self._read_bytes(path, policy.max_bytes)
+        try:
+            data = read_exact_regular_bytes(path, policy.max_bytes)
+        except AtomicWriteError as error:
+            code = (
+                "RESOURCE_SOURCE_TOO_LARGE"
+                if error.code == "ATOMIC_TARGET_TOO_LARGE"
+                else "RESOURCE_SOURCE_READ_FAILED"
+            )
+            raise ResourceStoreError(code) from error
         if policy.format == "csv":
             records = self._parse_csv(policy, data).records
         else:

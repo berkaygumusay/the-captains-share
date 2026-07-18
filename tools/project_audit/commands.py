@@ -15,10 +15,18 @@ from typing import Any, Callable, Mapping, Optional
 from .audit import AuditError, AuditJournal
 from .authority import AuthorityError, AuthorityRegistry
 from .resource_store import ResourceStore, ResourceStoreError, ResourceWriteSnapshot
-from .safe_io import AtomicWriteError, AtomicWriteResult, atomic_replace_many
+from .safe_io import (
+    AtomicWriteError,
+    AtomicWriteResult,
+    atomic_replace_many,
+    read_exact_regular_bytes,
+)
 
 
 COMMAND_TTL_SECONDS = 300
+MAX_ACTIVE_COMMANDS = 128
+MAX_TERMINAL_COMMANDS = 512
+MAX_DRAFT_BYTES = 16_777_216
 MAX_COMMAND_PAYLOAD_BYTES = 65_536
 MAX_COMMAND_DIFF_BYTES = 524_288
 COMMAND_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -90,10 +98,22 @@ class CommandService:
         clock: Optional[Callable[[], datetime]] = None,
         id_factory: Optional[Callable[[str], str]] = None,
         ttl_seconds: int = COMMAND_TTL_SECONDS,
+        max_active_commands: int = MAX_ACTIVE_COMMANDS,
+        max_terminal_commands: int = MAX_TERMINAL_COMMANDS,
+        max_draft_bytes: int = MAX_DRAFT_BYTES,
         writer: Writer = atomic_replace_many,
     ):
         if type(ttl_seconds) is not int or ttl_seconds <= 0 or ttl_seconds > 3600:
             raise CommandError("COMMAND_TTL_INVALID")
+        if (
+            type(max_active_commands) is not int
+            or max_active_commands <= 0
+            or type(max_terminal_commands) is not int
+            or max_terminal_commands <= 0
+            or type(max_draft_bytes) is not int
+            or max_draft_bytes <= 0
+        ):
+            raise CommandError("COMMAND_CACHE_LIMIT_INVALID")
         self.store = store
         self.registry = registry
         self.journal = journal
@@ -102,6 +122,10 @@ class CommandService:
             lambda prefix: f"{prefix}-{secrets.token_hex(16)}"
         )
         self._ttl = timedelta(seconds=ttl_seconds)
+        self._max_active_commands = max_active_commands
+        self._max_terminal_commands = max_terminal_commands
+        self._max_draft_bytes = max_draft_bytes
+        self._draft_bytes = 0
         self._writer = writer
         self._lock = threading.RLock()
         self._commands: dict[str, PreparedCommand | CommandRecord] = {}
@@ -111,6 +135,7 @@ class CommandService:
     def prepare(self, payload: Mapping[str, Any]) -> PreparedCommand:
         with self._lock:
             self._require_available()
+            self._prune_expired()
             normalized = self._validate_payload(payload)
             kind = normalized["kind"]
             capability = normalized["capability"]
@@ -154,18 +179,21 @@ class CommandService:
                 snapshot=snapshot,
                 after=after,
             )
-            self._commands[prepared.command_id] = prepared
-            self._drafts[prepared.command_id] = _Draft(
+            draft = _Draft(
                 prepared,
                 {snapshot.relative_path: snapshot.source_bytes},
                 {snapshot.relative_path: after},
             )
+            self._store_draft(prepared, draft)
             return deepcopy(prepared)
 
     def apply(self, command_id: str) -> CommandRecord:
         with self._lock:
             self._require_available()
+            self._prune_expired()
             current = self._require_command(command_id)
+            if current.state == "expired":
+                raise CommandError("COMMAND_EXPIRED")
             if current.state != "prepared":
                 raise CommandError("COMMAND_STATE_INVALID")
             prepared = self._as_prepared(current)
@@ -193,31 +221,40 @@ class CommandService:
                     prepared, state="failed", error_code="COMMAND_DRAFT_CORRUPTED"
                 )
                 self._commands[command_id] = failed
+                self._release_draft(command_id)
                 self._blocked = True
                 raise CommandError("COMMAND_DRAFT_CORRUPTED")
 
+            policy = self.registry.policy(prepared.kind)
+
+            def current_bytes(expected_hash: str, error_code: str) -> bytes:
+                try:
+                    data = read_exact_regular_bytes(snapshot.path, policy.max_bytes)
+                except (AtomicWriteError, ValueError) as error:
+                    raise CommandError(error_code) from error
+                if hashlib.sha256(data).hexdigest() != expected_hash:
+                    raise CommandError(error_code)
+                return data
+
             def validate_final() -> None:
-                self.store.validate_serialized(prepared.kind, snapshot.path.read_bytes())
-                final = self.store.write_snapshot(prepared.kind)
-                if (
-                    final.relative_path != relative
-                    or final.revision.sha256 != prepared.after_hashes[relative]
-                ):
-                    raise CommandError("COMMAND_FINAL_VALIDATION_FAILED")
+                data = current_bytes(
+                    prepared.after_hashes[relative],
+                    "COMMAND_FINAL_VALIDATION_FAILED",
+                )
+                self.store.validate_serialized(prepared.kind, data)
 
             def validate_before() -> None:
-                latest = self.store.write_snapshot(prepared.kind)
-                if (
-                    latest.relative_path != relative
-                    or latest.revision.sha256 != prepared.before_hashes[relative]
-                ):
-                    raise CommandError("RESOURCE_REVISION_CONFLICT")
+                current_bytes(
+                    prepared.before_hashes[relative],
+                    "RESOURCE_REVISION_CONFLICT",
+                )
 
             try:
                 self._writer(
                     {snapshot.path: after},
                     precondition=validate_before,
                     validator=validate_final,
+                    max_original_bytes=policy.max_bytes,
                 )
             except Exception as error:
                 if (
@@ -249,17 +286,24 @@ class CommandService:
                 applied_at=timestamp,
             )
             self._commands[command_id] = record
+            if prepared.capability == "decision.append" or prepared.restore_of is not None:
+                self._release_draft(command_id)
             if prepared.restore_of is not None:
                 original = self._commands.get(prepared.restore_of)
                 if isinstance(original, CommandRecord):
                     self._commands[prepared.restore_of] = replace(
                         original, restored_by=record.command_id
                     )
+                    self._release_draft(prepared.restore_of)
+            self._trim_terminal()
             return deepcopy(record)
 
     def cancel(self, command_id: str) -> CommandRecord:
         with self._lock:
+            self._prune_expired()
             current = self._require_command(command_id)
+            if current.state == "expired":
+                raise CommandError("COMMAND_EXPIRED")
             if current.state != "prepared":
                 raise CommandError("COMMAND_STATE_INVALID")
             prepared = self._as_prepared(current)
@@ -271,11 +315,14 @@ class CommandService:
                 raise CommandError("COMMAND_EXPIRED")
             record = self._record(prepared, state="canceled")
             self._commands[command_id] = record
+            self._release_draft(command_id)
+            self._trim_terminal()
             return deepcopy(record)
 
     def restore(self, command_id: str) -> PreparedCommand:
         with self._lock:
             self._require_available()
+            self._prune_expired()
             current = self._require_command(command_id)
             if not isinstance(current, CommandRecord) or current.state != "applied":
                 raise CommandError("COMMAND_STATE_INVALID")
@@ -311,14 +358,15 @@ class CommandService:
                 expires_at=self._format_time(now + self._ttl),
                 restore_of=current.command_id,
             )
-            self._commands[prepared.command_id] = prepared
-            self._drafts[prepared.command_id] = _Draft(
+            draft = _Draft(
                 prepared, {relative: before}, {relative: after}
             )
+            self._store_draft(prepared, draft)
             return deepcopy(prepared)
 
     def get(self, command_id: str) -> PreparedCommand | CommandRecord:
         with self._lock:
+            self._prune_expired()
             return deepcopy(self._require_command(command_id))
 
     def _validate_payload(self, payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -507,8 +555,12 @@ class CommandService:
             self._blocked = True
             record = replace(record, audit_id=None, error_code="AUDIT_APPEND_FAILED")
             self._commands[prepared.command_id] = record
+            self._release_draft(prepared.command_id)
+            self._trim_terminal()
             raise CommandError("AUDIT_APPEND_FAILED") from error
         self._commands[prepared.command_id] = record
+        self._release_draft(prepared.command_id)
+        self._trim_terminal()
         raise CommandError(code) from error
 
     def _rollback_after_audit_failure(
@@ -519,27 +571,48 @@ class CommandService:
         audit_error: AuditError,
     ) -> None:
         relative = prepared.affected_files[0]
+        policy = self.registry.policy(prepared.kind)
+
+        def require_applied_bytes() -> None:
+            try:
+                current = read_exact_regular_bytes(path, policy.max_bytes)
+            except (AtomicWriteError, ValueError) as error:
+                raise CommandError("AUDIT_RECOVERY_CONFLICT") from error
+            if hashlib.sha256(current).hexdigest() != prepared.after_hashes[relative]:
+                raise CommandError("AUDIT_RECOVERY_CONFLICT")
 
         def validate_rollback() -> None:
-            current = self.store.write_snapshot(prepared.kind)
-            if current.revision.sha256 != prepared.before_hashes[relative]:
+            try:
+                current = read_exact_regular_bytes(path, policy.max_bytes)
+            except (AtomicWriteError, ValueError) as error:
+                raise CommandError("COMMAND_AUDIT_ROLLBACK_INVALID") from error
+            if hashlib.sha256(current).hexdigest() != prepared.before_hashes[relative]:
                 raise CommandError("COMMAND_AUDIT_ROLLBACK_INVALID")
 
         try:
             self._writer(
-                {path: draft.before_bytes[relative]}, validator=validate_rollback
+                {path: draft.before_bytes[relative]},
+                precondition=require_applied_bytes,
+                validator=validate_rollback,
+                max_original_bytes=policy.max_bytes,
             )
         except Exception as rollback_error:
             self._blocked = True
             failed = self._record(
-                prepared, state="failed", error_code="ATOMIC_ROLLBACK_FAILED"
+                prepared,
+                state="failed",
+                error_code="COMMAND_PLANE_RECOVERY_REQUIRED",
             )
             self._commands[prepared.command_id] = failed
-            raise CommandError("ATOMIC_ROLLBACK_FAILED") from rollback_error
+            self._release_draft(prepared.command_id)
+            self._trim_terminal()
+            raise CommandError("COMMAND_PLANE_RECOVERY_REQUIRED") from rollback_error
         failed = self._record(
             prepared, state="failed", error_code="AUDIT_APPEND_FAILED"
         )
         self._commands[prepared.command_id] = failed
+        self._release_draft(prepared.command_id)
+        self._trim_terminal()
         raise CommandError("AUDIT_APPEND_FAILED") from audit_error
 
     def _audit_record(
@@ -583,7 +656,63 @@ class CommandService:
 
     def _require_available(self) -> None:
         if self._blocked:
-            raise CommandError("COMMAND_SERVICE_BLOCKED")
+            raise CommandError("COMMAND_PLANE_RECOVERY_REQUIRED")
+
+    def _store_draft(self, prepared: PreparedCommand, draft: _Draft) -> None:
+        size = self._draft_size(draft)
+        if len(self._drafts) >= self._max_active_commands:
+            raise CommandError("COMMAND_CAPACITY_EXCEEDED")
+        if self._draft_bytes + size > self._max_draft_bytes:
+            raise CommandError("COMMAND_DRAFT_CAPACITY_EXCEEDED")
+        self._commands[prepared.command_id] = prepared
+        self._drafts[prepared.command_id] = draft
+        self._draft_bytes += size
+
+    def _release_draft(self, command_id: str) -> None:
+        draft = self._drafts.pop(command_id, None)
+        if draft is None:
+            return
+        self._draft_bytes -= self._draft_size(draft)
+
+    @staticmethod
+    def _draft_size(draft: _Draft) -> int:
+        byte_content = sum(len(data) for data in draft.before_bytes.values()) + sum(
+            len(data) for data in draft.after_bytes.values()
+        )
+        metadata = len(draft.prepared.unified_diff.encode("utf-8")) + len(
+            json.dumps(
+                draft.prepared.changes,
+                ensure_ascii=False,
+                allow_nan=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        )
+        return byte_content + metadata
+
+    def _prune_expired(self) -> None:
+        now = self._now()
+        for command_id, current in list(self._commands.items()):
+            if current.state != "prepared":
+                continue
+            prepared = self._as_prepared(current)
+            if now < self._parse_time(prepared.expires_at):
+                continue
+            self._commands[command_id] = self._record(
+                prepared, state="expired", error_code="COMMAND_EXPIRED"
+            )
+            self._release_draft(command_id)
+        self._trim_terminal()
+
+    def _trim_terminal(self) -> None:
+        terminal_ids = [
+            command_id
+            for command_id, record in self._commands.items()
+            if record.state != "prepared"
+        ]
+        overflow = len(terminal_ids) - self._max_terminal_commands
+        for command_id in terminal_ids[: max(0, overflow)]:
+            self._release_draft(command_id)
+            self._commands.pop(command_id, None)
 
     def _require_command(self, command_id: str) -> PreparedCommand | CommandRecord:
         if not isinstance(command_id, str) or COMMAND_ID_PATTERN.fullmatch(command_id) is None:

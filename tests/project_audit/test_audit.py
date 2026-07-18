@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-import os
+import shutil
 import unittest
 from pathlib import Path
 
@@ -12,10 +12,11 @@ from tools.project_audit.audit import AuditError, AuditJournal
 class AuditJournalTests(TemporaryRepositoryTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.path = self.repo / "docs" / "production" / "project-command-audit.jsonl"
+        self.root = self.repo.resolve()
+        self.path = self.root / "docs" / "production" / "project-command-audit.jsonl"
         self.path.parent.mkdir(exist_ok=True)
         self.path.write_bytes(b"")
-        self.journal = AuditJournal(self.path)
+        self.journal = AuditJournal(self.path, root=self.root)
 
     def record(self, audit_id: str, **extra: object) -> dict[str, object]:
         return {
@@ -68,11 +69,27 @@ class AuditJournalTests(TemporaryRepositoryTestCase):
         self.path.unlink()
         self.path.symlink_to(target)
         with self.assertRaisesRegex(AuditError, "AUDIT_PATH_INVALID"):
-            AuditJournal(self.path)
+            AuditJournal(self.path, root=self.root)
         self.path.unlink()
         self.path.mkdir()
         with self.assertRaisesRegex(AuditError, "AUDIT_PATH_INVALID"):
-            AuditJournal(self.path)
+            AuditJournal(self.path, root=self.root)
+
+    def test_repository_boundary_rejects_outside_path_and_symlink_parent(self) -> None:
+        outside = self.root.parent / f"{self.root.name}-audit-outside"
+        outside.mkdir()
+        self.addCleanup(shutil.rmtree, outside, True)
+        outside_path = outside / "audit.jsonl"
+        with self.assertRaisesRegex(AuditError, "AUDIT_PATH_INVALID"):
+            AuditJournal(outside_path, root=self.root)
+        self.assertFalse(outside_path.exists())
+
+        alias = self.root / "docs" / "audit-alias"
+        alias.symlink_to(outside, target_is_directory=True)
+        escaped = alias / "audit.jsonl"
+        with self.assertRaisesRegex(AuditError, "AUDIT_PATH_INVALID"):
+            AuditJournal(escaped, root=self.root)
+        self.assertFalse(escaped.exists())
 
     def test_invalid_utf8_truncated_or_malformed_history_fails_closed(self) -> None:
         for raw in (
@@ -87,6 +104,33 @@ class AuditJournalTests(TemporaryRepositoryTestCase):
                 self.path.write_bytes(raw)
                 with self.assertRaisesRegex(AuditError, "AUDIT_HISTORY_INVALID"):
                     self.journal.list()
+
+    def test_list_validates_old_records_before_selecting_newest_two_hundred(self) -> None:
+        old_invalid = b'{"audit_id":"AUD-OLD"}\n'
+        valid = b"".join(
+            (
+                json.dumps(
+                    self.record(f"AUD-{index:03d}"),
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+                + "\n"
+            ).encode("utf-8")
+            for index in range(205)
+        )
+        self.path.write_bytes(old_invalid + valid)
+
+        with self.assertRaisesRegex(AuditError, "AUDIT_HISTORY_INVALID"):
+            self.journal.list()
+
+        duplicate_old = (
+            json.dumps(self.record("AUD-000"), sort_keys=True, separators=(",", ":"))
+            + "\n"
+        ).encode("utf-8")
+        self.path.write_bytes(duplicate_old + valid)
+        with self.assertRaisesRegex(AuditError, "AUDIT_HISTORY_INVALID"):
+            self.journal.list()
 
     def test_unknown_and_malformed_ids_are_rejected(self) -> None:
         for audit_id, code in (("missing", "AUDIT_NOT_FOUND"), ("../escape", "AUDIT_ID_INVALID"), ("", "AUDIT_ID_INVALID")):

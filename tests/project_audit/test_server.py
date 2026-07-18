@@ -326,6 +326,18 @@ class AuditServerTests(TemporaryRepositoryTestCase):
                 self.assertEqual(status, 400)
                 self.assertEqual(payload["error"]["code"], code)
 
+        duplicate = b'{"changes":{"status":"planned","status":"blocked"}}'
+        status, _, payload = self.raw_post(
+            "/api/commands/prepare",
+            [
+                *base_headers,
+                ("Content-Type", "application/json"),
+                ("Content-Length", str(len(duplicate))),
+            ],
+            duplicate,
+        )
+        self.assertEqual((status, payload["error"]["code"]), (400, "REQUEST_JSON_INVALID"))
+
     def test_command_and_audit_routes_use_standard_envelopes_and_two_phase_restore(self) -> None:
         revision = self.server.command_service.store.revision("work").sha256
         headers = self.session_headers()
@@ -368,6 +380,19 @@ class AuditServerTests(TemporaryRepositoryTestCase):
                 self.assertEqual(payload["error"]["code"], expected)
         status, _, payload = self.request("/api/commands/prepare", method="POST", body={})
         self.assertEqual((status, payload["error"]["code"]), (403, "ORIGIN_NOT_ALLOWED"))
+
+    def test_recovery_required_command_plane_returns_service_unavailable(self) -> None:
+        self.server.command_service._blocked = True
+        status, _, payload = self.request(
+            "/api/commands/prepare",
+            method="POST",
+            body={},
+            headers=self.session_headers(),
+        )
+        self.assertEqual(
+            (status, payload["error"]["code"]),
+            (503, "COMMAND_PLANE_RECOVERY_REQUIRED"),
+        )
 
     def test_read_endpoints_do_not_change_repository_status(self) -> None:
         before = subprocess.run(

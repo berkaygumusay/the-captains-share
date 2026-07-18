@@ -393,6 +393,49 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
         self.assertEqual(preserved.read_bytes(), original_audit)
         self.assertEqual(self.audit_path.read_bytes(), replacement)
 
+    def test_audit_same_inode_mutation_rolls_back_command_without_appending(self) -> None:
+        seed = {
+            "audit_id": "AUD-SEED",
+            "command_id": "CMD-SEED",
+            "capability": "work.transition",
+            "timestamp": "2026-07-18T11:00:00Z",
+            "state": "applied",
+        }
+        self.journal.append(seed)
+        corrupted = self.audit_path.read_bytes().replace(
+            b'"state":"applied"', b'"state":"failed "'
+        )
+        inode = self.audit_path.stat().st_ino
+
+        class MutatingJournal(AuditJournal):
+            checks = 0
+
+            def _require_same_path(self, descriptor: int) -> None:
+                super()._require_same_path(descriptor)
+                self.checks += 1
+                if self.checks == 1:
+                    self.path.write_bytes(corrupted)
+
+        service = CommandService(
+            self.store,
+            self.registry,
+            MutatingJournal(self.audit_path, root=self.repo.resolve()),
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+        )
+        original_source = self.source.read_bytes()
+        prepared = service.prepare(self.work_payload())
+
+        with self.assertRaisesRegex(CommandError, "AUDIT_APPEND_FAILED"):
+            service.apply(prepared.command_id)
+
+        failed = service.get(prepared.command_id)
+        self.assertEqual(failed.state, "failed")
+        self.assertIsNone(failed.audit_id)
+        self.assertEqual(self.source.read_bytes(), original_source)
+        self.assertEqual(self.audit_path.stat().st_ino, inode)
+        self.assertEqual(self.audit_path.read_bytes(), corrupted)
+
     def test_expired_drafts_are_pruned_and_terminal_metadata_is_bounded(self) -> None:
         service = CommandService(
             self.store,

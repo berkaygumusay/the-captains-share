@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import stat
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.audit import AuditError, AuditJournal
@@ -157,6 +160,55 @@ class AuditJournalTests(TemporaryRepositoryTestCase):
 
         self.assertEqual(preserved.read_bytes(), original)
         self.assertEqual(self.path.read_bytes(), replacement)
+
+    def test_append_rejects_same_inode_mutation_before_write(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+        corrupted = original.replace(b'"state":"applied"', b'"state":"failed "')
+        inode = self.path.stat().st_ino
+
+        class MutatingJournal(AuditJournal):
+            checks = 0
+
+            def _require_same_path(self, descriptor: int) -> None:
+                super()._require_same_path(descriptor)
+                self.checks += 1
+                if self.checks == 1:
+                    self.path.write_bytes(corrupted)
+
+        racing = MutatingJournal(self.path, root=self.root)
+        with self.assertRaisesRegex(AuditError, "AUDIT_INTEGRITY_CHANGED"):
+            racing.append(self.record("AUD-002"))
+
+        self.assertEqual(self.path.stat().st_ino, inode)
+        self.assertEqual(self.path.read_bytes(), corrupted)
+
+    def test_missing_journal_reads_without_creation_and_append_fsyncs_file_then_parent(self) -> None:
+        self.path.unlink()
+        journal = AuditJournal(self.path, root=self.root)
+
+        self.assertFalse(self.path.exists())
+        self.assertEqual(journal.list(), [])
+        with self.assertRaisesRegex(AuditError, "AUDIT_NOT_FOUND"):
+            journal.get("AUD-MISSING")
+        self.assertFalse(self.path.exists())
+
+        real_fsync = os.fsync
+        synced_modes: list[int] = []
+
+        def tracking_fsync(descriptor: int) -> None:
+            synced_modes.append(os.fstat(descriptor).st_mode)
+            real_fsync(descriptor)
+
+        with mock.patch(
+            "tools.project_audit.audit.os.fsync", side_effect=tracking_fsync
+        ):
+            journal.append(self.record("AUD-001"))
+
+        self.assertEqual(len(synced_modes), 2)
+        self.assertTrue(stat.S_ISREG(synced_modes[0]))
+        self.assertTrue(stat.S_ISDIR(synced_modes[1]))
+        self.assertEqual(journal.get("AUD-001")["state"], "applied")
 
     def test_unknown_and_malformed_ids_are_rejected(self) -> None:
         for audit_id, code in (("missing", "AUDIT_NOT_FOUND"), ("../escape", "AUDIT_ID_INVALID"), ("", "AUDIT_ID_INVALID")):

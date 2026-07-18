@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -43,7 +44,7 @@ class AuditJournal:
         except (FileNotFoundError, OSError, ValueError) as error:
             raise AuditError("AUDIT_PATH_INVALID") from error
         self._lock = threading.RLock()
-        self._validate_path(create=True)
+        self._validate_path(allow_missing=True)
 
     def append(self, record: Mapping[str, Any]) -> dict[str, Any]:
         if not isinstance(record, Mapping):
@@ -73,13 +74,15 @@ class AuditJournal:
                 parent_descriptor = self._open_parent()
                 descriptor, created = self._open_append_descriptor(parent_descriptor)
                 self._lock_file(descriptor)
-                records = self._read_tail_descriptor(descriptor, None)
+                records, metadata, prefix_hash = self._validated_snapshot(
+                    descriptor, None
+                )
                 if any(record.get("audit_id") == audit_id for record in records):
                     raise AuditError("AUDIT_ID_DUPLICATED")
-                metadata = os.fstat(descriptor)
                 if metadata.st_size + len(encoded) > MAX_AUDIT_READ_BYTES:
                     raise AuditError("AUDIT_HISTORY_TOO_LARGE")
                 self._require_same_path(descriptor)
+                self._require_unchanged_prefix(descriptor, metadata, prefix_hash)
                 os.lseek(descriptor, 0, os.SEEK_END)
                 view = memoryview(encoded)
                 while view:
@@ -88,6 +91,9 @@ class AuditJournal:
                         raise OSError("short audit write")
                     view = view[written:]
                 os.fsync(descriptor)
+                self._require_exact_append(
+                    descriptor, metadata, prefix_hash, encoded
+                )
                 self._require_same_path(descriptor)
                 if created:
                     os.fsync(parent_descriptor)
@@ -124,11 +130,14 @@ class AuditJournal:
         return None
 
     def _read_tail(self, limit: int | None) -> list[dict[str, Any]]:
-        self._validate_path(create=False)
+        if not self._validate_path(allow_missing=True):
+            return []
         descriptor = -1
         try:
             descriptor = self._open_file(os.O_RDONLY)
             return self._read_tail_descriptor(descriptor, limit)
+        except FileNotFoundError:
+            return []
         except AuditError:
             raise
         except OSError as error:
@@ -140,19 +149,40 @@ class AuditJournal:
     def _read_tail_descriptor(
         self, descriptor: int, limit: int | None
     ) -> list[dict[str, Any]]:
+        records, _, _ = self._validated_snapshot(descriptor, limit)
+        return records
+
+    def _validated_snapshot(
+        self, descriptor: int, limit: int | None
+    ) -> tuple[list[dict[str, Any]], os.stat_result, bytes]:
         metadata = os.fstat(descriptor)
         if not stat.S_ISREG(metadata.st_mode):
             raise AuditError("AUDIT_PATH_INVALID")
         size = metadata.st_size
-        if size == 0:
-            return []
         if size > MAX_AUDIT_READ_BYTES:
             raise AuditError("AUDIT_HISTORY_TOO_LARGE")
-        if os.pread(descriptor, 1, size - 1) != b"\n":
+        prefix = self._pread_exact(descriptor, size, 0)
+        stable = os.fstat(descriptor)
+        if self._metadata_signature(stable) != self._metadata_signature(metadata):
+            self._require_same_path(descriptor)
+            raise AuditError("AUDIT_INTEGRITY_CHANGED")
+        records = self._decode_history(prefix, limit)
+        validated = os.fstat(descriptor)
+        if self._metadata_signature(validated) != self._metadata_signature(stable):
+            self._require_same_path(descriptor)
+            raise AuditError("AUDIT_INTEGRITY_CHANGED")
+        return records, validated, hashlib.sha256(prefix).digest()
+
+    def _decode_history(
+        self, prefix: bytes, limit: int | None
+    ) -> list[dict[str, Any]]:
+        if not prefix:
+            return []
+        if not prefix.endswith(b"\n"):
             raise AuditError("AUDIT_HISTORY_INVALID")
         newest: list[dict[str, Any]] = []
         seen: set[str] = set()
-        for line in self._reverse_lines(descriptor, size):
+        for line in reversed(prefix[:-1].split(b"\n")):
             record, audit_id = self._decode_history_line(line)
             if audit_id in seen:
                 raise AuditError("AUDIT_HISTORY_INVALID")
@@ -162,23 +192,72 @@ class AuditJournal:
         return list(reversed(newest))
 
     @staticmethod
-    def _reverse_lines(descriptor: int, size: int):
-        position = size
-        carry = b""
-        skip_terminal_empty = True
-        while position > 0:
-            amount = min(65_536, position)
-            position -= amount
-            block = os.pread(descriptor, amount, position) + carry
-            parts = block.split(b"\n")
-            carry = parts[0]
-            for line in reversed(parts[1:]):
-                if skip_terminal_empty:
-                    skip_terminal_empty = False
-                    if line == b"":
-                        continue
-                yield line
-        yield carry
+    def _pread_exact(descriptor: int, size: int, offset: int) -> bytes:
+        chunks: list[bytes] = []
+        remaining = size
+        position = offset
+        while remaining:
+            chunk = os.pread(descriptor, min(65_536, remaining), position)
+            if not chunk:
+                raise AuditError("AUDIT_INTEGRITY_CHANGED")
+            chunks.append(chunk)
+            amount = len(chunk)
+            remaining -= amount
+            position += amount
+        return b"".join(chunks)
+
+    @staticmethod
+    def _metadata_signature(metadata: os.stat_result) -> tuple[int, ...]:
+        return (
+            metadata.st_dev,
+            metadata.st_ino,
+            stat.S_IFMT(metadata.st_mode),
+            metadata.st_size,
+            metadata.st_mtime_ns,
+            metadata.st_ctime_ns,
+        )
+
+    def _require_unchanged_prefix(
+        self,
+        descriptor: int,
+        initial: os.stat_result,
+        prefix_hash: bytes,
+    ) -> None:
+        before = os.fstat(descriptor)
+        if self._metadata_signature(before) != self._metadata_signature(initial):
+            raise AuditError("AUDIT_INTEGRITY_CHANGED")
+        prefix = self._pread_exact(descriptor, initial.st_size, 0)
+        after = os.fstat(descriptor)
+        if (
+            self._metadata_signature(after) != self._metadata_signature(initial)
+            or hashlib.sha256(prefix).digest() != prefix_hash
+        ):
+            raise AuditError("AUDIT_INTEGRITY_CHANGED")
+
+    def _require_exact_append(
+        self,
+        descriptor: int,
+        initial: os.stat_result,
+        prefix_hash: bytes,
+        encoded: bytes,
+    ) -> None:
+        before = os.fstat(descriptor)
+        expected_size = initial.st_size + len(encoded)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or (before.st_dev, before.st_ino) != (initial.st_dev, initial.st_ino)
+            or before.st_size != expected_size
+        ):
+            raise AuditError("AUDIT_INTEGRITY_CHANGED")
+        prefix = self._pread_exact(descriptor, initial.st_size, 0)
+        suffix = self._pread_exact(descriptor, len(encoded), initial.st_size)
+        after = os.fstat(descriptor)
+        if (
+            self._metadata_signature(after) != self._metadata_signature(before)
+            or hashlib.sha256(prefix).digest() != prefix_hash
+            or suffix != encoded
+        ):
+            raise AuditError("AUDIT_INTEGRITY_CHANGED")
 
     def _decode_history_line(self, line: bytes) -> tuple[dict[str, Any], str]:
         if not line or len(line) + 1 > MAX_AUDIT_RECORD_BYTES:
@@ -224,7 +303,7 @@ class AuditJournal:
     def _reject_constant(value: str) -> None:
         raise ValueError(f"invalid JSON constant: {value}")
 
-    def _validate_path(self, *, create: bool) -> None:
+    def _validate_path(self, *, allow_missing: bool) -> bool:
         parent_descriptor = -1
         try:
             parent_descriptor = self._open_parent()
@@ -239,19 +318,10 @@ class AuditJournal:
             if metadata is not None:
                 if not stat.S_ISREG(metadata.st_mode):
                     raise AuditError("AUDIT_PATH_INVALID")
-            elif create:
-                flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-                if hasattr(os, "O_NOFOLLOW"):
-                    flags |= os.O_NOFOLLOW
-                descriptor = os.open(
-                    self._relative.name,
-                    flags,
-                    0o600,
-                    dir_fd=parent_descriptor,
-                )
-                os.close(descriptor)
-            else:
+                return True
+            if not allow_missing:
                 raise AuditError("AUDIT_PATH_INVALID")
+            return False
         except AuditError:
             raise
         except OSError as error:

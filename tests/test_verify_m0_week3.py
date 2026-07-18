@@ -9,11 +9,23 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.verify_m0_week3 import load_json, verify_article_rules, verify_repository
+from tools.verify_m0_week3 import (
+    load_json,
+    resolve_article_set,
+    resolve_article_transaction,
+    verify_article_catalog,
+    verify_article_fixture,
+    verify_article_rules,
+    verify_conflict_matrix,
+    verify_repository,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES_PATH = ROOT / "prototypes" / "articles" / "article-rules.json"
+CATALOG_PATH = ROOT / "prototypes" / "articles" / "article-definitions.json"
+MATRIX_PATH = ROOT / "prototypes" / "articles" / "conflict-matrix.json"
+FIXTURE_DIRECTORY = ROOT / "prototypes" / "articles" / "fixtures"
 
 LATER_ARTIFACTS = [
     "docs/playtests/m0-week-3-articles-audit.md",
@@ -49,6 +61,46 @@ HOOKS = [
     ("politics.electorate_rule", "offices_and_votes"),
     ("command.flagship_change_rule", "command_and_ship"),
     ("conduct.discipline_rule", "conduct_and_discipline"),
+]
+
+LOCKED_DEFINITION_IDS = [
+    "article.prize.equal_hands.v1",
+    "article.prize.deep_chest.v1",
+    "article.welfare.fixed_claims.v1",
+    "article.welfare.generous_claims.v1",
+    "article.governance.whole_company.v1",
+    "article.governance.entrenched.v1",
+    "article.command.captains_danger.v1",
+    "article.command.council_before_action.v1",
+    "article.discipline.no_concealed_prize.v1",
+    "article.discipline.measured_punishment.v1",
+]
+
+BASELINE_DEFINITION_IDS = [
+    "article.prize.equal_hands.v1",
+    "article.welfare.fixed_claims.v1",
+    "article.governance.whole_company.v1",
+    "article.command.captains_danger.v1",
+    "article.discipline.no_concealed_prize.v1",
+]
+
+DEFINITION_KEYS_V1 = {
+    "schema_version",
+    "id",
+    "definition_version",
+    "lineage_id",
+    "category",
+    "historical_posture",
+    "capabilities_provided",
+    "capabilities_required",
+    "hooks",
+}
+
+FIXTURE_NAMES_001_004 = [
+    "001_starting_slate_exact_threshold_passes.json",
+    "002_amendment_strict_majority_passes.json",
+    "003_tied_vote_rejected_without_mutation.json",
+    "004_ineligible_duplicate_ballot_rejected.json",
 ]
 
 
@@ -362,6 +414,591 @@ class ArticleRulesValidationTests(unittest.TestCase):
         before = copy.deepcopy(rules)
         self.verify(rules)
         self.assertEqual(before, rules)
+
+
+class ArticleCatalogValidationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules, errors = load_json(RULES_PATH)
+        if errors:
+            raise AssertionError(errors)
+
+    def load_catalog(self):
+        catalog, errors = load_json(CATALOG_PATH)
+        self.assertEqual([], errors)
+        return catalog
+
+    def load_matrix(self):
+        matrix, errors = load_json(MATRIX_PATH)
+        self.assertEqual([], errors)
+        return matrix
+
+    def verify_catalog_value(self, catalog):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "article-definitions.json"
+            path.write_text(json.dumps(catalog), encoding="utf-8")
+            return verify_article_catalog(path, self.rules)
+
+    def verify_matrix_value(self, matrix, definitions):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "conflict-matrix.json"
+            path.write_text(json.dumps(matrix), encoding="utf-8")
+            return verify_conflict_matrix(path, self.rules, definitions)
+
+    def assert_code(self, diagnostics, code):
+        self.assertTrue(
+            any(diagnostic.startswith(f"[{code}]") for diagnostic in diagnostics),
+            msg="\n".join(diagnostics),
+        )
+
+    def article_set(self, selected_ids):
+        definitions = self.definitions_by_id()
+        return {
+            "schema_version": 1,
+            "article_set_id": "article_set.test",
+            "revision": 1,
+            "revision_id": "article_set_revision.test.001",
+            "instances": [
+                {
+                    "article_instance_id": f"article_instance.test.{index + 1}",
+                    "article_definition_id": definition_id,
+                    "definition_version": 1,
+                    "category": definitions[definition_id]["category"],
+                    "adopted_watch": 0,
+                    "adoption_transaction_id": "article_transaction.test.bootstrap",
+                }
+                for index, definition_id in enumerate(selected_ids)
+            ],
+            "category_cooldowns": {category: None for category in CATEGORIES},
+            "last_resolved_port_call_id": None,
+        }
+
+    def definitions_by_id(self):
+        return {
+            definition["id"]: definition
+            for definition in self.load_catalog()["definitions"]
+        }
+
+    def test_locked_catalog_has_exact_ten_v1_definitions_and_closed_schema(self):
+        catalog = self.load_catalog()
+        self.assertEqual(
+            {
+                "schema_version",
+                "known_capabilities",
+                "baseline_definition_ids",
+                "amendment_successors",
+                "definitions",
+            },
+            set(catalog),
+        )
+        self.assertEqual(1, catalog["schema_version"])
+        self.assertEqual(["eligible_officer_concurrence"], catalog["known_capabilities"])
+        self.assertEqual(BASELINE_DEFINITION_IDS, catalog["baseline_definition_ids"])
+        self.assertEqual(LOCKED_DEFINITION_IDS, [item["id"] for item in catalog["definitions"]])
+        self.assertEqual(10, len(set(LOCKED_DEFINITION_IDS)))
+        self.assertEqual(
+            [
+                {
+                    "from_definition_id": "article.prize.equal_hands.v1",
+                    "to_definition_id": "article.prize.deep_chest.v1",
+                },
+                {
+                    "from_definition_id": "article.welfare.fixed_claims.v1",
+                    "to_definition_id": "article.welfare.generous_claims.v1",
+                },
+                {
+                    "from_definition_id": "article.governance.whole_company.v1",
+                    "to_definition_id": "article.governance.entrenched.v1",
+                },
+            ],
+            catalog["amendment_successors"],
+        )
+        for definition in catalog["definitions"]:
+            self.assertEqual(DEFINITION_KEYS_V1, set(definition))
+            self.assertEqual(1, definition["schema_version"])
+            self.assertEqual(1, definition["definition_version"])
+            self.assertEqual("fictional_composite", definition["historical_posture"])
+            self.assertEqual([], definition["capabilities_provided"])
+            self.assertEqual([], definition["capabilities_required"])
+            self.assertEqual(1, len(definition["hooks"]))
+        self.assertEqual([], verify_article_catalog(CATALOG_PATH, self.rules))
+
+    def test_locked_typed_hook_values_are_verbatim(self):
+        definitions = self.definitions_by_id()
+        payloads = {
+            definition_id: definition["hooks"][0]["payload"]
+            for definition_id, definition in definitions.items()
+        }
+        self.assertEqual(
+            {"reserve_basis_points": 1000, "role_share_units": {"ordinary": 2, "captain": 4, "quartermaster": 4, "other_officer": 3}},
+            payloads["article.prize.equal_hands.v1"],
+        )
+        self.assertEqual(
+            {"reserve_basis_points": 2500, "role_share_units": {"ordinary": 2, "captain": 3, "quartermaster": 3, "other_officer": 3}},
+            payloads["article.prize.deep_chest.v1"],
+        )
+        self.assertEqual(
+            {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]},
+            payloads["article.welfare.fixed_claims.v1"],
+        )
+        self.assertEqual(
+            {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [8, 20, 40]},
+            payloads["article.welfare.generous_claims.v1"],
+        )
+        self.assertEqual("strict_yes", payloads["article.governance.whole_company.v1"]["adoption_majority_rule"])
+        self.assertEqual("two_thirds_yes", payloads["article.governance.entrenched.v1"]["adoption_majority_rule"])
+        self.assertEqual("captain", payloads["article.command.captains_danger.v1"]["ordinary_attack_authority"])
+        self.assertEqual("eligible_officer_concurrence", payloads["article.command.council_before_action.v1"]["ordinary_attack_authority"])
+        self.assertEqual("breachable", payloads["article.discipline.no_concealed_prize.v1"]["enforcement"])
+        self.assertEqual("hard_guard", payloads["article.discipline.measured_punishment.v1"]["enforcement"])
+
+    def test_rejects_lineage_successor_hook_provider_and_capability_mutations(self):
+        mutations = []
+        catalog = self.load_catalog()
+        catalog["definitions"][2]["lineage_id"] = catalog["definitions"][0]["lineage_id"]
+        mutations.append(("cross-category lineage", catalog, "ARTICLE_CATALOG_INVALID"))
+        catalog = self.load_catalog()
+        catalog["amendment_successors"].pop()
+        mutations.append(("undeclared successor", catalog, "ARTICLE_CATALOG_INVALID"))
+        catalog = self.load_catalog()
+        catalog["definitions"][2]["hooks"][0]["kind"] = "ledger.obligation_priority"
+        mutations.append(("foreign welfare ledger priority", catalog, "ARTICLE_HOOK_INVALID"))
+        catalog = self.load_catalog()
+        catalog["definitions"][0]["hooks"].append(copy.deepcopy(catalog["definitions"][0]["hooks"][0]))
+        mutations.append(("duplicate provider", catalog, "ARTICLE_HOOK_INVALID"))
+        for label, mutated, code in mutations:
+            with self.subTest(label=label):
+                self.assert_code(self.verify_catalog_value(mutated), code)
+
+        definitions = self.definitions_by_id()
+        definitions[BASELINE_DEFINITION_IDS[0]]["capabilities_required"] = ["eligible_officer_concurrence"]
+        result, diagnostics = resolve_article_set(
+            self.article_set(BASELINE_DEFINITION_IDS), definitions, self.load_matrix()
+        )
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_CAPABILITY_UNSATISFIED")
+
+    def test_rejects_locked_prototype_payload_drift(self):
+        catalog = self.load_catalog()
+        catalog["definitions"][0]["hooks"][0]["payload"]["reserve_basis_points"] = 1001
+        self.assert_code(self.verify_catalog_value(catalog), "ARTICLE_CATALOG_INVALID")
+
+    def test_malformed_nested_catalog_types_return_diagnostics_without_raising(self):
+        for label, mutate in (
+            ("capability object", lambda catalog: catalog["definitions"][0].update({"capabilities_required": [{}]})),
+            ("hook object", lambda catalog: catalog["definitions"][0]["hooks"][0].update({"kind": {}})),
+            ("category object", lambda catalog: catalog["definitions"][0].update({"category": {}})),
+        ):
+            with self.subTest(label=label):
+                catalog = self.load_catalog()
+                mutate(catalog)
+                self.assertTrue(self.verify_catalog_value(catalog))
+
+    def test_complete_symmetric_matrix_and_pair_resolution_are_order_independent(self):
+        matrix = self.load_matrix()
+        definitions = self.definitions_by_id()
+        self.assertEqual(
+            {"schema_version", "definition_ids", "classifications", "capability_requirements"},
+            set(matrix),
+        )
+        self.assertEqual(LOCKED_DEFINITION_IDS, matrix["definition_ids"])
+        self.assertEqual([], matrix["capability_requirements"])
+        self.assertEqual(10, len(matrix["classifications"]))
+        self.assertEqual(100, sum(len(row) for row in matrix["classifications"].values()))
+        for row_id in LOCKED_DEFINITION_IDS:
+            row = matrix["classifications"][row_id]
+            self.assertEqual(set(LOCKED_DEFINITION_IDS), set(row))
+            for column_id in LOCKED_DEFINITION_IDS:
+                self.assertEqual("self" if row_id == column_id else row[column_id], row[column_id])
+                self.assertEqual(row[column_id], matrix["classifications"][column_id][row_id])
+                if definitions[row_id]["category"] == definitions[column_id]["category"] and row_id != column_id:
+                    self.assertEqual("incompatible", row[column_id])
+        self.assertEqual(
+            "incompatible",
+            matrix["classifications"]["article.governance.entrenched.v1"]["article.command.captains_danger.v1"],
+        )
+        self.assertEqual([], verify_conflict_matrix(MATRIX_PATH, self.rules, definitions))
+
+        cross_category_pairs = []
+        for left_index, left_id in enumerate(LOCKED_DEFINITION_IDS):
+            for right_id in LOCKED_DEFINITION_IDS[left_index + 1 :]:
+                if definitions[left_id]["category"] != definitions[right_id]["category"]:
+                    cross_category_pairs.append((left_id, right_id))
+        self.assertEqual(40, len(cross_category_pairs))
+        for left_id, right_id in cross_category_pairs:
+            selected = BASELINE_DEFINITION_IDS.copy()
+            for definition_id in (left_id, right_id):
+                category_index = CATEGORIES.index(definitions[definition_id]["category"])
+                selected[category_index] = definition_id
+            forward, forward_errors = resolve_article_set(self.article_set(selected), definitions, matrix)
+            reverse_set = self.article_set(selected)
+            reverse_set["instances"].reverse()
+            reverse, reverse_errors = resolve_article_set(reverse_set, definitions, matrix)
+            with self.subTest(left=left_id, right=right_id):
+                self.assertEqual(forward_errors, reverse_errors)
+                self.assertEqual(forward, reverse)
+
+    def test_matrix_rejects_missing_and_asymmetric_cells(self):
+        definitions = self.definitions_by_id()
+        matrix = self.load_matrix()
+        del matrix["classifications"][LOCKED_DEFINITION_IDS[0]][LOCKED_DEFINITION_IDS[1]]
+        self.assert_code(self.verify_matrix_value(matrix, definitions), "ARTICLE_MATRIX_INVALID")
+        matrix = self.load_matrix()
+        matrix["classifications"][LOCKED_DEFINITION_IDS[0]][LOCKED_DEFINITION_IDS[2]] = "incompatible"
+        self.assert_code(self.verify_matrix_value(matrix, definitions), "ARTICLE_MATRIX_INVALID")
+
+    def test_set_resolution_rejects_boolean_and_signed_64_bounds(self):
+        definitions = self.definitions_by_id()
+        matrix = self.load_matrix()
+        article_set = self.article_set(BASELINE_DEFINITION_IDS)
+        article_set["instances"][0]["adopted_watch"] = True
+        result, diagnostics = resolve_article_set(article_set, definitions, matrix)
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_INTEGER_INVALID")
+
+    def test_set_resolution_requires_unique_ids_owned_hooks_and_explicit_matrix_cells(self):
+        matrix = self.load_matrix()
+        article_set = self.article_set(BASELINE_DEFINITION_IDS)
+        article_set["instances"][1]["article_instance_id"] = article_set["instances"][0]["article_instance_id"]
+        result, diagnostics = resolve_article_set(article_set, self.definitions_by_id(), matrix)
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_ID_DUPLICATE")
+
+        definitions = self.definitions_by_id()
+        definitions[BASELINE_DEFINITION_IDS[0]]["hooks"] = []
+        result, diagnostics = resolve_article_set(self.article_set(BASELINE_DEFINITION_IDS), definitions, matrix)
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_HOOK_INVALID")
+
+        definitions = self.definitions_by_id()
+        definitions[BASELINE_DEFINITION_IDS[0]]["hooks"][0]["kind"] = "foreign.unique_hook"
+        result, diagnostics = resolve_article_set(self.article_set(BASELINE_DEFINITION_IDS), definitions, matrix)
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_HOOK_INVALID")
+
+        matrix = self.load_matrix()
+        del matrix["classifications"][BASELINE_DEFINITION_IDS[0]][BASELINE_DEFINITION_IDS[1]]
+        result, diagnostics = resolve_article_set(self.article_set(BASELINE_DEFINITION_IDS), self.definitions_by_id(), matrix)
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_MATRIX_INVALID")
+
+        article_set = self.article_set(BASELINE_DEFINITION_IDS)
+        article_set["revision"] = 2**63
+        result, diagnostics = resolve_article_set(article_set, definitions, matrix)
+        self.assertIsNone(result)
+        self.assert_code(diagnostics, "ARTICLE_INTEGER_INVALID")
+
+
+class ArticleAdoptionFixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules, errors = load_json(RULES_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.catalog, errors = load_json(CATALOG_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.matrix, errors = load_json(MATRIX_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.definitions = {definition["id"]: definition for definition in cls.catalog["definitions"]}
+
+    def load_fixture(self, name):
+        fixture, errors = load_json(FIXTURE_DIRECTORY / name)
+        self.assertEqual([], errors)
+        return fixture
+
+    def transaction(self, fixture, case, before, submitted_input):
+        return {
+            "fixture_id": fixture["id"],
+            "case_id": case["id"],
+            "before": copy.deepcopy(before),
+            "submitted_input": copy.deepcopy(submitted_input),
+        }
+
+    def test_exact_four_fixture_files_and_locked_root_case_input_schemas(self):
+        present = sorted(path.name for path in FIXTURE_DIRECTORY.glob("*.json"))
+        self.assertEqual(FIXTURE_NAMES_001_004, present)
+        case_count = 0
+        input_count = 0
+        for name in present:
+            fixture = self.load_fixture(name)
+            self.assertEqual({"schema_version", "rules_version", "id", "purpose", "cases"}, set(fixture))
+            self.assertEqual(1, fixture["schema_version"])
+            self.assertEqual(1, fixture["rules_version"])
+            for case in fixture["cases"]:
+                case_count += 1
+                self.assertEqual(
+                    {"id", "before", "submitted_inputs", "expected_events", "expected_after", "expected_projections", "run_loss", "loss_reason"},
+                    set(case),
+                )
+                self.assertFalse(case["run_loss"])
+                self.assertIsNone(case["loss_reason"])
+                self.assertEqual([], case["expected_projections"])
+                for submitted_input in case["submitted_inputs"]:
+                    input_count += 1
+                    self.assertEqual(
+                        {"id", "command", "payload", "expected_acceptance", "expected_diagnostics", "expected_event_ids"},
+                        set(submitted_input),
+                    )
+        self.assertEqual(5, case_count)
+        self.assertEqual(5, input_count)
+
+    def test_replays_every_input_and_compares_full_events_and_after_state(self):
+        for name in FIXTURE_NAMES_001_004:
+            fixture = self.load_fixture(name)
+            self.assertEqual([], verify_article_fixture(FIXTURE_DIRECTORY / name, self.rules, self.definitions, self.matrix))
+            for case in fixture["cases"]:
+                before = copy.deepcopy(case["before"])
+                emitted = []
+                for submitted_input in case["submitted_inputs"]:
+                    after, events, diagnostics = resolve_article_transaction(
+                        self.transaction(fixture, case, before, submitted_input),
+                        self.rules,
+                        self.definitions,
+                        self.matrix,
+                    )
+                    with self.subTest(fixture=fixture["id"], case=case["id"], input=submitted_input["id"]):
+                        self.assertEqual(submitted_input["expected_diagnostics"], diagnostics)
+                        self.assertEqual(
+                            [event["event_id"] for event in events],
+                            submitted_input["expected_event_ids"],
+                        )
+                    emitted.extend(events)
+                    before = after
+                self.assertEqual(case["expected_events"], emitted)
+                self.assertEqual(case["expected_after"], before)
+
+    def test_resolver_uses_authored_payload_event_ids_not_fixture_expectations(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+        authored_ids = submitted_input["payload"]["event_ids"]
+        submitted_input["expected_event_ids"] = ["fixture_expectation.must_not_author_runtime_event"] * 3
+        _after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, case["before"], submitted_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertEqual([], diagnostics)
+        self.assertEqual(authored_ids, [event["event_id"] for event in events])
+
+    def test_bootstrap_and_locked_adoption_totals_and_mutation_boundaries(self):
+        fixture_001 = self.load_fixture(FIXTURE_NAMES_001_004[0])
+        bootstrap = fixture_001["cases"][0]
+        self.assertEqual(
+            ["ArticleInstanceAdopted"] * 5 + ["ArticleSetFounded"],
+            [event["kind"] for event in bootstrap["expected_events"]],
+        )
+        self.assertEqual(0, bootstrap["before"]["article_set"]["revision"])
+        self.assertEqual(1, bootstrap["expected_after"]["article_set"]["revision"])
+        self.assertEqual(BASELINE_DEFINITION_IDS, [item["article_definition_id"] for item in bootstrap["expected_after"]["article_set"]["instances"]])
+
+        expected_totals = {
+            "fixture.article_adoption.001": (10, 7, 3, "passed"),
+            "fixture.article_adoption.002": (12, 7, 5, "passed"),
+            "fixture.article_adoption.003": (10, 5, 5, "failed"),
+        }
+        for name in FIXTURE_NAMES_001_004[:3]:
+            fixture = self.load_fixture(name)
+            ballot_cases = [case for case in fixture["cases"] if case["submitted_inputs"][0]["command"] == "resolve_article_ballot"]
+            for case in ballot_cases:
+                ballot_event = case["expected_events"][0]
+                eligible, yes, no, outcome = expected_totals[fixture["id"]]
+                self.assertEqual((eligible, yes, no, outcome), (ballot_event["eligible_weight"], ballot_event["yes_weight"], ballot_event["no_weight"], ballot_event["outcome"]))
+                self.assertEqual(case["before"]["article_set"]["revision"] + 1, case["expected_after"]["article_set"]["revision"])
+        failed_case = self.load_fixture(FIXTURE_NAMES_001_004[2])["cases"][0]
+        self.assertEqual(
+            failed_case["before"]["article_set"]["instances"],
+            failed_case["expected_after"]["article_set"]["instances"],
+        )
+        self.assertEqual(["ArticleBallotResolved"], [event["kind"] for event in failed_case["expected_events"]])
+
+    def test_two_thirds_uses_preproposal_governance_and_exact_integer_comparison(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = copy.deepcopy(fixture["cases"][0])
+        governance = case["before"]["article_set"]["instances"][2]
+        governance["article_definition_id"] = "article.governance.entrenched.v1"
+        command = case["before"]["article_set"]["instances"][3]
+        command["article_definition_id"] = "article.command.council_before_action.v1"
+        submitted_input = case["submitted_inputs"][0]
+        submitted_input["payload"]["ballots"][1]["choice"] = "yes"
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, case["before"], submitted_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertEqual([], diagnostics)
+        self.assertEqual((12, 8, 4, "two_thirds_yes", "passed"), (events[0]["eligible_weight"], events[0]["yes_weight"], events[0]["no_weight"], events[0]["majority_rule"], events[0]["outcome"]))
+        self.assertNotEqual(case["before"]["article_set"]["instances"], after["article_set"]["instances"])
+
+        submitted_input["payload"]["ballots"][1]["choice"] = "no"
+        submitted_input["payload"]["event_ids"] = [submitted_input["payload"]["event_ids"][0]]
+        submitted_input["expected_event_ids"] = [submitted_input["expected_event_ids"][0]]
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, case["before"], submitted_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertEqual([], diagnostics)
+        self.assertEqual((12, 7, 5, "two_thirds_yes", "failed"), (events[0]["eligible_weight"], events[0]["yes_weight"], events[0]["no_weight"], events[0]["majority_rule"], events[0]["outcome"]))
+        self.assertEqual(case["before"]["article_set"]["instances"], after["article_set"]["instances"])
+
+    def test_invalid_overlap_and_ineligible_ballot_reject_before_tally_without_mutation(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[3])
+        case = fixture["cases"][0]
+        submitted_input = case["submitted_inputs"][0]
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, case["before"], submitted_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertEqual(
+            ["[ARTICLE_ADOPTION_ELECTORATE_INVALID] fixture=fixture.article_adoption.004 transaction=article_transaction.004 detail=invalid accepted pre-vote electorate"],
+            diagnostics,
+        )
+        self.assertEqual(case["before"], after)
+        self.assertEqual([], events)
+
+        valid_fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        valid_case = copy.deepcopy(valid_fixture["cases"][0])
+        duplicate_member_input = valid_case["submitted_inputs"][0]
+        duplicate_member_input["payload"]["electorate"]["cohorts"][0]["members"].append(
+            copy.deepcopy(duplicate_member_input["payload"]["electorate"]["cohorts"][0]["members"][0])
+        )
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(valid_fixture, valid_case, valid_case["before"], duplicate_member_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertTrue(diagnostics[0].startswith("[ARTICLE_ADOPTION_ELECTORATE_INVALID]"))
+        self.assertEqual(valid_case["before"], after)
+        self.assertEqual([], events)
+
+    def test_boolean_revision_rejects_without_tally_or_mutation(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+        submitted_input["payload"]["expected_revision"] = True
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, case["before"], submitted_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertTrue(diagnostics[0].startswith("[ARTICLE_ADOPTION_INPUT_INVALID]"))
+        self.assertEqual(case["before"], after)
+        self.assertEqual([], events)
+
+    def test_ballot_requires_ready_phase_fresh_port_and_bounded_cooldown(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        mutations = [
+            ("not ballot ready", lambda before, submitted: before.update({"proposal_stage": None})),
+            (
+                "same port",
+                lambda before, submitted: before["article_set"].update(
+                    {"last_resolved_port_call_id": submitted["payload"]["port_call_id"]}
+                ),
+            ),
+            ("missing port ID", lambda before, submitted: submitted["payload"].update({"port_call_id": None})),
+            (
+                "cooldown overflow",
+                lambda before, submitted: (
+                    before.update({"watch": 2**63 - 1}),
+                    submitted["payload"].update({"watch": 2**63 - 1}),
+                ),
+            ),
+        ]
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                before = copy.deepcopy(case["before"])
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                mutate(before, submitted_input)
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, before, submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(diagnostics)
+                self.assertEqual(before, after)
+                self.assertEqual([], events)
+
+    def test_ballot_ids_and_event_ids_are_unique_and_exact(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        for label, mutate in (
+            (
+                "duplicate ballot ID",
+                lambda submitted: submitted["payload"]["ballots"][1].update(
+                    {"id": submitted["payload"]["ballots"][0]["id"]}
+                ),
+            ),
+            (
+                "surplus event ID",
+                lambda submitted: submitted["payload"]["event_ids"].append("article_event.surplus"),
+            ),
+        ):
+            with self.subTest(label=label):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                mutate(submitted_input)
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(diagnostics)
+                self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
+
+    def test_malformed_current_state_and_fixture_payload_return_diagnostics_without_raising(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+
+        before = copy.deepcopy(case["before"])
+        before["article_set"]["category_cooldowns"] = []
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, before, case["submitted_inputs"][0]),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertTrue(diagnostics)
+        self.assertEqual(before, after)
+        self.assertEqual([], events)
+
+        before = copy.deepcopy(case["before"])
+        before["article_set"]["instances"][-1]["article_definition_id"] = "article.unknown"
+        submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+        submitted_input["payload"].update(
+            {
+                "change_kind": "replacement",
+                "proposed_definition_id": "article.discipline.measured_punishment.v1",
+            }
+        )
+        after, events, diagnostics = resolve_article_transaction(
+            self.transaction(fixture, case, before, submitted_input),
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertTrue(diagnostics)
+        self.assertEqual(before, after)
+        self.assertEqual([], events)
+
+        malformed = copy.deepcopy(fixture)
+        malformed["cases"][0]["submitted_inputs"][0]["payload"] = []
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "malformed_fixture.json"
+            path.write_text(json.dumps(malformed), encoding="utf-8")
+            self.assertTrue(verify_article_fixture(path, self.rules, self.definitions, self.matrix))
 
 
 class ArticleRepositoryValidationTests(unittest.TestCase):

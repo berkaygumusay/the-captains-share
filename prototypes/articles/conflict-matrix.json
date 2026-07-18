@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "definition_ids": [
+    "article.prize.equal_hands.v1",
+    "article.prize.deep_chest.v1",
+    "article.welfare.fixed_claims.v1",
+    "article.welfare.generous_claims.v1",
+    "article.governance.whole_company.v1",
+    "article.governance.entrenched.v1",
+    "article.command.captains_danger.v1",
+    "article.command.council_before_action.v1",
+    "article.discipline.no_concealed_prize.v1",
+    "article.discipline.measured_punishment.v1"
+  ],
+  "classifications": {
+    "article.prize.equal_hands.v1": {
+      "article.prize.equal_hands.v1": "self",
+      "article.prize.deep_chest.v1": "incompatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.prize.deep_chest.v1": {
+      "article.prize.equal_hands.v1": "incompatible",
+      "article.prize.deep_chest.v1": "self",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.welfare.fixed_claims.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "self",
+      "article.welfare.generous_claims.v1": "incompatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.welfare.generous_claims.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "incompatible",
+      "article.welfare.generous_claims.v1": "self",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.governance.whole_company.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "self",
+      "article.governance.entrenched.v1": "incompatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.governance.entrenched.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "incompatible",
+      "article.governance.entrenched.v1": "self",
+      "article.command.captains_danger.v1": "incompatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.command.captains_danger.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "incompatible",
+      "article.command.captains_danger.v1": "self",
+      "article.command.council_before_action.v1": "incompatible",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.command.council_before_action.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "incompatible",
+      "article.command.council_before_action.v1": "self",
+      "article.discipline.no_concealed_prize.v1": "compatible",
+      "article.discipline.measured_punishment.v1": "compatible"
+    },
+    "article.discipline.no_concealed_prize.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "self",
+      "article.discipline.measured_punishment.v1": "incompatible"
+    },
+    "article.discipline.measured_punishment.v1": {
+      "article.prize.equal_hands.v1": "compatible",
+      "article.prize.deep_chest.v1": "compatible",
+      "article.welfare.fixed_claims.v1": "compatible",
+      "article.welfare.generous_claims.v1": "compatible",
+      "article.governance.whole_company.v1": "compatible",
+      "article.governance.entrenched.v1": "compatible",
+      "article.command.captains_danger.v1": "compatible",
+      "article.command.council_before_action.v1": "compatible",
+      "article.discipline.no_concealed_prize.v1": "incompatible",
+      "article.discipline.measured_punishment.v1": "self"
+    }
+  },
+  "capability_requirements": []
+}

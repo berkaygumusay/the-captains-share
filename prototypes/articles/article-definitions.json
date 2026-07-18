@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "known_capabilities": ["eligible_officer_concurrence"],
+  "baseline_definition_ids": [
+    "article.prize.equal_hands.v1",
+    "article.welfare.fixed_claims.v1",
+    "article.governance.whole_company.v1",
+    "article.command.captains_danger.v1",
+    "article.discipline.no_concealed_prize.v1"
+  ],
+  "amendment_successors": [
+    {
+      "from_definition_id": "article.prize.equal_hands.v1",
+      "to_definition_id": "article.prize.deep_chest.v1"
+    },
+    {
+      "from_definition_id": "article.welfare.fixed_claims.v1",
+      "to_definition_id": "article.welfare.generous_claims.v1"
+    },
+    {
+      "from_definition_id": "article.governance.whole_company.v1",
+      "to_definition_id": "article.governance.entrenched.v1"
+    }
+  ],
+  "definitions": [
+    {
+      "schema_version": 1,
+      "id": "article.prize.equal_hands.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.prize_distribution",
+      "category": "prize_and_common_stock",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "economy.reserve_rule",
+          "payload": {
+            "reserve_basis_points": 1000,
+            "role_share_units": {
+              "ordinary": 2,
+              "captain": 4,
+              "quartermaster": 4,
+              "other_officer": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.prize.deep_chest.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.prize_distribution",
+      "category": "prize_and_common_stock",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "economy.reserve_rule",
+          "payload": {
+            "reserve_basis_points": 2500,
+            "role_share_units": {
+              "ordinary": 2,
+              "captain": 3,
+              "quartermaster": 3,
+              "other_officer": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.welfare.fixed_claims.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.welfare_claims",
+      "category": "welfare_and_compensation",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "economy.injury_compensation_rule",
+          "payload": {
+            "eligible_injuries": ["treatment", "incapacitation", "permanent_loss"],
+            "compensation_units": [5, 15, 30]
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.welfare.generous_claims.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.welfare_claims",
+      "category": "welfare_and_compensation",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "economy.injury_compensation_rule",
+          "payload": {
+            "eligible_injuries": ["treatment", "incapacitation", "permanent_loss"],
+            "compensation_units": [8, 20, 40]
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.governance.whole_company.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.company_governance",
+      "category": "offices_and_votes",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "politics.electorate_rule",
+          "payload": {
+            "electorate_rule": "eligible_named_and_cohort_members",
+            "adoption_majority_rule": "strict_yes",
+            "challenge_majority_rule": "strict_challenger",
+            "adoption_margin": null
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.governance.entrenched.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.company_governance",
+      "category": "offices_and_votes",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "politics.electorate_rule",
+          "payload": {
+            "electorate_rule": "eligible_named_and_cohort_members",
+            "adoption_majority_rule": "two_thirds_yes",
+            "challenge_majority_rule": "strict_challenger",
+            "adoption_margin": null
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.command.captains_danger.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.captain_command",
+      "category": "command_and_ship",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "command.flagship_change_rule",
+          "payload": {
+            "immediate_danger_authority": "captain",
+            "ordinary_attack_authority": "captain",
+            "pursuit_authority": "captain",
+            "flagship_change_authority": "captain"
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.command.council_before_action.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.council_command",
+      "category": "command_and_ship",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "command.flagship_change_rule",
+          "payload": {
+            "immediate_danger_authority": "captain",
+            "ordinary_attack_authority": "eligible_officer_concurrence",
+            "pursuit_authority": "eligible_officer_concurrence",
+            "flagship_change_authority": "eligible_officer_concurrence"
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.discipline.no_concealed_prize.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.prize_honesty",
+      "category": "conduct_and_discipline",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "conduct.discipline_rule",
+          "payload": {
+            "action_id": "conceal_prize",
+            "enforcement": "breachable",
+            "severity": 3,
+            "visibility_rule": "public",
+            "restitution_demand": "typed_no_obligation"
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.discipline.measured_punishment.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.measured_discipline",
+      "category": "conduct_and_discipline",
+      "historical_posture": "fictional_composite",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "hooks": [
+        {
+          "kind": "conduct.discipline_rule",
+          "payload": {
+            "action_id": "irreversible_punishment_without_quartermaster_concurrence",
+            "enforcement": "hard_guard",
+            "severity": null,
+            "visibility_rule": null,
+            "restitution_demand": null
+          }
+        }
+      ]
+    }
+  ]
+}

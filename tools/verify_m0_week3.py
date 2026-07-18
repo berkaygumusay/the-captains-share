@@ -115,9 +115,45 @@ DIAGNOSTIC_PRECEDENCE = [
     "ARTICLE_MATRIX_INVALID",
 ]
 
+LATER_REPOSITORY_ARTIFACTS = [
+    "docs/playtests/m0-week-3-articles-audit.md",
+    "docs/production/m0-week-3-scorecard.md",
+    "prototypes/articles/article-definitions.json",
+    "prototypes/articles/conflict-matrix.json",
+    "prototypes/articles/fixtures/001_starting_slate_exact_threshold_passes.json",
+    "prototypes/articles/fixtures/002_amendment_strict_majority_passes.json",
+    "prototypes/articles/fixtures/003_tied_vote_rejected_without_mutation.json",
+    "prototypes/articles/fixtures/004_ineligible_duplicate_ballot_rejected.json",
+    "prototypes/articles/fixtures/005_compatible_articles_coexist.json",
+    "prototypes/articles/fixtures/006_conflicting_resulting_set_rejected_atomically.json",
+    "prototypes/articles/fixtures/007_same_category_replacement_succeeds.json",
+    "prototypes/articles/fixtures/008_amendment_cooldown_boundary.json",
+    "prototypes/articles/fixtures/009_economy_terms_projection.json",
+    "prototypes/articles/fixtures/010_politics_terms_projection.json",
+    "prototypes/articles/fixtures/011_visible_violation_emits_evidence.json",
+    "prototypes/articles/fixtures/012_locked_snapshot_survives_later_amendment.json",
+]
+
 
 def _diagnostic(code: str, detail: str) -> str:
     return f"[{code}] fixture=article-rules transaction=rules {detail}"
+
+
+def _diagnostic_code(diagnostic: str) -> str:
+    if diagnostic.startswith("[") and "]" in diagnostic:
+        return diagnostic[1 : diagnostic.index("]")]
+    return ""
+
+
+def _sort_diagnostics(diagnostics: Iterable[str]) -> List[str]:
+    precedence = {code: index for index, code in enumerate(DIAGNOSTIC_PRECEDENCE)}
+    return sorted(
+        set(diagnostics),
+        key=lambda diagnostic: (
+            precedence.get(_diagnostic_code(diagnostic), len(precedence)),
+            diagnostic,
+        ),
+    )
 
 
 def load_json(path: Path) -> Tuple[Optional[Any], List[str]]:
@@ -394,7 +430,7 @@ def verify_article_rules(path: Path) -> List[str]:
     """Validate the closed M0 Article vocabulary and return sorted diagnostics."""
     rules, errors = load_json(Path(path))
     if errors:
-        return sorted(errors)
+        return _sort_diagnostics(errors)
     if not isinstance(rules, dict):
         return [_diagnostic("ARTICLE_RULES_TYPE_INVALID", "path=$ expected=object")]
 
@@ -441,14 +477,21 @@ def verify_article_rules(path: Path) -> List[str]:
     _validate_matrix(rules.get("conflict_matrix"), definition_ids, errors)
     if rules.get("rng", "missing") is not None:
         errors.append(_diagnostic("ARTICLE_SCHEMA_INVALID", "path=$.rng expected=null"))
-    return sorted(set(errors))
+    return _sort_diagnostics(errors)
 
 
 def verify_repository(root: Path) -> List[str]:
     """Verify available Week 3 artifacts while diagnosing absent inputs safely."""
     root = Path(root)
     rules_path = root / "prototypes" / "articles" / "article-rules.json"
-    return verify_article_rules(rules_path)
+    diagnostics = verify_article_rules(rules_path)
+    for relative_path in LATER_REPOSITORY_ARTIFACTS:
+        if not (root / relative_path).is_file():
+            diagnostics.append(
+                "[ARTICLE_REPOSITORY_ARTIFACT_MISSING] fixture=repository "
+                f"transaction=load detail=path={relative_path}"
+            )
+    return _sort_diagnostics(diagnostics)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

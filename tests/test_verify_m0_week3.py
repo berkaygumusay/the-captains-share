@@ -2,11 +2,37 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from tools.verify_m0_week3 import load_json, verify_article_rules
+from tools.verify_m0_week3 import load_json, verify_article_rules, verify_repository
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RULES_PATH = ROOT / "prototypes" / "articles" / "article-rules.json"
+
+LATER_ARTIFACTS = [
+    "docs/playtests/m0-week-3-articles-audit.md",
+    "docs/production/m0-week-3-scorecard.md",
+    "prototypes/articles/article-definitions.json",
+    "prototypes/articles/conflict-matrix.json",
+    "prototypes/articles/fixtures/001_starting_slate_exact_threshold_passes.json",
+    "prototypes/articles/fixtures/002_amendment_strict_majority_passes.json",
+    "prototypes/articles/fixtures/003_tied_vote_rejected_without_mutation.json",
+    "prototypes/articles/fixtures/004_ineligible_duplicate_ballot_rejected.json",
+    "prototypes/articles/fixtures/005_compatible_articles_coexist.json",
+    "prototypes/articles/fixtures/006_conflicting_resulting_set_rejected_atomically.json",
+    "prototypes/articles/fixtures/007_same_category_replacement_succeeds.json",
+    "prototypes/articles/fixtures/008_amendment_cooldown_boundary.json",
+    "prototypes/articles/fixtures/009_economy_terms_projection.json",
+    "prototypes/articles/fixtures/010_politics_terms_projection.json",
+    "prototypes/articles/fixtures/011_visible_violation_emits_evidence.json",
+    "prototypes/articles/fixtures/012_locked_snapshot_survives_later_amendment.json",
+]
 
 
 CATEGORIES = [
@@ -309,18 +335,75 @@ class ArticleRulesValidationTests(unittest.TestCase):
         rules["economy_projection_schema"]["vote_override"] = "captain_breaks_tie"
         self.assert_has_prefix(self.verify(rules), "[ARTICLE_SCHEMA_INVALID]")
 
-    def test_diagnostics_are_stably_sorted(self):
+    def test_diagnostics_use_declared_precedence_and_lexical_tiebreak(self):
         rules = minimal_rules()
         rules["rules_version"] = 2
         rules["cooldown_completed_watches"] = True
+        rules["categories"][-1] = "unknown"
+        rules["z_unknown"] = None
+        rules["a_unknown"] = None
         errors = self.verify(rules)
-        self.assertEqual(sorted(errors), errors)
+        self.assertEqual(
+            [
+                "ARTICLE_RULES_VERSION_MISMATCH",
+                "ARTICLE_KEY_INVALID",
+                "ARTICLE_KEY_INVALID",
+                "ARTICLE_INTEGER_INVALID",
+                "ARTICLE_CATEGORY_INVALID",
+            ],
+            [error.split("]", 1)[0][1:] for error in errors],
+        )
+        key_errors = [error for error in errors if error.startswith("[ARTICLE_KEY_INVALID]")]
+        self.assertEqual(sorted(key_errors), key_errors)
+        self.assertEqual(errors, self.verify(rules))
 
     def test_validation_does_not_mutate_loaded_rules(self):
         rules = minimal_rules()
         before = copy.deepcopy(rules)
         self.verify(rules)
         self.assertEqual(before, rules)
+
+
+class ArticleRepositoryValidationTests(unittest.TestCase):
+    def populate_rules(self, root):
+        destination = root / "prototypes" / "articles" / "article-rules.json"
+        destination.parent.mkdir(parents=True)
+        shutil.copyfile(RULES_PATH, destination)
+
+    def test_repository_reports_every_absent_later_artifact_in_stable_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.populate_rules(root)
+            errors = verify_repository(root)
+
+        expected = [
+            "[ARTICLE_REPOSITORY_ARTIFACT_MISSING] fixture=repository "
+            f"transaction=load detail=path={path}"
+            for path in sorted(LATER_ARTIFACTS)
+        ]
+        self.assertEqual(expected, errors)
+
+    def test_cli_reports_absent_later_artifacts_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.populate_rules(root)
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "verify_m0_week3.py"), str(root)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        self.assertEqual(1, result.returncode)
+        self.assertIn(
+            "[ARTICLE_REPOSITORY_ARTIFACT_MISSING] fixture=repository "
+            "transaction=load detail=path=docs/playtests/m0-week-3-articles-audit.md",
+            result.stderr,
+        )
+        self.assertIn("M0 Week 3 verification failed: 16 diagnostics", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual("", result.stdout)
 
 
 if __name__ == "__main__":

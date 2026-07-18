@@ -75,7 +75,12 @@ export function renderFocus(focus = {}, actions = {}) {
   const work = element("button", "primary-button", "İş kaydına git");
   work.type = "button";
   work.addEventListener("click", () => actions.navigate?.("work"));
-  controls.append(work);
+  const edit = element("button", "quiet-button", "Hızlı düzenle");
+  edit.type = "button";
+  edit.dataset.editorKind = "work";
+  edit.dataset.editorId = focus.id;
+  edit.addEventListener("click", () => actions.openQuickEditor?.("work", focus.id, edit));
+  controls.append(work, edit);
   section.append(identity, facts, controls);
   return section;
 }

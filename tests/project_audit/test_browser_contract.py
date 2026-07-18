@@ -16,6 +16,7 @@ STATIC = ROOT / "tools" / "project_audit" / "static"
 STATE_MODULE = (STATIC / "state.js").as_uri()
 MEETING_BRIEF_MODULE = (STATIC / "meeting-brief.js").as_uri()
 PROJECT_MAP_MODULE = (STATIC / "project-map.js").as_uri()
+EDITOR_MODULE = (STATIC / "editor.js").as_uri()
 PLAYWRIGHT = Path("/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright")
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
@@ -57,11 +58,12 @@ class BrowserContractTests(unittest.TestCase):
     def run_browser(self, script: str) -> object:
         completed = subprocess.run(
             [self.node, "--eval", script],
-            check=True,
             capture_output=True,
             text=True,
             timeout=30,
         )
+        if completed.returncode != 0:
+            self.fail(completed.stderr or completed.stdout or "Headless browser contract failed")
         return json.loads(completed.stdout)
 
     def test_app_state_tracks_view_brief_and_freshness(self) -> None:
@@ -184,6 +186,7 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   const context = await browser.newContext({{viewport: {{width: 390, height: 844}}, reducedMotion: "reduce"}});
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {{origin: {json.dumps(self.base)}}});
   const page = await context.newPage();
+  page.setDefaultTimeout(5000);
   await page.route("**/api/meeting-brief", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}}));
   await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
   await page.route("**/api/project-map", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(graph)}}})}}));
@@ -259,6 +262,224 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         self.assertNotIn("{", result["search"]["first"]["excerpt"])
         self.assertNotIn('"', result["search"]["first"]["excerpt"])
         self.assertNotIn("Eski sonuç", result["search"]["first"]["text"])
+
+    def test_real_headless_quick_editor_requires_prepare_then_apply_and_preserves_conflict_draft(self) -> None:
+        brief = {
+            "snapshot_id": "editor-browser-contract",
+            "freshness": {"state": "fresh", "stale": False, "generated_at": "2026-07-18T10:00:00Z"},
+            "warnings": [],
+            "health": {"progress": {"complete": 0, "total": 1}, "decisions": {"accepted": 0, "total": 0}, "open_risks": 0, "verification": "not_run"},
+            "focus": {"id": "WORK-01", "label": "Komuta masasını kur", "owner": "Producer", "reviewer": "QA", "status": "planned", "gate": "M0", "next_step": "Hazırla"},
+            "attention": [], "workflow": {}, "passage": [], "recent_activity": [],
+        }
+        snapshot = {
+            "snapshot_id": "editor-browser-contract", "warnings": [],
+            "revisions": [{"kind": "work", "sha256": "rev-work-1"}],
+            "resources": {"work": [{"work_id": "WORK-01", "deliverable": "Komuta masasını kur", "owner": "Producer", "reviewer": "QA", "status": "planned", "depends_on": "none", "blocks": "none", "milestone": "M0"}]},
+        }
+        script = f'''const {{ chromium }} = require({json.dumps(str(PLAYWRIGHT))});
+(async () => {{
+  const browser = await chromium.launch({{headless: true, executablePath: {json.dumps(str(CHROME))}}});
+  const context = await browser.newContext({{viewport: {{width: 1280, height: 900}}, reducedMotion: "reduce"}});
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], {{origin: {json.dumps(self.base)}}});
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  let prepareCount = 0; let applyCount = 0; let snapshotCount = 0; let briefCount = 0;
+  await page.route("**/api/meeting-brief", route => {{ briefCount += 1; return briefCount === 1
+    ? route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}})
+    : route.fulfill({{status: 503, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "PROJECT_STATE_BUSY", message: "refresh unavailable"}}}})}}); }});
+  await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
+  await page.route("**/api/session", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{capability: "session-1", expires_at: "2099-01-01T00:00:00Z"}}}})}}));
+  await page.route("**/api/snapshot", route => {{ snapshotCount += 1; route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(snapshot)}}})}}); }});
+  await page.route("**/api/commands/prepare", async route => {{
+    prepareCount += 1;
+    const posted = route.request().postDataJSON();
+    if (prepareCount === 1) await route.fulfill({{status: 409, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "RESOURCE_REVISION_CONFLICT", message: "revision moved before prepare"}}}})}});
+    else await route.fulfill({{status: 201, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: `CMD-${{prepareCount}}`, capability: posted.capability, kind: posted.kind, resource_id: posted.resource_id, changes: posted.changes, state: "prepared", affected_files: ["docs/production/dependency-register.csv"], unified_diff: "--- a/dependency-register.csv\\n+++ b/dependency-register.csv\\n-planned\\n+in_progress", warnings: [], expires_at: "2099-01-01T00:00:00Z"}}}})}});
+  }});
+  await page.route("**/api/commands/*/apply", async route => {{
+    applyCount += 1;
+    if (applyCount === 1) await route.fulfill({{status: 409, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "RESOURCE_REVISION_CONFLICT", message: "revision moved"}}}})}});
+    else await route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-3", audit_id: "AUD-2", capability: "work.transition", kind: "work", resource_id: "WORK-01", changes: {{status: "in_progress", owner: "Captain", reviewer: "QA"}}, state: "applied", applied_at: "2026-07-18T10:01:00Z", affected_files: ["docs/production/dependency-register.csv"]}}}})}});
+  }});
+  await page.goto({json.dumps(self.base)}, {{waitUntil: "networkidle"}});
+  const trigger = page.locator('[data-editor-kind="work"][data-editor-id="WORK-01"]');
+  await trigger.focus(); await trigger.click();
+  await page.locator('#quick-editor [name="status"]').selectOption("in_progress");
+  await page.locator('#quick-editor [name="owner"]').fill("Captain");
+  await page.locator('#quick-editor [data-prepare-command]').click();
+  await page.waitForSelector(".editor-conflict");
+  const prepareConflict = await page.locator(".conflict-draft").textContent();
+  await page.locator("[data-reprepare-command]").click();
+  await page.waitForFunction(() => document.querySelector("#diff-confirmation")?.open && !!document.querySelector("#diff-confirmation .diff-paper"));
+  const preparedOnly = await page.evaluate(() => ({{
+    quickOpen: document.querySelector("#quick-editor").open,
+    diffOpen: document.querySelector("#diff-confirmation").open,
+    rail: [...document.querySelectorAll("#diff-confirmation .change-step")].map(node => node.textContent.trim()),
+    diff: document.querySelector("#diff-confirmation .diff-paper")?.textContent || "",
+  }}));
+  if (applyCount !== 0) throw new Error("prepare applied implicitly");
+  await page.locator("#diff-confirmation [data-apply-command]").click();
+  await page.waitForSelector(".editor-conflict");
+  const conflict = await page.evaluate(() => ({{
+    draft: document.querySelector(".conflict-draft")?.textContent || "",
+    quickOpen: document.querySelector("#quick-editor").open,
+    copyVisible: !!document.querySelector("[data-copy-draft]"),
+    text: document.querySelector(".editor-conflict")?.textContent || "",
+  }}));
+  await page.locator("[data-reprepare-command]").click();
+  await page.waitForFunction(() => document.querySelector("#diff-confirmation")?.open && !document.querySelector(".editor-conflict"));
+  if (applyCount !== 1) throw new Error("reprepare applied implicitly");
+  await page.locator("#diff-confirmation [data-apply-command]").click();
+  await page.waitForSelector(".editor-success");
+  const applied = await page.evaluate(() => ({{
+    success: document.querySelector(".editor-success")?.textContent || "",
+    quickOpen: document.querySelector("#quick-editor").open,
+    diffOpen: document.querySelector("#diff-confirmation").open,
+    pageFits: document.documentElement.scrollWidth <= window.innerWidth,
+  }}));
+  await trigger.click();
+  await page.locator('#quick-editor [name="owner"]').fill("Unsaved captain");
+  await page.keyboard.press("Escape");
+  const dirtyClose = await page.evaluate(() => ({{open: document.querySelector("#quick-editor").open, status: document.querySelector("#editor-status").textContent, value: document.querySelector('#quick-editor [name="owner"]').value}}));
+  await page.locator("#quick-editor [data-discard-editor]").click();
+  const restoredFocus = await page.evaluate(() => document.activeElement?.dataset.editorId);
+  await browser.close();
+  console.log(JSON.stringify({{prepareConflict, preparedOnly, conflict, applied, dirtyClose, restoredFocus, counts: {{prepareCount, applyCount, snapshotCount}}}}));
+}})().catch(error => {{ console.error(error); process.exit(1); }});'''
+        result = self.run_browser(script)
+        self.assertIn("Captain", result["prepareConflict"])
+        self.assertFalse(result["preparedOnly"]["quickOpen"])
+        self.assertTrue(result["preparedOnly"]["diffOpen"])
+        self.assertEqual(result["preparedOnly"]["rail"], ["1 Taslak", "2 Farkı incele", "3 Uygula"])
+        self.assertIn("-planned", result["preparedOnly"]["diff"])
+        self.assertIn("Captain", result["conflict"]["draft"])
+        self.assertFalse(result["conflict"]["quickOpen"])
+        self.assertTrue(result["conflict"]["copyVisible"])
+        self.assertIn("Taslağın korundu", result["conflict"]["text"])
+        self.assertIn("Denetim AUD-2", result["applied"]["success"])
+        self.assertFalse(result["applied"]["quickOpen"])
+        self.assertFalse(result["applied"]["diffOpen"])
+        self.assertTrue(result["applied"]["pageFits"])
+        self.assertTrue(result["dirtyClose"]["open"])
+        self.assertIn("Kaydedilmemiş", result["dirtyClose"]["status"])
+        self.assertEqual(result["dirtyClose"]["value"], "Unsaved captain")
+        self.assertEqual(result["restoredFocus"], "WORK-01")
+        self.assertEqual(result["counts"], {"prepareCount": 3, "applyCount": 2, "snapshotCount": 4})
+
+    def test_real_headless_restore_is_two_step_and_unsupported_map_node_has_no_edit_affordance(self) -> None:
+        brief = {"snapshot_id": "restore-browser-contract", "freshness": {"state": "fresh", "stale": False}, "warnings": [], "health": {}, "focus": {"id": None, "label": "No active work"}, "attention": [], "workflow": {}, "passage": [], "recent_activity": []}
+        graph = {"snapshot_id": "restore-browser-contract", "freshness": {"state": "fresh", "stale": False}, "warnings": [], "nodes": [{"id": "risks:RISK-01", "kind": "risks", "label": "Kaynak riski", "state": "open", "source": "docs/production/project-command-center.json"}], "edges": []}
+        audit = {"audit_id": "AUD-1", "command_id": "CMD-1", "capability": "work.transition", "timestamp": "2026-07-18T10:00:00Z", "state": "applied", "affected_files": ["docs/production/dependency-register.csv"], "affected_resources": [{"kind": "work", "resource_id": "WORK-01"}], "validated_payload": {"kind": "work", "resource_id": "WORK-01", "changes": {"status": "in_progress"}}, "validation_results": ["authority", "schema", "revision", "final-state"], "restore_of": None}
+        script = f'''const {{ chromium }} = require({json.dumps(str(PLAYWRIGHT))});
+(async () => {{
+  const browser = await chromium.launch({{headless: true, executablePath: {json.dumps(str(CHROME))}}});
+  const page = await browser.newPage({{viewport: {{width: 390, height: 844}}, reducedMotion: "reduce"}});
+  page.setDefaultTimeout(5000);
+  let restoreCount = 0; let applyCount = 0;
+  await page.route("**/api/meeting-brief", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}}));
+  await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
+  await page.route("**/api/session", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{capability: "session-1", expires_at: "2099-01-01T00:00:00Z"}}}})}}));
+  await page.route("**/api/project-map", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(graph)}}})}}));
+  await page.route("**/api/audit", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: [{json.dumps(audit)}]}})}}));
+  await page.route("**/api/commands/CMD-1", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-1", state: "applied", capability: "work.transition", restored_by: null}}}})}}));
+  await page.route("**/api/commands/CMD-1/restore", async route => {{ restoreCount += 1; await route.fulfill({{status: 201, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-R1", capability: "artifact.restore", kind: "work", resource_id: "WORK-01", state: "prepared", restore_of: "CMD-1", affected_files: ["docs/production/dependency-register.csv"], changes: {{restore_command_id: "CMD-1"}}, unified_diff: "--- current\\n+++ restored\\n-in_progress\\n+planned", warnings: []}}}})}}); }});
+  await page.route("**/api/commands/CMD-R1/apply", async route => {{ applyCount += 1; if (applyCount === 1) await route.fulfill({{status: 409, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "RESOURCE_REVISION_CONFLICT", message: "restore state moved"}}}})}}); else await route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-R1", audit_id: "AUD-R1", state: "restored", restore_of: "CMD-1", affected_files: ["docs/production/dependency-register.csv"]}}}})}}); }});
+  await page.route("**/api/commands/CMD-R1/cancel", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-R1", state: "canceled"}}}})}}));
+  await page.goto({json.dumps(self.base + "/?view=project-map")}, {{waitUntil: "networkidle"}});
+  await page.waitForSelector(".map-node-inspector");
+  const unsupported = await page.evaluate(() => ({{text: document.querySelector(".map-node-inspector").textContent, editCount: document.querySelectorAll(".map-node-inspector [data-editor-kind]").length, pageFits: document.documentElement.scrollWidth <= window.innerWidth}}));
+  await page.locator("#more-navigation-button").click();
+  await page.locator('#more-navigation [data-view="audit"]').click();
+  await page.waitForSelector('[data-restore-command="CMD-1"]');
+  await page.locator('[data-restore-command="CMD-1"]').click();
+  await page.waitForSelector("#diff-confirmation[open]");
+  const prepared = await page.evaluate(() => ({{diff: document.querySelector("#diff-confirmation .diff-paper")?.textContent || "", status: document.querySelector("#diff-status")?.textContent || ""}}));
+  if (applyCount !== 0) throw new Error("restore applied implicitly");
+  await page.locator("#diff-confirmation [data-apply-command]").click();
+  await page.waitForSelector(".editor-conflict");
+  const restoreConflict = await page.evaluate(() => ({{text: document.querySelector(".editor-conflict")?.textContent || "", reprepare: document.querySelectorAll("[data-reprepare-command]").length}}));
+  await page.locator("[data-close-diff]").click();
+  await page.waitForFunction(() => !document.querySelector("#diff-confirmation").open);
+  await page.locator('[data-restore-command="CMD-1"]').click();
+  await page.waitForSelector("#diff-confirmation[open]");
+  await page.locator("#diff-confirmation [data-apply-command]").click();
+  await page.waitForSelector(".editor-success");
+  const success = await page.locator(".editor-success").textContent();
+  await browser.close();
+  console.log(JSON.stringify({{unsupported, prepared, restoreConflict, success, restoreCount, applyCount}}));
+}})().catch(error => {{ console.error(error); process.exit(1); }});'''
+        result = self.run_browser(script)
+        self.assertIn("Düzenleme bu sürümde kapalı", result["unsupported"]["text"])
+        self.assertEqual(result["unsupported"]["editCount"], 0)
+        self.assertTrue(result["unsupported"]["pageFits"])
+        self.assertIn("+planned", result["prepared"]["diff"])
+        self.assertIn("Geri alma farkı hazır", result["prepared"]["status"])
+        self.assertIn("Geri alma artık güvenli değil", result["restoreConflict"]["text"])
+        self.assertEqual(result["restoreConflict"]["reprepare"], 0)
+        self.assertIn("Denetim AUD-R1", result["success"])
+        self.assertEqual((result["restoreCount"], result["applyCount"]), (2, 2))
+
+    def test_real_headless_full_decision_editor_posts_exact_successor_schema_without_apply(self) -> None:
+        brief = {"snapshot_id": "decision-editor-contract", "freshness": {"state": "fresh", "stale": False}, "warnings": [], "health": {}, "focus": {"id": None, "label": "No active work"}, "attention": [], "workflow": {}, "passage": [], "recent_activity": []}
+        decision = {"decision_id": "DEC-001", "status": "accepted", "category": "product", "title": "Current rule", "decision": "Keep current", "rule_class": "[P]", "owner": "Director", "reviewer": "QA", "source_artifact": "docs/plan.md", "approved_at": "2026-07-17", "changes_decision_id": ""}
+        successor = {**decision, "decision_id": "DEC-002", "title": "Second rule", "changes_decision_id": "DEC-001"}
+        snapshot = {"snapshot_id": "decision-editor-contract", "warnings": [], "revisions": [{"kind": "decisions", "sha256": "rev-decisions-1"}], "resources": {"decisions": [decision, successor]}}
+        script = f'''const {{ chromium }} = require({json.dumps(str(PLAYWRIGHT))});
+(async () => {{
+  const browser = await chromium.launch({{headless: true, executablePath: {json.dumps(str(CHROME))}}});
+  const page = await browser.newPage({{viewport: {{width: 1200, height: 900}}, reducedMotion: "reduce"}}); page.setDefaultTimeout(5000);
+  let posted = null; let applyCount = 0;
+  await page.route("**/api/meeting-brief", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}}));
+  await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
+  await page.route("**/api/session", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{capability: "session-1", expires_at: "2099-01-01T00:00:00Z"}}}})}}));
+  await page.route("**/api/snapshot", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(snapshot)}}})}}));
+  await page.route("**/api/commands/prepare", async route => {{ posted = route.request().postDataJSON(); await route.fulfill({{status: 201, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-D1", capability: "decision.append", kind: "decisions", resource_id: posted.resource_id, state: "prepared", changes: posted.changes, affected_files: ["docs/production/decision-log.csv"], unified_diff: "--- decisions\\n+++ decisions\\n+DEC-003,accepted", warnings: []}}}})}}); }});
+  await page.route("**/api/commands/*/apply", route => {{ applyCount += 1; route.abort(); }});
+  await page.goto({json.dumps(self.base)}, {{waitUntil: "networkidle"}});
+  await page.locator('[data-view="decisions"]').first().click();
+  await page.waitForSelector('[data-editor-kind="decisions"][data-editor-id="DEC-002"]');
+  await page.locator('[data-editor-kind="decisions"][data-editor-id="DEC-002"]').click();
+  await page.locator('#full-editor-form [name="decision_id"]').fill("DEC-003");
+  await page.locator('#full-editor-form [name="title"]').fill("Updated rule");
+  await page.locator('#full-editor-form [name="decision"]').fill("Use the updated rule");
+  await page.locator('[data-view="work"]').first().click();
+  await page.goBack();
+  const blocked = await page.evaluate(() => ({{full: !!document.querySelector(".full-editor"), url: location.search, close: document.querySelector("[data-close-full-editor]")?.textContent || ""}}));
+  await page.locator("[data-close-full-editor]").click();
+  await page.waitForSelector('[data-editor-kind="decisions"][data-editor-id="DEC-002"]');
+  await page.waitForFunction(() => document.activeElement?.dataset.editorId === "DEC-002");
+  const discardedFocus = await page.evaluate(() => ({{url: location.search, editor: document.activeElement?.dataset.editorId || null}}));
+  await page.locator('[data-editor-kind="decisions"][data-editor-id="DEC-002"]').click();
+  await page.locator('#full-editor-form [name="decision_id"]').fill("DEC-003");
+  await page.locator('#full-editor-form [name="title"]').fill("Updated rule");
+  await page.locator('#full-editor-form [name="decision"]').fill("Use the updated rule");
+  const before = await page.evaluate(() => ({{full: !!document.querySelector(".full-editor"), predecessorReadonly: document.querySelector('[name="changes_decision_id"]').readOnly, context: document.querySelector(".editor-context").textContent}}));
+  await page.locator('#full-editor-form [data-prepare-command]').click();
+  await page.waitForSelector("#diff-confirmation[open]");
+  const result = await page.evaluate(() => ({{diff: document.querySelector(".diff-paper").textContent, pageFits: document.documentElement.scrollWidth <= window.innerWidth}}));
+  await browser.close(); console.log(JSON.stringify({{blocked, discardedFocus, before, result, posted, applyCount}}));
+}})().catch(error => {{ console.error(error); process.exit(1); }});'''
+        result = self.run_browser(script)
+        self.assertTrue(result["blocked"]["full"])
+        self.assertIn("view=decisions", result["blocked"]["url"])
+        self.assertIn("Taslağı bırak", result["blocked"]["close"])
+        self.assertIn("view=decisions", result["discardedFocus"]["url"])
+        self.assertEqual(result["discardedFocus"]["editor"], "DEC-002")
+        self.assertTrue(result["before"]["full"])
+        self.assertTrue(result["before"]["predecessorReadonly"])
+        self.assertIn("decision-log.csv", result["before"]["context"])
+        self.assertIn("Canlı kaynak önizlemesi", result["before"]["context"])
+        self.assertIn("İlişkiler ve etki", result["before"]["context"])
+        self.assertIn("Değişiklik geçmişi", result["before"]["context"])
+        self.assertEqual(result["posted"]["capability"], "decision.append")
+        self.assertEqual(result["posted"]["resource_id"], "DEC-003")
+        self.assertEqual(result["posted"]["expected_revision"], "rev-decisions-1")
+        self.assertEqual(set(result["posted"]["changes"]), {"status", "category", "title", "decision", "rule_class", "owner", "reviewer", "source_artifact", "approved_at", "changes_decision_id"})
+        self.assertEqual(result["posted"]["changes"]["changes_decision_id"], "DEC-002")
+        self.assertEqual(result["applyCount"], 0)
+        self.assertIn("+DEC-003", result["result"]["diff"])
+        self.assertTrue(result["result"]["pageFits"])
 
     def test_real_headless_mobile_accessibility_and_layout_contract(self) -> None:
         brief = {

@@ -177,6 +177,19 @@ export function renderNodeInspector(graph, selectedNodeId, actions = {}) {
   copy.type = "button";
   copy.addEventListener("click", () => copyCodexContext(graph, node.id, actions));
   actionsRow.append(source, copy);
+  if (node.kind === "work") {
+    const resourceId = node.id.startsWith("work:") ? node.id.slice("work:".length) : node.id;
+    const edit = element("button", "quiet-button", "İş geçişini düzenle");
+    edit.type = "button";
+    edit.dataset.editorKind = "work";
+    edit.dataset.editorId = resourceId;
+    edit.addEventListener("click", () => actions.openQuickEditor?.("work", resourceId, edit));
+    actionsRow.append(edit);
+  } else {
+    const explanation = element("p", "unsupported-edit", "Düzenleme bu sürümde kapalı; bu kayıt haritada salt okunurdur.");
+    explanation.id = `unsupported-map-${String(node.id).replace(/[^A-Za-z0-9_-]/g, "-")}`;
+    actionsRow.append(explanation);
+  }
   inspector.append(
     actionsRow,
     renderRelationshipGroup("Giden ilişkiler", outgoing, graph, actions),

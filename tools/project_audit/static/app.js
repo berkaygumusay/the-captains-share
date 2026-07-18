@@ -1,6 +1,7 @@
 import { api, ApiError } from "./api.js";
 import { createFileReferenceIndex, tokenizeFileReferences } from "./file-references.js";
 import { clear, element, valueOrUnknown } from "./dom.js";
+import { configureEditor, guardEditorNavigation, openFullEditor, openQuickEditor, restoreCommand } from "./editor.js";
 import { renderMeetingBrief } from "./meeting-brief.js";
 import { renderProjectMap } from "./project-map.js";
 import { appState, beginView, receiveMeetingBrief, setActiveNavigation } from "./state.js";
@@ -199,7 +200,7 @@ function showFreshness(brief) {
 }
 
 function renderCurrentBrief() {
-  renderMeetingBrief(content, lastBrief, { navigate, openEvidence });
+  renderMeetingBrief(content, lastBrief, { navigate, openEvidence, openQuickEditor });
   showFreshness(lastBrief);
   connectionLabel.textContent = lastBrief.freshness?.stale ? "Kısmi proje görünümü" : "Canlı proje görünümü";
 }
@@ -244,19 +245,23 @@ function textFilter(label, onInput) {
   const input = element("input"); input.type = "search"; input.value = new URLSearchParams(location.search).get("query") || ""; input.addEventListener("input", onInput); wrap.append(input); return { wrap, input };
 }
 
-function renderTable(records, columns, onOpen, emptyMessage = "Daha fazla kayıt görmek için etkin aramayı veya filtreyi temizle.") {
+function renderTable(records, columns, onOpen, emptyMessage = "Daha fazla kayıt görmek için etkin aramayı veya filtreyi temizle.", extraActions = null) {
   if (!records.length) return emptyState(emptyMessage);
   const wrap = element("div", "table-wrap"); const table = element("table", "data-table"); const head = element("thead"); const headRow = element("tr");
   columns.forEach((column) => { const cell = element("th", "", column.label); cell.scope = "col"; headRow.append(cell); });
-  if (onOpen) { const actionHead = element("th", "", "Detay"); actionHead.scope = "col"; headRow.append(actionHead); }
+  if (onOpen || extraActions) { const actionHead = element("th", "", "İşlem"); actionHead.scope = "col"; headRow.append(actionHead); }
   head.append(headRow); table.append(head); const body = element("tbody");
   records.forEach((record) => {
     const row = element("tr");
     columns.forEach((column) => { const cell = linkedTextElement("td", "", record[column.key]); cell.dataset.label = column.label; row.append(cell); });
-    if (onOpen) {
-      const actionCell = element("td"); actionCell.dataset.label = "Detay";
-      const open = element("button", "table-record-button", "Kaydı incele"); open.type = "button";
-      open.addEventListener("click", () => onOpen(record, open)); actionCell.append(open); row.append(actionCell);
+    if (onOpen || extraActions) {
+      const actionCell = element("td", "table-actions"); actionCell.dataset.label = "İşlem";
+      if (onOpen) {
+        const open = element("button", "table-record-button", "Kaydı incele"); open.type = "button";
+        open.addEventListener("click", () => onOpen(record, open)); actionCell.append(open);
+      }
+      (extraActions?.(record) || []).forEach((action) => actionCell.append(action));
+      row.append(actionCell);
     }
     body.append(row);
   });
@@ -350,8 +355,27 @@ async function renderProjectRecords(kind) {
     element("p", "expert-source", config.source),
   );
   const sourceButton = evidenceButton("Kaynağı incele", { path: config.source });
-  header.append(heading, sourceButton);
-  content.append(header, renderTable(records, config.columns, (record, trigger) => openRecord(record, trigger), config.emptyMessage));
+  const headActions = element("div", "expert-head-actions"); headActions.append(sourceButton);
+  if (!["work", "decisions"].includes(kind)) {
+    const explanation = element("p", "unsupported-edit", "Düzenleme bu sürümde kapalı; bu kayıtlar yalnızca yetkili kaynaktan okunur.");
+    explanation.id = `unsupported-${kind}-editor`;
+    headActions.append(explanation);
+  }
+  header.append(heading, headActions);
+  const editorActions = kind === "work" ? (record) => {
+      const allowed = { planned: ["in_progress", "blocked"], in_progress: ["blocked", "complete"], blocked: ["in_progress"], complete: [] }[record.status] || [];
+      const edit = element("button", "table-record-button", allowed.length ? "Hızlı düzenle" : "Geçiş yok");
+      edit.type = "button"; edit.dataset.editorKind = "work"; edit.dataset.editorId = record.work_id;
+      if (!allowed.length) { edit.disabled = true; edit.setAttribute("aria-describedby", "unsupported-editor-explanation"); }
+      else edit.addEventListener("click", () => openQuickEditor("work", record.work_id, edit).catch((error) => announce(error.message, true)));
+      return [edit];
+    } : kind === "decisions" ? (record) => {
+      const successor = element("button", "table-record-button", "Ardıl karar oluştur"); successor.type = "button";
+      successor.dataset.editorKind = "decisions"; successor.dataset.editorId = record.decision_id;
+      successor.addEventListener("click", () => openFullEditor("decisions", record.decision_id, successor, content).catch((error) => announce(error.message, true)));
+      return [successor];
+    } : null;
+  content.append(header, renderTable(records, config.columns, (record, trigger) => openRecord(record, trigger), config.emptyMessage, editorActions));
   showWarnings(snapshot.warnings || []);
 }
 
@@ -450,8 +474,53 @@ async function renderProjectMapView() {
   renderProjectMap(content, graph, {
     announce,
     openSource: (node, trigger) => openEvidence(node.label, { path: node.source }, trigger),
+    openQuickEditor: (kind, resourceId, trigger) => openQuickEditor(kind, resourceId, trigger).catch((error) => announce(error.message, true)),
   });
   showFreshness(graph);
+}
+
+function auditSummary(record) {
+  const resource = record.affected_resources?.[0];
+  return `${resource?.kind || "kayıt"}:${resource?.resource_id || "bilinmiyor"} · ${record.state}`;
+}
+
+async function restoreAvailability(record, controls) {
+  if (record.state !== "applied" || record.capability !== "work.transition" || record.restore_of) return;
+  try {
+    const command = await api.get(`/api/commands/${encodeURIComponent(record.command_id)}`);
+    if (command.state !== "applied" || command.capability !== "work.transition" || command.restored_by) {
+      controls.textContent = command.restored_by ? `Bu değişiklik ${command.restored_by} ile geri alındı.` : "Bu komut artık geri almaya uygun değil.";
+      return;
+    }
+    const restore = element("button", "primary-button", "Değişikliği geri al"); restore.type = "button";
+    restore.dataset.restoreCommand = record.command_id;
+    restore.addEventListener("click", () => restoreCommand(record.command_id, restore).catch((error) => announce(error.message, true)));
+    controls.replaceChildren(restore);
+  } catch {
+    controls.textContent = "Bu sunucu oturumunda geri alma verisi yok";
+  }
+}
+
+async function renderAuditHistory() {
+  clear(content);
+  const records = await api.get("/api/audit");
+  if (!records.length) { content.append(emptyState("Henüz kalıcı komut denetimi yok.")); return; }
+  const timeline = element("section", "audit-timeline page-enter");
+  records.forEach((record) => {
+    const card = element("article", `audit-card audit-${record.state}`);
+    const head = element("div", "audit-card-head");
+    const copy = element("div");
+    copy.append(element("p", "editor-authority", `${record.capability} · ${record.audit_id}`), element("h2", "", auditSummary(record)), element("p", "audit-time", new Date(record.timestamp).toLocaleString("tr-TR")));
+    head.append(copy, element("span", "audit-state", record.state)); card.append(head);
+    const details = element("details", "audit-details"); details.append(element("summary", "", "Doğrulama ve kaynak ayrıntıları"));
+    const files = element("p", "", `Dosyalar: ${(record.affected_files || []).join(", ") || "kaydedilmemiş"}`);
+    const validations = element("p", "", `Doğrulamalar: ${(record.validation_results || []).join(" · ") || "kaydedilmemiş"}`);
+    const changes = element("pre", "audit-changes"); changes.textContent = JSON.stringify(record.validated_payload?.changes || {}, null, 2);
+    details.append(files, validations, changes); card.append(details);
+    const controls = element("div", "audit-actions", record.capability === "work.transition" && record.state === "applied" ? "Geri alma uygunluğu denetleniyor…" : "Bu kayıt için geri alma sunulmuyor.");
+    card.append(controls); timeline.append(card); restoreAvailability(record, controls);
+  });
+  content.append(timeline);
 }
 
 function openRecord(record, trigger) {
@@ -511,7 +580,7 @@ const VIEW_CONFIG = {
   "project-map": ["Proje haritası", renderProjectMapView],
   fixtures: ["Fixture gezgini", renderFixtures],
   jobs: ["İşler ve testler", renderTests],
-  audit: ["Denetim geçmişi", () => renderDeferredView("Denetim geçmişi", "Kalıcı komut denetimleri düzenleme iş akışıyla birlikte açılacak. Mevcut Git kanıtları erişilebilir.")],
+  audit: ["Denetim geçmişi", renderAuditHistory],
   "git-history": ["Git geçmişi", renderGitHistory],
   "working-changes": ["Çalışma değişiklikleri", renderWorkingChanges],
 };
@@ -529,6 +598,7 @@ function updateUrl(changes, push = true) {
 }
 
 async function navigate(view, push = true) {
+  if (!guardEditorNavigation()) return;
   const resolvedView = VIEW_CONFIG[view] ? view : "overview";
   const config = VIEW_CONFIG[resolvedView];
   beginView(resolvedView);
@@ -719,12 +789,30 @@ document.querySelector("#search-button").addEventListener("click", (event) => {
 document.querySelector("#global-search").addEventListener("close", restoreDialogFocus);
 document.querySelector("#more-navigation").addEventListener("close", restoreDialogFocus);
 document.querySelector("#search-input").addEventListener("input", (event) => performSearch(event.target.value));
-window.addEventListener("popstate", () => navigate(new URLSearchParams(location.search).get("view") || "overview", false));
+window.addEventListener("popstate", () => {
+  const requestedView = new URLSearchParams(location.search).get("view") || "overview";
+  if (!guardEditorNavigation()) {
+    updateUrl({ view: appState.view }, false);
+    return;
+  }
+  navigate(requestedView, false);
+});
 window.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault(); lastDialogTrigger = document.activeElement; document.querySelector("#global-search").showModal(); document.querySelector("#search-input").focus();
   }
-  if (event.key === "Escape") document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  if (event.key === "Escape") document.querySelectorAll("dialog[open]:not(#quick-editor):not(#diff-confirmation)").forEach((dialog) => dialog.close());
+});
+
+configureEditor({
+  announce,
+  async onApplied() {
+    lastBrief = receiveMeetingBrief(await api.get("/api/meeting-brief"));
+    await navigate(appState.view, false);
+  },
+  async onEditorClosed() {
+    await navigate(appState.view, false);
+  },
 });
 
 navigate(new URLSearchParams(location.search).get("view") || "overview", false);

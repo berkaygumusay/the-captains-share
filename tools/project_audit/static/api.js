@@ -23,6 +23,7 @@ async function request(path, options = {}) {
     return payload.data;
   } catch (error) {
     if (error.name === "AbortError") throw new ApiError("REQUEST_TIMED_OUT", "The audit request timed out.", 0);
+    if (error instanceof TypeError) throw new ApiError("NETWORK_ERROR", "The local audit server could not be reached.", 0);
     throw error;
   } finally {
     window.clearTimeout(timeout);
@@ -39,6 +40,9 @@ async function getSessionCapability() {
 
 export const api = {
   get(path, options) { return request(path, options); },
+  async command(path, body, options = {}) {
+    return this.post(path, body, options);
+  },
   async post(path, body, options = {}) {
     const capability = await getSessionCapability();
     try {

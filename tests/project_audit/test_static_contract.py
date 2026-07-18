@@ -30,6 +30,11 @@ class StaticApplicationContractTests(unittest.TestCase):
             if (STATIC / "project-map.js").exists()
             else ""
         )
+        self.editor = (
+            (STATIC / "editor.js").read_text(encoding="utf-8")
+            if (STATIC / "editor.js").exists()
+            else ""
+        )
 
     def test_semantic_accessible_shell_is_present(self) -> None:
         self.assertEqual(len(re.findall(r"<main\b", self.html)), 1)
@@ -88,9 +93,86 @@ class StaticApplicationContractTests(unittest.TestCase):
             self.assertIn(marker, self.app)
 
     def test_client_avoids_dynamic_code_html_injection_and_storage(self) -> None:
-        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief + self.project_map
+        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief + self.project_map + self.editor
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
+
+    def test_editor_has_explicit_prepare_apply_conflict_and_restore_states(self) -> None:
+        for marker in (
+            "dirty",
+            "openQuickEditor",
+            "openFullEditor",
+            "prepareCommand",
+            "renderDiffConfirmation",
+            "applyPreparedCommand",
+            "RESOURCE_REVISION_CONFLICT",
+            "renderConflict",
+            "restoreCommand",
+        ):
+            self.assertIn(marker, self.editor)
+
+    def test_editor_uses_fresh_authority_native_dialogs_and_dirty_guards(self) -> None:
+        for marker in (
+            'id="quick-editor"',
+            'id="diff-confirmation"',
+            'aria-describedby="editor-status"',
+            'aria-describedby="editor-status unsupported-editor-explanation"',
+        ):
+            self.assertIn(marker, self.html)
+        for marker in (
+            'api.get("/api/snapshot")',
+            "snapshot.revisions.find",
+            'revision.kind === kind',
+            'window.addEventListener("beforeunload"',
+            "restoreEditorFocus",
+        ):
+            self.assertIn(marker, self.editor)
+
+    def test_editor_exposes_only_implemented_mutations_and_truthful_unsupported_copy(self) -> None:
+        combined = self.app + self.meeting_brief + self.project_map + self.editor + self.html
+        for marker in ("work.transition", "decision.append", "Düzenleme bu sürümde kapalı"):
+            self.assertIn(marker, combined)
+        for forbidden in (
+            "risk.update",
+            "risk.archive",
+            "action.update",
+            "artifact.archive",
+            "Kalıcı olarak sil",
+        ):
+            self.assertNotIn(forbidden, combined)
+
+    def test_command_client_reuses_in_memory_session_retry_for_editor_posts(self) -> None:
+        self.assertIn("async command(path, body, options", self.api)
+        self.assertIn("return this.post(path, body, options)", self.api)
+        self.assertNotIn("localStorage", self.api + self.editor)
+        self.assertNotIn("sessionStorage", self.api + self.editor)
+
+    def test_editor_visual_contract_has_change_rail_paper_diff_and_mobile_fit(self) -> None:
+        for marker in (
+            ".change-step-rail",
+            ".diff-paper",
+            ".quick-editor",
+            ".full-editor",
+            "var(--motion-fast)",
+            "var(--motion-view)",
+            "var(--motion-drawer)",
+        ):
+            self.assertIn(marker, self.css)
+        mobile = self.css[self.css.rfind("@media (max-width: 680px)") : self.css.rfind("@media (prefers-reduced-motion: reduce)")]
+        self.assertIn(".editor-layout", mobile)
+        self.assertIn("minmax(0, 1fr)", mobile)
+
+    def test_editor_bounds_full_successor_payload_and_guards_spa_navigation(self) -> None:
+        for marker in (
+            "DECISION_FIELDS",
+            "TextEncoder",
+            "> 3800",
+            "reportValidity",
+            "guardEditorNavigation",
+            "onEditorClosed",
+            "crypto.randomUUID",
+        ):
+            self.assertIn(marker, self.editor + self.app)
 
     def test_post_client_keeps_short_lived_session_capability_in_memory(self) -> None:
         for marker in (

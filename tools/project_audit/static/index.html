@@ -56,6 +56,7 @@
           </div>
         </header>
         <div class="status-banner" id="status-banner" aria-live="polite" hidden></div>
+        <div id="command-result-region" aria-live="polite" aria-atomic="true"></div>
         <main id="main-content" tabindex="-1">
           <section class="loading-state" aria-label="Proje durumu yükleniyor">
             <span class="loading-compass" aria-hidden="true">✦</span>
@@ -95,6 +96,40 @@
       <input id="search-input" type="search" autocomplete="off" maxlength="256" placeholder="Stable ID, dosya, başlık veya ifade">
       <p class="search-help">Stable ID, başlık, kayıt metni ve yetkili kaynak yolları birlikte aranır.</p>
       <div id="search-results" class="search-results" aria-live="polite"><p>Projede aramak için yaz.</p></div>
+    </dialog>
+
+    <dialog id="quick-editor" class="quick-editor" aria-labelledby="quick-editor-title" aria-describedby="editor-status unsupported-editor-explanation">
+      <form id="quick-editor-form" method="dialog" aria-describedby="editor-status">
+        <header class="editor-head">
+          <div><p class="eyebrow">Kontrollü değişiklik</p><h2 id="quick-editor-title">Hızlı düzenle</h2></div>
+          <button class="close-button" type="button" data-editor-close aria-label="Editörü kapat">×</button>
+        </header>
+        <ol class="change-step-rail" aria-label="Değişiklik adımları">
+          <li class="change-step is-current">1 Taslak</li><li class="change-step">2 Farkı incele</li><li class="change-step">3 Uygula</li>
+        </ol>
+        <div id="quick-editor-body" class="editor-body"></div>
+        <p id="unsupported-editor-explanation" class="editor-explanation" hidden>Düzenleme bu sürümde kapalı.</p>
+        <p id="editor-status" class="editor-status" aria-live="polite">Henüz değişiklik yok.</p>
+        <footer class="editor-actions">
+          <button class="quiet-button" type="button" data-discard-editor>Taslağı bırak</button>
+          <button class="primary-button" type="button" data-prepare-command>Farkı hazırla</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="diff-confirmation" class="diff-confirmation" aria-labelledby="diff-title" aria-describedby="diff-status">
+      <div class="diff-shell">
+        <header class="editor-head"><div><p class="eyebrow">Kesin değişiklik önizlemesi</p><h2 id="diff-title">Farkı incele</h2></div><button class="close-button" type="button" data-close-diff aria-label="Farkı kapat">×</button></header>
+        <ol class="change-step-rail" aria-label="Değişiklik adımları">
+          <li class="change-step is-complete">1 Taslak</li><li class="change-step is-current">2 Farkı incele</li><li class="change-step">3 Uygula</li>
+        </ol>
+        <p id="diff-status" class="editor-status" aria-live="polite">Hazırlanan komut uygulanmadı.</p>
+        <div id="diff-content"></div>
+        <footer class="editor-actions">
+          <button class="quiet-button" type="button" data-edit-draft>Taslağa dön</button>
+          <button class="primary-button" type="button" data-apply-command>Değişikliği uygula</button>
+        </footer>
+      </div>
     </dialog>
 
     <div id="view-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>

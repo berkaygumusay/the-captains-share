@@ -132,6 +132,32 @@ class AuditJournalTests(TemporaryRepositoryTestCase):
         with self.assertRaisesRegex(AuditError, "AUDIT_HISTORY_INVALID"):
             self.journal.list()
 
+    def test_append_rejects_path_replacement_after_history_validation(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+        preserved = self.path.with_name("preserved-audit.jsonl")
+        incoming = self.path.with_name("replacement-audit.jsonl")
+        replacement = b"external replacement\n"
+        incoming.write_bytes(replacement)
+
+        class ReplacingJournal(AuditJournal):
+            replaced = False
+
+            def _decode_history_line(self, line: bytes):
+                decoded = super()._decode_history_line(line)
+                if not self.replaced:
+                    self.path.replace(preserved)
+                    incoming.replace(self.path)
+                    self.replaced = True
+                return decoded
+
+        racing = ReplacingJournal(self.path, root=self.root)
+        with self.assertRaisesRegex(AuditError, "AUDIT_PATH_CHANGED"):
+            racing.append(self.record("AUD-002"))
+
+        self.assertEqual(preserved.read_bytes(), original)
+        self.assertEqual(self.path.read_bytes(), replacement)
+
     def test_unknown_and_malformed_ids_are_rejected(self) -> None:
         for audit_id, code in (("missing", "AUDIT_NOT_FOUND"), ("../escape", "AUDIT_ID_INVALID"), ("", "AUDIT_ID_INVALID")):
             with self.subTest(audit_id=audit_id):

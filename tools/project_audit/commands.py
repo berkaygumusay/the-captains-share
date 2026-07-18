@@ -653,6 +653,8 @@ class CommandService:
         self._commands[prepared.command_id] = self._record(
             prepared, state="conflict", error_code="RESOURCE_REVISION_CONFLICT"
         )
+        self._release_draft(prepared.command_id)
+        self._trim_terminal()
 
     def _require_available(self) -> None:
         if self._blocked:
@@ -676,23 +678,14 @@ class CommandService:
 
     @staticmethod
     def _draft_size(draft: _Draft) -> int:
-        byte_content = sum(len(data) for data in draft.before_bytes.values()) + sum(
+        return sum(len(data) for data in draft.before_bytes.values()) + sum(
             len(data) for data in draft.after_bytes.values()
         )
-        metadata = len(draft.prepared.unified_diff.encode("utf-8")) + len(
-            json.dumps(
-                draft.prepared.changes,
-                ensure_ascii=False,
-                allow_nan=False,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        )
-        return byte_content + metadata
 
     def _prune_expired(self) -> None:
         now = self._now()
         for command_id, current in list(self._commands.items()):
-            if current.state != "prepared":
+            if current.state not in {"prepared", "conflict"}:
                 continue
             prepared = self._as_prepared(current)
             if now < self._parse_time(prepared.expires_at):

@@ -8,6 +8,11 @@ import threading
 from pathlib import Path
 from typing import Any, Mapping
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - unavailable on Windows
+    fcntl = None  # type: ignore[assignment]
+
 
 MAX_AUDIT_RECORD_BYTES = 65_536
 MAX_AUDIT_READ_BYTES = 8_388_608
@@ -62,30 +67,39 @@ class AuditJournal:
             raise AuditError("AUDIT_RECORD_TOO_LARGE")
 
         with self._lock:
-            self._validate_path(create=True)
-            if self._find(audit_id) is not None:
-                raise AuditError("AUDIT_ID_DUPLICATED")
+            parent_descriptor = -1
+            descriptor = -1
             try:
-                descriptor = self._open_file(
-                    os.O_WRONLY | os.O_APPEND | os.O_CREAT, mode=0o600
-                )
-                try:
-                    mode = os.fstat(descriptor).st_mode
-                    if not stat.S_ISREG(mode):
-                        raise AuditError("AUDIT_PATH_INVALID")
-                    view = memoryview(encoded)
-                    while view:
-                        written = os.write(descriptor, view)
-                        if written <= 0:
-                            raise OSError("short audit write")
-                        view = view[written:]
-                    os.fsync(descriptor)
-                finally:
-                    os.close(descriptor)
+                parent_descriptor = self._open_parent()
+                descriptor, created = self._open_append_descriptor(parent_descriptor)
+                self._lock_file(descriptor)
+                records = self._read_tail_descriptor(descriptor, None)
+                if any(record.get("audit_id") == audit_id for record in records):
+                    raise AuditError("AUDIT_ID_DUPLICATED")
+                metadata = os.fstat(descriptor)
+                if metadata.st_size + len(encoded) > MAX_AUDIT_READ_BYTES:
+                    raise AuditError("AUDIT_HISTORY_TOO_LARGE")
+                self._require_same_path(descriptor)
+                os.lseek(descriptor, 0, os.SEEK_END)
+                view = memoryview(encoded)
+                while view:
+                    written = os.write(descriptor, view)
+                    if written <= 0:
+                        raise OSError("short audit write")
+                    view = view[written:]
+                os.fsync(descriptor)
+                self._require_same_path(descriptor)
+                if created:
+                    os.fsync(parent_descriptor)
             except AuditError:
                 raise
             except OSError as error:
                 raise AuditError("AUDIT_APPEND_FAILED") from error
+            finally:
+                if descriptor >= 0:
+                    os.close(descriptor)
+                if parent_descriptor >= 0:
+                    os.close(parent_descriptor)
         return normalized
 
     def list(self, *, limit: int = MAX_AUDIT_LIST_RECORDS) -> list[dict[str, Any]]:
@@ -114,26 +128,7 @@ class AuditJournal:
         descriptor = -1
         try:
             descriptor = self._open_file(os.O_RDONLY)
-            metadata = os.fstat(descriptor)
-            if not stat.S_ISREG(metadata.st_mode):
-                raise AuditError("AUDIT_PATH_INVALID")
-            size = metadata.st_size
-            if size == 0:
-                return []
-            if size > MAX_AUDIT_READ_BYTES:
-                raise AuditError("AUDIT_HISTORY_TOO_LARGE")
-            if os.pread(descriptor, 1, size - 1) != b"\n":
-                raise AuditError("AUDIT_HISTORY_INVALID")
-            newest: list[dict[str, Any]] = []
-            seen: set[str] = set()
-            for line in self._reverse_lines(descriptor, size):
-                record, audit_id = self._decode_history_line(line)
-                if audit_id in seen:
-                    raise AuditError("AUDIT_HISTORY_INVALID")
-                seen.add(audit_id)
-                if limit is None or len(newest) < limit:
-                    newest.append(record)
-            return list(reversed(newest))
+            return self._read_tail_descriptor(descriptor, limit)
         except AuditError:
             raise
         except OSError as error:
@@ -141,6 +136,30 @@ class AuditJournal:
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
+
+    def _read_tail_descriptor(
+        self, descriptor: int, limit: int | None
+    ) -> list[dict[str, Any]]:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise AuditError("AUDIT_PATH_INVALID")
+        size = metadata.st_size
+        if size == 0:
+            return []
+        if size > MAX_AUDIT_READ_BYTES:
+            raise AuditError("AUDIT_HISTORY_TOO_LARGE")
+        if os.pread(descriptor, 1, size - 1) != b"\n":
+            raise AuditError("AUDIT_HISTORY_INVALID")
+        newest: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for line in self._reverse_lines(descriptor, size):
+            record, audit_id = self._decode_history_line(line)
+            if audit_id in seen:
+                raise AuditError("AUDIT_HISTORY_INVALID")
+            seen.add(audit_id)
+            if limit is None or len(newest) < limit:
+                newest.append(record)
+        return list(reversed(newest))
 
     @staticmethod
     def _reverse_lines(descriptor: int, size: int):
@@ -282,3 +301,56 @@ class AuditJournal:
             return descriptor
         finally:
             os.close(parent_descriptor)
+
+    def _open_append_descriptor(self, parent_descriptor: int) -> tuple[int, bool]:
+        flags = os.O_RDWR
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        try:
+            descriptor = os.open(
+                self._relative.name,
+                flags,
+                dir_fd=parent_descriptor,
+            )
+            created = False
+        except FileNotFoundError:
+            descriptor = os.open(
+                self._relative.name,
+                flags | os.O_CREAT | os.O_EXCL,
+                0o600,
+                dir_fd=parent_descriptor,
+            )
+            created = True
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            os.close(descriptor)
+            raise AuditError("AUDIT_PATH_INVALID")
+        return descriptor, created
+
+    @staticmethod
+    def _lock_file(descriptor: int) -> None:
+        if fcntl is not None:
+            fcntl.flock(descriptor, fcntl.LOCK_EX)
+
+    def _require_same_path(self, descriptor: int) -> None:
+        parent_descriptor = -1
+        try:
+            parent_descriptor = self._open_parent()
+            current = os.stat(
+                self._relative.name,
+                dir_fd=parent_descriptor,
+                follow_symlinks=False,
+            )
+            opened = os.fstat(descriptor)
+            if (
+                not stat.S_ISREG(current.st_mode)
+                or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino)
+            ):
+                raise AuditError("AUDIT_PATH_CHANGED")
+        except AuditError:
+            raise
+        except OSError as error:
+            raise AuditError("AUDIT_PATH_CHANGED") from error
+        finally:
+            if parent_descriptor >= 0:
+                os.close(parent_descriptor)

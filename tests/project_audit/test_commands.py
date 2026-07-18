@@ -349,6 +349,50 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
         ):
             service.prepare(self.work_payload())
 
+    def test_audit_path_replacement_never_accepts_command_or_overwrites_history(self) -> None:
+        seed = {
+            "audit_id": "AUD-SEED",
+            "command_id": "CMD-SEED",
+            "capability": "work.transition",
+            "timestamp": "2026-07-18T11:00:00Z",
+            "state": "applied",
+        }
+        self.journal.append(seed)
+        original_audit = self.audit_path.read_bytes()
+        preserved = self.audit_path.with_name("preserved-audit.jsonl")
+        incoming = self.audit_path.with_name("replacement-audit.jsonl")
+        replacement = b"external replacement\n"
+        incoming.write_bytes(replacement)
+
+        class ReplacingJournal(AuditJournal):
+            replaced = False
+
+            def _decode_history_line(self, line: bytes):
+                decoded = super()._decode_history_line(line)
+                if not self.replaced:
+                    self.path.replace(preserved)
+                    incoming.replace(self.path)
+                    self.replaced = True
+                return decoded
+
+        service = CommandService(
+            self.store,
+            self.registry,
+            ReplacingJournal(self.audit_path, root=self.repo.resolve()),
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+        )
+        original_source = self.source.read_bytes()
+        prepared = service.prepare(self.work_payload())
+
+        with self.assertRaisesRegex(CommandError, "AUDIT_APPEND_FAILED"):
+            service.apply(prepared.command_id)
+
+        self.assertEqual(service.get(prepared.command_id).state, "failed")
+        self.assertEqual(self.source.read_bytes(), original_source)
+        self.assertEqual(preserved.read_bytes(), original_audit)
+        self.assertEqual(self.audit_path.read_bytes(), replacement)
+
     def test_expired_drafts_are_pruned_and_terminal_metadata_is_bounded(self) -> None:
         service = CommandService(
             self.store,
@@ -401,6 +445,43 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
             CommandError, "COMMAND_DRAFT_CAPACITY_EXCEEDED"
         ):
             byte_limited.prepare(self.work_payload())
+
+    def test_conflicts_release_binary_drafts_and_expire_bounded_metadata(self) -> None:
+        service = CommandService(
+            self.store,
+            self.registry,
+            self.journal,
+            clock=lambda: self.now[0],
+            id_factory=self.ids,
+            ttl_seconds=1,
+            max_active_commands=2,
+            max_terminal_commands=2,
+        )
+        first = service.prepare(self.work_payload())
+        second = service.prepare(self.work_payload())
+        with self.source.open("a", encoding="utf-8") as handle:
+            handle.write(
+                "M0W3-99,External row,Berkay,QA,none,none,M0,1.0,planned,Cut it\n"
+            )
+
+        for prepared in (first, second):
+            with self.assertRaisesRegex(CommandError, "RESOURCE_REVISION_CONFLICT"):
+                service.apply(prepared.command_id)
+            conflict = service.get(prepared.command_id)
+            self.assertEqual(conflict.state, "conflict")
+            self.assertEqual(conflict.changes, {"status": "in_progress"})
+            self.assertTrue(conflict.unified_diff)
+            with self.assertRaisesRegex(CommandError, "COMMAND_STATE_INVALID"):
+                service.cancel(prepared.command_id)
+            with self.assertRaisesRegex(CommandError, "COMMAND_STATE_INVALID"):
+                service.restore(prepared.command_id)
+
+        self.assertEqual(service._drafts, {})
+        self.assertEqual(service._draft_bytes, 0)
+        self.now[0] += timedelta(seconds=2)
+        self.assertEqual(service.get(first.command_id).state, "expired")
+        replacement = service.prepare(self.work_payload())
+        self.assertEqual(replacement.state, "prepared")
 
 
 if __name__ == "__main__":

@@ -647,6 +647,21 @@ class ArticleCatalogValidationTests(unittest.TestCase):
         matrix["classifications"][LOCKED_DEFINITION_IDS[0]][LOCKED_DEFINITION_IDS[2]] = "incompatible"
         self.assert_code(self.verify_matrix_value(matrix, definitions), "ARTICLE_MATRIX_INVALID")
 
+    def test_set_resolution_rejects_unhashable_matrix_enum_values(self):
+        for malformed in ({}, []):
+            with self.subTest(malformed=malformed):
+                matrix = self.load_matrix()
+                matrix["classifications"][BASELINE_DEFINITION_IDS[0]][
+                    BASELINE_DEFINITION_IDS[1]
+                ] = malformed
+                result, diagnostics = resolve_article_set(
+                    self.article_set(BASELINE_DEFINITION_IDS),
+                    self.definitions_by_id(),
+                    matrix,
+                )
+                self.assertIsNone(result)
+                self.assert_code(diagnostics, "ARTICLE_MATRIX_INVALID")
+
     def test_set_resolution_rejects_boolean_and_signed_64_bounds(self):
         definitions = self.definitions_by_id()
         matrix = self.load_matrix()
@@ -1095,6 +1110,90 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
         )
         self.assertEqual(case["before"], after)
         self.assertEqual([], events)
+
+    def test_malformed_ballot_choice_returns_electorate_diagnostic_without_mutation(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        for malformed in ({}, [], True):
+            with self.subTest(malformed=malformed):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                submitted_input["payload"]["ballots"][0]["choice"] = malformed
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(
+                    diagnostics[0].startswith("[ARTICLE_ADOPTION_ELECTORATE_INVALID]"),
+                    msg="\n".join(diagnostics),
+                )
+                self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
+
+    def test_malformed_change_kind_returns_input_diagnostic_without_mutation(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        for malformed in ({}, [], True):
+            with self.subTest(malformed=malformed):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                submitted_input["payload"]["change_kind"] = malformed
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(
+                    diagnostics[0].startswith("[ARTICLE_ADOPTION_INPUT_INVALID]"),
+                    msg="\n".join(diagnostics),
+                )
+                self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
+
+    def test_other_malformed_transaction_membership_values_return_diagnostics(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        mutations = (
+            (
+                "ballot voter ID",
+                "ARTICLE_ADOPTION_ELECTORATE_INVALID",
+                lambda before, submitted, value: submitted["payload"]["ballots"][0].update(
+                    {"voter_id": value}
+                ),
+            ),
+            (
+                "surface",
+                "ARTICLE_ADOPTION_INPUT_INVALID",
+                lambda before, submitted, value: (
+                    before.update({"surface": value}),
+                    submitted["payload"].update({"surface": value}),
+                ),
+            ),
+            (
+                "challenge stage",
+                "ARTICLE_ADOPTION_INPUT_INVALID",
+                lambda before, submitted, value: before.update({"challenge_stage": value}),
+            ),
+        )
+        for label, code, mutate in mutations:
+            for malformed in ({}, [], True):
+                with self.subTest(label=label, malformed=malformed):
+                    before = copy.deepcopy(case["before"])
+                    submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                    mutate(before, submitted_input, malformed)
+                    after, events, diagnostics = resolve_article_transaction(
+                        self.transaction(fixture, case, before, submitted_input),
+                        self.rules,
+                        self.definitions,
+                        self.matrix,
+                    )
+                    self.assertTrue(
+                        diagnostics[0].startswith(f"[{code}]"),
+                        msg="\n".join(diagnostics),
+                    )
+                    self.assertEqual(before, after)
+                    self.assertEqual([], events)
 
     def test_new_identity_roles_are_nonempty_fresh_and_namespace_distinct(self):
         fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])

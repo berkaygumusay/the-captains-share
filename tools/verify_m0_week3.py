@@ -1064,7 +1064,7 @@ def resolve_article_set(
                 right_row = rows.get(right_id)
                 left_cell = left_row.get(right_id) if isinstance(left_row, dict) else None
                 right_cell = right_row.get(left_id) if isinstance(right_row, dict) else None
-                if left_cell not in {"compatible", "incompatible"} or right_cell != left_cell:
+                if not _closed_string(left_cell, {"compatible", "incompatible"}) or right_cell != left_cell:
                     diagnostics.append(_artifact_diagnostic("ARTICLE_MATRIX_INVALID", fixture_id, transaction_id, f"pair={left_id}/{right_id} missing invalid or asymmetric"))
                 elif left_cell == "incompatible":
                     diagnostics.append(_artifact_diagnostic("ARTICLE_SET_CONFLICT", fixture_id, transaction_id, f"pair={left_id}/{right_id}"))
@@ -1236,8 +1236,9 @@ def _derive_electorate(electorate: Any, ballots: Any) -> Optional[Tuple[Dict[str
             or set(ballot) != {"id", "voter_id", "choice"}
             or not _nonempty_string(ballot.get("id"))
             or ballot["id"] in ballot_ids
+            or not _nonempty_string(ballot.get("voter_id"))
             or ballot.get("voter_id") not in weights
-            or ballot.get("choice") not in {"yes", "no"}
+            or not _closed_string(ballot.get("choice"), {"yes", "no"})
             or ballot["voter_id"] in choices
         ):
             return None
@@ -1395,14 +1396,17 @@ def resolve_article_transaction(
         or payload.get("expected_revision") != current_set.get("revision")
         or payload.get("watch") != before.get("watch")
         or payload.get("surface") != before.get("surface")
-        or payload.get("surface") not in {"origin", "port_crew_politics"}
+        or not _closed_string(payload.get("surface"), {"origin", "port_crew_politics"})
     ):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "revision surface or Watch mismatch")
     current_resolved, current_diagnostics = resolve_article_set(current_set, definitions, matrix)
     if current_diagnostics or current_resolved is None:
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_SET_INVALID", "current complete set invalid")
     current_set = current_resolved["article_set"]
-    if before.get("proposal_stage") != "ballot_ready" or before.get("challenge_stage") in set(rules.get("blocker_stages", [])):
+    challenge_stage = before.get("challenge_stage")
+    if challenge_stage is not None and not isinstance(challenge_stage, str):
+        return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "challenge stage invalid")
+    if before.get("proposal_stage") != "ballot_ready" or challenge_stage in rules.get("blocker_stages", []):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_BLOCKED", "proposal or challenge blocks ballot")
     port_call_id = payload.get("port_call_id")
     if payload["surface"] == "origin":
@@ -1432,7 +1436,7 @@ def resolve_article_transaction(
     )
     if proposed_diagnostics:
         return copy.deepcopy(before), [], _artifact_sort(proposed_diagnostics)
-    if payload.get("change_kind") not in {"amendment", "replacement"}:
+    if not _closed_string(payload.get("change_kind"), {"amendment", "replacement"}):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "proposal definition or kind invalid")
     current_instances = current_set.get("instances", [])
     current_by_category = {item.get("category"): item for item in current_instances if isinstance(item, dict)}

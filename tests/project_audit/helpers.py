@@ -1,9 +1,25 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+
+
+class StagedFsyncOS:
+    def __init__(self, fail_calls: set[int]):
+        self.fail_calls = fail_calls
+        self.calls = 0
+
+    def __getattr__(self, name: str):
+        return getattr(os, name)
+
+    def fsync(self, descriptor: int) -> None:
+        self.calls += 1
+        if self.calls in self.fail_calls:
+            raise OSError(f"injected fsync failure {self.calls}")
+        os.fsync(descriptor)
 
 
 class TemporaryRepositoryTestCase(unittest.TestCase):

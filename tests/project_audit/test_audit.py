@@ -8,7 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.project_audit.helpers import TemporaryRepositoryTestCase
+from tests.project_audit.helpers import StagedFsyncOS, TemporaryRepositoryTestCase
+from tools.project_audit import audit as audit_module
 from tools.project_audit.audit import AuditError, AuditJournal
 
 
@@ -209,6 +210,94 @@ class AuditJournalTests(TemporaryRepositoryTestCase):
         self.assertTrue(stat.S_ISREG(synced_modes[0]))
         self.assertTrue(stat.S_ISDIR(synced_modes[1]))
         self.assertEqual(journal.get("AUD-001")["state"], "applied")
+
+    def test_file_fsync_failure_rolls_existing_journal_back_exactly(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+        staged_os = StagedFsyncOS({1})
+
+        with mock.patch.object(audit_module, "os", staged_os):
+            with self.assertRaisesRegex(AuditError, "AUDIT_APPEND_FAILED") as raised:
+                self.journal.append(self.record("AUD-002"))
+
+        self.assertFalse(getattr(raised.exception, "rollback_failed", False))
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual([item["audit_id"] for item in self.journal.list()], ["AUD-001"])
+
+    def test_post_integrity_failure_rolls_existing_journal_back_exactly(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+
+        class FailingPostCheckJournal(AuditJournal):
+            failed = False
+
+            def _require_exact_append(self, *args, **kwargs) -> None:
+                super()._require_exact_append(*args, **kwargs)
+                if not self.failed:
+                    self.failed = True
+                    raise AuditError("AUDIT_INTEGRITY_CHANGED")
+
+        journal = FailingPostCheckJournal(self.path, root=self.root)
+        with self.assertRaisesRegex(AuditError, "AUDIT_INTEGRITY_CHANGED") as raised:
+            journal.append(self.record("AUD-002"))
+
+        self.assertFalse(getattr(raised.exception, "rollback_failed", False))
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_parent_fsync_failure_removes_new_journal_durably(self) -> None:
+        self.path.unlink()
+        journal = AuditJournal(self.path, root=self.root)
+        staged_os = StagedFsyncOS({2})
+
+        with mock.patch.object(audit_module, "os", staged_os):
+            with self.assertRaisesRegex(AuditError, "AUDIT_APPEND_FAILED") as raised:
+                journal.append(self.record("AUD-001"))
+
+        self.assertFalse(getattr(raised.exception, "rollback_failed", False))
+        self.assertFalse(self.path.exists())
+        self.assertEqual(staged_os.calls, 4)
+
+    def test_post_write_path_replacement_restores_old_inode_but_marks_rollback_unproven(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+        preserved = self.path.with_name("preserved-audit.jsonl")
+        incoming = self.path.with_name("replacement-audit.jsonl")
+        replacement = b"external replacement\n"
+        incoming.write_bytes(replacement)
+
+        class ReplacingPostCheckJournal(AuditJournal):
+            replaced = False
+
+            def _require_exact_append(self, *args, **kwargs) -> None:
+                super()._require_exact_append(*args, **kwargs)
+                if not self.replaced:
+                    self.path.replace(preserved)
+                    incoming.replace(self.path)
+                    self.replaced = True
+
+        journal = ReplacingPostCheckJournal(self.path, root=self.root)
+        with self.assertRaisesRegex(
+            AuditError, "AUDIT_APPEND_ROLLBACK_FAILED"
+        ) as raised:
+            journal.append(self.record("AUD-002"))
+
+        self.assertTrue(getattr(raised.exception, "rollback_failed", False))
+        self.assertEqual(preserved.read_bytes(), original)
+        self.assertEqual(self.path.read_bytes(), replacement)
+
+    def test_rollback_fsync_failure_is_reported_as_unproven(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+        staged_os = StagedFsyncOS({1, 2})
+
+        with mock.patch.object(audit_module, "os", staged_os):
+            with self.assertRaisesRegex(
+                AuditError, "AUDIT_APPEND_ROLLBACK_FAILED"
+            ) as raised:
+                self.journal.append(self.record("AUD-002"))
+
+        self.assertTrue(getattr(raised.exception, "rollback_failed", False))
+        self.assertEqual(self.path.read_bytes(), original)
 
     def test_unknown_and_malformed_ids_are_rejected(self) -> None:
         for audit_id, code in (("missing", "AUDIT_NOT_FOUND"), ("../escape", "AUDIT_ID_INVALID"), ("", "AUDIT_ID_INVALID")):

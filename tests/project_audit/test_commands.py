@@ -3,8 +3,10 @@ from __future__ import annotations
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
-from tests.project_audit.helpers import TemporaryRepositoryTestCase
+from tests.project_audit.helpers import StagedFsyncOS, TemporaryRepositoryTestCase
+from tools.project_audit import audit as audit_module
 from tools.project_audit.audit import AuditError, AuditJournal
 from tools.project_audit.authority import default_authority_registry
 from tools.project_audit.commands import CommandError, CommandService, PreparedCommand
@@ -435,6 +437,62 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
         self.assertEqual(self.source.read_bytes(), original_source)
         self.assertEqual(self.audit_path.stat().st_ino, inode)
         self.assertEqual(self.audit_path.read_bytes(), corrupted)
+
+    def test_proven_audit_append_rollback_keeps_command_plane_available(self) -> None:
+        seed = {
+            "audit_id": "AUD-SEED",
+            "command_id": "CMD-SEED",
+            "capability": "work.transition",
+            "timestamp": "2026-07-18T11:00:00Z",
+            "state": "applied",
+        }
+        self.journal.append(seed)
+        original_audit = self.audit_path.read_bytes()
+        original_source = self.source.read_bytes()
+        staged_os = StagedFsyncOS({1})
+        prepared = self.service.prepare(self.work_payload())
+
+        with mock.patch.object(audit_module, "os", staged_os):
+            with self.assertRaisesRegex(CommandError, "AUDIT_APPEND_FAILED"):
+                self.service.apply(prepared.command_id)
+
+        failed = self.service.get(prepared.command_id)
+        self.assertEqual(failed.state, "failed")
+        self.assertIsNone(failed.audit_id)
+        self.assertEqual(self.source.read_bytes(), original_source)
+        self.assertEqual(self.audit_path.read_bytes(), original_audit)
+        replacement = self.service.prepare(self.work_payload())
+        self.assertEqual(replacement.state, "prepared")
+
+    def test_unproven_audit_append_rollback_hard_locks_command_plane(self) -> None:
+        self.journal.append(
+            {
+                "audit_id": "AUD-SEED",
+                "command_id": "CMD-SEED",
+                "capability": "work.transition",
+                "timestamp": "2026-07-18T11:00:00Z",
+                "state": "applied",
+            }
+        )
+        original_source = self.source.read_bytes()
+        staged_os = StagedFsyncOS({1, 2})
+        prepared = self.service.prepare(self.work_payload())
+
+        with mock.patch.object(audit_module, "os", staged_os):
+            with self.assertRaisesRegex(
+                CommandError, "COMMAND_PLANE_RECOVERY_REQUIRED"
+            ):
+                self.service.apply(prepared.command_id)
+
+        failed = self.service.get(prepared.command_id)
+        self.assertEqual(failed.state, "failed")
+        self.assertEqual(failed.error_code, "COMMAND_PLANE_RECOVERY_REQUIRED")
+        self.assertIsNone(failed.audit_id)
+        self.assertEqual(self.source.read_bytes(), original_source)
+        with self.assertRaisesRegex(
+            CommandError, "COMMAND_PLANE_RECOVERY_REQUIRED"
+        ):
+            self.service.prepare(self.work_payload())
 
     def test_expired_drafts_are_pruned_and_terminal_metadata_is_bounded(self) -> None:
         service = CommandService(

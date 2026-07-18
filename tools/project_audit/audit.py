@@ -25,6 +25,11 @@ AUDIT_STATES = frozenset({"applied", "restored", "rolled_back", "failed"})
 class AuditError(ValueError):
     """The append-only project command journal is invalid or unavailable."""
 
+    def __init__(self, code: str, *, rollback_failed: bool = False):
+        super().__init__(code)
+        self.code = code
+        self.rollback_failed = rollback_failed
+
 
 class AuditJournal:
     def __init__(self, path: Path, *, root: Path):
@@ -70,6 +75,10 @@ class AuditJournal:
         with self._lock:
             parent_descriptor = -1
             descriptor = -1
+            created = False
+            wrote = False
+            metadata: os.stat_result | None = None
+            prefix_hash = b""
             try:
                 parent_descriptor = self._open_parent()
                 descriptor, created = self._open_append_descriptor(parent_descriptor)
@@ -89,6 +98,7 @@ class AuditJournal:
                     written = os.write(descriptor, view)
                     if written <= 0:
                         raise OSError("short audit write")
+                    wrote = True
                     view = view[written:]
                 os.fsync(descriptor)
                 self._require_exact_append(
@@ -97,10 +107,28 @@ class AuditJournal:
                 self._require_same_path(descriptor)
                 if created:
                     os.fsync(parent_descriptor)
-            except AuditError:
-                raise
-            except OSError as error:
-                raise AuditError("AUDIT_APPEND_FAILED") from error
+            except Exception as error:
+                failure = (
+                    error
+                    if isinstance(error, AuditError)
+                    else AuditError("AUDIT_APPEND_FAILED")
+                )
+                if (wrote or created) and metadata is not None:
+                    try:
+                        self._rollback_append(
+                            descriptor,
+                            parent_descriptor,
+                            metadata,
+                            prefix_hash,
+                            created=created,
+                        )
+                    except Exception as rollback_error:
+                        raise AuditError(
+                            "AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True
+                        ) from rollback_error
+                if failure is error:
+                    raise
+                raise failure from error
             finally:
                 if descriptor >= 0:
                     os.close(descriptor)
@@ -258,6 +286,48 @@ class AuditJournal:
             or suffix != encoded
         ):
             raise AuditError("AUDIT_INTEGRITY_CHANGED")
+
+    def _rollback_append(
+        self,
+        descriptor: int,
+        parent_descriptor: int,
+        initial: os.stat_result,
+        prefix_hash: bytes,
+        *,
+        created: bool,
+    ) -> None:
+        os.ftruncate(descriptor, initial.st_size)
+        os.fsync(descriptor)
+        current = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(current.st_mode)
+            or (current.st_dev, current.st_ino) != (initial.st_dev, initial.st_ino)
+            or current.st_size != initial.st_size
+        ):
+            raise AuditError("AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True)
+        prefix = self._pread_exact(descriptor, initial.st_size, 0)
+        stable = os.fstat(descriptor)
+        if (
+            self._metadata_signature(stable) != self._metadata_signature(current)
+            or hashlib.sha256(prefix).digest() != prefix_hash
+        ):
+            raise AuditError("AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True)
+        self._require_same_path(descriptor)
+        if created:
+            installed = os.stat(
+                self._relative.name,
+                dir_fd=parent_descriptor,
+                follow_symlinks=False,
+            )
+            if (installed.st_dev, installed.st_ino) != (
+                initial.st_dev,
+                initial.st_ino,
+            ):
+                raise AuditError(
+                    "AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True
+                )
+            os.unlink(self._relative.name, dir_fd=parent_descriptor)
+            os.fsync(parent_descriptor)
 
     def _decode_history_line(self, line: bytes) -> tuple[dict[str, Any], str]:
         if not line or len(line) + 1 > MAX_AUDIT_RECORD_BYTES:

@@ -607,6 +607,17 @@ class CommandService:
             self._release_draft(prepared.command_id)
             self._trim_terminal()
             raise CommandError("COMMAND_PLANE_RECOVERY_REQUIRED") from rollback_error
+        if audit_error.rollback_failed:
+            self._blocked = True
+            failed = self._record(
+                prepared,
+                state="failed",
+                error_code="COMMAND_PLANE_RECOVERY_REQUIRED",
+            )
+            self._commands[prepared.command_id] = failed
+            self._release_draft(prepared.command_id)
+            self._trim_terminal()
+            raise CommandError("COMMAND_PLANE_RECOVERY_REQUIRED") from audit_error
         failed = self._record(
             prepared, state="failed", error_code="AUDIT_APPEND_FAILED"
         )

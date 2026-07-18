@@ -25,9 +25,7 @@ class BrowserContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         bundled = Path("/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node")
-        cls.node = os.environ.get("PROJECT_AUDIT_NODE") or shutil.which("node")
-        if not cls.node and bundled.is_file():
-            cls.node = str(bundled)
+        cls.node = os.environ.get("PROJECT_AUDIT_NODE") or (str(bundled) if bundled.is_file() else shutil.which("node"))
         if not cls.node:
             raise AssertionError("Browser contracts require the bundled Node.js runtime")
         probe = subprocess.run([cls.node, "--version"], capture_output=True, text=True)
@@ -708,6 +706,68 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         self.assertTrue(result["secondary"]["headingFocused"])
         self.assertIn("Kayıtlı aksiyon yok.", result["secondary"]["emptyText"])
         self.assertNotIn("filtreyi temizle", result["secondary"]["emptyText"])
+
+    def test_jobs_persist_across_navigation_poll_serially_and_remain_mobile_accessible(self) -> None:
+        brief = {
+            "snapshot_id": "jobs-browser", "freshness": {"state": "fresh", "stale": False}, "warnings": [],
+            "health": {"progress": {"complete": 0, "total": 0}, "decisions": {"accepted": 0, "total": 0}, "open_risks": 0, "verification": "running"},
+            "focus": {"id": None, "label": "No active work", "owner": "", "status": "unknown", "gate": "", "next_step": ""},
+            "attention": [], "workflow": {}, "passage": [], "recent_activity": [],
+        }
+        specs = [
+            {"job_id": "tests", "title": "Test paketi", "argv": ["/python", "-m", "unittest"], "timeout_seconds": 60, "output_limit": 131072, "concurrency_class": "verification", "read_only": True},
+            {"job_id": "week2-verifier", "title": "Week 2 doğrulayıcısı", "argv": ["/python", "tools/verify_m0_week2.py"], "timeout_seconds": 60, "output_limit": 131072, "concurrency_class": "verification", "read_only": True},
+        ]
+        old = {"run_id": "JOB-OLD", "job_id": "tests", "title": "Test paketi", "state": "passed", "started_at": "2026-07-18T09:00:00Z", "finished_at": "2026-07-18T09:00:01Z", "duration_seconds": 1, "returncode": 0, "output_truncated": False, "snapshot_id": "snap-old", "finished_snapshot_id": "snap-old", "source_changed_during_run": False, "stale": False, "read_only": True}
+        script = f'''const {{ chromium }} = require({json.dumps(str(PLAYWRIGHT))});
+(async () => {{
+  const browser = await chromium.launch({{headless:true,executablePath:{json.dumps(str(CHROME))}}});
+  const context = await browser.newContext({{viewport:{{width:320,height:760}},reducedMotion:"reduce"}});
+  const page = await context.newPage(); page.setDefaultTimeout(6000);
+  const brief = {json.dumps(brief)}, specs = {json.dumps(specs)}, old = {json.dumps(old)};
+  let active=0,maxActive=0,run1Polls=0,canceled=false;
+  const full = (base, output) => ({{...base,argv:specs.find(s=>s.job_id===base.job_id).argv,output,source_hashes:{{a:"1"}},finished_source_hashes:{{a:"1"}},concurrency_class:"verification"}});
+  await page.route("**/api/**", async route => {{
+    const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
+    const reply=data=>route.fulfill({{status:200,contentType:"application/json",body:JSON.stringify({{ok:true,data}})}});
+    if(path==="/api/session") return reply({{capability:"x".repeat(40),expires_at:"2099-01-01T00:00:00Z"}});
+    if(path==="/api/meeting-brief") return reply(brief);
+    if(path==="/api/files") return reply({{data:[],warnings:[]}});
+    if(path==="/api/jobs"&&method==="GET") return reply({{specs,runs:[old],last_known_good:{{tests:old,"week2-verifier":null}}}});
+    if(path==="/api/job-runs/JOB-OLD") return reply(full(old,"persisted output"));
+    if(path==="/api/jobs/tests/runs"&&method==="POST") return reply(full({{...old,run_id:"JOB-RUN1",state:"running",started_at:"2026-07-18T10:00:00Z",finished_at:null,duration_seconds:null,returncode:null,snapshot_id:"snap-new",finished_snapshot_id:null}},"başladı"));
+    if(path==="/api/job-runs/JOB-RUN1") {{ active++; maxActive=Math.max(maxActive,active); await new Promise(r=>setTimeout(r,35)); run1Polls++; active--; const done=run1Polls>1; return reply(full({{...old,run_id:"JOB-RUN1",state:done?"passed":"running",started_at:"2026-07-18T10:00:00Z",finished_at:done?"2026-07-18T10:00:01Z":null,duration_seconds:done?1:null,returncode:done?0:null,snapshot_id:"snap-new",finished_snapshot_id:done?"snap-new":null}},done?"all green":"still running")); }}
+    if(path==="/api/jobs/week2-verifier/runs"&&method==="POST") return reply(full({{...old,run_id:"JOB-RUN2",job_id:"week2-verifier",title:"Week 2 doğrulayıcısı",state:"running",finished_at:null,duration_seconds:null,returncode:null}},"verifying"));
+    if(path==="/api/job-runs/JOB-RUN2"&&method==="GET") return reply(full({{...old,run_id:"JOB-RUN2",job_id:"week2-verifier",title:"Week 2 doğrulayıcısı",state:canceled?"canceled":"running",returncode:null}},"verifying"));
+    if(path==="/api/job-runs/JOB-RUN2/cancel"&&method==="POST") {{ canceled=true; return reply(full({{...old,run_id:"JOB-RUN2",job_id:"week2-verifier",title:"Week 2 doğrulayıcısı",state:"canceled",returncode:null}},"canceled")); }}
+    return route.fulfill({{status:404,contentType:"application/json",body:JSON.stringify({{ok:false,error:{{code:"MOCK_MISSING",message:path}}}})}});
+  }});
+  await page.goto({json.dumps(self.base + "/?view=jobs")}); await page.waitForSelector(".job-card");
+  const persisted=await page.locator(".job-card").first().textContent();
+  await page.locator(".job-card").first().getByRole("button",{{name:"Yeni koşu başlat"}}).click();
+  await page.locator('.mobile-nav-item[data-view="overview"]').click(); await page.waitForSelector(".meeting-brief");
+  await page.waitForTimeout(1250); const awayStayed=await page.locator(".meeting-brief").count()===1;
+  await page.locator("#more-navigation-button").click(); await page.locator('#more-navigation [data-view="jobs"]').click();
+  await page.waitForFunction(()=>document.querySelector(".job-card")?.textContent.includes("all green"));
+  const returned=await page.locator(".job-card").first().textContent();
+  const verifier=page.locator(".job-card").nth(1); await verifier.getByRole("button",{{name:"Yeni koşu başlat"}}).click();
+  const cancel=verifier.getByRole("button",{{name:"Koşuyu iptal et"}}); await cancel.focus(); await page.keyboard.press("Enter"); await page.waitForFunction(()=>document.querySelectorAll(".job-card")[1]?.textContent.includes("İptal edildi"));
+  const layout=await page.evaluate(()=>({{fits:document.documentElement.scrollWidth<=innerWidth,buttons:[...document.querySelectorAll(".job-card button")].every(b=>b.getBoundingClientRect().height>=44),font:parseFloat(getComputedStyle(document.querySelector(".job-provenance dd")).fontSize),animation:getComputedStyle(document.querySelector(".job-card")).animationName,logs:[...document.querySelectorAll('.job-log')].map(n=>[n.getAttribute('role'),n.getAttribute('aria-live')]),polite:document.querySelector('.job-live-state').getAttribute('aria-live')}}));
+  await browser.close(); console.log(JSON.stringify({{persisted,returned,awayStayed,maxActive,canceled,layout}}));
+}})().catch(e=>{{console.error(e);process.exit(1)}});'''
+        result = self.run_browser(script)
+        self.assertIn("persisted output", result["persisted"])
+        self.assertIn("all green", result["returned"])
+        self.assertIn("Son bilinen iyi koşu", result["returned"])
+        self.assertTrue(result["awayStayed"])
+        self.assertEqual(result["maxActive"], 1)
+        self.assertTrue(result["canceled"])
+        self.assertTrue(result["layout"]["fits"])
+        self.assertTrue(result["layout"]["buttons"])
+        self.assertGreaterEqual(result["layout"]["font"], 12)
+        self.assertEqual(result["layout"]["animation"], "none")
+        self.assertTrue(all(item == ["log", "off"] for item in result["layout"]["logs"]))
+        self.assertEqual(result["layout"]["polite"], "polite")
 
 
 if __name__ == "__main__":

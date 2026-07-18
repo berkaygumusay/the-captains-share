@@ -16,6 +16,8 @@ from .paths import RepositoryPaths
 
 
 OUTPUT_DRAIN_GRACE_SECONDS = 0.25
+# ActionRunner remains only for compatibility tests. The HTTP execution surface
+# is disabled; production verification is declared and persisted by jobs.py.
 
 
 class ActionError(ValueError):

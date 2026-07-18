@@ -4,8 +4,8 @@ The Captain's Share is a single-player, card-driven pirate-company command rogue
 
 The project is in rule-lock pre-production. The [product contract](docs/product/product-contract.md) and [scope boundaries](docs/product/scope-boundaries.md) govern feature acceptance and cuts before implementation begins.
 
-## Project audit desk
+## Project command center
 
-Run `python3 tools/run_project_audit.py` to inspect the live project status at
+Run `python3 tools/run_project_audit.py` to open the meeting-ready project hub at
 `http://127.0.0.1:8765`. See the [project audit desk guide](docs/project-audit-desk.md)
-for its read-only boundary, evidence actions, and troubleshooting.
+for source authority, controlled editing, audit recovery, and persistent verification jobs.

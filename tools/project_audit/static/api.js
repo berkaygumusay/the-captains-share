@@ -73,12 +73,4 @@ export const api = {
       });
     }
   },
-  async pollAction(runId, onUpdate) {
-    for (;;) {
-      const record = await request(`/api/actions/${encodeURIComponent(runId)}`);
-      onUpdate(record);
-      if (record.state !== "running") return record;
-      await new Promise((resolve) => window.setTimeout(resolve, 500));
-    }
-  },
 };

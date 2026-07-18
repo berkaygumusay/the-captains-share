@@ -35,6 +35,7 @@ class StaticApplicationContractTests(unittest.TestCase):
             if (STATIC / "editor.js").exists()
             else ""
         )
+        self.jobs = (STATIC / "jobs.js").read_text(encoding="utf-8") if (STATIC / "jobs.js").exists() else ""
 
     def test_semantic_accessible_shell_is_present(self) -> None:
         self.assertEqual(len(re.findall(r"<main\b", self.html)), 1)
@@ -85,17 +86,35 @@ class StaticApplicationContractTests(unittest.TestCase):
             'addEventListener("popstate"',
             "event.metaKey || event.ctrlKey",
             "navigator.clipboard.writeText",
-            "api.pollAction",
-            "REQUEST_TIMED_OUT",
-            "output_truncated",
+            "jobsController(api)",
+            "renderJobs",
             "restoreDialogFocus",
         ):
             self.assertIn(marker, self.app)
 
     def test_client_avoids_dynamic_code_html_injection_and_storage(self) -> None:
-        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief + self.project_map + self.editor
+        combined = self.api + self.app + self.file_references + self.dom + self.state + self.meeting_brief + self.project_map + self.editor + self.jobs
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
+
+    def test_jobs_use_declarative_persistent_accessible_contract(self) -> None:
+        for marker in (
+            'client.get("/api/jobs")',
+            "/api/job-runs/",
+            "/cancel",
+            'setAttribute("role", "log")',
+            'setAttribute("aria-live", "off")',
+            'setAttribute("aria-live", "polite")',
+            "lastKnownGood",
+            "timeout_seconds",
+            "output_limit",
+            "finished_snapshot_id",
+            "currentViewCleanup",
+        ):
+            self.assertIn(marker, self.jobs + self.app)
+        self.assertNotIn("/api/actions", self.api + self.app + self.jobs)
+        for marker in (".job-grid", ".job-log", ".job-cancel", "job-card-enter"):
+            self.assertIn(marker, self.css)
 
     def test_editor_has_explicit_prepare_apply_conflict_and_restore_states(self) -> None:
         for marker in (
@@ -436,10 +455,12 @@ class StaticApplicationContractTests(unittest.TestCase):
             "Ctrl-C",
             "tests",
             "week2-verifier",
-            "read-only",
+            "prepare/apply",
+            "JOB_HISTORY_RECOVERY_REQUIRED",
+            "source hashes",
         ):
             self.assertIn(marker, guide)
-        self.assertIn("Project audit desk", readme)
+        self.assertIn("Project command center", readme)
 
     def test_user_interface_copy_is_turkish_and_terms_are_preserved(self) -> None:
         for marker in (

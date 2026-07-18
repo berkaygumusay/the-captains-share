@@ -12,10 +12,11 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from .actions import ActionError, ActionRunner, OpenFileResult, open_file
+from .actions import OpenFileResult, open_file
 from .audit import AuditError, AuditJournal
 from .authority import default_authority_registry
 from .commands import CommandError, CommandService
+from .jobs import JOB_ID_PATTERN, RUN_ID_PATTERN, JobError, JobRun, JobRunner
 from .paths import PathAccessError, RepositoryPaths
 from .project_state import ProjectStateBuilder, ProjectStateError
 from .resource_store import ResourceStore, ResourceStoreError
@@ -53,6 +54,24 @@ class RequestError(ValueError):
         self.status = status
 
 
+class RecoveryRequiredJobRunner:
+    """Fail-closed job plane used when persistent history cannot be trusted."""
+
+    @staticmethod
+    def _raise():
+        raise JobError("JOB_PLANE_RECOVERY_REQUIRED")
+
+    def list_specs(self): self._raise()
+    def list_runs(self): self._raise()
+    def spec(self, _job_id): self._raise()
+    def get(self, _run_id): self._raise()
+    def start(self, _job_id): self._raise()
+    def cancel(self, _run_id): self._raise()
+    def last_known_good(self, _job_id): self._raise()
+    def verification_state(self) -> str: return "not_run"
+    def shutdown(self) -> None: return None
+
+
 class AuditHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -65,7 +84,7 @@ class AuditHTTPServer(ThreadingHTTPServer):
         snapshot: ProjectSnapshotBuilder,
         project_state: ProjectStateBuilder,
         command_service: CommandService,
-        actions: ActionRunner,
+        jobs: JobRunner,
         file_opener: Callable[[str], OpenFileResult],
     ):
         super().__init__(address, handler)
@@ -75,7 +94,7 @@ class AuditHTTPServer(ThreadingHTTPServer):
         self.command_service = command_service
         self.max_project_reads = MAX_CONCURRENT_PROJECT_READS
         self.project_read_slots = threading.BoundedSemaphore(self.max_project_reads)
-        self.actions = actions
+        self.jobs = jobs
         self.file_opener = file_opener
         port = self.server_address[1]
         self.allowed_hosts = frozenset(
@@ -87,6 +106,10 @@ class AuditHTTPServer(ThreadingHTTPServer):
         self._session_lock = threading.Lock()
         self.session_capability = secrets.token_urlsafe(32)
         self.session_expires_at = time.monotonic() + SESSION_TTL_SECONDS
+
+    def server_close(self) -> None:
+        self.jobs.shutdown()
+        super().server_close()
 
     def issue_session(self) -> dict[str, str]:
         with self._session_lock:
@@ -129,7 +152,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 self._serve_static(parsed.path)
         except RequestError as error:
             self._error(error.status, error.code)
-        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, CommandError, AuditError, ValueError) as error:
+        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, JobError, CommandError, AuditError, ValueError) as error:
             self._domain_error(error)
         except Exception:
             self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The audit request could not be completed.")
@@ -137,29 +160,36 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urlsplit(self.path)
         try:
-            if not self._is_mutation_route(parsed.path):
-                self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
-                return
+            route, route_id = self._parse_mutation_route(parsed.path)
             self._require_local_mutation()
             self._require_query_keys(parse_qs(parsed.query, keep_blank_values=True), set())
             body = self._read_json_body()
-            if parsed.path == "/api/actions":
-                self._require_keys(body, {"action"})
-                record = self.server.actions.start(body["action"])
+            if route == "job-start":
+                self._require_keys(body, set())
+                try:
+                    record = self.server.jobs.start(route_id)
+                except JobError as error:
+                    if str(error) == "JOB_NOT_ALLOWED":
+                        raise RequestError("JOB_NOT_FOUND", HTTPStatus.NOT_FOUND) from error
+                    raise
                 self._json(HTTPStatus.ACCEPTED, record.to_dict())
                 return
-            if parsed.path == "/api/open-file":
+            if route == "job-cancel":
+                self._require_keys(body, set())
+                record = self.server.jobs.cancel(route_id)
+                self._json(HTTPStatus.OK, record.to_dict())
+                return
+            if route == "open-file":
                 self._require_keys(body, {"path"})
                 result = self.server.file_opener(body["path"])
                 self._json(HTTPStatus.OK, result.to_dict())
                 return
-            if parsed.path == "/api/commands/prepare":
+            if route == "command-prepare":
                 prepared = self.server.command_service.prepare(body)
                 self._command_json(HTTPStatus.CREATED, prepared.to_dict())
                 return
-            parsed_command = self._parse_command_action(parsed.path)
-            if parsed_command is not None:
-                command_id, action = parsed_command
+            if route == "command-action":
+                command_id, action = route_id
                 if body:
                     raise RequestError("REQUEST_FIELDS_INVALID")
                 if action == "apply":
@@ -177,7 +207,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
         except RequestError as error:
             self._error(error.status, error.code)
-        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, CommandError, AuditError, ValueError) as error:
+        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, JobError, CommandError, AuditError, ValueError) as error:
             self._domain_error(error)
         except Exception:
             self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The audit request could not be completed.")
@@ -254,11 +284,25 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             elif path == "/api/git/diff":
                 relative = self._one(query, "path", default="") or None
                 self._json(HTTPStatus.OK, snapshot.git_diff(relative))
-            elif path.startswith("/api/actions/"):
-                run_id = unquote(path.removeprefix("/api/actions/"))
-                if not run_id or "/" in run_id:
-                    raise ActionError("ACTION_RUN_NOT_FOUND")
-                self._json(HTTPStatus.OK, self.server.actions.get(run_id).to_dict())
+            elif path == "/api/jobs":
+                self._require_query_keys(query, set())
+                self._json(HTTPStatus.OK, self._jobs_summary())
+            elif path.startswith("/api/jobs/"):
+                self._require_query_keys(query, set())
+                job_id = self._decode_job_id(path.removeprefix("/api/jobs/"))
+                try:
+                    spec = self.server.jobs.spec(job_id)
+                except JobError as error:
+                    if str(error) == "JOB_NOT_ALLOWED":
+                        raise RequestError("JOB_NOT_FOUND", HTTPStatus.NOT_FOUND) from error
+                    raise
+                runs = [self._job_summary(run) for run in self.server.jobs.list_runs() if run.job_id == job_id]
+                last_good = self.server.jobs.last_known_good(job_id)
+                self._json(HTTPStatus.OK, {"spec": spec.to_dict(), "runs": runs, "last_known_good": self._job_summary(last_good) if last_good else None})
+            elif path.startswith("/api/job-runs/"):
+                self._require_query_keys(query, set())
+                run_id = self._decode_job_run_id(path.removeprefix("/api/job-runs/"))
+                self._json(HTTPStatus.OK, self.server.jobs.get(run_id).to_dict())
             elif path == "/api/audit":
                 self._require_query_keys(query, set())
                 self._command_json(HTTPStatus.OK, self.server.command_service.journal.list())
@@ -378,9 +422,81 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             raise RequestError(code, HTTPStatus.FORBIDDEN)
         return values[0]
 
+    def _parse_mutation_route(self, path: str) -> tuple[str, Any]:
+        """Resolve and validate a POST route before reading auth or request bytes."""
+        if path == "/api/open-file":
+            return "open-file", None
+        if path == "/api/commands/prepare":
+            return "command-prepare", None
+        if path.startswith("/api/jobs/"):
+            job_id = self._parse_job_start(path)
+            if job_id is not None:
+                return "job-start", job_id
+            raise RequestError("ROUTE_NOT_FOUND", HTTPStatus.NOT_FOUND)
+        if path.startswith("/api/job-runs/"):
+            run_id = self._parse_job_cancel(path)
+            if run_id is not None:
+                return "job-cancel", run_id
+            raise RequestError("ROUTE_NOT_FOUND", HTTPStatus.NOT_FOUND)
+        if path.startswith("/api/commands/"):
+            command = self._parse_command_action(path)
+            if command is not None:
+                return "command-action", command
+        raise RequestError("ROUTE_NOT_FOUND", HTTPStatus.NOT_FOUND)
+
+    def _parse_job_start(self, path: str) -> Optional[str]:
+        if not path.startswith("/api/jobs/") or not path.endswith("/runs"):
+            return None
+        raw = path[len("/api/jobs/") : -len("/runs")]
+        return self._decode_job_id(raw)
+
+    def _parse_job_cancel(self, path: str) -> Optional[str]:
+        if not path.startswith("/api/job-runs/") or not path.endswith("/cancel"):
+            return None
+        raw = path[len("/api/job-runs/") : -len("/cancel")]
+        return self._decode_job_run_id(raw)
+
     @staticmethod
-    def _is_mutation_route(path: str) -> bool:
-        return path in {"/api/actions", "/api/open-file", "/api/commands/prepare"} or path.startswith("/api/commands/")
+    def _decode_job_id(raw: str) -> str:
+        decoded = unquote(raw)
+        if "/" in decoded or "\\" in decoded or JOB_ID_PATTERN.fullmatch(decoded) is None:
+            raise RequestError("JOB_ID_INVALID")
+        return decoded
+
+    @staticmethod
+    def _decode_job_run_id(raw: str) -> str:
+        decoded = unquote(raw)
+        if "/" in decoded or "\\" in decoded or RUN_ID_PATTERN.fullmatch(decoded) is None:
+            raise RequestError("JOB_RUN_ID_INVALID")
+        return decoded
+
+    @staticmethod
+    def _job_summary(run: JobRun) -> dict[str, Any]:
+        return {
+            "run_id": run.run_id,
+            "job_id": run.job_id,
+            "title": run.title,
+            "state": run.state,
+            "started_at": run.started_at,
+            "finished_at": run.finished_at,
+            "duration_seconds": run.duration_seconds,
+            "returncode": run.returncode,
+            "output_truncated": run.output_truncated,
+            "snapshot_id": run.snapshot_id,
+            "finished_snapshot_id": run.finished_snapshot_id,
+            "source_changed_during_run": run.source_changed_during_run,
+            "stale": run.stale,
+            "read_only": run.read_only,
+        }
+
+    def _jobs_summary(self) -> dict[str, Any]:
+        runs = self.server.jobs.list_runs()
+        specs = self.server.jobs.list_specs()
+        last_good = {}
+        for spec in specs:
+            record = self.server.jobs.last_known_good(spec["job_id"])
+            last_good[spec["job_id"]] = self._job_summary(record) if record else None
+        return {"specs": specs, "runs": [self._job_summary(run) for run in runs], "last_known_good": last_good}
 
     def _parse_command_action(self, path: str) -> Optional[tuple[str, str]]:
         if not path.startswith("/api/commands/"):
@@ -502,7 +618,9 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
     def _domain_error(self, error: Exception) -> None:
         code = str(error) or type(error).__name__
         status = HTTPStatus.BAD_REQUEST
-        if code in {"COMMAND_NOT_FOUND", "AUDIT_NOT_FOUND"}:
+        if code in {"COMMAND_NOT_FOUND", "AUDIT_NOT_FOUND", "JOB_RUN_NOT_FOUND"}:
+            status = HTTPStatus.NOT_FOUND
+        elif code in {"JOB_NOT_ALLOWED", "JOB_NOT_FOUND"}:
             status = HTTPStatus.NOT_FOUND
         elif code in {
             "RESOURCE_REVISION_CONFLICT",
@@ -515,6 +633,14 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             status = HTTPStatus.GONE
         elif code == "COMMAND_PLANE_RECOVERY_REQUIRED":
             status = HTTPStatus.SERVICE_UNAVAILABLE
+        elif code in {"JOB_ALREADY_RUNNING", "JOB_STATE_INVALID", "JOB_RUN_STATE_INVALID"}:
+            status = HTTPStatus.CONFLICT
+        elif code in {"JOB_PLANE_RECOVERY_REQUIRED", "JOB_HISTORY_RECOVERY_REQUIRED"}:
+            status = HTTPStatus.SERVICE_UNAVAILABLE
+        if code == "JOB_STATE_INVALID":
+            code = "JOB_RUN_STATE_INVALID"
+        elif code == "JOB_PLANE_RECOVERY_REQUIRED":
+            code = "JOB_HISTORY_RECOVERY_REQUIRED"
         self._error(status, code)
 
     @staticmethod
@@ -543,7 +669,7 @@ def create_server(
     root: Path,
     *,
     port: int = 8765,
-    action_runner: Optional[ActionRunner] = None,
+    job_runner: Optional[JobRunner] = None,
     file_opener: Optional[Callable[[str], OpenFileResult]] = None,
 ) -> AuditHTTPServer:
     paths = RepositoryPaths(Path(root))
@@ -556,7 +682,20 @@ def create_server(
         root=paths.root,
     )
     command_service = CommandService(store, registry, journal)
-    actions = action_runner or ActionRunner(paths.root)
+    if job_runner is not None:
+        jobs = job_runner
+    else:
+        try:
+            jobs = JobRunner(
+                paths.root,
+                project_state,
+                history_path=paths.root / "docs" / "production" / "project-command-job-history.json",
+            )
+        except JobError as error:
+            if str(error) not in {"JOB_HISTORY_PATH_INVALID", "JOB_HISTORY_TOO_LARGE", "JOB_HISTORY_INVALID"}:
+                raise
+            jobs = RecoveryRequiredJobRunner()
+    project_state.set_verification_provider(jobs.verification_state)
     opener = file_opener or (lambda relative: open_file(relative, paths))
     return AuditHTTPServer(
         ("127.0.0.1", port),
@@ -565,6 +704,6 @@ def create_server(
         snapshot=snapshot,
         project_state=project_state,
         command_service=command_service,
-        actions=actions,
+        jobs=jobs,
         file_opener=opener,
     )

@@ -13,7 +13,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
-from tools.project_audit.actions import ActionRunner, OpenFileResult
+from tools.project_audit.actions import OpenFileResult
+from tools.project_audit.authority import default_authority_registry
+from tools.project_audit.jobs import JobRunner, JobSpec
+from tools.project_audit.paths import RepositoryPaths
+from tools.project_audit.project_state import ProjectStateBuilder
+from tools.project_audit.resource_store import ResourceStore
 from tools.project_audit.server import create_server
 
 
@@ -54,17 +59,24 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             '{"schema_version":1,"risks":[],"actions":[],"meeting_notes":[],"archive":[]}\n',
             encoding="utf-8",
         )
-        self.runner = ActionRunner(
+        (production / "project-command-job-history.json").write_text("[]\n", encoding="utf-8")
+        paths = RepositoryPaths(self.repo)
+        registry = default_authority_registry()
+        state = ProjectStateBuilder(paths, registry, ResourceStore(paths, registry))
+        self.jobs = JobRunner(
             self.repo,
-            action_specs={
-                "tests": [sys.executable, "-c", "print('tests passed')"],
-                "week2-verifier": [sys.executable, "-c", "print('verified')"],
+            state,
+            history_path=production / "project-command-job-history.json",
+            specs={
+                "tests": JobSpec("tests", "Test paketi", (sys.executable, "-c", "print('tests passed')"), 5, 1024, "verification", True),
+                "week2-verifier": JobSpec("week2-verifier", "Week 2 doğrulayıcısı", (sys.executable, "-c", "print('verified')"), 5, 1024, "verification", True),
+                "slow": JobSpec("slow", "Yavaş test", (sys.executable, "-c", "import time; time.sleep(2)"), 5, 1024, "verification", True),
             },
         )
         self.server = create_server(
             self.repo,
             port=0,
-            action_runner=self.runner,
+            job_runner=self.jobs,
             file_opener=lambda path: OpenFileResult("opened", path),
         )
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -221,35 +233,93 @@ class AuditServerTests(TemporaryRepositoryTestCase):
         self.assertEqual(status, 400)
         self.assertIn(payload["error"]["code"], {"FILE_NOT_FOUND", "PATH_OUTSIDE_REPOSITORY"})
 
-    def test_action_start_and_poll(self) -> None:
-        status, _, payload = self.request("/api/actions", method="POST", body={"action": "tests"}, headers=self.session_headers())
+    def test_job_routes_have_bounded_summary_detail_start_and_cancel_contracts(self) -> None:
+        status, _, listing = self.request("/api/jobs")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(listing["data"]), {"specs", "runs", "last_known_good"})
+        self.assertTrue(all("output" not in run for run in listing["data"]["runs"]))
+        status, _, job = self.request("/api/jobs/tests")
+        self.assertEqual(status, 200)
+        self.assertEqual(job["data"]["spec"]["job_id"], "tests")
+        status, _, payload = self.request("/api/jobs/tests/runs", method="POST", body={}, headers=self.session_headers())
         self.assertEqual(status, 202)
         run_id = payload["data"]["run_id"]
         deadline = time.monotonic() + 2
         while time.monotonic() < deadline:
-            _, _, polled = self.request(f"/api/actions/{run_id}")
+            _, _, polled = self.request(f"/api/job-runs/{run_id}")
             if polled["data"]["state"] != "running":
                 break
             time.sleep(0.01)
         self.assertEqual(polled["data"]["state"], "passed")
+        self.assertIn("tests passed", polled["data"]["output"])
+        summary = self.request("/api/jobs")[2]["data"]["runs"][0]
+        self.assertNotIn("output", summary)
+        self.assertEqual(summary["run_id"], run_id)
+        status, _, slow = self.request("/api/jobs/slow/runs", method="POST", body={}, headers=self.session_headers())
+        self.assertEqual(status, 202)
+        status, _, canceled = self.request(f"/api/job-runs/{slow['data']['run_id']}/cancel", method="POST", body={}, headers=self.session_headers())
+        self.assertEqual((status, canceled["data"]["state"]), (200, "canceled"))
 
-    def test_post_contract_rejects_unknown_fields_media_type_and_action(self) -> None:
+    def test_legacy_action_execution_routes_are_disabled(self) -> None:
+        status, _, payload = self.request("/api/actions", method="POST", body={"action": "tests"}, headers=self.session_headers())
+        self.assertEqual((status, payload["error"]["code"]), (404, "ROUTE_NOT_FOUND"))
+        status, _, payload = self.request("/api/actions/JOB-missing")
+        self.assertEqual((status, payload["error"]["code"]), (404, "ROUTE_NOT_FOUND"))
+
+    def test_job_post_contract_rejects_fields_media_type_ids_and_states(self) -> None:
         cases = (
-            ({"action": "tests", "command": "rm"}, "application/json", "REQUEST_FIELDS_INVALID"),
-            ({"action": "tests"}, "text/plain", "CONTENT_TYPE_INVALID"),
-            ({"action": "shell"}, "application/json", "ACTION_NOT_ALLOWED"),
+            ("/api/jobs/tests/runs", {"argv": ["rm"]}, "application/json", 400, "REQUEST_FIELDS_INVALID"),
+            ("/api/jobs/tests/runs", {}, "text/plain", 400, "CONTENT_TYPE_INVALID"),
+            ("/api/jobs/shell/runs", {}, "application/json", 404, "JOB_NOT_FOUND"),
+            ("/api/jobs/bad%2Fid/runs", {}, "application/json", 400, "JOB_ID_INVALID"),
+            ("/api/job-runs/bad%2Fid/cancel", {}, "application/json", 400, "JOB_RUN_ID_INVALID"),
         )
-        for body, media_type, code in cases:
+        for path, body, media_type, expected_status, code in cases:
             with self.subTest(code=code):
                 status, _, payload = self.request(
-                    "/api/actions",
+                    path,
                     method="POST",
                     body=body,
                     content_type=media_type,
                     headers=self.session_headers(),
                 )
-                self.assertEqual(status, 400)
+                self.assertEqual(status, expected_status)
                 self.assertEqual(payload["error"]["code"], code)
+
+    def test_job_conflict_missing_and_terminal_cancel_have_stable_statuses(self) -> None:
+        headers = self.session_headers()
+        first = self.request("/api/jobs/slow/runs", method="POST", body={}, headers=headers)[2]["data"]
+        status, _, conflict = self.request("/api/jobs/tests/runs", method="POST", body={}, headers=headers)
+        self.assertEqual((status, conflict["error"]["code"]), (409, "JOB_ALREADY_RUNNING"))
+        self.request(f"/api/job-runs/{first['run_id']}/cancel", method="POST", body={}, headers=headers)
+        status, _, terminal = self.request(f"/api/job-runs/{first['run_id']}/cancel", method="POST", body={}, headers=headers)
+        self.assertEqual((status, terminal["error"]["code"]), (409, "JOB_RUN_STATE_INVALID"))
+        status, _, missing = self.request("/api/job-runs/JOB-missing")
+        self.assertEqual((status, missing["error"]["code"]), (404, "JOB_RUN_NOT_FOUND"))
+
+    def test_job_mutations_validate_host_origin_session_before_body(self) -> None:
+        for route in ("/api/jobs/tests/runs", "/api/job-runs/JOB-any/cancel"):
+            with self.subTest(route=route, check="host"):
+                status, _, payload = self.raw_post(route, [("Host", "evil.example"), ("Content-Length", "999999")])
+                self.assertEqual((status, payload["error"]["code"]), (403, "HOST_NOT_ALLOWED"))
+            with self.subTest(route=route, check="origin"):
+                status, _, payload = self.raw_post(route, [("Host", f"127.0.0.1:{self.server.server_port}"), ("Origin", "https://evil.example"), ("Content-Length", "999999")])
+                self.assertEqual((status, payload["error"]["code"]), (403, "ORIGIN_NOT_ALLOWED"))
+            with self.subTest(route=route, check="session"):
+                status, _, payload = self.raw_post(route, [("Host", f"127.0.0.1:{self.server.server_port}"), ("Origin", self.base), ("X-Project-Session", "wrong"), ("Content-Length", "999999")])
+                self.assertEqual((status, payload["error"]["code"]), (403, "SESSION_CAPABILITY_INVALID"))
+
+    def test_job_route_ids_are_validated_before_auth_query_and_oversized_body(self) -> None:
+        for route, code in (
+            ("/api/jobs/bad%2Fid/runs", "JOB_ID_INVALID"),
+            ("/api/job-runs/bad%2Fid/cancel", "JOB_RUN_ID_INVALID"),
+        ):
+            with self.subTest(route=route):
+                status, _, payload = self.raw_post(
+                    f"{route}?unknown=1",
+                    [("Host", "evil.example"), ("Content-Length", "999999")],
+                )
+                self.assertEqual((status, payload["error"]["code"]), (400, code))
 
     def test_open_file_has_exact_contract(self) -> None:
         status, _, payload = self.request("/api/open-file", method="POST", body={"path": "docs/plan.md"}, headers=self.session_headers())
@@ -280,7 +350,7 @@ class AuditServerTests(TemporaryRepositoryTestCase):
         self.assertEqual((status, rejected["error"]["code"]), (403, "SESSION_CAPABILITY_EXPIRED"))
 
     def test_every_side_effecting_post_checks_host_origin_session_before_body(self) -> None:
-        routes = ("/api/actions", "/api/open-file", "/api/commands/prepare")
+        routes = ("/api/open-file", "/api/commands/prepare")
         for route in routes:
             with self.subTest(route=route, check="host"):
                 status, _, payload = self.raw_post(
@@ -393,6 +463,33 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             (status, payload["error"]["code"]),
             (503, "COMMAND_PLANE_RECOVERY_REQUIRED"),
         )
+
+    def test_malformed_job_history_keeps_server_up_and_job_plane_fail_closed(self) -> None:
+        history = self.repo / "docs" / "production" / "project-command-job-history.json"
+        history.write_text("{malformed", encoding="utf-8")
+        recovery_server = create_server(self.repo, port=0)
+        thread = threading.Thread(target=recovery_server.serve_forever, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{recovery_server.server_port}"
+        try:
+            with self.assertRaises(urllib.error.HTTPError) as raised:
+                urllib.request.urlopen(base + "/api/jobs", timeout=3)
+            payload = json.loads(raised.exception.read())
+            self.assertEqual((raised.exception.code, payload["error"]["code"]), (503, "JOB_HISTORY_RECOVERY_REQUIRED"))
+            session_request = urllib.request.Request(base + "/api/session", headers={"Sec-Fetch-Site": "same-origin"})
+            session = json.loads(urllib.request.urlopen(session_request, timeout=3).read())["data"]["capability"]
+            request = urllib.request.Request(
+                base + "/api/jobs/tests/runs", data=b"{}", method="POST",
+                headers={"Content-Type": "application/json", "Origin": base, "X-Project-Session": session},
+            )
+            with self.assertRaises(urllib.error.HTTPError) as raised:
+                urllib.request.urlopen(request, timeout=3)
+            payload = json.loads(raised.exception.read())
+            self.assertEqual((raised.exception.code, payload["error"]["code"]), (503, "JOB_HISTORY_RECOVERY_REQUIRED"))
+        finally:
+            recovery_server.shutdown()
+            recovery_server.server_close()
+            thread.join(timeout=2)
 
     def test_read_endpoints_do_not_change_repository_status(self) -> None:
         before = subprocess.run(

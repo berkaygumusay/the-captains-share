@@ -10,7 +10,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from pathlib import PurePosixPath
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence
 
 from .authority import AuthorityRegistry, project_link_validation_code
 from .paths import PathAccessError, RepositoryPaths
@@ -142,6 +142,19 @@ class ProjectStateBuilder:
         self.registry = registry
         self.store = store
         self._last_success_at: Optional[str] = None
+        self._verification_provider: Callable[[], str] = lambda: "not_run"
+
+    def set_verification_provider(self, provider: Callable[[], str]) -> None:
+        self._verification_provider = provider
+
+    def _verification_state(self) -> str:
+        try:
+            state = self._verification_provider()
+        except Exception:
+            return "not_run"
+        if state not in {"passed/fresh", "passed/stale", "failed", "running", "not_run"}:
+            return "not_run"
+        return state
 
     def capabilities(self) -> dict[str, Any]:
         kinds = (*RESOURCE_KINDS, "master-plan")
@@ -690,7 +703,7 @@ class ProjectStateBuilder:
                 },
                 "decisions": {"accepted": accepted, "total": len(resources["decisions"])},
                 "open_risks": open_risks,
-                "verification": "not_run",
+                "verification": self._verification_state(),
             },
             "focus": {
                 "id": focus_record.get("work_id"),

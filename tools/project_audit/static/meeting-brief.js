@@ -9,6 +9,10 @@ const STATUS_LABELS = {
   incomplete: "açık",
   in_progress: "seyirde",
   not_run: "çalıştırılmadı",
+  "passed/fresh": "geçti · güncel",
+  "passed/stale": "geçti · eski kaynak",
+  failed: "başarısız",
+  running: "çalışıyor",
   pending: "bekliyor",
   unknown: "bilinmiyor",
 };

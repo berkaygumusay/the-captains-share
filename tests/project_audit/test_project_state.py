@@ -370,6 +370,16 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.assertIn("owner", brief["focus"])
         self.assertIn("verification", brief["health"])
 
+    def test_meeting_brief_uses_bounded_verification_provider_states(self) -> None:
+        for state in ("passed/fresh", "passed/stale", "failed", "running", "not_run"):
+            with self.subTest(state=state):
+                self.builder.set_verification_provider(lambda state=state: state)
+                self.assertEqual(self.builder.meeting_brief()["health"]["verification"], state)
+        self.builder.set_verification_provider(lambda: "unexpected")
+        self.assertEqual(self.builder.meeting_brief()["health"]["verification"], "not_run")
+        self.builder.set_verification_provider(lambda: (_ for _ in ()).throw(RuntimeError("offline")))
+        self.assertEqual(self.builder.meeting_brief()["health"]["verification"], "not_run")
+
     def test_attention_is_signal_only_and_partial_freshness_propagates(self) -> None:
         command_center = self.repo / "docs" / "production" / "project-command-center.json"
         payload = json.loads(command_center.read_text(encoding="utf-8"))

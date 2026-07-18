@@ -3,6 +3,7 @@ import { createFileReferenceIndex, tokenizeFileReferences } from "./file-referen
 import { clear, element, showExclusiveModal, valueOrUnknown } from "./dom.js";
 import { configureEditor, guardEditorNavigation, openFullEditor, openQuickEditor, restoreCommand } from "./editor.js";
 import { renderMeetingBrief } from "./meeting-brief.js";
+import { jobsController, renderJobs } from "./jobs.js";
 import { renderProjectMap } from "./project-map.js";
 import { appState, beginView, receiveMeetingBrief, setActiveNavigation } from "./state.js";
 
@@ -20,6 +21,7 @@ let fileIndexLoaded = false;
 let searchRequestId = 0;
 let searchResultDomId = 0;
 let focusedAuditId = null;
+let currentViewCleanup = null;
 
 async function ensureFileIndex() {
   if (fileIndexLoaded) return;
@@ -546,24 +548,9 @@ async function renderFixtures() {
   }); content.append(grid); showWarnings(payload.warnings || []);
 }
 
-function actionPanel(action, title, description) {
-  const panel = element("article", "action-card"); panel.append(element("p", "eyebrow", "İzin verilen yerel işlem")); panel.append(element("h2", "", title)); panel.append(element("p", "record-summary", description));
-  const button = element("button", "primary-button", `${title} çalıştır`); const state = element("p", "action-state", "Bu oturumda çalıştırılmadı"); const log = element("pre", "action-log", ""); log.hidden = true;
-  button.addEventListener("click", async () => {
-    button.disabled = true; state.textContent = "Çalışıyor · 00:00"; log.hidden = false; log.textContent = "Başlatılıyor…";
-    try {
-      const started = await api.post("/api/actions", { action });
-      const final = await api.pollAction(started.run_id, (record) => { state.textContent = `${record.state === "passed" ? "geçti" : record.state} · ${record.duration_seconds ?? "…"}s`; log.textContent = record.output || "Çıktı bekleniyor…"; if (record.output_truncated) state.textContent += " · çıktı kısaltıldı"; });
-      announce(`${title}: ${final.state === "passed" ? "geçti" : final.state}`, final.state !== "passed");
-    } catch (error) { state.textContent = error.code === "REQUEST_TIMED_OUT" ? "İstek zaman aşımına uğradı" : error.message; announce(state.textContent, true); }
-    finally { button.disabled = false; }
-  }); panel.append(button, state, log); return panel;
-}
-
 function renderTests() {
-  clear(content); const grid = element("section", "action-grid");
-  grid.append(actionPanel("tests", "test paketi", "Tüm Python unit testlerini bul ve çalıştır."));
-  grid.append(actionPanel("week2-verifier", "Week 2 doğrulayıcısı", "Tüm ekonomi, grievance ve vote fixture'larını yeniden hesapla.")); content.append(grid);
+  clear(content);
+  currentViewCleanup = renderJobs(content, jobsController(api), announce);
 }
 
 async function renderGitHistory() {
@@ -609,6 +596,8 @@ function updateUrl(changes, push = true) {
 
 async function navigate(view, push = true) {
   if (!guardEditorNavigation()) return;
+  currentViewCleanup?.();
+  currentViewCleanup = null;
   const resolvedView = VIEW_CONFIG[view] ? view : "overview";
   if (resolvedView !== "audit") focusedAuditId = null;
   const config = VIEW_CONFIG[resolvedView];

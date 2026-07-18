@@ -7,6 +7,9 @@ export class ApiError extends Error {
   }
 }
 
+let sessionCapability = null;
+let sessionExpiresAt = 0;
+
 async function request(path, options = {}) {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), options.timeout || 15000);
@@ -26,10 +29,45 @@ async function request(path, options = {}) {
   }
 }
 
+async function getSessionCapability() {
+  if (sessionCapability && Date.now() + 5000 < sessionExpiresAt) return sessionCapability;
+  const session = await request("/api/session");
+  sessionCapability = session.capability;
+  sessionExpiresAt = Date.parse(session.expires_at);
+  return sessionCapability;
+}
+
 export const api = {
   get(path, options) { return request(path, options); },
-  post(path, body, options) {
-    return request(path, { ...options, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  async post(path, body, options = {}) {
+    const capability = await getSessionCapability();
+    try {
+      return await request(path, {
+        ...options,
+        method: "POST",
+        headers: {
+          ...(options.headers || {}),
+          "Content-Type": "application/json",
+          "X-Project-Session": capability,
+        },
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      if (error.code !== "SESSION_CAPABILITY_EXPIRED" && error.code !== "SESSION_CAPABILITY_INVALID") throw error;
+      sessionCapability = null;
+      sessionExpiresAt = 0;
+      const refreshed = await getSessionCapability();
+      return request(path, {
+        ...options,
+        method: "POST",
+        headers: {
+          ...(options.headers || {}),
+          "Content-Type": "application/json",
+          "X-Project-Session": refreshed,
+        },
+        body: JSON.stringify(body),
+      });
+    }
   },
   async pollAction(runId, onUpdate) {
     for (;;) {

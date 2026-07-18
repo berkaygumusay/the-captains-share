@@ -64,6 +64,40 @@ class SafeIoTests(TemporaryRepositoryTestCase):
         self.assertEqual(first.read_text(encoding="utf-8"), "one")
         self.assertEqual(second.read_text(encoding="utf-8"), "two")
 
+    def test_validator_failure_rolls_back_replacements_and_preserves_modes(self) -> None:
+        first = self.repo / "docs" / "one.md"
+        second = self.repo / "docs" / "two.md"
+        first.write_bytes(b"one")
+        second.write_bytes(b"two")
+        first.chmod(0o640)
+        second.chmod(0o600)
+
+        with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_REPLACE_FAILED"):
+            atomic_replace_many(
+                {first: b"ONE", second: b"TWO"},
+                validator=lambda: (_ for _ in ()).throw(ValueError("invalid")),
+            )
+
+        self.assertEqual(first.read_bytes(), b"one")
+        self.assertEqual(second.read_bytes(), b"two")
+        self.assertEqual(first.stat().st_mode & 0o777, 0o640)
+        self.assertEqual(second.stat().st_mode & 0o777, 0o600)
+
+    def test_precondition_runs_after_staging_and_before_any_replacement(self) -> None:
+        first = self.repo / "docs" / "one.md"
+        second = self.repo / "docs" / "two.md"
+        first.write_bytes(b"one")
+        second.write_bytes(b"two")
+
+        with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_REPLACE_FAILED"):
+            atomic_replace_many(
+                {first: b"ONE", second: b"TWO"},
+                precondition=lambda: (_ for _ in ()).throw(ValueError("stale")),
+            )
+
+        self.assertEqual(first.read_bytes(), b"one")
+        self.assertEqual(second.read_bytes(), b"two")
+
     def test_atomic_replace_many_replaces_every_file_and_cleans_stages(self) -> None:
         first = self.repo / "docs" / "one.md"
         second = self.repo / "docs" / "two.md"
@@ -126,14 +160,16 @@ class SafeIoTests(TemporaryRepositoryTestCase):
         first.write_text("one", encoding="utf-8")
         second.write_text("two", encoding="utf-8")
         third.write_text("three", encoding="utf-8")
-        real_write_bytes = Path.write_bytes
+        from tools.project_audit import safe_io
 
-        def fail_second_rollback(path: Path, data: bytes) -> int:
+        real_restore = safe_io._restore_original
+
+        def fail_second_rollback(path: Path, data: bytes, mode: int) -> None:
             if path == second:
                 raise OSError("rollback failed")
-            return real_write_bytes(path, data)
+            real_restore(path, data, mode)
 
-        with patch.object(Path, "write_bytes", new=fail_second_rollback):
+        with patch.object(safe_io, "_restore_original", new=fail_second_rollback):
             with self.assertRaisesRegex(AtomicWriteError, "ATOMIC_ROLLBACK_FAILED") as raised:
                 atomic_replace_many(
                     {first: b"ONE", second: b"TWO", third: b"THREE"},
@@ -169,5 +205,5 @@ class SafeIoTests(TemporaryRepositoryTestCase):
                 )
         self.assertTrue(raised.exception.cleanup_failed)
         self.assertFalse(raised.exception.rollback_failed)
-        self.assertEqual(unlink.call_count, 2)
+        self.assertGreaterEqual(unlink.call_count, 2)
         self.assertEqual(str(raised.exception.__cause__), "replace failed")

@@ -146,7 +146,7 @@ class ProjectStateBuilder:
     def capabilities(self) -> dict[str, Any]:
         kinds = (*RESOURCE_KINDS, "master-plan")
         return {
-            "read_only": True,
+            "read_only": False,
             "routes": [
                 "/api/capabilities",
                 "/api/snapshot",
@@ -169,6 +169,16 @@ class ProjectStateBuilder:
             "project_map": {
                 "max_nodes": MAX_GRAPH_NODES,
                 "max_edges": MAX_GRAPH_EDGES,
+            },
+            "commands": {
+                "implemented": ["decision.append", "work.transition"],
+                "ttl_seconds": 300,
+                "routes": [
+                    "/api/commands/prepare",
+                    "/api/commands/{id}/apply",
+                    "/api/commands/{id}/cancel",
+                    "/api/commands/{id}/restore",
+                ],
             },
         }
 

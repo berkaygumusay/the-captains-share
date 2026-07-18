@@ -490,9 +490,23 @@ class ProjectStateBuilderTests(TemporaryRepositoryTestCase):
         self.assertTrue(captured.warnings)
         self.assertRegex(captured.snapshot_id, r"^[0-9a-f]{24}$")
 
-    def test_capabilities_are_explicitly_read_only_and_bounded(self) -> None:
+    def test_capabilities_expose_bounded_read_and_controlled_command_planes(self) -> None:
         capabilities = self.builder.capabilities()
-        self.assertTrue(capabilities["read_only"])
+        self.assertFalse(capabilities["read_only"])
+        self.assertEqual(
+            capabilities["commands"]["implemented"],
+            ["decision.append", "work.transition"],
+        )
+        self.assertEqual(capabilities["commands"]["ttl_seconds"], 300)
+        self.assertEqual(
+            capabilities["commands"]["routes"],
+            [
+                "/api/commands/prepare",
+                "/api/commands/{id}/apply",
+                "/api/commands/{id}/cancel",
+                "/api/commands/{id}/restore",
+            ],
+        )
         self.assertEqual(capabilities["search"]["max_query_length"], 256)
         self.assertEqual(capabilities["search"]["max_results"], 100)
         self.assertEqual(

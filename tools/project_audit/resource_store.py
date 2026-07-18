@@ -36,6 +36,16 @@ class ResourceRevision:
 
 
 @dataclass(frozen=True)
+class ResourceWriteSnapshot:
+    kind: str
+    path: Path
+    relative_path: str
+    source_bytes: bytes
+    records: list[dict[str, Any]]
+    revision: ResourceRevision
+
+
+@dataclass(frozen=True)
 class _CsvSource:
     records: list[dict[str, str]]
     fieldnames: list[str]
@@ -80,24 +90,10 @@ class ResourceStore:
     ) -> tuple[list[dict[str, Any]], ResourceRevision]:
         """Parse records and compute their revision from the exact same bytes."""
         policy = self.registry.policy(kind)
-        if policy.format == "csv":
-            path = self._source_path(policy)
-            data = self._read_bytes(path, policy.max_bytes)
-            records = self._parse_csv(policy, data).records
-            revision = ResourceRevision(
-                kind, self.paths.relative(path), hashlib.sha256(data).hexdigest()
-            )
-        elif policy.format == "json":
-            path = self._source_path(policy)
-            data = self._read_bytes(path, policy.max_bytes)
-            document = self._parse_command_center(policy, data)
-            if policy.collection is None:
-                raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
-            records = document.get(policy.collection)
-            revision = ResourceRevision(
-                kind, self.paths.relative(path), hashlib.sha256(data).hexdigest()
-            )
-        elif policy.format == "json-directory":
+        if policy.format in {"csv", "json"}:
+            snapshot = self.write_snapshot(kind)
+            return deepcopy(snapshot.records), snapshot.revision
+        if policy.format == "json-directory":
             sources = self._fixture_sources(policy)
             records = [
                 self._read_fixture(data)
@@ -171,10 +167,46 @@ class ResourceStore:
         raise ResourceStoreError("RESOURCE_NOT_FOUND")
 
     def serialize(self, kind: str, records: Iterable[dict[str, Any]]) -> bytes:
+        snapshot = self.write_snapshot(kind)
+        return self.serialize_from_snapshot(kind, records, snapshot.source_bytes)
+
+    def write_snapshot(self, kind: str) -> ResourceWriteSnapshot:
+        policy = self.registry.policy(kind)
+        if policy.format not in {"csv", "json"}:
+            raise ResourceStoreError("RESOURCE_SERIALIZATION_NOT_SUPPORTED")
+        path = self._source_path(policy)
+        data = self._read_bytes(path, policy.max_bytes)
+        if policy.format == "csv":
+            records = self._parse_csv(policy, data).records
+        else:
+            document = self._parse_command_center(policy, data)
+            if policy.collection is None:
+                raise ResourceStoreError("RESOURCE_DOCUMENT_INVALID")
+            records = document[policy.collection]
+        normalized = self._validated_records(policy, records)
+        relative = self.paths.relative(path)
+        revision = ResourceRevision(
+            kind, relative, hashlib.sha256(data).hexdigest()
+        )
+        return ResourceWriteSnapshot(
+            kind,
+            path,
+            relative,
+            data,
+            deepcopy(normalized),
+            revision,
+        )
+
+    def serialize_from_snapshot(
+        self,
+        kind: str,
+        records: Iterable[dict[str, Any]],
+        source_bytes: bytes,
+    ) -> bytes:
         policy = self.registry.policy(kind)
         record_list = self._validated_records(policy, list(records))
         if policy.format == "csv":
-            source = self._read_csv(policy)
+            source = self._parse_csv(policy, source_bytes)
             output = io.StringIO(newline="")
             writer = csv.DictWriter(
                 output,
@@ -202,7 +234,7 @@ class ResourceStore:
         if policy.format == "json":
             if policy.collection is None:
                 raise ResourceStoreError("RESOURCE_COLLECTION_INVALID")
-            document = self._read_command_center(policy)
+            document = self._parse_command_center(policy, source_bytes)
             document[policy.collection] = record_list
             return self._bounded_serialization(
                 (json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode(
@@ -211,6 +243,19 @@ class ResourceStore:
                 policy.max_bytes,
             )
         raise ResourceStoreError("RESOURCE_SERIALIZATION_NOT_SUPPORTED")
+
+    def validate_serialized(self, kind: str, data: bytes) -> None:
+        policy = self.registry.policy(kind)
+        if policy.format == "csv":
+            records = self._parse_csv(policy, data).records
+        elif policy.format == "json":
+            document = self._parse_command_center(policy, data)
+            if policy.collection is None:
+                raise ResourceStoreError("RESOURCE_COLLECTION_INVALID")
+            records = document[policy.collection]
+        else:
+            raise ResourceStoreError("RESOURCE_SERIALIZATION_NOT_SUPPORTED")
+        self._validated_records(policy, records)
 
     def revision(self, kind: str) -> ResourceRevision:
         policy = self.registry.policy(kind)

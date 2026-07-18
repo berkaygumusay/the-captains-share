@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import os
+import stat
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Mapping
+from typing import Callable, Mapping, Optional
 
 
 class AtomicWriteError(OSError):
@@ -62,31 +63,53 @@ def atomic_replace_many(
     changes: Mapping[Path, bytes],
     *,
     replacer: Callable[[Path, Path], None] = os.replace,
+    precondition: Optional[Callable[[], None]] = None,
+    validator: Optional[Callable[[], None]] = None,
 ) -> AtomicWriteResult:
-    ordered = [(Path(path), content) for path, content in sorted(changes.items(), key=lambda item: str(item[0]))]
+    ordered = [
+        (Path(path), content)
+        for path, content in sorted(changes.items(), key=lambda item: str(item[0]))
+    ]
+    if not ordered:
+        return AtomicWriteResult((), False)
     originals: dict[Path, bytes] = {}
+    modes: dict[Path, int] = {}
     staged: dict[Path, Path] = {}
     replaced: list[Path] = []
     primary_error: Exception | None = None
     rollback_failures: list[Path] = []
     cleanup_failures: list[Path] = []
     try:
-        originals = {path: path.read_bytes() for path, _ in ordered}
+        for path, _ in ordered:
+            if path.is_symlink() or not path.is_file():
+                raise OSError("ATOMIC_TARGET_INVALID")
+            metadata = path.lstat()
+            if not stat.S_ISREG(metadata.st_mode):
+                raise OSError("ATOMIC_TARGET_INVALID")
+            originals[path] = path.read_bytes()
+            modes[path] = stat.S_IMODE(metadata.st_mode)
         for path, content in ordered:
             descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
             staged[path] = Path(name)
             with os.fdopen(descriptor, "wb") as handle:
+                os.fchmod(handle.fileno(), modes[path])
                 handle.write(content)
                 handle.flush()
                 os.fsync(handle.fileno())
+        if precondition is not None:
+            precondition()
         for path, _ in ordered:
             replacer(staged[path], path)
             replaced.append(path)
+        for directory in sorted({path.parent for path, _ in ordered}, key=str):
+            _fsync_directory(directory)
+        if validator is not None:
+            validator()
     except Exception as error:
         primary_error = error
         for path in reversed(replaced):
             try:
-                path.write_bytes(originals[path])
+                _restore_original(path, originals[path], modes[path])
             except Exception:
                 rollback_failures.append(path)
     for staged_path in staged.values():
@@ -102,3 +125,29 @@ def atomic_replace_many(
             cleanup_failures=tuple(cleanup_failures),
         ) from primary_error
     return AtomicWriteResult(tuple(replaced), False, tuple(cleanup_failures))
+
+
+def _restore_original(path: Path, content: bytes, mode: int) -> None:
+    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.rollback.", dir=path.parent)
+    staged = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            os.fchmod(handle.fileno(), mode)
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(staged, path)
+        _fsync_directory(path.parent)
+    finally:
+        try:
+            staged.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _fsync_directory(directory: Path) -> None:
+    descriptor = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)

@@ -92,6 +92,17 @@ class StaticApplicationContractTests(unittest.TestCase):
         for forbidden in ("eval(", "new Function", ".innerHTML", "localStorage", "sessionStorage"):
             self.assertNotIn(forbidden, combined)
 
+    def test_post_client_keeps_short_lived_session_capability_in_memory(self) -> None:
+        for marker in (
+            'request("/api/session")',
+            "sessionCapability",
+            '"X-Project-Session"',
+            "getSessionCapability",
+        ):
+            self.assertIn(marker, self.api)
+        self.assertNotIn("localStorage", self.api)
+        self.assertNotIn("sessionStorage", self.api)
+
     def test_meeting_brief_modules_and_api_contract_are_present(self) -> None:
         self.assertIn('from "./meeting-brief.js"', self.app)
         self.assertIn('from "./dom.js"', self.app)

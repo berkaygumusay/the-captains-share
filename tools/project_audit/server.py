@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import secrets
 import threading
+import time
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,7 +13,9 @@ from typing import Any, Callable, Optional
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from .actions import ActionError, ActionRunner, OpenFileResult, open_file
+from .audit import AuditError, AuditJournal
 from .authority import default_authority_registry
+from .commands import CommandError, CommandService
 from .paths import PathAccessError, RepositoryPaths
 from .project_state import ProjectStateBuilder, ProjectStateError
 from .resource_store import ResourceStore, ResourceStoreError
@@ -20,6 +25,7 @@ from .snapshot import ProjectSnapshotBuilder, SnapshotRequestError, generated_at
 MAX_BODY_BYTES = 4096
 MAX_PROJECT_RESPONSE_BYTES = 2_097_152
 MAX_CONCURRENT_PROJECT_READS = 4
+SESSION_TTL_SECONDS = 300
 PROJECT_READ_ROUTES = frozenset(
     {
         "/api/capabilities",
@@ -40,6 +46,13 @@ PROJECT_READ_ROUTES = frozenset(
 STATIC_ROOT = Path(__file__).with_name("static")
 
 
+class RequestError(ValueError):
+    def __init__(self, code: str, status: HTTPStatus = HTTPStatus.BAD_REQUEST):
+        super().__init__(code)
+        self.code = code
+        self.status = status
+
+
 class AuditHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -51,6 +64,7 @@ class AuditHTTPServer(ThreadingHTTPServer):
         paths: RepositoryPaths,
         snapshot: ProjectSnapshotBuilder,
         project_state: ProjectStateBuilder,
+        command_service: CommandService,
         actions: ActionRunner,
         file_opener: Callable[[str], OpenFileResult],
     ):
@@ -58,10 +72,45 @@ class AuditHTTPServer(ThreadingHTTPServer):
         self.paths = paths
         self.snapshot = snapshot
         self.project_state = project_state
+        self.command_service = command_service
         self.max_project_reads = MAX_CONCURRENT_PROJECT_READS
         self.project_read_slots = threading.BoundedSemaphore(self.max_project_reads)
         self.actions = actions
         self.file_opener = file_opener
+        port = self.server_address[1]
+        self.allowed_hosts = frozenset(
+            {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+        )
+        self.allowed_origins = frozenset(
+            {f"http://127.0.0.1:{port}", f"http://localhost:{port}", f"http://[::1]:{port}"}
+        )
+        self._session_lock = threading.Lock()
+        self.session_capability = secrets.token_urlsafe(32)
+        self.session_expires_at = time.monotonic() + SESSION_TTL_SECONDS
+
+    def issue_session(self) -> dict[str, str]:
+        with self._session_lock:
+            remaining = self.session_expires_at - time.monotonic()
+            if remaining <= 0:
+                self.session_capability = secrets.token_urlsafe(32)
+                self.session_expires_at = time.monotonic() + SESSION_TTL_SECONDS
+                remaining = SESSION_TTL_SECONDS
+            expires_at = datetime.now(timezone.utc) + timedelta(seconds=remaining)
+            return {
+                "capability": self.session_capability,
+                "expires_at": expires_at.isoformat().replace("+00:00", "Z"),
+            }
+
+    def validate_session(self, capability: str) -> None:
+        with self._session_lock:
+            if time.monotonic() >= self.session_expires_at:
+                raise RequestError(
+                    "SESSION_CAPABILITY_EXPIRED", HTTPStatus.FORBIDDEN
+                )
+            if not secrets.compare_digest(capability, self.session_capability):
+                raise RequestError(
+                    "SESSION_CAPABILITY_INVALID", HTTPStatus.FORBIDDEN
+                )
 
 
 class AuditRequestHandler(BaseHTTPRequestHandler):
@@ -78,14 +127,21 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 self._handle_get_api(parsed.path, parse_qs(parsed.query, keep_blank_values=True))
             else:
                 self._serve_static(parsed.path)
-        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, ValueError) as error:
-            self._error(HTTPStatus.BAD_REQUEST, str(error) or type(error).__name__)
+        except RequestError as error:
+            self._error(error.status, error.code)
+        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, CommandError, AuditError, ValueError) as error:
+            self._domain_error(error)
         except Exception:
             self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The audit request could not be completed.")
 
     def do_POST(self) -> None:
         parsed = urlsplit(self.path)
         try:
+            if not self._is_mutation_route(parsed.path):
+                self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
+                return
+            self._require_local_mutation()
+            self._require_query_keys(parse_qs(parsed.query, keep_blank_values=True), set())
             body = self._read_json_body()
             if parsed.path == "/api/actions":
                 self._require_keys(body, {"action"})
@@ -97,9 +153,32 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 result = self.server.file_opener(body["path"])
                 self._json(HTTPStatus.OK, result.to_dict())
                 return
+            if parsed.path == "/api/commands/prepare":
+                prepared = self.server.command_service.prepare(body)
+                self._command_json(HTTPStatus.CREATED, prepared.to_dict())
+                return
+            parsed_command = self._parse_command_action(parsed.path)
+            if parsed_command is not None:
+                command_id, action = parsed_command
+                if body:
+                    raise RequestError("REQUEST_FIELDS_INVALID")
+                if action == "apply":
+                    result = self.server.command_service.apply(command_id)
+                    self._command_json(HTTPStatus.OK, result.to_dict())
+                elif action == "cancel":
+                    result = self.server.command_service.cancel(command_id)
+                    self._command_json(HTTPStatus.OK, result.to_dict())
+                elif action == "restore":
+                    result = self.server.command_service.restore(command_id)
+                    self._command_json(HTTPStatus.CREATED, result.to_dict())
+                else:
+                    raise RequestError("ROUTE_NOT_FOUND", HTTPStatus.NOT_FOUND)
+                return
             self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
-        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, ValueError) as error:
-            self._error(HTTPStatus.BAD_REQUEST, str(error) or type(error).__name__)
+        except RequestError as error:
+            self._error(error.status, error.code)
+        except (PathAccessError, SnapshotRequestError, ProjectStateError, ResourceStoreError, ActionError, CommandError, AuditError, ValueError) as error:
+            self._domain_error(error)
         except Exception:
             self._error(HTTPStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The audit request could not be completed.")
 
@@ -117,7 +196,13 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 )
                 return
         try:
-            if path == "/api/capabilities":
+            if path == "/api/session":
+                self._require_query_keys(query, set())
+                self._require_local_session_request()
+                self._project_json(
+                    self.server.issue_session(), snapshot_id="session"
+                )
+            elif path == "/api/capabilities":
                 self._require_query_keys(query, set())
                 captured = project_state.capture()
                 self._project_json(
@@ -174,6 +259,17 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 if not run_id or "/" in run_id:
                     raise ActionError("ACTION_RUN_NOT_FOUND")
                 self._json(HTTPStatus.OK, self.server.actions.get(run_id).to_dict())
+            elif path == "/api/audit":
+                self._require_query_keys(query, set())
+                self._command_json(HTTPStatus.OK, self.server.command_service.journal.list())
+            elif path.startswith("/api/audit/"):
+                self._require_query_keys(query, set())
+                audit_id = self._decode_single_id(path.removeprefix("/api/audit/"), "AUDIT_ID_INVALID")
+                self._command_json(HTTPStatus.OK, self.server.command_service.journal.get(audit_id))
+            elif path.startswith("/api/commands/"):
+                self._require_query_keys(query, set())
+                command_id = self._decode_single_id(path.removeprefix("/api/commands/"), "COMMAND_ID_INVALID")
+                self._command_json(HTTPStatus.OK, self.server.command_service.get(command_id).to_dict())
             else:
                 self._error(HTTPStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The requested route does not exist.")
         finally:
@@ -197,22 +293,97 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         return values[0]
 
     def _read_json_body(self) -> dict[str, Any]:
-        media_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-        if media_type != "application/json":
-            raise ValueError("CONTENT_TYPE_INVALID")
+        if self.headers.get_all("Transfer-Encoding"):
+            raise RequestError("TRANSFER_ENCODING_NOT_ALLOWED")
+        if self.headers.get_all("Content-Encoding"):
+            raise RequestError("CONTENT_ENCODING_NOT_ALLOWED")
+        content_types = self.headers.get_all("Content-Type") or []
+        if len(content_types) != 1:
+            raise RequestError("CONTENT_TYPE_INVALID")
+        pieces = [piece.strip().lower() for piece in content_types[0].split(";")]
+        if not pieces or pieces[0] != "application/json" or any(
+            piece != "charset=utf-8" for piece in pieces[1:]
+        ):
+            raise RequestError("CONTENT_TYPE_INVALID")
+        lengths = self.headers.get_all("Content-Length") or []
+        if len(lengths) != 1 or not lengths[0].isdigit():
+            raise RequestError("CONTENT_LENGTH_INVALID")
         try:
-            length = int(self.headers.get("Content-Length", "0"))
+            length = int(lengths[0])
         except ValueError as error:
-            raise ValueError("CONTENT_LENGTH_INVALID") from error
+            raise RequestError("CONTENT_LENGTH_INVALID") from error
         if length <= 0 or length > MAX_BODY_BYTES:
-            raise ValueError("REQUEST_BODY_SIZE_INVALID")
+            raise RequestError("REQUEST_BODY_SIZE_INVALID")
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8"))
         except (UnicodeError, json.JSONDecodeError) as error:
-            raise ValueError("REQUEST_JSON_INVALID") from error
+            raise RequestError("REQUEST_JSON_INVALID") from error
         if not isinstance(body, dict):
-            raise ValueError("REQUEST_JSON_OBJECT_REQUIRED")
+            raise RequestError("REQUEST_JSON_OBJECT_REQUIRED")
         return body
+
+    def _require_local_mutation(self) -> None:
+        host = self._single_header("Host", "HOST_NOT_ALLOWED")
+        if host not in self.server.allowed_hosts:
+            raise RequestError("HOST_NOT_ALLOWED", HTTPStatus.FORBIDDEN)
+        origin = self._single_header("Origin", "ORIGIN_NOT_ALLOWED")
+        if origin not in self.server.allowed_origins or origin != f"http://{host}":
+            raise RequestError("ORIGIN_NOT_ALLOWED", HTTPStatus.FORBIDDEN)
+        capability = self._single_header(
+            "X-Project-Session", "SESSION_CAPABILITY_INVALID"
+        )
+        self.server.validate_session(capability)
+
+    def _require_local_session_request(self) -> None:
+        host = self._single_header("Host", "HOST_NOT_ALLOWED")
+        if host not in self.server.allowed_hosts:
+            raise RequestError("HOST_NOT_ALLOWED", HTTPStatus.FORBIDDEN)
+        expected_origin = f"http://{host}"
+        fetch_site = self.headers.get_all("Sec-Fetch-Site") or []
+        if len(fetch_site) == 1 and fetch_site[0].lower() == "same-origin":
+            return
+        referers = self.headers.get_all("Referer") or []
+        if len(referers) == 1:
+            referer = urlsplit(referers[0])
+            origin = f"{referer.scheme}://{referer.netloc}"
+            if origin == expected_origin:
+                return
+        origins = self.headers.get_all("Origin") or []
+        if len(origins) == 1 and origins[0] == expected_origin:
+            return
+        raise RequestError(
+            "SESSION_REQUEST_NOT_SAME_ORIGIN", HTTPStatus.FORBIDDEN
+        )
+
+    def _single_header(self, name: str, code: str) -> str:
+        values = self.headers.get_all(name) or []
+        if len(values) != 1 or not values[0]:
+            raise RequestError(code, HTTPStatus.FORBIDDEN)
+        return values[0]
+
+    @staticmethod
+    def _is_mutation_route(path: str) -> bool:
+        return path in {"/api/actions", "/api/open-file", "/api/commands/prepare"} or path.startswith("/api/commands/")
+
+    def _parse_command_action(self, path: str) -> Optional[tuple[str, str]]:
+        if not path.startswith("/api/commands/"):
+            return None
+        remainder = path.removeprefix("/api/commands/")
+        pieces = remainder.rsplit("/", 1)
+        if len(pieces) != 2:
+            raise RequestError("ROUTE_NOT_FOUND", HTTPStatus.NOT_FOUND)
+        command_id = self._decode_single_id(pieces[0], "COMMAND_ID_INVALID")
+        action = unquote(pieces[1])
+        if "/" in action or action not in {"apply", "cancel", "restore"}:
+            raise RequestError("ROUTE_NOT_FOUND", HTTPStatus.NOT_FOUND)
+        return command_id, action
+
+    @staticmethod
+    def _decode_single_id(raw: str, code: str) -> str:
+        decoded = unquote(raw)
+        if not decoded or "/" in decoded or "\\" in decoded:
+            raise RequestError(code)
+        return decoded
 
     @staticmethod
     def _require_keys(body: dict[str, Any], exact: set[str]) -> None:
@@ -275,6 +446,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         *,
         snapshot_id: Optional[str] = None,
         warnings: Optional[list[dict[str, str]]] = None,
+        status: HTTPStatus = HTTPStatus.OK,
     ) -> None:
         current_snapshot_id = snapshot_id
         if current_snapshot_id is None and isinstance(data, dict):
@@ -299,13 +471,34 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 "The bounded project response is too large to serialize.",
             )
             return
-        self.send_response(HTTPStatus.OK)
+        self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(raw)
+
+    def _command_json(self, status: HTTPStatus, data: Any) -> None:
+        self._project_json(data, snapshot_id="commands", warnings=[], status=status)
+
+    def _domain_error(self, error: Exception) -> None:
+        code = str(error) or type(error).__name__
+        status = HTTPStatus.BAD_REQUEST
+        if code in {"COMMAND_NOT_FOUND", "AUDIT_NOT_FOUND"}:
+            status = HTTPStatus.NOT_FOUND
+        elif code in {
+            "RESOURCE_REVISION_CONFLICT",
+            "RESTORE_STATE_CONFLICT",
+            "COMMAND_STATE_INVALID",
+            "RESTORE_ALREADY_APPLIED",
+        }:
+            status = HTTPStatus.CONFLICT
+        elif code == "COMMAND_EXPIRED":
+            status = HTTPStatus.GONE
+        elif code == "COMMAND_SERVICE_BLOCKED":
+            status = HTTPStatus.SERVICE_UNAVAILABLE
+        self._error(status, code)
 
     @staticmethod
     def _limited_json(payload: Any, limit: int) -> Optional[bytes]:
@@ -339,7 +532,10 @@ def create_server(
     paths = RepositoryPaths(Path(root))
     snapshot = ProjectSnapshotBuilder(paths)
     registry = default_authority_registry()
-    project_state = ProjectStateBuilder(paths, registry, ResourceStore(paths, registry))
+    store = ResourceStore(paths, registry)
+    project_state = ProjectStateBuilder(paths, registry, store)
+    journal = AuditJournal(paths.root / "docs" / "production" / "project-command-audit.jsonl")
+    command_service = CommandService(store, registry, journal)
     actions = action_runner or ActionRunner(paths.root)
     opener = file_opener or (lambda relative: open_file(relative, paths))
     return AuditHTTPServer(
@@ -348,6 +544,7 @@ def create_server(
         paths=paths,
         snapshot=snapshot,
         project_state=project_state,
+        command_service=command_service,
         actions=actions,
         file_opener=opener,
     )

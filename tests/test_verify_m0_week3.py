@@ -688,6 +688,63 @@ class ArticleCatalogValidationTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assert_code(diagnostics, "ARTICLE_INTEGER_INVALID")
 
+    def test_set_resolution_prevalidates_consumed_definition_capabilities_and_hooks(self):
+        mutations = [
+            (
+                "capability container",
+                "ARTICLE_CATALOG_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[0]].update(
+                    {"capabilities_provided": {}}
+                ),
+            ),
+            (
+                "capability entry",
+                "ARTICLE_CATALOG_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[0]].update(
+                    {"capabilities_required": [{}]}
+                ),
+            ),
+            (
+                "Boolean reserve",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[0]]["hooks"][0][
+                    "payload"
+                ].update({"reserve_basis_points": True}),
+            ),
+            (
+                "unknown majority",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[2]]["hooks"][0][
+                    "payload"
+                ].update({"adoption_majority_rule": "captain_decides"}),
+            ),
+            (
+                "unknown enforcement",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[4]]["hooks"][0][
+                    "payload"
+                ].update({"enforcement": "spectacle"}),
+            ),
+            (
+                "untyped payload",
+                "ARTICLE_HOOK_INVALID",
+                lambda definitions: definitions[BASELINE_DEFINITION_IDS[1]]["hooks"][0].update(
+                    {"payload": []}
+                ),
+            ),
+        ]
+        for label, code, mutate in mutations:
+            with self.subTest(label=label):
+                definitions = self.definitions_by_id()
+                mutate(definitions)
+                result, diagnostics = resolve_article_set(
+                    self.article_set(BASELINE_DEFINITION_IDS),
+                    definitions,
+                    self.load_matrix(),
+                )
+                self.assertIsNone(result)
+                self.assert_code(diagnostics, code)
+
 
 class ArticleAdoptionFixtureTests(unittest.TestCase):
     @classmethod
@@ -999,6 +1056,158 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
             path = Path(directory) / "malformed_fixture.json"
             path.write_text(json.dumps(malformed), encoding="utf-8")
             self.assertTrue(verify_article_fixture(path, self.rules, self.definitions, self.matrix))
+
+    def test_new_identity_roles_are_nonempty_fresh_and_namespace_distinct(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        current_revision_id = case["before"]["article_set"]["revision_id"]
+        current_instance_id = case["before"]["article_set"]["instances"][0][
+            "article_instance_id"
+        ]
+        current_adoption_id = case["before"]["article_set"]["instances"][0][
+            "adoption_transaction_id"
+        ]
+        mutations = [
+            ("null transaction", lambda item: item["payload"].update({"transaction_id": None})),
+            ("Boolean proposal", lambda item: item["payload"].update({"proposal_id": True})),
+            ("empty vote", lambda item: item["payload"].update({"vote_id": ""})),
+            (
+                "null electorate snapshot",
+                lambda item: item["payload"]["electorate"].update({"id": None}),
+            ),
+            (
+                "Boolean Article terms snapshot",
+                lambda item: item["payload"]["electorate"].update(
+                    {"article_terms_snapshot_id": False}
+                ),
+            ),
+            (
+                "reused revision",
+                lambda item: item["payload"].update({"revision_id": current_revision_id}),
+            ),
+            (
+                "reused removed instance",
+                lambda item: item["payload"].update({"article_instance_id": current_instance_id}),
+            ),
+            (
+                "reused prior adoption transaction",
+                lambda item: item["payload"].update({"transaction_id": current_adoption_id}),
+            ),
+            (
+                "proposal and vote collision",
+                lambda item: item["payload"].update({"proposal_id": item["payload"]["vote_id"]}),
+            ),
+            (
+                "adoption input and transaction collision",
+                lambda item: item.update({"id": item["payload"]["transaction_id"]}),
+            ),
+        ]
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                mutate(submitted_input)
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(
+                    diagnostics[0].startswith("[ARTICLE_ADOPTION_ID_INVALID]"),
+                    msg="\n".join(diagnostics),
+                )
+                self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
+
+    def test_founding_identity_roles_are_nonempty_fresh_and_distinct(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[0])
+        case = fixture["cases"][0]
+        mutations = [
+            ("Boolean transaction", lambda item: item["payload"].update({"transaction_id": True})),
+            (
+                "reused current revision",
+                lambda item: item["payload"].update(
+                    {"revision_id": case["before"]["article_set"]["revision_id"]}
+                ),
+            ),
+            (
+                "Boolean instance",
+                lambda item: item["payload"]["article_instance_ids"].__setitem__(0, False),
+            ),
+            (
+                "input and transaction collision",
+                lambda item: item.update({"id": item["payload"]["transaction_id"]}),
+            ),
+        ]
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                mutate(submitted_input)
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(
+                    diagnostics[0].startswith("[ARTICLE_ADOPTION_ID_INVALID]"),
+                    msg="\n".join(diagnostics),
+                )
+                self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
+
+    def test_excluded_roster_uses_closed_week_two_status_and_integer_vocabulary(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_001_004[1])
+        case = fixture["cases"][0]
+        valid_excluded = {
+            "id": "crew.excluded.test",
+            "status": "dead",
+            "article_eligible": False,
+            "weight": 1,
+        }
+        for status in ("dead", "missing", "incapacitated", "ineligible"):
+            with self.subTest(valid_status=status):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                member = copy.deepcopy(valid_excluded)
+                member["status"] = status
+                submitted_input["payload"]["electorate"]["excluded_members"] = [member]
+                _after, _events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertEqual([], diagnostics)
+
+        mutations = [
+            ("active status", lambda member: member.update({"status": "active"})),
+            ("unknown status", lambda member: member.update({"status": "marooned"})),
+            ("eligible excluded", lambda member: member.update({"article_eligible": True})),
+            ("null eligibility", lambda member: member.update({"article_eligible": None})),
+            ("Boolean weight", lambda member: member.update({"weight": True})),
+            ("zero weight", lambda member: member.update({"weight": 0})),
+            ("large weight", lambda member: member.update({"weight": 65})),
+            ("named overlap", lambda member: member.update({"id": "crew.mercer"})),
+            ("unknown key", lambda member: member.update({"reason": "copy only"})),
+        ]
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+                member = copy.deepcopy(valid_excluded)
+                mutate(member)
+                submitted_input["payload"]["electorate"]["excluded_members"] = [member]
+                after, events, diagnostics = resolve_article_transaction(
+                    self.transaction(fixture, case, case["before"], submitted_input),
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertTrue(
+                    diagnostics[0].startswith("[ARTICLE_ADOPTION_ELECTORATE_INVALID]"),
+                    msg="\n".join(diagnostics),
+                )
+                self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
 
 
 class ArticleRepositoryValidationTests(unittest.TestCase):

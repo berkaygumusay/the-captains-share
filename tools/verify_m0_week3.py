@@ -236,6 +236,9 @@ EXPECTED_HOOK_PAYLOADS = {
     "article.discipline.measured_punishment.v1": {"action_id": "irreversible_punishment_without_quartermaster_concurrence", "enforcement": "hard_guard", "severity": None, "visibility_rule": None, "restitution_demand": None},
 }
 
+KNOWN_CAPABILITIES = {"eligible_officer_concurrence"}
+EXCLUDED_MEMBER_STATUSES = {"dead", "missing", "incapacitated", "ineligible"}
+
 
 def _diagnostic(code: str, detail: str) -> str:
     return f"[{code}] fixture=article-rules transaction=rules {detail}"
@@ -652,8 +655,115 @@ def _catalog_hook_valid(definition_id: str, hook_kind: str, payload: Any) -> boo
                 and _nonempty_string(payload.get("visibility_rule"))
                 and payload.get("restitution_demand") == "typed_no_obligation"
             )
-        return payload.get("severity") is None and payload.get("visibility_rule") is None and payload.get("restitution_demand") is None
+        return (
+            _nonempty_string(payload.get("action_id"))
+            and payload.get("severity") is None
+            and payload.get("visibility_rule") is None
+            and payload.get("restitution_demand") is None
+        )
     return False
+
+
+def _validate_consumed_definition(
+    definition_id: str,
+    definition: Any,
+    fixture_id: str,
+    transaction_id: str,
+) -> List[str]:
+    """Validate a resolver-consumed definition before aggregating or copying it."""
+    diagnostics: List[str] = []
+    if not isinstance(definition, dict) or set(definition) != ARTICLE_DEFINITION_KEYS:
+        return [
+            _artifact_diagnostic(
+                "ARTICLE_CATALOG_INVALID",
+                fixture_id,
+                transaction_id,
+                f"definition={definition_id} closed schema invalid",
+            )
+        ]
+    metadata = EXPECTED_DEFINITION_METADATA.get(definition_id)
+    if metadata is None:
+        return [
+            _artifact_diagnostic(
+                "ARTICLE_CATALOG_INVALID",
+                fixture_id,
+                transaction_id,
+                f"definition={definition_id} unknown",
+            )
+        ]
+    lineage_id, category, expected_hook_kind = metadata
+    if (
+        definition.get("id") != definition_id
+        or type(definition.get("schema_version")) is not int
+        or definition.get("schema_version") != 1
+        or type(definition.get("definition_version")) is not int
+        or definition.get("definition_version") != 1
+        or definition.get("lineage_id") != lineage_id
+        or definition.get("category") != category
+        or definition.get("historical_posture") != "fictional_composite"
+    ):
+        diagnostics.append(
+            _artifact_diagnostic(
+                "ARTICLE_CATALOG_INVALID",
+                fixture_id,
+                transaction_id,
+                f"definition={definition_id} locked metadata invalid",
+            )
+        )
+    for key in ("capabilities_provided", "capabilities_required"):
+        capabilities = definition.get(key)
+        if (
+            not isinstance(capabilities, list)
+            or any(not isinstance(value, str) for value in capabilities)
+            or len(capabilities) != len(set(capabilities))
+            or capabilities != sorted(capabilities)
+            or any(value not in KNOWN_CAPABILITIES for value in capabilities)
+        ):
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_CATALOG_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    f"definition={definition_id} {key} invalid",
+                )
+            )
+    hooks = definition.get("hooks")
+    if not isinstance(hooks, list) or len(hooks) != 1:
+        diagnostics.append(
+            _artifact_diagnostic(
+                "ARTICLE_HOOK_INVALID",
+                fixture_id,
+                transaction_id,
+                f"definition={definition_id} singleton hook invalid",
+            )
+        )
+        return diagnostics
+    hook = hooks[0]
+    if not isinstance(hook, dict) or set(hook) != {"kind", "payload"}:
+        diagnostics.append(
+            _artifact_diagnostic(
+                "ARTICLE_HOOK_INVALID",
+                fixture_id,
+                transaction_id,
+                f"definition={definition_id} typed hook invalid",
+            )
+        )
+        return diagnostics
+    hook_kind = hook.get("kind")
+    if (
+        hook_kind != expected_hook_kind
+        or HOOK_OWNERS.get(hook_kind) != category
+        or not _catalog_hook_valid(definition_id, hook_kind, hook.get("payload"))
+    ):
+        diagnostics.append(
+            _artifact_diagnostic(
+                "ARTICLE_HOOK_INVALID",
+                fixture_id,
+                transaction_id,
+                f"definition={definition_id} hook kind or typed payload invalid",
+            )
+        )
+    return diagnostics
 
 
 def verify_article_catalog(path: Path, rules: Dict[str, Any]) -> List[str]:
@@ -826,6 +936,52 @@ def resolve_article_set(
     instances = article_set.get("instances")
     if not isinstance(instances, list) or len(instances) != 5:
         return None, [_artifact_diagnostic("ARTICLE_SET_INCOMPLETE", fixture_id, transaction_id, "exactly five instances required")]
+    if not isinstance(definitions, dict):
+        return None, [
+            _artifact_diagnostic(
+                "ARTICLE_CATALOG_INVALID",
+                fixture_id,
+                transaction_id,
+                "definition lookup must be object",
+            )
+        ]
+
+    consumed_definition_ids: Set[str] = set()
+    for instance in instances:
+        if not isinstance(instance, dict) or set(instance) != ARTICLE_INSTANCE_KEYS:
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_SET_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    "instance closed keys differ",
+                )
+            )
+            continue
+        definition_id = instance.get("article_definition_id")
+        if not _nonempty_string(definition_id):
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_SET_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    "instance definition identity invalid",
+                )
+            )
+            continue
+        consumed_definition_ids.add(definition_id)
+    for definition_id in sorted(consumed_definition_ids):
+        diagnostics.extend(
+            _validate_consumed_definition(
+                definition_id,
+                definitions.get(definition_id),
+                fixture_id,
+                transaction_id,
+            )
+        )
+    if diagnostics:
+        return None, _artifact_sort(diagnostics)
+
     by_category: Dict[str, Dict[str, Any]] = {}
     providers: Dict[str, str] = {}
     instance_ids: Set[str] = set()
@@ -925,6 +1081,63 @@ def _state_failure(before: Dict[str, Any], fixture_id: str, transaction_id: str,
     return copy.deepcopy(before), [], [_artifact_diagnostic(code, fixture_id, transaction_id, detail)]
 
 
+def _collect_existing_identity_values(value: Any) -> Set[str]:
+    identities: Set[str] = set()
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if (key == "id" or key.endswith("_id")) and isinstance(child, str):
+                identities.add(child)
+            identities.update(_collect_existing_identity_values(child))
+    elif isinstance(value, list):
+        for child in value:
+            identities.update(_collect_existing_identity_values(child))
+    return identities
+
+
+def _validate_new_identities(
+    before: Dict[str, Any],
+    identities: List[Tuple[str, Any]],
+    fixture_id: str,
+    transaction_id: str,
+) -> List[str]:
+    diagnostics: List[str] = []
+    existing = _collect_existing_identity_values(before)
+    seen: Dict[str, str] = {}
+    for role, value in identities:
+        if not _nonempty_string(value):
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_ADOPTION_ID_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    f"role={role} expected nonempty string",
+                )
+            )
+            continue
+        if value in existing:
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_ADOPTION_ID_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    f"role={role} identity already exists",
+                )
+            )
+        prior_role = seen.get(value)
+        if prior_role is not None:
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_ADOPTION_ID_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    f"roles={prior_role}/{role} identity collision",
+                )
+            )
+        else:
+            seen[value] = role
+    return _artifact_sort(diagnostics)
+
+
 def _event(event_id: str, sequence: int, watch: int, revision_id: str, article_instance_id: Optional[str], kind: str, transaction_id: str) -> Dict[str, Any]:
     return {
         "event_id": event_id,
@@ -989,7 +1202,17 @@ def _derive_electorate(electorate: Any, ballots: Any) -> Optional[Tuple[Dict[str
         proof.append(cohort["id"])
     excluded_ids: Set[str] = set()
     for member in excluded:
-        if not isinstance(member, dict) or set(member) != {"id", "status", "article_eligible", "weight"} or not _nonempty_string(member.get("id")) or member["id"] in excluded_ids or member["id"] in member_ids:
+        if (
+            not isinstance(member, dict)
+            or set(member) != {"id", "status", "article_eligible", "weight"}
+            or not _nonempty_string(member.get("id"))
+            or member.get("status") not in EXCLUDED_MEMBER_STATUSES
+            or member.get("article_eligible") is not False
+            or type(member.get("weight")) is not int
+            or not 1 <= member["weight"] <= 64
+            or member["id"] in excluded_ids
+            or member["id"] in member_ids
+        ):
             return None
         excluded_ids.add(member["id"])
     eligible_weight = sum(weights.values())
@@ -1039,8 +1262,41 @@ def resolve_article_transaction(
     if command == "found_article_set":
         required = {"transaction_id", "article_set_id", "revision_id", "article_instance_ids", "event_ids"}
         before_set = before.get("article_set")
-        if set(payload) != required or before.get("surface") != "origin" or not isinstance(before_set, dict) or before_set.get("revision") != 0 or before_set.get("instances") != [] or not isinstance(payload.get("article_instance_ids"), list) or len(payload["article_instance_ids"]) != 5 or any(not _nonempty_string(value) for value in payload["article_instance_ids"]) or len(set(payload["article_instance_ids"])) != 5:
+        if set(payload) != required or before.get("surface") != "origin" or not isinstance(before_set, dict) or before_set.get("revision") != 0 or before_set.get("instances") != [] or not isinstance(payload.get("article_instance_ids"), list) or len(payload["article_instance_ids"]) != 5:
             return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "founding input invalid")
+        if (
+            not _nonempty_string(payload.get("article_set_id"))
+            or payload.get("article_set_id") != before_set.get("article_set_id")
+        ):
+            return _state_failure(
+                before,
+                fixture_id,
+                transaction_id,
+                "ARTICLE_ADOPTION_ID_INVALID",
+                "founding Article-set identity invalid",
+            )
+        founding_identities: List[Tuple[str, Any]] = [
+            ("adoption_input_id", submitted_input.get("id")),
+            ("transaction_id", payload.get("transaction_id")),
+            ("new_revision_id", payload.get("revision_id")),
+        ]
+        founding_identities.extend(
+            (f"new_article_instance_id[{index}]", value)
+            for index, value in enumerate(payload.get("article_instance_ids", []))
+        )
+        event_ids = payload.get("event_ids")
+        if isinstance(event_ids, list):
+            founding_identities.extend(
+                (f"event_id[{index}]", value) for index, value in enumerate(event_ids)
+            )
+        identity_diagnostics = _validate_new_identities(
+            before,
+            founding_identities,
+            fixture_id,
+            transaction_id,
+        )
+        if identity_diagnostics:
+            return copy.deepcopy(before), [], identity_diagnostics
         watch = before.get("watch")
         sequence = before.get("event_sequence")
         if type(watch) is not int or not 0 <= watch <= MAX_I64 or type(sequence) is not int or not 0 <= sequence <= MAX_I64 - 6:
@@ -1087,6 +1343,39 @@ def resolve_article_transaction(
     }
     if set(payload) != required:
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "ballot payload closed keys differ")
+    electorate = payload.get("electorate")
+    ballots = payload.get("ballots")
+    ballot_identities: List[Tuple[str, Any]] = [
+        ("adoption_input_id", submitted_input.get("id")),
+        ("transaction_id", payload.get("transaction_id")),
+        ("proposal_id", payload.get("proposal_id")),
+        ("vote_id", payload.get("vote_id")),
+        ("electorate_snapshot_id", electorate.get("id") if isinstance(electorate, dict) else None),
+        (
+            "article_terms_snapshot_id",
+            electorate.get("article_terms_snapshot_id") if isinstance(electorate, dict) else None,
+        ),
+        ("new_revision_id", payload.get("revision_id")),
+        ("new_article_instance_id", payload.get("article_instance_id")),
+    ]
+    event_ids = payload.get("event_ids")
+    if isinstance(event_ids, list):
+        ballot_identities.extend(
+            (f"event_id[{index}]", value) for index, value in enumerate(event_ids)
+        )
+    if isinstance(ballots, list):
+        ballot_identities.extend(
+            (f"ballot_id[{index}]", ballot.get("id") if isinstance(ballot, dict) else None)
+            for index, ballot in enumerate(ballots)
+        )
+    identity_diagnostics = _validate_new_identities(
+        before,
+        ballot_identities,
+        fixture_id,
+        transaction_id,
+    )
+    if identity_diagnostics:
+        return copy.deepcopy(before), [], identity_diagnostics
     current_set = before.get("article_set")
     if (
         not isinstance(current_set, dict)
@@ -1169,7 +1458,18 @@ def resolve_article_transaction(
     if not governance_hooks:
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_SET_INVALID", "pre-proposal governance hook missing")
     majority_rule = governance_hooks[0].get("payload", {}).get("adoption_majority_rule")
-    passed = yes_weight > no_weight if majority_rule == "strict_yes" else yes_weight * 3 >= eligible_weight * 2
+    if majority_rule == "strict_yes":
+        passed = yes_weight > no_weight
+    elif majority_rule == "two_thirds_yes":
+        passed = yes_weight * 3 >= eligible_weight * 2
+    else:
+        return _state_failure(
+            before,
+            fixture_id,
+            transaction_id,
+            "ARTICLE_ADOPTION_SET_INVALID",
+            "pre-proposal governance majority invalid",
+        )
     outcome = "passed" if passed else "failed"
     committed_set = resolved["article_set"] if passed else copy.deepcopy(current_set)
     committed_set["revision"] = current_set["revision"] + 1

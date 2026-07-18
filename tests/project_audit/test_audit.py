@@ -8,7 +8,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from tests.project_audit.helpers import StagedFsyncOS, TemporaryRepositoryTestCase
+from tests.project_audit.helpers import (
+    StagedCloseOS,
+    StagedFsyncOS,
+    TemporaryRepositoryTestCase,
+)
 from tools.project_audit import audit as audit_module
 from tools.project_audit.audit import AuditError, AuditJournal
 
@@ -297,6 +301,54 @@ class AuditJournalTests(TemporaryRepositoryTestCase):
                 self.journal.append(self.record("AUD-002"))
 
         self.assertTrue(getattr(raised.exception, "rollback_failed", False))
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_durable_append_ignores_descriptor_close_failure_and_closes_parent(self) -> None:
+        staged_os = StagedCloseOS({9})
+
+        failure: Exception | None = None
+        with mock.patch.object(audit_module, "os", staged_os):
+            try:
+                appended = self.journal.append(self.record("AUD-001"))
+            except Exception as error:
+                failure = error
+
+        self.assertIsNone(failure)
+        self.assertEqual(appended["audit_id"], "AUD-001")
+        self.assertEqual(staged_os.calls, 10)
+        self.assertEqual(self.journal.get("AUD-001")["state"], "applied")
+
+    def test_durable_append_ignores_parent_close_failure(self) -> None:
+        staged_os = StagedCloseOS({10})
+
+        failure: Exception | None = None
+        with mock.patch.object(audit_module, "os", staged_os):
+            try:
+                appended = self.journal.append(self.record("AUD-001"))
+            except Exception as error:
+                failure = error
+
+        self.assertIsNone(failure)
+        self.assertEqual(appended["audit_id"], "AUD-001")
+        self.assertEqual(staged_os.calls, 10)
+        self.assertEqual(self.journal.get("AUD-001")["state"], "applied")
+
+    def test_cleanup_close_failures_do_not_mask_primary_append_failure(self) -> None:
+        self.journal.append(self.record("AUD-001"))
+        original = self.path.read_bytes()
+        staged_os = StagedCloseOS({9, 10}, fail_fsync_calls={1})
+
+        caught: Exception | None = None
+        with mock.patch.object(audit_module, "os", staged_os):
+            try:
+                self.journal.append(self.record("AUD-002"))
+            except Exception as error:
+                caught = error
+
+        self.assertIsInstance(caught, AuditError)
+        self.assertEqual(str(caught), "AUDIT_APPEND_FAILED")
+        self.assertFalse(getattr(caught, "rollback_failed", True))
+        self.assertEqual(staged_os.calls, 10)
         self.assertEqual(self.path.read_bytes(), original)
 
     def test_unknown_and_malformed_ids_are_rejected(self) -> None:

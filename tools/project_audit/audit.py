@@ -79,6 +79,9 @@ class AuditJournal:
             wrote = False
             metadata: os.stat_result | None = None
             prefix_hash = b""
+            durable_committed = False
+            failure: AuditError | None = None
+            failure_cause: Exception | None = None
             try:
                 parent_descriptor = self._open_parent()
                 descriptor, created = self._open_append_descriptor(parent_descriptor)
@@ -107,12 +110,13 @@ class AuditJournal:
                 self._require_same_path(descriptor)
                 if created:
                     os.fsync(parent_descriptor)
+                durable_committed = True
             except Exception as error:
-                failure = (
-                    error
-                    if isinstance(error, AuditError)
-                    else AuditError("AUDIT_APPEND_FAILED")
-                )
+                if isinstance(error, AuditError):
+                    failure = error
+                else:
+                    failure = AuditError("AUDIT_APPEND_FAILED")
+                    failure_cause = error
                 if (wrote or created) and metadata is not None:
                     try:
                         self._rollback_append(
@@ -123,18 +127,36 @@ class AuditJournal:
                             created=created,
                         )
                     except Exception as rollback_error:
-                        raise AuditError(
+                        failure = AuditError(
                             "AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True
-                        ) from rollback_error
-                if failure is error:
-                    raise
-                raise failure from error
+                        )
+                        failure_cause = rollback_error
             finally:
-                if descriptor >= 0:
-                    os.close(descriptor)
-                if parent_descriptor >= 0:
-                    os.close(parent_descriptor)
-        return normalized
+                cleanup_errors = [
+                    error
+                    for error in (
+                        self._close_best_effort(descriptor),
+                        self._close_best_effort(parent_descriptor),
+                    )
+                    if error is not None
+                ]
+            if failure is not None:
+                if failure_cause is not None:
+                    raise failure from failure_cause
+                raise failure
+            if durable_committed:
+                return normalized
+            if cleanup_errors and wrote:
+                raise AuditError(
+                    "AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True
+                )
+            if cleanup_errors:
+                raise AuditError("AUDIT_APPEND_FAILED")
+            if wrote:
+                raise AuditError(
+                    "AUDIT_APPEND_ROLLBACK_FAILED", rollback_failed=True
+                )
+            raise AuditError("AUDIT_APPEND_FAILED")
 
     def list(self, *, limit: int = MAX_AUDIT_LIST_RECORDS) -> list[dict[str, Any]]:
         if type(limit) is not int or limit <= 0 or limit > MAX_AUDIT_LIST_RECORDS:
@@ -171,8 +193,7 @@ class AuditJournal:
         except OSError as error:
             raise AuditError("AUDIT_READ_FAILED") from error
         finally:
-            if descriptor >= 0:
-                os.close(descriptor)
+            self._close_best_effort(descriptor)
 
     def _read_tail_descriptor(
         self, descriptor: int, limit: int | None
@@ -397,8 +418,7 @@ class AuditJournal:
         except OSError as error:
             raise AuditError("AUDIT_PATH_INVALID") from error
         finally:
-            if parent_descriptor >= 0:
-                os.close(parent_descriptor)
+            self._close_best_effort(parent_descriptor)
 
     def _open_parent(self) -> int:
         flags = os.O_RDONLY
@@ -414,13 +434,13 @@ class AuditJournal:
                 child = os.open(part, flags, dir_fd=descriptor)
                 metadata = os.fstat(child)
                 if not stat.S_ISDIR(metadata.st_mode):
-                    os.close(child)
+                    self._close_best_effort(child)
                     raise AuditError("AUDIT_PATH_INVALID")
-                os.close(descriptor)
+                self._close_best_effort(descriptor)
                 descriptor = child
             return descriptor
         except Exception:
-            os.close(descriptor)
+            self._close_best_effort(descriptor)
             raise
 
     def _open_file(self, flags: int, *, mode: int = 0o600) -> int:
@@ -436,11 +456,11 @@ class AuditJournal:
             )
             metadata = os.fstat(descriptor)
             if not stat.S_ISREG(metadata.st_mode):
-                os.close(descriptor)
+                self._close_best_effort(descriptor)
                 raise AuditError("AUDIT_PATH_INVALID")
             return descriptor
         finally:
-            os.close(parent_descriptor)
+            self._close_best_effort(parent_descriptor)
 
     def _open_append_descriptor(self, parent_descriptor: int) -> tuple[int, bool]:
         flags = os.O_RDWR
@@ -463,7 +483,7 @@ class AuditJournal:
             created = True
         metadata = os.fstat(descriptor)
         if not stat.S_ISREG(metadata.st_mode):
-            os.close(descriptor)
+            self._close_best_effort(descriptor)
             raise AuditError("AUDIT_PATH_INVALID")
         return descriptor, created
 
@@ -492,5 +512,14 @@ class AuditJournal:
         except OSError as error:
             raise AuditError("AUDIT_PATH_CHANGED") from error
         finally:
-            if parent_descriptor >= 0:
-                os.close(parent_descriptor)
+            self._close_best_effort(parent_descriptor)
+
+    @staticmethod
+    def _close_best_effort(descriptor: int) -> OSError | None:
+        if descriptor < 0:
+            return None
+        try:
+            os.close(descriptor)
+        except OSError as error:
+            return error
+        return None

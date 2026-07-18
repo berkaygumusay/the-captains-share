@@ -5,7 +5,11 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
-from tests.project_audit.helpers import StagedFsyncOS, TemporaryRepositoryTestCase
+from tests.project_audit.helpers import (
+    StagedCloseOS,
+    StagedFsyncOS,
+    TemporaryRepositoryTestCase,
+)
 from tools.project_audit import audit as audit_module
 from tools.project_audit.audit import AuditError, AuditJournal
 from tools.project_audit.authority import default_authority_registry
@@ -493,6 +497,31 @@ class CommandServiceTests(TemporaryRepositoryTestCase):
             CommandError, "COMMAND_PLANE_RECOVERY_REQUIRED"
         ):
             self.service.prepare(self.work_payload())
+
+    def _assert_durable_close_failure_finishes_lifecycle(self, close_call: int) -> None:
+        staged_os = StagedCloseOS({close_call})
+        prepared = self.service.prepare(self.work_payload())
+
+        failure: Exception | None = None
+        with mock.patch.object(audit_module, "os", staged_os):
+            try:
+                applied = self.service.apply(prepared.command_id)
+            except Exception as error:
+                failure = error
+
+        self.assertIsNone(failure)
+        self.assertEqual(applied.state, "applied")
+        self.assertEqual(self.service.get(prepared.command_id).state, "applied")
+        self.assertEqual(self.journal.get(applied.audit_id or "")["state"], "applied")
+        self.assertEqual(staged_os.calls, 10)
+        with self.assertRaisesRegex(CommandError, "COMMAND_STATE_INVALID"):
+            self.service.apply(prepared.command_id)
+
+    def test_descriptor_close_failure_cannot_leave_applied_command_prepared(self) -> None:
+        self._assert_durable_close_failure_finishes_lifecycle(9)
+
+    def test_parent_close_failure_cannot_leave_applied_command_prepared(self) -> None:
+        self._assert_durable_close_failure_finishes_lifecycle(10)
 
     def test_expired_drafts_are_pruned_and_terminal_metadata_is_bounded(self) -> None:
         service = CommandService(

@@ -1,6 +1,6 @@
 import { api, ApiError } from "./api.js";
 import { createFileReferenceIndex, tokenizeFileReferences } from "./file-references.js";
-import { clear, element, valueOrUnknown } from "./dom.js";
+import { clear, element, showExclusiveModal, valueOrUnknown } from "./dom.js";
 import { configureEditor, guardEditorNavigation, openFullEditor, openQuickEditor, restoreCommand } from "./editor.js";
 import { renderMeetingBrief } from "./meeting-brief.js";
 import { renderProjectMap } from "./project-map.js";
@@ -19,6 +19,7 @@ let fileReferenceIndex = createFileReferenceIndex([]);
 let fileIndexLoaded = false;
 let searchRequestId = 0;
 let searchResultDomId = 0;
+let focusedAuditId = null;
 
 async function ensureFileIndex() {
   if (fileIndexLoaded) return;
@@ -53,12 +54,15 @@ function linkedTextElement(tag, className, value) {
   return appendLinkedText(element(tag, className), value);
 }
 
-function rememberDialogTrigger(trigger) {
-  if (!drawer.open) lastDialogTrigger = trigger;
+function showDrawer() {
+  return showExclusiveModal(drawer);
 }
 
-function showDrawer() {
-  if (!drawer.open) drawer.showModal();
+function beginDrawer(trigger) {
+  const wasOpen = drawer.open;
+  if (!showDrawer()) return false;
+  if (!wasOpen) lastDialogTrigger = trigger;
+  return true;
 }
 
 function evidenceButton(label, evidence) {
@@ -69,7 +73,7 @@ function evidenceButton(label, evidence) {
 }
 
 function openEvidence(title, evidence, trigger) {
-  rememberDialogTrigger(trigger);
+  if (!beginDrawer(trigger)) return false;
   drawerTitle.textContent = title;
   clear(drawerContent);
   const path = evidence?.path || "not recorded";
@@ -284,7 +288,7 @@ function renderFileResults(records) {
 }
 
 function openFileChoices(paths, trigger, line = null) {
-  rememberDialogTrigger(trigger);
+  if (!beginDrawer(trigger)) return false;
   drawerTitle.textContent = "Dosya seç";
   clear(drawerContent);
   drawerContent.append(element("p", "eyebrow", "Birden fazla eşleşme"));
@@ -317,8 +321,9 @@ function lineAwarePreview(text, requestedLine) {
 }
 
 async function openFileDetail(path, trigger, line = null) {
+  if (!beginDrawer(trigger)) return false;
   const payload = await api.get(`/api/file?path=${encodeURIComponent(path)}`);
-  rememberDialogTrigger(trigger); drawerTitle.textContent = path; clear(drawerContent);
+  drawerTitle.textContent = path; clear(drawerContent);
   drawerContent.append(element("p", "eyebrow", payload.data.truncated ? "Önizleme kısaltıldı" : "Tam önizleme"));
   const { preview, target } = lineAwarePreview(payload.data.text, line);
   if (line !== null && !target) drawerContent.append(element("p", "status-banner", `İstenen ${line}. satır mevcut önizlemenin dışında.`));
@@ -475,6 +480,7 @@ async function renderProjectMapView() {
     announce,
     openSource: (node, trigger) => openEvidence(node.label, { path: node.source }, trigger),
     openQuickEditor: (kind, resourceId, trigger) => openQuickEditor(kind, resourceId, trigger).catch((error) => announce(error.message, true)),
+    openFullEditor: (kind, resourceId, trigger) => openFullEditor(kind, resourceId, trigger, content).catch((error) => announce(error.message, true)),
   });
   showFreshness(graph);
 }
@@ -504,10 +510,13 @@ async function restoreAvailability(record, controls) {
 async function renderAuditHistory() {
   clear(content);
   const records = await api.get("/api/audit");
-  if (!records.length) { content.append(emptyState("Henüz kalıcı komut denetimi yok.")); return; }
+  const visibleRecords = focusedAuditId ? records.filter((record) => record.audit_id === focusedAuditId) : records;
+  if (!visibleRecords.length) { content.append(emptyState(focusedAuditId ? `${focusedAuditId} denetim kaydı bulunamadı.` : "Henüz kalıcı komut denetimi yok.")); return; }
   const timeline = element("section", "audit-timeline page-enter");
-  records.forEach((record) => {
+  visibleRecords.forEach((record) => {
     const card = element("article", `audit-card audit-${record.state}`);
+    card.dataset.auditId = record.audit_id;
+    card.tabIndex = -1;
     const head = element("div", "audit-card-head");
     const copy = element("div");
     copy.append(element("p", "editor-authority", `${record.capability} · ${record.audit_id}`), element("h2", "", auditSummary(record)), element("p", "audit-time", new Date(record.timestamp).toLocaleString("tr-TR")));
@@ -524,15 +533,16 @@ async function renderAuditHistory() {
 }
 
 function openRecord(record, trigger) {
-  lastDialogTrigger = trigger; drawerTitle.textContent = record.decision_id || record.work_id || record.risk_id || record.action_id || record.scope_id || record.research_id || "Kayıt"; clear(drawerContent);
-  const dl = element("dl", "record-detail"); Object.entries(record).forEach(([key, value]) => { dl.append(element("dt", "", key.replaceAll("_", " "))); dl.append(linkedTextElement("dd", "", value)); }); drawerContent.append(dl); drawer.showModal();
+  if (!beginDrawer(trigger)) return false;
+  drawerTitle.textContent = record.decision_id || record.work_id || record.risk_id || record.action_id || record.scope_id || record.research_id || "Kayıt"; clear(drawerContent);
+  const dl = element("dl", "record-detail"); Object.entries(record).forEach(([key, value]) => { dl.append(element("dt", "", key.replaceAll("_", " "))); dl.append(linkedTextElement("dd", "", value)); }); drawerContent.append(dl); showDrawer();
 }
 
 async function renderFixtures() {
   clear(content); const payload = await api.get("/api/fixtures"); const grid = element("section", "fixture-grid");
   payload.data.forEach((fixture) => {
     const card = element("article", "fixture-card"); card.append(element("p", "eyebrow", fixture.domain)); card.append(element("h2", "", fixture.id)); card.append(linkedTextElement("p", "record-summary", fixture.purpose));
-    const button = element("button", "source-button", "Fixture'ı incele"); button.addEventListener("click", () => { lastDialogTrigger = button; drawerTitle.textContent = fixture.id; clear(drawerContent); drawerContent.append(element("pre", "source-preview", JSON.stringify(fixture.raw, null, 2))); drawerContent.append(evidenceButton("Kaynak yolu", { path: fixture.path })); drawer.showModal(); }); card.append(button); grid.append(card);
+    const button = element("button", "source-button", "Fixture'ı incele"); button.addEventListener("click", () => { if (!beginDrawer(button)) return; drawerTitle.textContent = fixture.id; clear(drawerContent); drawerContent.append(element("pre", "source-preview", JSON.stringify(fixture.raw, null, 2))); drawerContent.append(evidenceButton("Kaynak yolu", { path: fixture.path })); showDrawer(); }); card.append(button); grid.append(card);
   }); content.append(grid); showWarnings(payload.warnings || []);
 }
 
@@ -600,6 +610,7 @@ function updateUrl(changes, push = true) {
 async function navigate(view, push = true) {
   if (!guardEditorNavigation()) return;
   const resolvedView = VIEW_CONFIG[view] ? view : "overview";
+  if (resolvedView !== "audit") focusedAuditId = null;
   const config = VIEW_CONFIG[resolvedView];
   beginView(resolvedView);
   setViewHeading(config[0]);
@@ -616,6 +627,15 @@ async function navigate(view, push = true) {
     announceViewChange(config[0]);
   }
   catch (error) { renderError(error); }
+}
+
+async function openAuditRecord(auditId) {
+  focusedAuditId = auditId;
+  await navigate("audit");
+  const card = content.querySelector(`[data-audit-id="${CSS.escape(auditId)}"]`);
+  card?.focus({ preventScroll: true });
+  const announcer = document.querySelector("#view-announcer");
+  if (announcer) announcer.textContent = `Denetim ${auditId} açıldı.`;
 }
 
 const MATCH_KIND_LABELS = {
@@ -774,17 +794,22 @@ function announce(message, isError = false) {
 }
 
 document.querySelector("#refresh-button").addEventListener("click", refreshOverview);
-document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
+  if (button.dataset.view === "audit") focusedAuditId = null;
+  navigate(button.dataset.view);
+}));
 document.querySelector("#more-navigation-button").addEventListener("click", (event) => {
-  lastDialogTrigger = event.currentTarget;
-  document.querySelector("#more-navigation").showModal();
+  if (showExclusiveModal(document.querySelector("#more-navigation"))) lastDialogTrigger = event.currentTarget;
 });
 document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => {
   document.querySelector(`#${button.dataset.closeDialog}`).close();
 }));
 drawer.addEventListener("close", restoreDialogFocus);
 document.querySelector("#search-button").addEventListener("click", (event) => {
-  lastDialogTrigger = event.currentTarget; document.querySelector("#global-search").showModal(); document.querySelector("#search-input").focus();
+  if (showExclusiveModal(document.querySelector("#global-search"))) {
+    lastDialogTrigger = event.currentTarget;
+    document.querySelector("#search-input").focus();
+  }
 });
 document.querySelector("#global-search").addEventListener("close", restoreDialogFocus);
 document.querySelector("#more-navigation").addEventListener("close", restoreDialogFocus);
@@ -799,13 +824,19 @@ window.addEventListener("popstate", () => {
 });
 window.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-    event.preventDefault(); lastDialogTrigger = document.activeElement; document.querySelector("#global-search").showModal(); document.querySelector("#search-input").focus();
+    event.preventDefault();
+    const trigger = document.activeElement;
+    if (showExclusiveModal(document.querySelector("#global-search"))) {
+      lastDialogTrigger = trigger;
+      document.querySelector("#search-input").focus();
+    }
   }
   if (event.key === "Escape") document.querySelectorAll("dialog[open]:not(#quick-editor):not(#diff-confirmation)").forEach((dialog) => dialog.close());
 });
 
 configureEditor({
   announce,
+  openAudit: openAuditRecord,
   async onApplied() {
     lastBrief = receiveMeetingBrief(await api.get("/api/meeting-brief"));
     await navigate(appState.view, false);

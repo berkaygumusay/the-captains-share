@@ -1,5 +1,5 @@
 import { api, ApiError } from "./api.js";
-import { clear, element, valueOrUnknown } from "./dom.js";
+import { clear, element, openModalDialog, showExclusiveModal, valueOrUnknown } from "./dom.js";
 
 const WORK_TRANSITIONS = {
   planned: ["in_progress", "blocked"],
@@ -29,6 +29,8 @@ export const editorState = {
   fullRoot: null,
   history: [],
   relationships: [],
+  conflictCurrent: null,
+  conflictRevision: null,
 };
 
 let callbacks = { announce() {}, onApplied() {} };
@@ -65,6 +67,7 @@ function resetEditorState() {
     mode: "closed", presentation: null, kind: null, resourceId: null,
     expectedRevision: null, original: null, draft: null, prepared: null,
     dirty: false, trigger: null, fullRoot: null, history: [], relationships: [],
+    conflictCurrent: null, conflictRevision: null,
   });
 }
 
@@ -121,7 +124,7 @@ function textareaControl(value = "") {
   return textarea;
 }
 
-function bindDirty(form, statusNode = editorStatus()) {
+function bindDirty(form, statusNode = editorStatus(), onDraftChange = null) {
   const markDirty = () => {
     editorState.dirty = true;
     fullCloseArmed = false;
@@ -129,9 +132,11 @@ function bindDirty(form, statusNode = editorStatus()) {
   };
   form.addEventListener("input", () => {
     markDirty();
+    onDraftChange?.();
   });
   form.addEventListener("change", () => {
     markDirty();
+    onDraftChange?.();
   });
 }
 
@@ -180,17 +185,24 @@ export async function openQuickEditor(kind, resourceId, trigger) {
     callbacks.announce("Düzenleme bu sürümde kapalı.", true);
     return false;
   }
+  const currentDialog = openModalDialog();
+  if (currentDialog && currentDialog !== quickDialog()) {
+    showExclusiveModal(quickDialog());
+    return false;
+  }
+  const preserved = editorState.mode === "conflict-closed" && editorState.kind === kind && editorState.resourceId === resourceId
+    ? structuredClone(editorState.draft) : null;
   const fresh = await freshResource(kind, resourceId);
   Object.assign(editorState, {
     mode: "editing", presentation: "quick", kind, resourceId,
     expectedRevision: fresh.revision, original: structuredClone(fresh.record),
-    draft: structuredClone(fresh.record), prepared: null, dirty: false,
+    draft: preserved || structuredClone(fresh.record), prepared: null, dirty: Boolean(preserved),
     trigger: trigger || document.activeElement, fullRoot: null,
   });
   document.querySelector("#quick-editor-title").textContent = "İş geçişini düzenle";
   renderWorkForm(editorState.original, editorState.draft);
   setStatus("Güncel yetkili kayıt yüklendi. Değişiklik henüz hazırlanmadı.");
-  quickDialog().showModal();
+  if (!showExclusiveModal(quickDialog())) return false;
   quickDialog().querySelector("select, input")?.focus();
   return true;
 }
@@ -253,7 +265,7 @@ function renderDecisionForm(root, history = editorState.history, relationships =
     element("p", "", "Doğrulamalar: yetki, şema, revision ve final-state."),
   );
   const previewTitle = element("h3", "", "Canlı kaynak önizlemesi");
-  const preview = element("pre", "editor-source-preview"); preview.textContent = JSON.stringify(editorState.original, null, 2);
+  const preview = element("pre", "editor-source-preview");
   const historyTitle = element("h3", "", "Değişiklik geçmişi");
   const historyList = element("ul", "editor-history");
   history.slice(0, 4).forEach((record) => historyList.append(element("li", "", `${record.audit_id} · ${record.state} · ${record.timestamp}`)));
@@ -264,7 +276,13 @@ function renderDecisionForm(root, history = editorState.history, relationships =
   if (!relationships.length) relationshipList.append(element("li", "", "Kayıtlı doğrudan ilişki yok."));
   context.append(previewTitle, preview, relationshipTitle, relationshipList, historyTitle, historyList);
   layout.append(form, context); page.append(layout); root.replaceChildren(page);
-  bindDirty(form, status);
+  const updatePreview = () => {
+    const values = Object.fromEntries(new FormData(form).entries());
+    editorState.draft = { ...editorState.draft, ...values };
+    preview.textContent = JSON.stringify(editorState.draft, null, 2);
+  };
+  bindDirty(form, status, updatePreview);
+  updatePreview();
   prepare.addEventListener("click", () => prepareCommand());
   close.addEventListener("click", closeFullEditor);
 }
@@ -274,6 +292,8 @@ export async function openFullEditor(kind, resourceId, trigger, root) {
     callbacks.announce("Düzenleme bu sürümde kapalı.", true);
     return false;
   }
+  const preserved = editorState.mode === "conflict-closed" && editorState.kind === kind && editorState.resourceId === resourceId
+    ? structuredClone(editorState.draft) : null;
   const [fresh, auditRecords, graph] = await Promise.all([
     freshResource(kind, resourceId),
     api.get("/api/audit").catch(() => []),
@@ -289,7 +309,7 @@ export async function openFullEditor(kind, resourceId, trigger, root) {
   Object.assign(editorState, {
     mode: "editing", presentation: "full", kind, resourceId,
     expectedRevision: fresh.revision, original: structuredClone(fresh.record),
-    draft: decisionDraft(fresh.record), prepared: null, dirty: false,
+    draft: preserved || decisionDraft(fresh.record), prepared: null, dirty: Boolean(preserved),
     trigger: trigger || document.activeElement, fullRoot: root, history, relationships,
   });
   renderDecisionForm(root, history, relationships);
@@ -356,15 +376,15 @@ export async function prepareCommand(options = {}) {
   } catch (error) {
     if (error.code === "RESOURCE_REVISION_CONFLICT") {
       closeQuickForDiff();
-      if (!diffDialog().open) diffDialog().showModal();
-      renderConflict(error, editorState.draft);
+      showExclusiveModal(diffDialog());
+      await renderConflict(error, editorState.draft);
       return null;
     }
-    editorState.mode = "failure";
+    editorState.mode = "editing";
     const message = commandErrorMessage(error);
     setStatus(message, true);
     if (fullStatus) fullStatus.textContent = message;
-    throw error;
+    return null;
   }
 }
 
@@ -406,7 +426,7 @@ export function renderDiffConfirmation(prepared, options = {}) {
   document.querySelector("[data-edit-draft]").hidden = Boolean(options.restore);
   document.querySelector("[data-apply-command]").hidden = false;
   document.querySelector("[data-apply-command]").disabled = false;
-  if (!diffDialog().open) diffDialog().showModal();
+  showExclusiveModal(diffDialog());
   document.querySelector("[data-apply-command]").focus();
 }
 
@@ -451,23 +471,95 @@ export async function applyPreparedCommand() {
     const record = await api.command(`/api/commands/${encodeURIComponent(editorState.prepared.command_id)}/apply`, {});
     return renderApplied(record);
   } catch (error) {
-    if (error.code === "RESOURCE_REVISION_CONFLICT") return renderConflict(error, editorState.draft);
+    if (error.code === "RESOURCE_REVISION_CONFLICT") return await renderConflict(error, editorState.draft);
     if (error.code === "REQUEST_TIMED_OUT" || error.status === 0) return reconcileApply(error);
     renderCommandFailure(error);
     return null;
   }
 }
 
-export function renderConflict(error, draft = editorState.draft) {
+function conflictFields(current, draft) {
+  const preferred = editorState.kind === "work"
+    ? ["status", "owner", "reviewer"]
+    : ["decision_id", ...DECISION_FIELDS];
+  return [...new Set(preferred)].filter((field) => field in (current || {}) || field in (draft || {}));
+}
+
+function conflictComparison(current, draft) {
+  const section = element("section", "conflict-comparison");
+  section.append(element("h4", "", "Güncel kayıt ve korunan taslak"));
+  const headings = element("div", "conflict-comparison-head");
+  headings.append(element("strong", "", "Alan"), element("strong", "", "Güncel kayıt"), element("strong", "", "Taslak"));
+  section.append(headings);
+  conflictFields(current, draft).forEach((field) => {
+    const row = element("div", "conflict-field");
+    row.dataset.conflictField = field;
+    row.dataset.changed = String(String(current?.[field] ?? "") !== String(draft?.[field] ?? ""));
+    row.append(
+      element("strong", "", field.replaceAll("_", " ")),
+      element("span", "", valueOrUnknown(current?.[field])),
+      element("span", "", valueOrUnknown(draft?.[field])),
+    );
+    section.append(row);
+  });
+  return section;
+}
+
+function returnFromConflict(strategy) {
+  const preserved = structuredClone(editorState.draft);
+  const current = structuredClone(editorState.conflictCurrent || editorState.original);
+  editorState.original = current;
+  editorState.expectedRevision = editorState.conflictRevision || editorState.expectedRevision;
+  editorState.draft = strategy === "current"
+    ? (editorState.kind === "decisions" ? decisionDraft(current) : structuredClone(current))
+    : preserved;
+  editorState.prepared = null;
+  editorState.mode = "editing";
+  editorState.dirty = strategy !== "current";
+  if (diffDialog().open) diffDialog().close();
+  if (editorState.presentation === "quick") {
+    renderWorkForm(editorState.original, editorState.draft);
+    setStatus(strategy === "current" ? "Güncel kayıt yüklendi; yeni geçişi seç." : "Taslak güncel revizyona taşındı; düzenleyip farkı açıkça hazırla.");
+    showExclusiveModal(quickDialog());
+    quickDialog().querySelector("select, input")?.focus();
+  } else if (editorState.presentation === "full" && editorState.fullRoot) {
+    renderDecisionForm(editorState.fullRoot);
+    const status = document.querySelector("#full-editor-status");
+    if (status) status.textContent = strategy === "current" ? "Güncel kayıt yüklendi; yeni ardıl kararı düzenle." : "Taslak güncel revizyona taşındı; farkı açıkça hazırla.";
+    editorState.fullRoot.querySelector("input")?.focus();
+  }
+}
+
+function closeConflictKeepingDraft() {
+  editorState.mode = "conflict-closed";
+  if (diffDialog().open) diffDialog().close();
+  restoreEditorFocus();
+}
+
+export async function renderConflict(error, draft = editorState.draft) {
   editorState.mode = "conflict";
+  editorState.conflictCurrent = null;
+  editorState.conflictRevision = null;
   const content = document.querySelector("#diff-content"); clear(content);
   const panel = element("section", "editor-conflict");
   const isRestore = editorState.presentation === "restore";
   panel.append(
     element("p", "editor-authority", "Revision çakışması"),
     element("h3", "", isRestore ? "Geri alma artık güvenli değil" : "Daha yeni kaynak bulundu"),
-    element("p", "", isRestore ? "Uygulamadan sonra kaynak yeniden değişti. Bu ters fark yeniden hazırlanamaz; denetim geçmişinden güncel durumu incele." : "Taslağın korundu; güncel kaydı okuyup aynı değerlerle yeni bir fark hazırlayabilirsin."),
+    element("p", "", isRestore ? "Uygulamadan sonra kaynak yeniden değişti. Bu ters fark yeniden hazırlanamaz; denetim geçmişinden güncel durumu incele." : "Taslağın korundu. Güncel kayıtla alan alan karşılaştırıp nasıl devam edeceğini seç."),
   );
+  let current = editorState.original;
+  if (!isRestore) {
+    try {
+      const fresh = await freshResource(editorState.kind, editorState.resourceId);
+      current = fresh.record;
+      editorState.conflictCurrent = structuredClone(fresh.record);
+      editorState.conflictRevision = fresh.revision;
+      panel.append(conflictComparison(current, draft));
+    } catch (freshError) {
+      panel.append(element("p", "editor-status is-error", `Güncel kayıt okunamadı · ${commandErrorMessage(freshError)}`));
+    }
+  }
   const draftView = element("pre", "conflict-draft"); draftView.textContent = JSON.stringify(draft, null, 2); panel.append(draftView);
   const actions = element("div", "editor-actions");
   const copy = element("button", "quiet-button", "Taslağı kopyala"); copy.type = "button"; copy.dataset.copyDraft = "";
@@ -477,25 +569,22 @@ export function renderConflict(error, draft = editorState.draft) {
   });
   actions.append(copy);
   if (!isRestore) {
-    const reprepare = element("button", "primary-button", "Güncel kayda göre yeniden hazırla"); reprepare.type = "button"; reprepare.dataset.reprepareCommand = "";
-    reprepare.addEventListener("click", reprepareCommand);
-    actions.append(reprepare);
+    const load = element("button", "quiet-button", "Güncel kaydı yükle"); load.type = "button"; load.dataset.loadCurrent = "";
+    load.disabled = !editorState.conflictCurrent;
+    load.addEventListener("click", () => returnFromConflict("current"));
+    const carry = element("button", "primary-button", "Taslağı güncel kayda taşı ve düzenle"); carry.type = "button"; carry.dataset.carryDraft = "";
+    carry.disabled = !editorState.conflictCurrent;
+    carry.addEventListener("click", () => returnFromConflict("draft"));
+    const close = element("button", "quiet-button", "Kapat, taslağı koru"); close.type = "button"; close.dataset.closeConflict = "";
+    close.addEventListener("click", closeConflictKeepingDraft);
+    actions.prepend(load, carry);
+    actions.append(close);
   }
   panel.append(actions); content.append(panel);
   diffStatus().textContent = commandErrorMessage(error);
   document.querySelector("[data-apply-command]").hidden = true;
-  document.querySelector("[data-edit-draft]").hidden = false;
+  document.querySelector("[data-edit-draft]").hidden = !isRestore;
   return null;
-}
-
-async function reprepareCommand() {
-  const preserved = structuredClone(editorState.draft);
-  const fresh = await freshResource(editorState.kind, editorState.resourceId);
-  editorState.original = structuredClone(fresh.record);
-  editorState.expectedRevision = fresh.revision;
-  editorState.draft = preserved;
-  document.querySelector("[data-apply-command]").hidden = false;
-  await prepareCommand({ preserveDraft: true });
 }
 
 export function renderCommandFailure(error) {
@@ -515,6 +604,13 @@ async function renderApplied(record) {
   const region = document.querySelector("#command-result-region"); clear(region);
   const success = element("section", "editor-success");
   success.append(element("strong", "", record.state === "restored" ? "Değişiklik geri alındı." : "Değişiklik uygulandı."), element("span", "", `Denetim ${record.audit_id || "oluşturulamadı"} · ${record.command_id}`));
+  if (record.audit_id) {
+    const audit = element("button", "quiet-button", "Denetim kaydını aç");
+    audit.type = "button";
+    audit.dataset.openAudit = record.audit_id;
+    audit.addEventListener("click", () => callbacks.openAudit?.(record.audit_id));
+    success.append(audit);
+  }
   region.append(success);
   callbacks.announce(record.state === "restored" ? "Geri alma uygulandı." : "Değişiklik uygulandı.");
   try { await callbacks.onApplied?.(record); }
@@ -554,7 +650,7 @@ async function editPreparedDraft() {
   editorState.prepared = null; editorState.mode = "editing";
   if (editorState.presentation === "quick") {
     renderWorkForm(editorState.original, editorState.draft);
-    quickDialog().showModal();
+    showExclusiveModal(quickDialog());
   } else if (editorState.presentation === "full" && editorState.fullRoot) {
     renderDecisionForm(editorState.fullRoot);
     editorState.fullRoot.querySelector("input")?.focus();
@@ -622,6 +718,7 @@ function bindEditorControls() {
   document.querySelector("#quick-editor [data-prepare-command]").addEventListener("click", () => prepareCommand());
   diffDialog().addEventListener("click", (event) => {
     if (event.target.closest("[data-apply-command]")) applyPreparedCommand();
+    else if (event.target.closest("[data-close-diff]") && editorState.mode === "conflict") closeConflictKeepingDraft();
     else if (event.target.closest("[data-edit-draft], [data-close-diff]")) editPreparedDraft();
   });
 }

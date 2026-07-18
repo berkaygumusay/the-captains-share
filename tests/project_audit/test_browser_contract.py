@@ -169,6 +169,7 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
             "warnings": [],
             "nodes": [
                 {"id": "work:M0W3-01", "kind": "work", "label": "Komuta merkezi", "state": "in_progress", "source": "docs/production/dependency-register.csv"},
+                {"id": "work:DONE-01", "kind": "work", "label": "Tamamlanan iş", "state": "complete", "source": "docs/production/dependency-register.csv"},
                 {"id": "decisions:DEC-001", "kind": "decisions", "label": "Yerel otorite", "state": "accepted", "source": "docs/production/decision-log.csv"},
                 {"id": "test:tests/test_map.py", "kind": "test", "label": "tests/test_map.py", "state": "recorded", "source": "tests/test_map.py"},
                 {"id": "scope:SCOPE-ISOLATED", "kind": "scope", "label": "Bağımsız kapsam", "state": "keep", "source": "docs/production/scope-register.csv"},
@@ -216,6 +217,20 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   }}));
   await page.locator('.map-mode-button[data-mode="all"]').click();
   const allCount = await page.locator(".map-node").count();
+  await page.locator('.map-node[data-node-id="work:M0W3-01"]').click();
+  const eligibleWork = await page.evaluate(() => ({{
+    actions: [...document.querySelectorAll('.map-node-inspector [data-editor-kind]')].map(node => ({{kind: node.dataset.editorKind, id: node.dataset.editorId, label: node.textContent.trim(), disabled: node.disabled}})),
+  }}));
+  await page.locator('.map-node[data-node-id="work:DONE-01"]').click();
+  const completedWork = await page.evaluate(() => ({{
+    actions: document.querySelectorAll('.map-node-inspector [data-editor-kind]').length,
+    text: document.querySelector('.map-node-inspector')?.textContent || "",
+  }}));
+  await page.locator('.map-node[data-node-id="decisions:DEC-001"]').click();
+  const decisionAction = await page.evaluate(() => ({{
+    actions: [...document.querySelectorAll('.map-node-inspector [data-editor-kind]')].map(node => ({{kind: node.dataset.editorKind, id: node.dataset.editorId, label: node.textContent.trim(), disabled: node.disabled}})),
+  }}));
+  await page.locator('.map-node[data-node-id="scope:SCOPE-ISOLATED"]').click();
   const selected = await page.evaluate(() => ({{
     pressed: document.querySelector('.map-node[data-node-id="scope:SCOPE-ISOLATED"]').getAttribute("aria-pressed"),
     inspector: document.querySelector(".map-node-inspector")?.textContent || "",
@@ -239,7 +254,7 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
     }})(),
   }}));
   await browser.close();
-  console.log(JSON.stringify({{selected, search, focusedCount, hiddenSecondHop, secondHop, allCount}}));
+  console.log(JSON.stringify({{selected, search, focusedCount, hiddenSecondHop, secondHop, allCount, eligibleWork, completedWork, decisionAction}}));
 }})().catch(error => {{ console.error(error); process.exit(1); }});'''
         result = self.run_browser(script)
         self.assertEqual(result["selected"]["pressed"], "true")
@@ -253,7 +268,11 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         self.assertEqual(result["secondHop"]["inspectorSelected"], "scope:SCOPE-ISOLATED")
         self.assertNotEqual(result["secondHop"]["focusTag"], "BODY")
         self.assertTrue(result["secondHop"]["focusInsideInspector"])
-        self.assertEqual(result["allCount"], 4)
+        self.assertEqual(result["allCount"], 5)
+        self.assertEqual(result["eligibleWork"]["actions"], [{"kind": "work", "id": "M0W3-01", "label": "Hızlı düzenle", "disabled": False}])
+        self.assertEqual(result["completedWork"]["actions"], 0)
+        self.assertIn("geçiş", result["completedWork"]["text"].lower())
+        self.assertEqual(result["decisionAction"]["actions"], [{"kind": "decisions", "id": "DEC-001", "label": "Ardıl karar oluştur", "disabled": False}])
         self.assertEqual(result["search"]["ids"], ["M0W2-02", "STABLE-OTHER", "HEADING-01", "PATH-01", "TEXT-01"])
         self.assertEqual(result["search"]["kinds"], ["Stable ID", "Stable ID", "Başlık", "Kaynak yolu", "Metin"])
         self.assertLess(len(result["search"]["first"]["labelled"]), 80)
@@ -284,17 +303,24 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {{origin: {json.dumps(self.base)}}});
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
-  let prepareCount = 0; let applyCount = 0; let snapshotCount = 0; let briefCount = 0;
+  let prepareCount = 0; let applyCount = 0; let snapshotCount = 0; let briefCount = 0; const prepareRevisions = [];
   await page.route("**/api/meeting-brief", route => {{ briefCount += 1; return briefCount === 1
     ? route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}})
     : route.fulfill({{status: 503, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "PROJECT_STATE_BUSY", message: "refresh unavailable"}}}})}}); }});
   await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
   await page.route("**/api/session", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{capability: "session-1", expires_at: "2099-01-01T00:00:00Z"}}}})}}));
-  await page.route("**/api/snapshot", route => {{ snapshotCount += 1; route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(snapshot)}}})}}); }});
+  await page.route("**/api/audit", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: [{{audit_id: "AUD-2", command_id: "CMD-3", capability: "work.transition", timestamp: "2026-07-18T10:01:00Z", state: "applied", affected_files: ["docs/production/dependency-register.csv"], affected_resources: [{{kind: "work", resource_id: "WORK-01"}}], validated_payload: {{kind: "work", resource_id: "WORK-01", changes: {{status: "blocked"}}}}, validation_results: ["authority", "schema", "revision", "final-state"], restore_of: null}}]}})}}));
+  await page.route("**/api/snapshot", route => {{
+    snapshotCount += 1;
+    const current = structuredClone({json.dumps(snapshot)});
+    if (snapshotCount >= 3) {{ current.revisions[0].sha256 = "rev-work-3"; current.resources.work[0].status = "in_progress"; current.resources.work[0].owner = "Server owner"; }}
+    route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: current}})}});
+  }});
   await page.route("**/api/commands/prepare", async route => {{
     prepareCount += 1;
     const posted = route.request().postDataJSON();
-    if (prepareCount === 1) await route.fulfill({{status: 409, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "RESOURCE_REVISION_CONFLICT", message: "revision moved before prepare"}}}})}});
+    prepareRevisions.push(posted.expected_revision);
+    if ([1, 3].includes(prepareCount)) await route.fulfill({{status: 409, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "RESOURCE_REVISION_CONFLICT", message: "revision moved before prepare"}}}})}});
     else await route.fulfill({{status: 201, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: `CMD-${{prepareCount}}`, capability: posted.capability, kind: posted.kind, resource_id: posted.resource_id, changes: posted.changes, state: "prepared", affected_files: ["docs/production/dependency-register.csv"], unified_diff: "--- a/dependency-register.csv\\n+++ b/dependency-register.csv\\n-planned\\n+in_progress", warnings: [], expires_at: "2099-01-01T00:00:00Z"}}}})}});
   }});
   await page.route("**/api/commands/*/apply", async route => {{
@@ -307,10 +333,29 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   await trigger.focus(); await trigger.click();
   await page.locator('#quick-editor [name="status"]').selectOption("in_progress");
   await page.locator('#quick-editor [name="owner"]').fill("Captain");
+  await page.keyboard.press("Control+K");
+  await page.locator("#search-button").evaluate(node => node.click());
+  await page.locator("#more-navigation-button").evaluate(node => node.click());
+  const modalQuick = await page.evaluate(() => ({{open: [...document.querySelectorAll("dialog[open]")].map(node => node.id), focusInside: document.querySelector("#quick-editor").contains(document.activeElement)}}));
+  await page.evaluate(() => {{ document.documentElement.style.zoom = "2"; }});
+  const zoomQuick = await page.evaluate(() => ({{
+    pageFits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    controls: [...document.querySelectorAll('#quick-editor button, #quick-editor input, #quick-editor select')].filter(node => node.offsetParent !== null).map(node => ({{w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height}})),
+    animation: getComputedStyle(document.querySelector("#quick-editor")).animationName,
+  }}));
+  await page.evaluate(() => {{ document.documentElement.style.zoom = "1"; }});
   await page.locator('#quick-editor [data-prepare-command]').click();
   await page.waitForSelector(".editor-conflict");
-  const prepareConflict = await page.locator(".conflict-draft").textContent();
-  await page.locator("[data-reprepare-command]").click();
+  const prepareConflict = await page.evaluate(() => ({{
+    draft: document.querySelector(".conflict-draft")?.textContent || "",
+    comparison: [...document.querySelectorAll(".conflict-comparison [data-conflict-field]")].map(row => ({{field: row.dataset.conflictField, changed: row.dataset.changed, text: row.textContent}})),
+    labels: [...document.querySelectorAll(".editor-conflict button")].map(node => node.textContent.trim()),
+  }}));
+  await page.locator("[data-carry-draft]").click();
+  await page.waitForSelector("#quick-editor[open]");
+  const carried = await page.evaluate(() => ({{owner: document.querySelector('#quick-editor [name="owner"]').value, prepareCount: document.querySelector("#diff-confirmation").open}}));
+  if (prepareCount !== 1) throw new Error("carrying draft prepared implicitly");
+  await page.locator('#quick-editor [data-prepare-command]').click();
   await page.waitForFunction(() => document.querySelector("#diff-confirmation")?.open && !!document.querySelector("#diff-confirmation .diff-paper"));
   const preparedOnly = await page.evaluate(() => ({{
     quickOpen: document.querySelector("#quick-editor").open,
@@ -318,6 +363,20 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
     rail: [...document.querySelectorAll("#diff-confirmation .change-step")].map(node => node.textContent.trim()),
     diff: document.querySelector("#diff-confirmation .diff-paper")?.textContent || "",
   }}));
+  await page.keyboard.press("Control+K");
+  await page.locator("#search-button").evaluate(node => node.click());
+  const modalDiff = await page.evaluate(() => ({{open: [...document.querySelectorAll("dialog[open]")].map(node => node.id), focusInside: document.querySelector("#diff-confirmation").contains(document.activeElement)}}));
+  await page.evaluate(() => {{ document.documentElement.style.zoom = "2"; }});
+  const zoomDiff = await page.evaluate(() => {{
+    const diff = document.querySelector(".diff-paper");
+    return {{
+      pageFits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      internalOnly: diff.scrollWidth <= diff.clientWidth || ["auto", "scroll"].includes(getComputedStyle(diff).overflowX),
+      controls: [...document.querySelectorAll('#diff-confirmation button')].filter(node => node.offsetParent !== null).map(node => ({{w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height}})),
+      animation: getComputedStyle(document.querySelector("#diff-confirmation")).animationName,
+    }};
+  }});
+  await page.evaluate(() => {{ document.documentElement.style.zoom = "1"; }});
   if (applyCount !== 0) throw new Error("prepare applied implicitly");
   await page.locator("#diff-confirmation [data-apply-command]").click();
   await page.waitForSelector(".editor-conflict");
@@ -327,8 +386,21 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
     copyVisible: !!document.querySelector("[data-copy-draft]"),
     text: document.querySelector(".editor-conflict")?.textContent || "",
   }}));
-  await page.locator("[data-reprepare-command]").click();
-  await page.waitForFunction(() => document.querySelector("#diff-confirmation")?.open && !document.querySelector(".editor-conflict"));
+  await page.locator("[data-load-current]").click();
+  await page.waitForSelector("#quick-editor[open]");
+  const currentLoaded = await page.evaluate(() => ({{owner: document.querySelector('#quick-editor [name="owner"]').value, options: [...document.querySelectorAll('#quick-editor [name="status"] option')].map(node => node.value)}}));
+  if (prepareCount !== 2) throw new Error("loading current prepared implicitly");
+  await page.locator('#quick-editor [name="status"]').selectOption("blocked");
+  await page.locator('#quick-editor [data-prepare-command]').click();
+  await page.waitForSelector(".editor-conflict");
+  await page.locator("[data-close-diff]").click();
+  await page.waitForFunction(() => !document.querySelector("#diff-confirmation").open);
+  const headerClosed = await page.evaluate(() => ({{quickOpen: document.querySelector("#quick-editor").open, diffOpen: document.querySelector("#diff-confirmation").open}}));
+  await trigger.click();
+  await page.waitForSelector("#quick-editor[open]");
+  const headerReopened = await page.evaluate(() => ({{owner: document.querySelector('#quick-editor [name="owner"]').value, revision: document.querySelector("#quick-editor .editor-revision")?.textContent || ""}}));
+  await page.locator('#quick-editor [data-prepare-command]').click();
+  await page.waitForFunction(() => document.querySelector("#diff-confirmation")?.open && !document.querySelector(".editor-conflict") && !!document.querySelector(".diff-paper"));
   if (applyCount !== 1) throw new Error("reprepare applied implicitly");
   await page.locator("#diff-confirmation [data-apply-command]").click();
   await page.waitForSelector(".editor-success");
@@ -338,6 +410,11 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
     diffOpen: document.querySelector("#diff-confirmation").open,
     pageFits: document.documentElement.scrollWidth <= window.innerWidth,
   }}));
+  await page.locator("[data-open-audit]").click();
+  await page.waitForSelector('[data-audit-id="AUD-2"]');
+  const auditOpen = await page.evaluate(() => ({{count: document.querySelectorAll(".audit-card").length, focused: document.activeElement?.dataset.auditId, title: document.title, announcement: document.querySelector("#view-announcer")?.textContent || ""}}));
+  await page.locator('[data-view="overview"]').first().click();
+  await page.waitForSelector('[data-editor-kind="work"][data-editor-id="WORK-01"]');
   await trigger.click();
   await page.locator('#quick-editor [name="owner"]').fill("Unsaved captain");
   await page.keyboard.press("Escape");
@@ -345,27 +422,52 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   await page.locator("#quick-editor [data-discard-editor]").click();
   const restoredFocus = await page.evaluate(() => document.activeElement?.dataset.editorId);
   await browser.close();
-  console.log(JSON.stringify({{prepareConflict, preparedOnly, conflict, applied, dirtyClose, restoredFocus, counts: {{prepareCount, applyCount, snapshotCount}}}}));
+  console.log(JSON.stringify({{modalQuick, zoomQuick, prepareConflict, carried, preparedOnly, modalDiff, zoomDiff, conflict, currentLoaded, headerClosed, headerReopened, prepareRevisions, applied, auditOpen, dirtyClose, restoredFocus, counts: {{prepareCount, applyCount, snapshotCount}}}}));
 }})().catch(error => {{ console.error(error); process.exit(1); }});'''
         result = self.run_browser(script)
-        self.assertIn("Captain", result["prepareConflict"])
+        self.assertEqual(result["modalQuick"]["open"], ["quick-editor"])
+        self.assertTrue(result["modalQuick"]["focusInside"])
+        self.assertTrue(result["zoomQuick"]["pageFits"])
+        self.assertTrue(all(item["w"] >= 44 and item["h"] >= 44 for item in result["zoomQuick"]["controls"]))
+        self.assertEqual(result["zoomQuick"]["animation"], "none")
+        self.assertIn("Captain", result["prepareConflict"]["draft"])
+        self.assertIn("Güncel kaydı yükle", result["prepareConflict"]["labels"])
+        self.assertIn("Taslağı güncel kayda taşı ve düzenle", result["prepareConflict"]["labels"])
+        self.assertIn("Taslağı kopyala", result["prepareConflict"]["labels"])
+        self.assertTrue(any(row["field"] == "owner" and row["changed"] == "true" for row in result["prepareConflict"]["comparison"]))
+        self.assertEqual(result["carried"]["owner"], "Captain")
         self.assertFalse(result["preparedOnly"]["quickOpen"])
         self.assertTrue(result["preparedOnly"]["diffOpen"])
         self.assertEqual(result["preparedOnly"]["rail"], ["1 Taslak", "2 Farkı incele", "3 Uygula"])
         self.assertIn("-planned", result["preparedOnly"]["diff"])
+        self.assertEqual(result["modalDiff"]["open"], ["diff-confirmation"])
+        self.assertTrue(result["modalDiff"]["focusInside"])
+        self.assertTrue(result["zoomDiff"]["pageFits"])
+        self.assertTrue(result["zoomDiff"]["internalOnly"])
+        self.assertTrue(all(item["w"] >= 44 and item["h"] >= 44 for item in result["zoomDiff"]["controls"]))
+        self.assertEqual(result["zoomDiff"]["animation"], "none")
         self.assertIn("Captain", result["conflict"]["draft"])
         self.assertFalse(result["conflict"]["quickOpen"])
         self.assertTrue(result["conflict"]["copyVisible"])
         self.assertIn("Taslağın korundu", result["conflict"]["text"])
+        self.assertEqual(result["currentLoaded"]["owner"], "Server owner")
+        self.assertEqual(result["currentLoaded"]["options"], ["blocked", "complete"])
+        self.assertEqual(result["headerClosed"], {"quickOpen": False, "diffOpen": False})
+        self.assertEqual(result["headerReopened"]["owner"], "Server owner")
+        self.assertIn("rev-work-3", result["headerReopened"]["revision"])
+        self.assertEqual(result["prepareRevisions"][-1], "rev-work-3")
         self.assertIn("Denetim AUD-2", result["applied"]["success"])
         self.assertFalse(result["applied"]["quickOpen"])
         self.assertFalse(result["applied"]["diffOpen"])
         self.assertTrue(result["applied"]["pageFits"])
+        self.assertEqual(result["auditOpen"]["count"], 1)
+        self.assertEqual(result["auditOpen"]["focused"], "AUD-2")
+        self.assertIn("Denetim geçmişi", result["auditOpen"]["title"])
         self.assertTrue(result["dirtyClose"]["open"])
         self.assertIn("Kaydedilmemiş", result["dirtyClose"]["status"])
         self.assertEqual(result["dirtyClose"]["value"], "Unsaved captain")
         self.assertEqual(result["restoredFocus"], "WORK-01")
-        self.assertEqual(result["counts"], {"prepareCount": 3, "applyCount": 2, "snapshotCount": 4})
+        self.assertEqual(result["counts"], {"prepareCount": 4, "applyCount": 2, "snapshotCount": 6})
 
     def test_real_headless_restore_is_two_step_and_unsupported_map_node_has_no_edit_affordance(self) -> None:
         brief = {"snapshot_id": "restore-browser-contract", "freshness": {"state": "fresh", "stale": False}, "warnings": [], "health": {}, "focus": {"id": None, "label": "No active work"}, "attention": [], "workflow": {}, "passage": [], "recent_activity": []}
@@ -429,12 +531,12 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
 (async () => {{
   const browser = await chromium.launch({{headless: true, executablePath: {json.dumps(str(CHROME))}}});
   const page = await browser.newPage({{viewport: {{width: 1200, height: 900}}, reducedMotion: "reduce"}}); page.setDefaultTimeout(5000);
-  let posted = null; let applyCount = 0;
+  let posted = null; let applyCount = 0; let prepareCount = 0; const pageErrors = []; page.on("pageerror", error => pageErrors.push(error.message));
   await page.route("**/api/meeting-brief", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(brief)}}})}}));
   await page.route("**/api/files**", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{data: [], warnings: []}}}})}}));
   await page.route("**/api/session", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{capability: "session-1", expires_at: "2099-01-01T00:00:00Z"}}}})}}));
   await page.route("**/api/snapshot", route => route.fulfill({{status: 200, contentType: "application/json", body: JSON.stringify({{ok: true, data: {json.dumps(snapshot)}}})}}));
-  await page.route("**/api/commands/prepare", async route => {{ posted = route.request().postDataJSON(); await route.fulfill({{status: 201, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-D1", capability: "decision.append", kind: "decisions", resource_id: posted.resource_id, state: "prepared", changes: posted.changes, affected_files: ["docs/production/decision-log.csv"], unified_diff: "--- decisions\\n+++ decisions\\n+DEC-003,accepted", warnings: []}}}})}}); }});
+  await page.route("**/api/commands/prepare", async route => {{ prepareCount += 1; posted = route.request().postDataJSON(); if (prepareCount === 1) await route.fulfill({{status: 409, contentType: "application/json", body: JSON.stringify({{ok: false, error: {{code: "RESOURCE_ID_DUPLICATED", message: "duplicate decision id"}}}})}}); else await route.fulfill({{status: 201, contentType: "application/json", body: JSON.stringify({{ok: true, data: {{command_id: "CMD-D1", capability: "decision.append", kind: "decisions", resource_id: posted.resource_id, state: "prepared", changes: posted.changes, affected_files: ["docs/production/decision-log.csv"], unified_diff: "--- decisions\\n+++ decisions\\n+DEC-004,accepted", warnings: []}}}})}}); }});
   await page.route("**/api/commands/*/apply", route => {{ applyCount += 1; route.abort(); }});
   await page.goto({json.dumps(self.base)}, {{waitUntil: "networkidle"}});
   await page.locator('[data-view="decisions"]').first().click();
@@ -454,11 +556,23 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
   await page.locator('#full-editor-form [name="decision_id"]').fill("DEC-003");
   await page.locator('#full-editor-form [name="title"]').fill("Updated rule");
   await page.locator('#full-editor-form [name="decision"]').fill("Use the updated rule");
+  const livePreview = await page.locator(".editor-source-preview").textContent();
+  await page.evaluate(() => {{ document.documentElement.style.zoom = "2"; }});
+  const zoomFull = await page.evaluate(() => ({{
+    pageFits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    controls: [...document.querySelectorAll('.full-editor button, .full-editor input, .full-editor textarea')].filter(node => node.offsetParent !== null).map(node => ({{w: node.getBoundingClientRect().width, h: node.getBoundingClientRect().height}})),
+    animation: getComputedStyle(document.querySelector(".full-editor")).animationName,
+  }}));
+  await page.evaluate(() => {{ document.documentElement.style.zoom = "1"; }});
   const before = await page.evaluate(() => ({{full: !!document.querySelector(".full-editor"), predecessorReadonly: document.querySelector('[name="changes_decision_id"]').readOnly, context: document.querySelector(".editor-context").textContent}}));
+  await page.locator('#full-editor-form [data-prepare-command]').click();
+  await page.waitForFunction(() => document.querySelector("#full-editor-status")?.textContent.includes("RESOURCE_ID_DUPLICATED"));
+  const duplicate = await page.evaluate(() => ({{status: document.querySelector("#full-editor-status").textContent, id: document.querySelector('[name="decision_id"]').value, full: !!document.querySelector(".full-editor")}}));
+  await page.locator('#full-editor-form [name="decision_id"]').fill("DEC-004");
   await page.locator('#full-editor-form [data-prepare-command]').click();
   await page.waitForSelector("#diff-confirmation[open]");
   const result = await page.evaluate(() => ({{diff: document.querySelector(".diff-paper").textContent, pageFits: document.documentElement.scrollWidth <= window.innerWidth}}));
-  await browser.close(); console.log(JSON.stringify({{blocked, discardedFocus, before, result, posted, applyCount}}));
+  await browser.close(); console.log(JSON.stringify({{blocked, discardedFocus, livePreview, zoomFull, before, duplicate, result, posted, applyCount, prepareCount, pageErrors}}));
 }})().catch(error => {{ console.error(error); process.exit(1); }});'''
         result = self.run_browser(script)
         self.assertTrue(result["blocked"]["full"])
@@ -472,13 +586,23 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         self.assertIn("Canlı kaynak önizlemesi", result["before"]["context"])
         self.assertIn("İlişkiler ve etki", result["before"]["context"])
         self.assertIn("Değişiklik geçmişi", result["before"]["context"])
+        self.assertIn("DEC-003", result["livePreview"])
+        self.assertIn("Updated rule", result["livePreview"])
+        self.assertTrue(result["zoomFull"]["pageFits"])
+        self.assertTrue(all(item["w"] >= 44 and item["h"] >= 44 for item in result["zoomFull"]["controls"]))
+        self.assertEqual(result["zoomFull"]["animation"], "none")
+        self.assertTrue(result["duplicate"]["full"])
+        self.assertEqual(result["duplicate"]["id"], "DEC-003")
+        self.assertIn("RESOURCE_ID_DUPLICATED", result["duplicate"]["status"])
         self.assertEqual(result["posted"]["capability"], "decision.append")
-        self.assertEqual(result["posted"]["resource_id"], "DEC-003")
+        self.assertEqual(result["posted"]["resource_id"], "DEC-004")
         self.assertEqual(result["posted"]["expected_revision"], "rev-decisions-1")
         self.assertEqual(set(result["posted"]["changes"]), {"status", "category", "title", "decision", "rule_class", "owner", "reviewer", "source_artifact", "approved_at", "changes_decision_id"})
         self.assertEqual(result["posted"]["changes"]["changes_decision_id"], "DEC-002")
         self.assertEqual(result["applyCount"], 0)
-        self.assertIn("+DEC-003", result["result"]["diff"])
+        self.assertEqual(result["prepareCount"], 2)
+        self.assertEqual(result["pageErrors"], [])
+        self.assertIn("+DEC-004", result["result"]["diff"])
         self.assertTrue(result["result"]["pageFits"])
 
     def test_real_headless_mobile_accessibility_and_layout_contract(self) -> None:

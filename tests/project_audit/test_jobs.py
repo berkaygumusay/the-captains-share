@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import os
+import selectors
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -237,6 +239,7 @@ class JobRunnerTests(TemporaryRepositoryTestCase):
     def test_history_survives_restart_and_running_records_become_interrupted(self) -> None:
         runner = self.runner(self.spec("tests", "print('ok')"))
         completed = self.wait(runner, runner.start("tests").run_id)
+        runner.shutdown()
         restarted = self.runner(self.spec("tests", "print('ok')"))
         self.assertEqual(restarted.get(completed.run_id).state, "passed")
         payload = json.loads(self.history_path.read_text(encoding="utf-8"))
@@ -251,6 +254,7 @@ class JobRunnerTests(TemporaryRepositoryTestCase):
             "finished_source_hashes": None,
             "source_changed_during_run": False,
         })
+        restarted.shutdown()
         self.history_path.write_text(json.dumps([running]) + "\n", encoding="utf-8")
         recovered = self.runner(self.spec("tests", "print('ok')"))
         interrupted = recovered.get("JOB-interrupted")
@@ -280,6 +284,7 @@ class JobRunnerTests(TemporaryRepositoryTestCase):
         runner = self.runner(self.spec("tests", "print('ok')"))
         completed = self.wait(runner, runner.start("tests").run_id)
         record = completed.to_history_dict()
+        runner.shutdown()
         self.history_path.write_text(json.dumps([record, record]) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(JobError, "JOB_HISTORY_INVALID"):
             self.runner(self.spec("tests", "print('ok')"))
@@ -294,18 +299,77 @@ class JobRunnerTests(TemporaryRepositoryTestCase):
 
     def test_external_history_change_blocks_atomic_persistence(self) -> None:
         runner = self.runner(self.spec("tests", "print('ok')"))
-        from tools.project_audit import jobs as jobs_module
+        real_replace = runner._replace_history
 
-        real_replace = jobs_module.atomic_replace_many
-
-        def race(changes, **kwargs):
+        def race(payload, before, signature, mode):
             self.history_path.write_text("[] \n", encoding="utf-8")
-            self.assertIsNotNone(kwargs.get("precondition"))
-            return real_replace(changes, **kwargs)
+            return real_replace(payload, before, signature, mode)
 
-        with patch("tools.project_audit.jobs.atomic_replace_many", side_effect=race):
+        with patch.object(runner, "_replace_history", side_effect=race):
             with self.assertRaisesRegex(JobError, "JOB_HISTORY_WRITE_FAILED"):
                 runner.start("tests")
+
+    def test_history_owner_is_process_lifetime_and_second_process_cannot_interrupt_it(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        script = """
+import sys
+from pathlib import Path
+from tools.project_audit.authority import default_authority_registry
+from tools.project_audit.jobs import JobRunner, JobSpec
+from tools.project_audit.paths import RepositoryPaths
+from tools.project_audit.project_state import ProjectStateBuilder
+from tools.project_audit.resource_store import ResourceStore
+repo=Path(sys.argv[1]); paths=RepositoryPaths(repo); registry=default_authority_registry()
+state=ProjectStateBuilder(paths,registry,ResourceStore(paths,registry))
+runner=JobRunner(repo,state,history_path=Path(sys.argv[2]),specs={"slow":JobSpec("slow","Slow",(sys.executable,"-c","import time; time.sleep(30)"),40,1024,"verification",True)})
+run=runner.start("slow"); print(run.run_id,flush=True); sys.stdin.readline(); runner.shutdown()
+"""
+        process = subprocess.Popen(
+            [sys.executable, "-c", script, str(self.repo), str(self.history_path)],
+            cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        try:
+            selector = selectors.DefaultSelector()
+            selector.register(process.stdout, selectors.EVENT_READ)
+            ready = selector.select(timeout=6)
+            selector.close()
+            if not ready:
+                process.kill()
+                process.wait(timeout=2)
+                self.fail(f"job owner did not start: {process.stderr.read()}")
+            run_id = process.stdout.readline().strip()
+            self.assertRegex(run_id, r"^JOB-")
+            with self.assertRaisesRegex(JobError, "JOB_HISTORY_BUSY"):
+                self.runner(self.spec("slow", "print('must not run')"))
+            persisted = json.loads(self.history_path.read_text(encoding="utf-8"))
+            self.assertEqual(persisted[-1]["state"], "running")
+            self.assertEqual(persisted[-1]["run_id"], run_id)
+        finally:
+            if process.stdin:
+                process.stdin.write("stop\n"); process.stdin.flush()
+            process.wait(timeout=8)
+            if process.returncode != 0:
+                self.fail(process.stderr.read())
+            for stream in (process.stdin, process.stdout, process.stderr):
+                if stream:
+                    stream.close()
+        reopened = self.runner(self.spec("slow", "print('ok')"))
+        self.assertEqual(reopened.get(run_id).state, "canceled")
+
+    def test_parent_symlink_swap_fails_closed_without_external_write(self) -> None:
+        runner = self.runner(self.spec("tests", "print('ok')"))
+        production = self.history_path.parent
+        held = production.with_name("production-held")
+        outside = self.repo.parent / f"{self.repo.name}-outside-history"
+        outside.mkdir()
+        external_history = outside / self.history_path.name
+        external_history.write_text("sentinel\n", encoding="utf-8")
+        production.rename(held)
+        production.symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(JobError, "JOB_HISTORY_PATH_CHANGED"):
+            runner._persist_locked()
+        self.assertEqual(external_history.read_text(encoding="utf-8"), "sentinel\n")
+        runner.shutdown()
 
     def test_terminal_persistence_failure_blocks_new_jobs_but_clears_active_state(self) -> None:
         runner = self.runner(self.spec("tests", "print('ok')"))

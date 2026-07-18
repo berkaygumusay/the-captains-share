@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import threading
 import unittest
 
@@ -17,6 +18,7 @@ STATE_MODULE = (STATIC / "state.js").as_uri()
 MEETING_BRIEF_MODULE = (STATIC / "meeting-brief.js").as_uri()
 PROJECT_MAP_MODULE = (STATIC / "project-map.js").as_uri()
 EDITOR_MODULE = (STATIC / "editor.js").as_uri()
+JOBS_MODULE = (STATIC / "jobs.js").as_uri()
 PLAYWRIGHT = Path("/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules/playwright")
 CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
@@ -151,6 +153,27 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         )
         self.assertEqual([edge["direction"] for edge in result], ["outgoing", "incoming"])
         self.assertEqual([edge["other_node_id"] for edge in result], ["decisions:D", "test:T"])
+
+    def test_job_summary_merge_is_server_authoritative_and_orders_external_runs(self) -> None:
+        result = self.run_module(
+            f'''globalThis.window = {{}};
+const {{ mergeJobSummary }} = await import({json.dumps(JOBS_MODULE)});
+const state = {{specs: [], runs: [
+  {{run_id:"LOCAL",job_id:"tests",state:"running",started_at:"2026-01-01T00:00:00Z",stale:false}},
+  {{run_id:"KNOWN",job_id:"tests",state:"passed",started_at:"2026-01-01T01:00:00Z",stale:false}}
+], lastKnownGood: {{tests:{{run_id:"KNOWN"}}}}, details:new Map([["KNOWN",{{run_id:"KNOWN",output:"kept",stale:false}}]])}};
+mergeJobSummary(state, {{specs:[{{job_id:"tests"}}], runs:[
+  {{run_id:"EXTERNAL",job_id:"tests",state:"passed",started_at:"2026-01-01T03:00:00Z",stale:false}},
+  {{run_id:"KNOWN",job_id:"tests",state:"passed",started_at:"2026-01-01T01:00:00Z",stale:true}}
+], last_known_good:{{tests:null}}}});
+console.log(JSON.stringify({{ids:state.runs.map(r=>r.run_id),known:state.runs.find(r=>r.run_id==="KNOWN"),local:state.runs.find(r=>r.run_id==="LOCAL"),lkg:state.lastKnownGood.tests,detail:state.details.get("KNOWN")}}));'''
+        )
+        self.assertEqual(result["ids"], ["EXTERNAL", "KNOWN", "LOCAL"])
+        self.assertTrue(result["known"]["stale"])
+        self.assertEqual(result["local"]["state"], "running")
+        self.assertIsNone(result["lkg"])
+        self.assertEqual(result["detail"]["output"], "kept")
+        self.assertTrue(result["detail"]["stale"])
 
     def test_real_headless_project_map_selection_mobile_fit_and_search_ordering(self) -> None:
         brief = {
@@ -733,7 +756,7 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
     if(path==="/api/session") return reply({{capability:"x".repeat(40),expires_at:"2099-01-01T00:00:00Z"}});
     if(path==="/api/meeting-brief") return reply(brief);
     if(path==="/api/files") return reply({{data:[],warnings:[]}});
-    if(path==="/api/jobs"&&method==="GET") return reply({{specs,runs:[old],last_known_good:{{tests:old,"week2-verifier":null}}}});
+    if(path==="/api/jobs"&&method==="GET") {{ const recent={{...old,run_id:"JOB-RUN1",state:"passed",started_at:"2026-07-18T10:00:00Z",finished_at:"2026-07-18T10:00:01Z",snapshot_id:"snap-new",finished_snapshot_id:"snap-new"}}; return reply({{specs,runs:run1Polls>1?[recent,old]:[old],last_known_good:{{tests:run1Polls>1?recent:old,"week2-verifier":null}}}}); }}
     if(path==="/api/job-runs/JOB-OLD") return reply(full(old,"persisted output"));
     if(path==="/api/jobs/tests/runs"&&method==="POST") return reply(full({{...old,run_id:"JOB-RUN1",state:"running",started_at:"2026-07-18T10:00:00Z",finished_at:null,duration_seconds:null,returncode:null,snapshot_id:"snap-new",finished_snapshot_id:null}},"başladı"));
     if(path==="/api/job-runs/JOB-RUN1") {{ active++; maxActive=Math.max(maxActive,active); await new Promise(r=>setTimeout(r,35)); run1Polls++; active--; const done=run1Polls>1; return reply(full({{...old,run_id:"JOB-RUN1",state:done?"passed":"running",started_at:"2026-07-18T10:00:00Z",finished_at:done?"2026-07-18T10:00:01Z":null,duration_seconds:done?1:null,returncode:done?0:null,snapshot_id:"snap-new",finished_snapshot_id:done?"snap-new":null}},done?"all green":"still running")); }}
@@ -768,6 +791,79 @@ console.log(JSON.stringify(connectedEdges(graph, "work:A")));'''
         self.assertEqual(result["layout"]["animation"], "none")
         self.assertTrue(all(item == ["log", "off"] for item in result["layout"]["logs"]))
         self.assertEqual(result["layout"]["polite"], "polite")
+
+    def test_real_temp_repository_job_persists_restarts_and_fits_at_200_percent(self) -> None:
+        root_before = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, check=True, capture_output=True, text=True
+        ).stdout
+        self.addCleanup(
+            lambda: self.assertEqual(
+                subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, check=True, capture_output=True, text=True).stdout,
+                root_before,
+            )
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary) / "repo"
+            repo.mkdir()
+            shutil.copytree(ROOT / "docs", repo / "docs")
+            shutil.copytree(ROOT / "prototypes", repo / "prototypes")
+            (repo / "tests").mkdir()
+            (repo / "tests" / "test_job_acceptance.py").write_text(
+                "import unittest\nclass Acceptance(unittest.TestCase):\n    def test_real_job(self): self.assertTrue(True)\n",
+                encoding="utf-8",
+            )
+            (repo / "tools").mkdir()
+            shutil.copy2(ROOT / "tools" / "verify_m0_week2.py", repo / "tools" / "verify_m0_week2.py")
+            history = repo / "docs" / "production" / "project-command-job-history.json"
+            history.write_text("[]\n", encoding="utf-8")
+            audit = repo / "docs" / "production" / "project-command-audit.jsonl"
+            audit.write_text("", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.email", "jobs@example.test"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.name", "Jobs Acceptance"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-qm", "fixture"], cwd=repo, check=True)
+
+            server = create_server(repo, port=0)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            base = f"http://127.0.0.1:{server.server_port}"
+            try:
+                script = f'''const {{chromium}}=require({json.dumps(str(PLAYWRIGHT))});
+(async()=>{{const browser=await chromium.launch({{headless:true,executablePath:{json.dumps(str(CHROME))}}});
+const context=await browser.newContext({{viewport:{{width:640,height:900}},reducedMotion:"reduce"}});const page=await context.newPage();page.setDefaultTimeout(15000);
+await page.goto({json.dumps(base + "/?view=jobs")});await page.waitForSelector(".job-card");
+await page.locator(".job-card").first().getByRole("button",{{name:"Yeni koşu başlat"}}).click();
+await page.waitForFunction(()=>document.querySelector(".job-card")?.textContent.includes("Geçti"));
+await page.evaluate(()=>{{document.documentElement.style.zoom="2";}});await page.waitForTimeout(100);
+const result=await page.evaluate(()=>({{text:document.querySelector(".job-card")?.textContent||"",fits:document.documentElement.scrollWidth<=innerWidth,buttons:[...document.querySelectorAll(".job-card button")].every(node=>node.getBoundingClientRect().height>=44),zoom:getComputedStyle(document.documentElement).zoom}}));
+await browser.close();console.log(JSON.stringify(result));}})().catch(e=>{{console.error(e);process.exit(1)}});'''
+                first = self.run_browser(script)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+            self.assertIn("Geçti", first["text"])
+            self.assertIn("Ran 1 test", first["text"])
+            self.assertTrue(first["fits"])
+            self.assertTrue(first["buttons"])
+            self.assertEqual(first["zoom"], "2")
+            changed = subprocess.run(["git", "status", "--porcelain"], cwd=repo, check=True, capture_output=True, text=True).stdout.splitlines()
+            self.assertEqual(changed, [" M docs/production/project-command-job-history.json"])
+
+            restarted = create_server(repo, port=0)
+            restarted_thread = threading.Thread(target=restarted.serve_forever, daemon=True)
+            restarted_thread.start()
+            restarted_base = f"http://127.0.0.1:{restarted.server_port}"
+            try:
+                script = f'''const {{chromium}}=require({json.dumps(str(PLAYWRIGHT))});(async()=>{{const browser=await chromium.launch({{headless:true,executablePath:{json.dumps(str(CHROME))}}});const page=await browser.newPage({{viewport:{{width:320,height:760}}}});page.setDefaultTimeout(10000);await page.goto({json.dumps(restarted_base + "/?view=jobs")});await page.waitForFunction(()=>document.querySelector(".job-card")?.textContent.includes("Ran 1 test"));const text=await page.locator(".job-card").first().textContent();await browser.close();console.log(JSON.stringify({{text}}));}})().catch(e=>{{console.error(e);process.exit(1)}});'''
+                second = self.run_browser(script)
+            finally:
+                restarted.shutdown()
+                restarted.server_close()
+                restarted_thread.join(timeout=2)
+            self.assertIn("Son bilinen iyi koşu", second["text"])
+            self.assertIn("Ran 1 test", second["text"])
 
 
 if __name__ == "__main__":

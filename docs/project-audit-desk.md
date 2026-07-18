@@ -79,6 +79,15 @@ symlinked, replaced, or fails an atomic precondition, the job plane responds
 preserve the file for diagnosis, restore a trusted canonical JSON array, and
 restart.
 
+Only one live server may own a job-history directory. Ownership is held with an
+OS lock for the server lifetime and is released during shutdown even when job
+cleanup reports an error. A second server fails closed; it cannot reinterpret a
+live run as interrupted or signal a stored PID. History reads and atomic
+replacement use the held canonical parent directory descriptor. If any parent
+path is renamed or replaced by a symlink, its device/inode identity no longer
+matches and the job plane enters the same recovery-required state without
+writing through the replacement path.
+
 ## Warnings and failures
 
 - A malformed Markdown, CSV, or JSON source creates a scoped warning; unrelated

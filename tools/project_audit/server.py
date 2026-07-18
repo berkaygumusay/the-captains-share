@@ -63,8 +63,10 @@ class RecoveryRequiredJobRunner:
 
     def list_specs(self): self._raise()
     def list_runs(self): self._raise()
+    def list_runs_with_snapshot(self): self._raise()
     def spec(self, _job_id): self._raise()
     def get(self, _run_id): self._raise()
+    def get_with_snapshot(self, _run_id): self._raise()
     def start(self, _job_id): self._raise()
     def cancel(self, _run_id): self._raise()
     def last_known_good(self, _job_id): self._raise()
@@ -108,8 +110,10 @@ class AuditHTTPServer(ThreadingHTTPServer):
         self.session_expires_at = time.monotonic() + SESSION_TTL_SECONDS
 
     def server_close(self) -> None:
-        self.jobs.shutdown()
-        super().server_close()
+        try:
+            self.jobs.shutdown()
+        finally:
+            super().server_close()
 
     def issue_session(self) -> dict[str, str]:
         with self._session_lock:
@@ -172,12 +176,12 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                     if str(error) == "JOB_NOT_ALLOWED":
                         raise RequestError("JOB_NOT_FOUND", HTTPStatus.NOT_FOUND) from error
                     raise
-                self._json(HTTPStatus.ACCEPTED, record.to_dict())
+                self._project_json(record.to_dict(), snapshot_id=record.snapshot_id, status=HTTPStatus.ACCEPTED)
                 return
             if route == "job-cancel":
                 self._require_keys(body, set())
                 record = self.server.jobs.cancel(route_id)
-                self._json(HTTPStatus.OK, record.to_dict())
+                self._project_json(record.to_dict(), snapshot_id=record.finished_snapshot_id or record.snapshot_id)
                 return
             if route == "open-file":
                 self._require_keys(body, {"path"})
@@ -216,7 +220,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
         snapshot = self.server.snapshot
         project_state = self.server.project_state
         acquired = False
-        if path in PROJECT_READ_ROUTES:
+        if self._is_project_read_route(path):
             acquired = self.server.project_read_slots.acquire(blocking=False)
             if not acquired:
                 self._error(
@@ -286,7 +290,8 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.OK, snapshot.git_diff(relative))
             elif path == "/api/jobs":
                 self._require_query_keys(query, set())
-                self._json(HTTPStatus.OK, self._jobs_summary())
+                snapshot_id, runs = self.server.jobs.list_runs_with_snapshot()
+                self._project_json(self._jobs_summary(runs), snapshot_id=snapshot_id)
             elif path.startswith("/api/jobs/"):
                 self._require_query_keys(query, set())
                 job_id = self._decode_job_id(path.removeprefix("/api/jobs/"))
@@ -296,13 +301,15 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                     if str(error) == "JOB_NOT_ALLOWED":
                         raise RequestError("JOB_NOT_FOUND", HTTPStatus.NOT_FOUND) from error
                     raise
-                runs = [self._job_summary(run) for run in self.server.jobs.list_runs() if run.job_id == job_id]
-                last_good = self.server.jobs.last_known_good(job_id)
-                self._json(HTTPStatus.OK, {"spec": spec.to_dict(), "runs": runs, "last_known_good": self._job_summary(last_good) if last_good else None})
+                snapshot_id, all_runs = self.server.jobs.list_runs_with_snapshot()
+                selected = [run for run in all_runs if run.job_id == job_id]
+                last_good = self._last_good(selected)
+                self._project_json({"spec": spec.to_dict(), "runs": [self._job_summary(run) for run in selected], "last_known_good": self._job_summary(last_good) if last_good else None}, snapshot_id=snapshot_id)
             elif path.startswith("/api/job-runs/"):
                 self._require_query_keys(query, set())
                 run_id = self._decode_job_run_id(path.removeprefix("/api/job-runs/"))
-                self._json(HTTPStatus.OK, self.server.jobs.get(run_id).to_dict())
+                snapshot_id, run = self.server.jobs.get_with_snapshot(run_id)
+                self._project_json(run.to_dict(), snapshot_id=snapshot_id)
             elif path == "/api/audit":
                 self._require_query_keys(query, set())
                 self._command_json(HTTPStatus.OK, self.server.command_service.journal.list())
@@ -324,6 +331,10 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
     def _require_query_keys(query: dict[str, list[str]], allowed: set[str]) -> None:
         if not set(query).issubset(allowed):
             raise ValueError("QUERY_PARAMETER_UNKNOWN")
+
+    @staticmethod
+    def _is_project_read_route(path: str) -> bool:
+        return path in PROJECT_READ_ROUTES or path == "/api/jobs" or path.startswith("/api/jobs/") or path.startswith("/api/job-runs/")
 
     @staticmethod
     def _one(query: dict[str, list[str]], key: str, *, default: str = "", required: bool = False) -> str:
@@ -489,12 +500,15 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             "read_only": run.read_only,
         }
 
-    def _jobs_summary(self) -> dict[str, Any]:
-        runs = self.server.jobs.list_runs()
+    @staticmethod
+    def _last_good(runs: list[JobRun]) -> Optional[JobRun]:
+        return next((run for run in runs if run.state == "passed" and not run.stale and not run.source_changed_during_run), None)
+
+    def _jobs_summary(self, runs: list[JobRun]) -> dict[str, Any]:
         specs = self.server.jobs.list_specs()
         last_good = {}
         for spec in specs:
-            record = self.server.jobs.last_known_good(spec["job_id"])
+            record = self._last_good([run for run in runs if run.job_id == spec["job_id"]])
             last_good[spec["job_id"]] = self._job_summary(record) if record else None
         return {"specs": specs, "runs": [self._job_summary(run) for run in runs], "last_known_good": last_good}
 
@@ -635,11 +649,11 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             status = HTTPStatus.SERVICE_UNAVAILABLE
         elif code in {"JOB_ALREADY_RUNNING", "JOB_STATE_INVALID", "JOB_RUN_STATE_INVALID"}:
             status = HTTPStatus.CONFLICT
-        elif code in {"JOB_PLANE_RECOVERY_REQUIRED", "JOB_HISTORY_RECOVERY_REQUIRED"}:
+        elif code == "JOB_PLANE_RECOVERY_REQUIRED" or code.startswith("JOB_HISTORY_"):
             status = HTTPStatus.SERVICE_UNAVAILABLE
         if code == "JOB_STATE_INVALID":
             code = "JOB_RUN_STATE_INVALID"
-        elif code == "JOB_PLANE_RECOVERY_REQUIRED":
+        elif code.startswith("JOB_HISTORY_") or code == "JOB_PLANE_RECOVERY_REQUIRED":
             code = "JOB_HISTORY_RECOVERY_REQUIRED"
         self._error(status, code)
 
@@ -692,7 +706,7 @@ def create_server(
                 history_path=paths.root / "docs" / "production" / "project-command-job-history.json",
             )
         except JobError as error:
-            if str(error) not in {"JOB_HISTORY_PATH_INVALID", "JOB_HISTORY_TOO_LARGE", "JOB_HISTORY_INVALID"}:
+            if str(error) not in {"JOB_HISTORY_PATH_INVALID", "JOB_HISTORY_TOO_LARGE", "JOB_HISTORY_INVALID", "JOB_HISTORY_BUSY", "JOB_HISTORY_LOCK_UNAVAILABLE"}:
                 raise
             jobs = RecoveryRequiredJobRunner()
     project_state.set_verification_provider(jobs.verification_state)

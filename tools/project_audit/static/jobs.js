@@ -10,6 +10,23 @@ const STATE_LABELS = {
   interrupted: "Sunucu yeniden başladı",
 };
 
+export function mergeJobSummary(state, summary) {
+  state.specs = summary.specs || [];
+  const serverRuns = summary.runs || [];
+  const serverIds = new Set(serverRuns.map((run) => run.run_id));
+  const localActive = state.runs.filter((run) => run.state === "running" && !serverIds.has(run.run_id));
+  state.runs = [...serverRuns, ...localActive].sort((left, right) =>
+    String(right.started_at || "").localeCompare(String(left.started_at || "")) ||
+    String(right.run_id).localeCompare(String(left.run_id))
+  );
+  serverRuns.forEach((run) => {
+    const detail = state.details.get(run.run_id);
+    if (detail) state.details.set(run.run_id, { ...detail, ...run });
+  });
+  state.lastKnownGood = { ...(summary.last_known_good || {}) };
+  return state;
+}
+
 export function createJobsController(client, timers = window) {
   const state = { specs: [], runs: [], lastKnownGood: {}, details: new Map(), errors: new Map() };
   const listeners = new Set();
@@ -54,10 +71,7 @@ export function createJobsController(client, timers = window) {
     subscribe(listener) { listeners.add(listener); listener(state); return () => listeners.delete(listener); },
     async load() {
       const summary = await client.get("/api/jobs");
-      state.specs = summary.specs || [];
-      const localIds = new Set(state.runs.map((run) => run.run_id));
-      state.runs = [...state.runs, ...(summary.runs || []).filter((run) => !localIds.has(run.run_id))];
-      state.lastKnownGood = { ...(summary.last_known_good || {}), ...state.lastKnownGood };
+      mergeJobSummary(state, summary);
       emit();
       await Promise.all(state.specs.map(async (spec) => {
         const latest = state.runs.find((run) => run.job_id === spec.job_id);

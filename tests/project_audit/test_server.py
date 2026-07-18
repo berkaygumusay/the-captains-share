@@ -15,7 +15,7 @@ from unittest.mock import patch
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.actions import OpenFileResult
 from tools.project_audit.authority import default_authority_registry
-from tools.project_audit.jobs import JobRunner, JobSpec
+from tools.project_audit.jobs import JobError, JobRunner, JobSpec
 from tools.project_audit.paths import RepositoryPaths
 from tools.project_audit.project_state import ProjectStateBuilder
 from tools.project_audit.resource_store import ResourceStore
@@ -185,6 +185,9 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             self.assertEqual((status, payload["error"]["code"]), (503, "PROJECT_STATE_BUSY"))
             status, _, payload = self.request("/api/files")
             self.assertEqual((status, payload["error"]["code"]), (503, "PROJECT_STATE_BUSY"))
+            for path in ("/api/jobs", "/api/jobs/tests", "/api/job-runs/JOB-missing"):
+                status, _, payload = self.request(path)
+                self.assertEqual((status, payload["error"]["code"]), (503, "PROJECT_STATE_BUSY"))
         finally:
             for held in acquired:
                 if held:
@@ -259,6 +262,26 @@ class AuditServerTests(TemporaryRepositoryTestCase):
         self.assertEqual(status, 202)
         status, _, canceled = self.request(f"/api/job-runs/{slow['data']['run_id']}/cancel", method="POST", body={}, headers=self.session_headers())
         self.assertEqual((status, canceled["data"]["state"]), (200, "canceled"))
+
+    def test_job_reads_scan_provenance_once_and_use_project_envelopes(self) -> None:
+        with patch.object(self.jobs, "_job_input_hashes", wraps=self.jobs._job_input_hashes) as hashes:
+            status, _, listing = self.request("/api/jobs")
+            self.assertEqual(status, 200)
+            self.assertEqual(hashes.call_count, 1)
+        self.assertEqual(set(listing), {"ok", "generated_at", "snapshot_id", "data", "warnings"})
+        self.assertRegex(listing["snapshot_id"], r"^[0-9a-f]{24}$")
+        with patch.object(self.jobs, "_job_input_hashes", wraps=self.jobs._job_input_hashes) as hashes:
+            status, _, detail = self.request("/api/jobs/tests")
+            self.assertEqual(status, 200)
+            self.assertEqual(hashes.call_count, 1)
+        self.assertEqual(set(detail), {"ok", "generated_at", "snapshot_id", "data", "warnings"})
+        started = self.request("/api/jobs/tests/runs", method="POST", body={}, headers=self.session_headers())[2]
+        self.assertEqual(set(started), {"ok", "generated_at", "snapshot_id", "data", "warnings"})
+        run_id = started["data"]["run_id"]
+        with patch.object(self.jobs, "_job_input_hashes", wraps=self.jobs._job_input_hashes) as hashes:
+            running = self.request(f"/api/job-runs/{run_id}")[2]
+            if running["data"]["state"] == "running":
+                self.assertEqual(hashes.call_count, 0)
 
     def test_legacy_action_execution_routes_are_disabled(self) -> None:
         status, _, payload = self.request("/api/actions", method="POST", body={"action": "tests"}, headers=self.session_headers())
@@ -490,6 +513,31 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             recovery_server.shutdown()
             recovery_server.server_close()
             thread.join(timeout=2)
+
+    def test_job_history_integrity_errors_are_public_recovery_required(self) -> None:
+        for internal in (
+            "JOB_HISTORY_PATH_CHANGED",
+            "JOB_HISTORY_CHANGED",
+            "JOB_HISTORY_WRITE_FAILED",
+            "JOB_HISTORY_BUSY",
+            "JOB_HISTORY_TOO_LARGE",
+        ):
+            with self.subTest(internal=internal), patch.object(
+                self.jobs, "list_runs_with_snapshot", side_effect=JobError(internal)
+            ):
+                status, _, payload = self.request("/api/jobs")
+                self.assertEqual(
+                    (status, payload["error"]["code"]),
+                    (503, "JOB_HISTORY_RECOVERY_REQUIRED"),
+                )
+
+    def test_server_close_always_closes_http_socket_when_job_shutdown_fails(self) -> None:
+        with patch.object(self.jobs, "shutdown", side_effect=JobError("JOB_SHUTDOWN_FAILED")), patch(
+            "tools.project_audit.server.ThreadingHTTPServer.server_close"
+        ) as close_socket:
+            with self.assertRaisesRegex(JobError, "JOB_SHUTDOWN_FAILED"):
+                self.server.server_close()
+        close_socket.assert_called_once_with()
 
     def test_read_endpoints_do_not_change_repository_status(self) -> None:
         before = subprocess.run(

@@ -18,8 +18,13 @@ from typing import Any, Mapping, Optional
 
 from .project_state import ProjectStateBuilder
 from .paths import RepositoryPaths
-from .safe_io import AtomicWriteError, atomic_replace_many, read_exact_regular_bytes
+from .safe_io import AtomicWriteError, read_exact_regular_bytes
 from .sources import run_git_read
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - the command center targets POSIX hosts
+    fcntl = None  # type: ignore[assignment]
 
 
 MAX_JOB_HISTORY_BYTES = 16_777_216
@@ -205,6 +210,14 @@ class JobRunner:
         self._paths = RepositoryPaths(self.root)
         self.history_path = self._canonical_history_path(history_path)
         self._history_lock = _history_lock(self.history_path)
+        self._history_parent_fd = self._open_history_parent()
+        self._closed = False
+        try:
+            self._acquire_history_owner()
+        except Exception:
+            os.close(self._history_parent_fd)
+            self._history_parent_fd = -1
+            raise
         defaults = (
             JobSpec(
                 "tests",
@@ -236,7 +249,58 @@ class JobRunner:
         self._processes: dict[str, subprocess.Popen] = {}
         self._cancel_events: dict[str, threading.Event] = {}
         self._blocked = False
-        self._load_history()
+        try:
+            self._load_history()
+        except Exception:
+            self._release_history_owner()
+            raise
+
+    def _open_history_parent(self) -> int:
+        relative = self.history_path.relative_to(self.root)
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        descriptor = os.open(self.root, flags)
+        try:
+            for part in relative.parts[:-1]:
+                child = os.open(part, flags, dir_fd=descriptor)
+                os.close(descriptor)
+                descriptor = child
+            return descriptor
+        except Exception:
+            os.close(descriptor)
+            raise
+
+    def _acquire_history_owner(self) -> None:
+        if fcntl is None:
+            raise JobError("JOB_HISTORY_LOCK_UNAVAILABLE")
+        try:
+            fcntl.flock(self._history_parent_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise JobError("JOB_HISTORY_BUSY") from error
+
+    def _release_history_owner(self) -> None:
+        descriptor = getattr(self, "_history_parent_fd", -1)
+        if descriptor < 0:
+            return
+        try:
+            if fcntl is not None:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+        finally:
+            os.close(descriptor)
+            self._history_parent_fd = -1
+            self._closed = True
+
+    def _require_history_parent(self) -> None:
+        if self._history_parent_fd < 0 or self._closed:
+            raise JobError("JOB_HISTORY_OWNER_CLOSED")
+        try:
+            held = os.fstat(self._history_parent_fd)
+            current = os.stat(self.history_path.parent, follow_symlinks=False)
+        except OSError as error:
+            raise JobError("JOB_HISTORY_PATH_CHANGED") from error
+        if not stat.S_ISDIR(current.st_mode) or (held.st_dev, held.st_ino) != (current.st_dev, current.st_ino):
+            raise JobError("JOB_HISTORY_PATH_CHANGED")
 
     def _canonical_history_path(self, history_path: Path) -> Path:
         try:
@@ -278,7 +342,7 @@ class JobRunner:
         spec = self.spec(job_id)
         run_id = f"JOB-{uuid.uuid4().hex}"
         with self._lock:
-            if self._blocked:
+            if self._blocked or self._closed:
                 raise JobError("JOB_PLANE_RECOVERY_REQUIRED")
             if spec.concurrency_class in self._active_classes:
                 raise JobError("JOB_ALREADY_RUNNING")
@@ -348,26 +412,58 @@ class JobRunner:
     def shutdown(self) -> None:
         with self._lock:
             active = list(self._active_classes.values())
-        for run_id in active:
-            try:
-                self.cancel(run_id)
-            except JobError as error:
-                if str(error) != "JOB_STATE_INVALID":
-                    raise
+        failure: Optional[JobError] = None
+        try:
+            for run_id in active:
+                try:
+                    self.cancel(run_id)
+                except JobError as error:
+                    if str(error) != "JOB_STATE_INVALID" and failure is None:
+                        failure = error
+        finally:
+            self._release_history_owner()
+        if failure is not None:
+            raise failure
+
+    def __del__(self) -> None:
+        try:
+            self._release_history_owner()
+        except Exception:
+            pass
 
     def get(self, run_id: str) -> JobRun:
         with self._lock:
             run = self._require_run(run_id)
+        if run.state == "running":
+            return run
         return self._derive_stale(run)
 
+    def get_with_snapshot(self, run_id: str) -> tuple[str, JobRun]:
+        with self._lock:
+            run = self._require_run(run_id)
+        if run.state == "running":
+            return run.snapshot_id, run
+        captured = self.project_state.capture()
+        current = self._job_input_hashes(captured)
+        return captured.snapshot_id, replace(
+            run,
+            stale=run.source_changed_during_run or run.source_hashes != current,
+        )
+
     def list_runs(self) -> list[JobRun]:
+        return self.list_runs_with_snapshot()[1]
+
+    def list_runs_with_snapshot(self) -> tuple[str, list[JobRun]]:
         try:
-            current = self._current_source_hashes()
+            captured = self.project_state.capture()
+            current = self._job_input_hashes(captured)
+            snapshot_id = captured.snapshot_id
         except Exception:
             current = None
+            snapshot_id = hashlib.sha256(b"jobs-unavailable").hexdigest()[:24]
         with self._lock:
             runs = [self._runs[run_id] for run_id in reversed(self._order)]
-        return [replace(run, stale=current is None or run.source_changed_during_run or run.source_hashes != current) for run in runs]
+        return snapshot_id, [replace(run, stale=current is None or run.source_changed_during_run or run.source_hashes != current) for run in runs]
 
     def last_known_good(self, job_id: str) -> Optional[JobRun]:
         self.spec(job_id)
@@ -673,16 +769,47 @@ class JobRunner:
 
     def _read_history(self) -> list[dict[str, Any]]:
         try:
-            raw = read_exact_regular_bytes(self.history_path, MAX_JOB_HISTORY_BYTES)
-        except AtomicWriteError as error:
-            code = "JOB_HISTORY_TOO_LARGE" if error.code == "ATOMIC_TARGET_TOO_LARGE" else "JOB_HISTORY_PATH_INVALID"
+            raw, _ = self._read_history_bytes()
+        except JobError:
+            raise
+        except OSError as error:
+            code = "JOB_HISTORY_TOO_LARGE" if getattr(error, "errno", None) == getattr(os, "EFBIG", -1) else "JOB_HISTORY_PATH_INVALID"
             raise JobError(code) from error
+        return self._parse_history_bytes(raw)
+
+    def _read_history_bytes(self) -> tuple[bytes, os.stat_result]:
+        self._require_history_parent()
+        flags = os.O_RDONLY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        descriptor = os.open(self.history_path.name, flags, dir_fd=self._history_parent_fd)
         try:
-            payload = json.loads(
-                raw.decode("utf-8"),
-                object_pairs_hook=self._unique_object,
-                parse_constant=self._reject_constant,
-            )
+            before = os.fstat(descriptor)
+            if not stat.S_ISREG(before.st_mode):
+                raise JobError("JOB_HISTORY_PATH_INVALID")
+            if before.st_size > MAX_JOB_HISTORY_BYTES:
+                raise JobError("JOB_HISTORY_TOO_LARGE")
+            chunks: list[bytes] = []
+            remaining = MAX_JOB_HISTORY_BYTES + 1
+            while remaining:
+                chunk = os.read(descriptor, min(65_536, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            after = os.fstat(descriptor)
+            if len(raw) > MAX_JOB_HISTORY_BYTES:
+                raise JobError("JOB_HISTORY_TOO_LARGE")
+            if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+                raise JobError("JOB_HISTORY_CHANGED")
+            return raw, before
+        finally:
+            os.close(descriptor)
+
+    def _parse_history_bytes(self, raw: bytes) -> list[dict[str, Any]]:
+        try:
+            payload = json.loads(raw.decode("utf-8"), object_pairs_hook=self._unique_object, parse_constant=self._reject_constant)
         except (UnicodeError, json.JSONDecodeError, ValueError) as error:
             raise JobError("JOB_HISTORY_INVALID") from error
         if not isinstance(payload, list) or len(payload) > MAX_JOB_HISTORY_RUNS:
@@ -768,8 +895,7 @@ class JobRunner:
         records = [self._runs[run_id].to_history_dict() for run_id in self._order[-MAX_JOB_HISTORY_RUNS:]]
         with self._history_lock:
             try:
-                before = read_exact_regular_bytes(self.history_path, MAX_JOB_HISTORY_BYTES)
-                metadata = os.lstat(self.history_path)
+                before, metadata = self._read_history_bytes()
                 signature = (metadata.st_dev, metadata.st_ino, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns)
                 while True:
                     payload = (json.dumps(records, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
@@ -783,18 +909,41 @@ class JobRunner:
             except (AtomicWriteError, TypeError, ValueError, UnicodeError, OSError) as error:
                 raise JobError("JOB_HISTORY_WRITE_FAILED") from error
 
-            def precondition() -> None:
-                current = os.lstat(self.history_path)
-                current_signature = (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns, current.st_ctime_ns)
-                if current_signature != signature or read_exact_regular_bytes(self.history_path, MAX_JOB_HISTORY_BYTES) != before:
-                    raise JobError("JOB_HISTORY_CHANGED")
-
             try:
-                atomic_replace_many(
-                    {self.history_path: payload},
-                    precondition=precondition,
-                    validator=lambda: self._read_history(),
-                    max_original_bytes=MAX_JOB_HISTORY_BYTES,
-                )
-            except (AtomicWriteError, JobError, OSError) as error:
+                self._replace_history(payload, before, signature, stat.S_IMODE(metadata.st_mode))
+            except (JobError, OSError) as error:
                 raise JobError("JOB_HISTORY_WRITE_FAILED") from error
+
+    def _replace_history(self, payload: bytes, before: bytes, signature: tuple[int, ...], mode: int) -> None:
+        self._parse_history_bytes(payload)
+        self._require_history_parent()
+        current_data, current = self._read_history_bytes()
+        current_signature = (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns, current.st_ctime_ns)
+        if current_signature != signature or current_data != before:
+            raise JobError("JOB_HISTORY_CHANGED")
+        temporary = f".{self.history_path.name}.{uuid.uuid4().hex}.tmp"
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        descriptor = os.open(temporary, flags, mode, dir_fd=self._history_parent_fd)
+        try:
+            offset = 0
+            while offset < len(payload):
+                offset += os.write(descriptor, payload[offset:])
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        try:
+            self._require_history_parent()
+            current_data, current = self._read_history_bytes()
+            check = (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns, current.st_ctime_ns)
+            if check != signature or current_data != before:
+                raise JobError("JOB_HISTORY_CHANGED")
+            os.replace(temporary, self.history_path.name, src_dir_fd=self._history_parent_fd, dst_dir_fd=self._history_parent_fd)
+            os.fsync(self._history_parent_fd)
+            self._read_history()
+        finally:
+            try:
+                os.unlink(temporary, dir_fd=self._history_parent_fd)
+            except FileNotFoundError:
+                pass

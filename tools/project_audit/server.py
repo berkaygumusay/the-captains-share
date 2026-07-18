@@ -16,7 +16,7 @@ from .actions import OpenFileResult, open_file
 from .audit import AuditError, AuditJournal
 from .authority import default_authority_registry
 from .commands import CommandError, CommandService
-from .jobs import JOB_ID_PATTERN, RUN_ID_PATTERN, JobError, JobRun, JobRunner
+from .jobs import JOB_ID_PATTERN, RUN_ID_PATTERN, UNAVAILABLE_SNAPSHOT_ID, JobError, JobRun, JobRunner
 from .paths import PathAccessError, RepositoryPaths
 from .project_state import ProjectStateBuilder, ProjectStateError
 from .resource_store import ResourceStore, ResourceStoreError
@@ -291,7 +291,7 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
             elif path == "/api/jobs":
                 self._require_query_keys(query, set())
                 snapshot_id, runs = self.server.jobs.list_runs_with_snapshot()
-                self._project_json(self._jobs_summary(runs), snapshot_id=snapshot_id)
+                self._project_json(self._jobs_summary(runs), snapshot_id=snapshot_id, warnings=self._job_warnings(snapshot_id))
             elif path.startswith("/api/jobs/"):
                 self._require_query_keys(query, set())
                 job_id = self._decode_job_id(path.removeprefix("/api/jobs/"))
@@ -304,12 +304,12 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
                 snapshot_id, all_runs = self.server.jobs.list_runs_with_snapshot()
                 selected = [run for run in all_runs if run.job_id == job_id]
                 last_good = self._last_good(selected)
-                self._project_json({"spec": spec.to_dict(), "runs": [self._job_summary(run) for run in selected], "last_known_good": self._job_summary(last_good) if last_good else None}, snapshot_id=snapshot_id)
+                self._project_json({"spec": spec.to_dict(), "runs": [self._job_summary(run) for run in selected], "last_known_good": self._job_summary(last_good) if last_good else None}, snapshot_id=snapshot_id, warnings=self._job_warnings(snapshot_id))
             elif path.startswith("/api/job-runs/"):
                 self._require_query_keys(query, set())
                 run_id = self._decode_job_run_id(path.removeprefix("/api/job-runs/"))
                 snapshot_id, run = self.server.jobs.get_with_snapshot(run_id)
-                self._project_json(run.to_dict(), snapshot_id=snapshot_id)
+                self._project_json(run.to_dict(), snapshot_id=snapshot_id, warnings=self._job_warnings(snapshot_id))
             elif path == "/api/audit":
                 self._require_query_keys(query, set())
                 self._command_json(HTTPStatus.OK, self.server.command_service.journal.list())
@@ -503,6 +503,15 @@ class AuditRequestHandler(BaseHTTPRequestHandler):
     @staticmethod
     def _last_good(runs: list[JobRun]) -> Optional[JobRun]:
         return next((run for run in runs if run.state == "passed" and not run.stale and not run.source_changed_during_run), None)
+
+    @staticmethod
+    def _job_warnings(snapshot_id: str) -> list[dict[str, str]]:
+        if snapshot_id != UNAVAILABLE_SNAPSHOT_ID:
+            return []
+        return [{
+            "code": "JOB_PROVENANCE_UNAVAILABLE",
+            "message": "Current source provenance is unavailable; persisted job evidence is marked stale.",
+        }]
 
     def _jobs_summary(self, runs: list[JobRun]) -> dict[str, Any]:
         specs = self.server.jobs.list_specs()

@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from tests.project_audit.helpers import TemporaryRepositoryTestCase
 from tools.project_audit.authority import default_authority_registry
-from tools.project_audit.jobs import MAX_JOB_HISTORY_BYTES, JobError, JobRunner, JobSpec
+from tools.project_audit.jobs import MAX_JOB_HISTORY_BYTES, UNAVAILABLE_SNAPSHOT_ID, JobError, JobRunner, JobSpec
 from tools.project_audit.paths import RepositoryPaths
 from tools.project_audit.project_state import ProjectStateBuilder
 from tools.project_audit.resource_store import ResourceStore
@@ -235,6 +235,16 @@ class JobRunnerTests(TemporaryRepositoryTestCase):
         self.assertTrue(completed.finished_snapshot_id)
         self.assertTrue(completed.source_changed_during_run)
         self.assertIsNone(runner.last_known_good("observe"))
+
+    def test_terminal_detail_preserves_persisted_evidence_when_provenance_is_unavailable(self) -> None:
+        runner = self.runner(self.spec("tests", "print('persisted evidence')"))
+        completed = self.wait(runner, runner.start("tests").run_id)
+        with patch.object(runner.project_state, "capture", side_effect=RuntimeError("offline")):
+            snapshot_id, degraded = runner.get_with_snapshot(completed.run_id)
+        self.assertEqual(snapshot_id, UNAVAILABLE_SNAPSHOT_ID)
+        self.assertTrue(degraded.stale)
+        self.assertEqual(degraded.state, "passed")
+        self.assertIn("persisted evidence", degraded.output)
 
     def test_history_survives_restart_and_running_records_become_interrupted(self) -> None:
         runner = self.runner(self.spec("tests", "print('ok')"))

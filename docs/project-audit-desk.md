@@ -71,6 +71,11 @@ job-code changes do. The Jobs screen keeps polling across navigation without
 overlapping requests and displays the last known successful run for current
 sources.
 
+If a later source-provenance scan is temporarily unavailable, a completed run
+is still returned from persistent history with its bounded output, marked
+`stale`, and accompanied by `JOB_PROVENANCE_UNAVAILABLE`. This is degraded
+evidence, not a network retry or a fresh verification result.
+
 On restart, a disk record left as `running` becomes terminal `interrupted`; a
 stored PID is never signaled. Server shutdown cancels process groups that this
 server instance actually started. If job history is malformed, oversized,

@@ -38,6 +38,7 @@ JOB_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 RUN_ID_PATTERN = re.compile(r"^JOB-[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 TERMINAL_STATES = frozenset({"passed", "failed", "timed_out", "canceled", "interrupted"})
 RUN_STATES = frozenset({"running", *TERMINAL_STATES})
+UNAVAILABLE_SNAPSHOT_ID = hashlib.sha256(b"jobs-unavailable").hexdigest()[:24]
 HISTORY_FIELDS = frozenset(
     {
         "run_id",
@@ -443,8 +444,11 @@ class JobRunner:
             run = self._require_run(run_id)
         if run.state == "running":
             return run.snapshot_id, run
-        captured = self.project_state.capture()
-        current = self._job_input_hashes(captured)
+        try:
+            captured = self.project_state.capture()
+            current = self._job_input_hashes(captured)
+        except Exception:
+            return UNAVAILABLE_SNAPSHOT_ID, replace(run, stale=True)
         return captured.snapshot_id, replace(
             run,
             stale=run.source_changed_during_run or run.source_hashes != current,
@@ -460,7 +464,7 @@ class JobRunner:
             snapshot_id = captured.snapshot_id
         except Exception:
             current = None
-            snapshot_id = hashlib.sha256(b"jobs-unavailable").hexdigest()[:24]
+            snapshot_id = UNAVAILABLE_SNAPSHOT_ID
         with self._lock:
             runs = [self._runs[run_id] for run_id in reversed(self._order)]
         return snapshot_id, [replace(run, stale=current is None or run.source_changed_during_run or run.source_hashes != current) for run in runs]

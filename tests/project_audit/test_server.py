@@ -283,6 +283,36 @@ class AuditServerTests(TemporaryRepositoryTestCase):
             if running["data"]["state"] == "running":
                 self.assertEqual(hashes.call_count, 0)
 
+    def test_terminal_job_detail_survives_provenance_failure_with_bounded_warning(self) -> None:
+        started = self.request("/api/jobs/tests/runs", method="POST", body={}, headers=self.session_headers())[2]["data"]
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline:
+            record = self.jobs.get(started["run_id"])
+            if record.state != "running":
+                break
+            time.sleep(0.01)
+        self.assertEqual(record.state, "passed")
+        with patch.object(self.jobs.project_state, "capture", side_effect=RuntimeError("offline")):
+            status, _, payload = self.request(f"/api/job-runs/{record.run_id}")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(payload), {"ok", "generated_at", "snapshot_id", "data", "warnings"})
+        self.assertTrue(payload["data"]["stale"])
+        self.assertEqual(payload["data"]["state"], "passed")
+        self.assertIn("tests passed", payload["data"]["output"])
+        self.assertEqual(payload["warnings"], [{
+            "code": "JOB_PROVENANCE_UNAVAILABLE",
+            "message": "Current source provenance is unavailable; persisted job evidence is marked stale.",
+        }])
+
+        slow = self.request("/api/jobs/slow/runs", method="POST", body={}, headers=self.session_headers())[2]["data"]
+        with patch.object(self.jobs, "_job_input_hashes", wraps=self.jobs._job_input_hashes) as hashes:
+            status, _, running = self.request(f"/api/job-runs/{slow['run_id']}")
+        self.assertEqual(status, 200)
+        self.assertEqual(running["data"]["state"], "running")
+        self.assertEqual(running["warnings"], [])
+        self.assertEqual(hashes.call_count, 0)
+        self.request(f"/api/job-runs/{slow['run_id']}/cancel", method="POST", body={}, headers=self.session_headers())
+
     def test_legacy_action_execution_routes_are_disabled(self) -> None:
         status, _, payload = self.request("/api/actions", method="POST", body={"action": "tests"}, headers=self.session_headers())
         self.assertEqual((status, payload["error"]["code"]), (404, "ROUTE_NOT_FOUND"))

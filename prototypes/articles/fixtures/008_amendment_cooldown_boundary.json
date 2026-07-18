@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "fixture.article_cooldown.008",
+  "purpose": "A failed vote resolved at Watch 6 records first eligibility at Watch 9: an otherwise-identical Watch-8 attempt rejects and the Watch-9 attempt passes.",
+  "cases": [
+    {
+      "id": "case.article_cooldown.008",
+      "before": {
+        "article_set": {
+          "schema_version": 1,
+          "article_set_id": "article_set.player_company",
+          "revision": 2,
+          "revision_id": "article_set_revision.player_company.002",
+          "instances": [
+            {
+              "article_instance_id": "article_instance.008.baseline.1",
+              "article_definition_id": "article.prize.equal_hands.v1",
+              "definition_version": 1,
+              "category": "prize_and_common_stock",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.2",
+              "article_definition_id": "article.welfare.fixed_claims.v1",
+              "definition_version": 1,
+              "category": "welfare_and_compensation",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.3",
+              "article_definition_id": "article.governance.whole_company.v1",
+              "definition_version": 1,
+              "category": "offices_and_votes",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.4",
+              "article_definition_id": "article.command.captains_danger.v1",
+              "definition_version": 1,
+              "category": "command_and_ship",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.5",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "definition_version": 1,
+              "category": "conduct_and_discipline",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            }
+          ],
+          "category_cooldowns": {
+            "prize_and_common_stock": 9,
+            "welfare_and_compensation": null,
+            "offices_and_votes": null,
+            "command_and_ship": null,
+            "conduct_and_discipline": null
+          },
+          "last_resolved_port_call_id": "port_call.previous.008"
+        },
+        "watch": 8,
+        "surface": "port_crew_politics",
+        "port_call_id": "port_call.boundary.008.watch8",
+        "proposal_stage": "ballot_ready",
+        "challenge_stage": null,
+        "pending_work": [],
+        "event_sequence": 1,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.008.watch8",
+          "command": "resolve_article_ballot",
+          "payload": {
+            "transaction_id": "article_transaction.008.watch8",
+            "proposal_id": "article_proposal.008.watch8",
+            "vote_id": "article_vote.008.watch8",
+            "revision_id": "article_set_revision.player_company.003",
+            "expected_revision": 2,
+            "change_kind": "amendment",
+            "proposed_definition_id": "article.prize.deep_chest.v1",
+            "article_instance_id": "article_instance.008.prize.deep_chest.watch8",
+            "watch": 8,
+            "surface": "port_crew_politics",
+            "port_call_id": "port_call.boundary.008.watch8",
+            "electorate": {
+              "id": "article_electorate.008.watch8",
+              "article_terms_snapshot_id": "politics_projection.008.watch8",
+              "named_voters": [
+                {
+                  "id": "crew.mercer",
+                  "status": "active",
+                  "article_eligible": true,
+                  "weight": 1
+                },
+                {
+                  "id": "crew.baptiste",
+                  "status": "active",
+                  "article_eligible": true,
+                  "weight": 1
+                },
+                {
+                  "id": "crew.shaw",
+                  "status": "active",
+                  "article_eligible": true,
+                  "weight": 1
+                }
+              ],
+              "cohorts": [
+                {
+                  "id": "cohort.deckhands",
+                  "members": [
+                    {
+                      "id": "crew.deckhand.008",
+                      "status": "active",
+                      "article_eligible": true,
+                      "weight": 4
+                    }
+                  ]
+                },
+                {
+                  "id": "cohort.specialists",
+                  "members": [
+                    {
+                      "id": "crew.specialist.008",
+                      "status": "active",
+                      "article_eligible": true,
+                      "weight": 3
+                    }
+                  ]
+                }
+              ],
+              "excluded_members": [],
+              "eligible_weight": 10,
+              "membership_proof": [
+                "crew.mercer",
+                "crew.baptiste",
+                "crew.shaw",
+                "cohort.deckhands",
+                "cohort.specialists"
+              ]
+            },
+            "ballots": [
+              {
+                "id": "article_ballot.008.watch8.1",
+                "voter_id": "crew.mercer",
+                "choice": "yes"
+              },
+              {
+                "id": "article_ballot.008.watch8.2",
+                "voter_id": "crew.baptiste",
+                "choice": "yes"
+              },
+              {
+                "id": "article_ballot.008.watch8.3",
+                "voter_id": "crew.shaw",
+                "choice": "no"
+              },
+              {
+                "id": "article_ballot.008.watch8.4",
+                "voter_id": "cohort.deckhands",
+                "choice": "yes"
+              },
+              {
+                "id": "article_ballot.008.watch8.5",
+                "voter_id": "cohort.specialists",
+                "choice": "no"
+              }
+            ],
+            "event_ids": [
+              "article_event.008.watch8.001",
+              "article_event.008.watch8.002",
+              "article_event.008.watch8.003"
+            ]
+          },
+          "expected_acceptance": false,
+          "expected_diagnostics": [
+            "[ARTICLE_ADOPTION_COOLDOWN] fixture=fixture.article_cooldown.008 transaction=article_transaction.008.watch8 detail=category cooldown active"
+          ],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.008.watch9",
+          "command": "resolve_article_ballot",
+          "payload": {
+            "transaction_id": "article_transaction.008.watch9",
+            "proposal_id": "article_proposal.008.watch9",
+            "vote_id": "article_vote.008.watch9",
+            "revision_id": "article_set_revision.player_company.003",
+            "expected_revision": 2,
+            "change_kind": "amendment",
+            "proposed_definition_id": "article.prize.deep_chest.v1",
+            "article_instance_id": "article_instance.008.prize.deep_chest.watch9",
+            "watch": 9,
+            "surface": "port_crew_politics",
+            "port_call_id": "port_call.boundary.008.watch9",
+            "electorate": {
+              "id": "article_electorate.008.watch9",
+              "article_terms_snapshot_id": "politics_projection.008.watch9",
+              "named_voters": [
+                {
+                  "id": "crew.mercer",
+                  "status": "active",
+                  "article_eligible": true,
+                  "weight": 1
+                },
+                {
+                  "id": "crew.baptiste",
+                  "status": "active",
+                  "article_eligible": true,
+                  "weight": 1
+                },
+                {
+                  "id": "crew.shaw",
+                  "status": "active",
+                  "article_eligible": true,
+                  "weight": 1
+                }
+              ],
+              "cohorts": [
+                {
+                  "id": "cohort.deckhands",
+                  "members": [
+                    {
+                      "id": "crew.deckhand.008",
+                      "status": "active",
+                      "article_eligible": true,
+                      "weight": 4
+                    }
+                  ]
+                },
+                {
+                  "id": "cohort.specialists",
+                  "members": [
+                    {
+                      "id": "crew.specialist.008",
+                      "status": "active",
+                      "article_eligible": true,
+                      "weight": 3
+                    }
+                  ]
+                }
+              ],
+              "excluded_members": [],
+              "eligible_weight": 10,
+              "membership_proof": [
+                "crew.mercer",
+                "crew.baptiste",
+                "crew.shaw",
+                "cohort.deckhands",
+                "cohort.specialists"
+              ]
+            },
+            "ballots": [
+              {
+                "id": "article_ballot.008.watch9.1",
+                "voter_id": "crew.mercer",
+                "choice": "yes"
+              },
+              {
+                "id": "article_ballot.008.watch9.2",
+                "voter_id": "crew.baptiste",
+                "choice": "yes"
+              },
+              {
+                "id": "article_ballot.008.watch9.3",
+                "voter_id": "crew.shaw",
+                "choice": "no"
+              },
+              {
+                "id": "article_ballot.008.watch9.4",
+                "voter_id": "cohort.deckhands",
+                "choice": "yes"
+              },
+              {
+                "id": "article_ballot.008.watch9.5",
+                "voter_id": "cohort.specialists",
+                "choice": "no"
+              }
+            ],
+            "event_ids": [
+              "article_event.008.watch9.001",
+              "article_event.008.watch9.002",
+              "article_event.008.watch9.003"
+            ]
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": [
+            "article_event.008.watch9.001",
+            "article_event.008.watch9.002",
+            "article_event.008.watch9.003"
+          ]
+        }
+      ],
+      "expected_events": [
+        {
+          "event_id": "article_event.008.watch9.001",
+          "sequence": 2,
+          "watch": 9,
+          "revision_id": "article_set_revision.player_company.003",
+          "article_instance_id": "article_instance.008.prize.deep_chest.watch9",
+          "kind": "ArticleBallotResolved",
+          "transaction_id": "article_transaction.008.watch9",
+          "proposal_id": "article_proposal.008.watch9",
+          "vote_id": "article_vote.008.watch9",
+          "eligible_weight": 10,
+          "yes_weight": 6,
+          "no_weight": 4,
+          "majority_rule": "strict_yes",
+          "outcome": "passed"
+        },
+        {
+          "event_id": "article_event.008.watch9.002",
+          "sequence": 3,
+          "watch": 9,
+          "revision_id": "article_set_revision.player_company.003",
+          "article_instance_id": "article_instance.008.prize.deep_chest.watch9",
+          "kind": "ArticleInstanceAdopted",
+          "transaction_id": "article_transaction.008.watch9"
+        },
+        {
+          "event_id": "article_event.008.watch9.003",
+          "sequence": 4,
+          "watch": 9,
+          "revision_id": "article_set_revision.player_company.003",
+          "article_instance_id": "article_instance.008.prize.deep_chest.watch9",
+          "kind": "ArticleSetChanged",
+          "transaction_id": "article_transaction.008.watch9"
+        }
+      ],
+      "expected_after": {
+        "article_set": {
+          "schema_version": 1,
+          "article_set_id": "article_set.player_company",
+          "revision": 3,
+          "revision_id": "article_set_revision.player_company.003",
+          "instances": [
+            {
+              "article_instance_id": "article_instance.008.prize.deep_chest.watch9",
+              "article_definition_id": "article.prize.deep_chest.v1",
+              "definition_version": 1,
+              "category": "prize_and_common_stock",
+              "adopted_watch": 9,
+              "adoption_transaction_id": "article_transaction.008.watch9"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.2",
+              "article_definition_id": "article.welfare.fixed_claims.v1",
+              "definition_version": 1,
+              "category": "welfare_and_compensation",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.3",
+              "article_definition_id": "article.governance.whole_company.v1",
+              "definition_version": 1,
+              "category": "offices_and_votes",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.4",
+              "article_definition_id": "article.command.captains_danger.v1",
+              "definition_version": 1,
+              "category": "command_and_ship",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            },
+            {
+              "article_instance_id": "article_instance.008.baseline.5",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "definition_version": 1,
+              "category": "conduct_and_discipline",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.bootstrap"
+            }
+          ],
+          "category_cooldowns": {
+            "prize_and_common_stock": 12,
+            "welfare_and_compensation": null,
+            "offices_and_votes": null,
+            "command_and_ship": null,
+            "conduct_and_discipline": null
+          },
+          "last_resolved_port_call_id": "port_call.boundary.008.watch9"
+        },
+        "watch": 9,
+        "surface": "port_crew_politics",
+        "port_call_id": "port_call.boundary.008.watch9",
+        "proposal_stage": null,
+        "challenge_stage": null,
+        "pending_work": [],
+        "event_sequence": 4,
+        "rng_cursor": 0
+      },
+      "expected_projections": [],
+      "run_loss": false,
+      "loss_reason": null
+    }
+  ]
+}

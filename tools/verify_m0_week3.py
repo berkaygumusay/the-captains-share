@@ -1094,6 +1094,88 @@ def _state_failure(before: Dict[str, Any], fixture_id: str, transaction_id: str,
     return copy.deepcopy(before), [], [_artifact_diagnostic(code, fixture_id, transaction_id, detail)]
 
 
+def _validate_transaction_matrix(
+    matrix: Any,
+    definitions: Dict[str, Dict[str, Any]],
+    fixture_id: str,
+    transaction_id: str,
+) -> List[str]:
+    """Validate the complete matrix before inspecting a transaction's selected set."""
+    diagnostics: List[str] = []
+    if not isinstance(matrix, dict) or set(matrix) != {
+        "schema_version",
+        "definition_ids",
+        "classifications",
+        "capability_requirements",
+    }:
+        return [
+            _artifact_diagnostic(
+                "ARTICLE_CONFLICT_MATRIX_INVALID",
+                fixture_id,
+                transaction_id,
+                "closed matrix root invalid",
+            )
+        ]
+    definition_ids = matrix.get("definition_ids")
+    rows = matrix.get("classifications")
+    definition_axes_valid = (
+        isinstance(definition_ids, list)
+        and len(definition_ids) == len(LOCKED_DEFINITION_IDS)
+        and all(isinstance(value, str) for value in definition_ids)
+        and len(set(definition_ids)) == len(LOCKED_DEFINITION_IDS)
+        and set(definition_ids) == set(LOCKED_DEFINITION_IDS)
+    )
+    definitions_lookup_valid = (
+        isinstance(definitions, dict)
+        and set(definitions) == set(LOCKED_DEFINITION_IDS)
+    )
+    if (
+        type(matrix.get("schema_version")) is not int
+        or matrix.get("schema_version") != 1
+        or not definition_axes_valid
+        or matrix.get("capability_requirements") != []
+        or not isinstance(rows, dict)
+        or set(rows) != set(LOCKED_DEFINITION_IDS)
+        or not definitions_lookup_valid
+    ):
+        diagnostics.append(
+            _artifact_diagnostic(
+                "ARTICLE_CONFLICT_MATRIX_INVALID",
+                fixture_id,
+                transaction_id,
+                "complete matrix axes invalid",
+            )
+        )
+        return diagnostics
+    for row_id in sorted(LOCKED_DEFINITION_IDS):
+        row = rows.get(row_id)
+        if not isinstance(row, dict) or set(row) != set(LOCKED_DEFINITION_IDS):
+            diagnostics.append(
+                _artifact_diagnostic(
+                    "ARTICLE_CONFLICT_MATRIX_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    f"row={row_id} incomplete",
+                )
+            )
+            continue
+        for column_id in sorted(LOCKED_DEFINITION_IDS):
+            cell = row.get(column_id)
+            reverse = rows.get(column_id)
+            reverse_cell = reverse.get(row_id) if isinstance(reverse, dict) else None
+            allowed = {"self"} if row_id == column_id else {"compatible", "incompatible"}
+            if not isinstance(cell, str) or cell not in allowed or reverse_cell != cell:
+                diagnostics.append(
+                    _artifact_diagnostic(
+                        "ARTICLE_CONFLICT_MATRIX_INVALID",
+                        fixture_id,
+                        transaction_id,
+                        f"pair={row_id}/{column_id} invalid or asymmetric",
+                    )
+                )
+    return _artifact_sort(diagnostics)
+
+
 def _collect_existing_identity_values(value: Any) -> Set[str]:
     identities: Set[str] = set()
     if isinstance(value, dict):
@@ -1270,6 +1352,14 @@ def resolve_article_transaction(
     command = submitted_input.get("command")
     if not isinstance(payload, dict):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "payload must be object")
+    matrix_diagnostics = _validate_transaction_matrix(
+        matrix,
+        definitions,
+        fixture_id,
+        transaction_id,
+    )
+    if matrix_diagnostics:
+        return copy.deepcopy(before), [], matrix_diagnostics
     if command == "found_article_set":
         required = {"transaction_id", "article_set_id", "revision_id", "article_instance_ids", "event_ids"}
         before_set = before.get("article_set")
@@ -1352,7 +1442,12 @@ def resolve_article_transaction(
         "transaction_id", "proposal_id", "vote_id", "revision_id", "expected_revision", "change_kind",
         "proposed_definition_id", "article_instance_id", "watch", "surface", "port_call_id", "electorate", "ballots", "event_ids"
     }
-    if set(payload) != required:
+    change_kind = payload.get("change_kind")
+    replacement_required = required | {"replaced_article_instance_id"}
+    if change_kind == "replacement" and "replaced_article_instance_id" not in payload:
+        return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_TARGET_INVALID", "replacement target is required")
+    expected_keys = replacement_required if change_kind == "replacement" else required
+    if set(payload) != expected_keys:
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "ballot payload closed keys differ")
     electorate = payload.get("electorate")
     ballots = payload.get("ballots")
@@ -1394,7 +1489,9 @@ def resolve_article_transaction(
         or type(current_set.get("revision")) is not int
         or not 0 <= current_set["revision"] < MAX_I64
         or payload.get("expected_revision") != current_set.get("revision")
-        or payload.get("watch") != before.get("watch")
+        or type(payload.get("watch")) is not int
+        or type(before.get("watch")) is not int
+        or not 0 <= before["watch"] <= payload["watch"] <= MAX_I64
         or payload.get("surface") != before.get("surface")
         or not _closed_string(payload.get("surface"), {"origin", "port_crew_politics"})
     ):
@@ -1412,10 +1509,14 @@ def resolve_article_transaction(
     if payload["surface"] == "origin":
         if port_call_id is not None or before.get("port_call_id") is not None:
             return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "origin ballot cannot bind a port call")
+    elif current_set.get("last_resolved_port_call_id") == port_call_id:
+        return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_PORT_LIMIT", "one Article ballot already resolved in port call")
     elif (
         not _nonempty_string(port_call_id)
-        or port_call_id != before.get("port_call_id")
-        or current_set.get("last_resolved_port_call_id") == port_call_id
+        or (
+            payload["watch"] == before["watch"]
+            and port_call_id != before.get("port_call_id")
+        )
     ):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_BLOCKED", "port call missing mismatched or already resolved")
     proposed_id = payload.get("proposed_definition_id")
@@ -1436,7 +1537,7 @@ def resolve_article_transaction(
     )
     if proposed_diagnostics:
         return copy.deepcopy(before), [], _artifact_sort(proposed_diagnostics)
-    if not _closed_string(payload.get("change_kind"), {"amendment", "replacement"}):
+    if not _closed_string(change_kind, {"amendment", "replacement"}):
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "proposal definition or kind invalid")
     current_instances = current_set.get("instances", [])
     current_by_category = {item.get("category"): item for item in current_instances if isinstance(item, dict)}
@@ -1445,13 +1546,24 @@ def resolve_article_transaction(
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_SET_INVALID", "proposed category is not occupied")
     current_definition_id = current_instance.get("article_definition_id")
     successor_pairs = {(item["from_definition_id"], item["to_definition_id"]) for item in AMENDMENT_SUCCESSORS}
-    if payload["change_kind"] == "amendment" and (current_definition_id, proposed_id) not in successor_pairs:
-        return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "undeclared same-lineage successor")
     current_definition = definitions.get(current_definition_id)
     if current_definition is None:
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_SET_INVALID", "current definition missing")
-    if payload["change_kind"] == "replacement" and current_definition.get("lineage_id") == proposed.get("lineage_id"):
-        return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "replacement must change lineage")
+    if change_kind == "amendment":
+        if (
+            current_definition.get("lineage_id") != proposed.get("lineage_id")
+            or (current_definition_id, proposed_id) not in successor_pairs
+        ):
+            return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_LINEAGE_INVALID", "amendment must name a declared same-lineage successor")
+    else:
+        target_instance_id = payload.get("replaced_article_instance_id")
+        if (
+            not _nonempty_string(target_instance_id)
+            or target_instance_id != current_instance.get("article_instance_id")
+        ):
+            return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_TARGET_INVALID", "replacement target is not the active same-category instance")
+        if current_definition.get("lineage_id") == proposed.get("lineage_id"):
+            return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_LINEAGE_INVALID", "replacement must change lineage")
     watch = payload["watch"]
     cooldown_watches = rules.get("cooldown_completed_watches")
     if type(watch) is not int or type(cooldown_watches) is not int or watch < 0 or watch > MAX_I64 - cooldown_watches:
@@ -1477,6 +1589,20 @@ def resolve_article_transaction(
     prospective["instances"] = [replacement_instance if item.get("category") == proposed["category"] else copy.deepcopy(item) for item in current_instances]
     resolved, set_diagnostics = resolve_article_set(prospective, definitions, matrix)
     if set_diagnostics or resolved is None:
+        conflicts = [
+            diagnostic
+            for diagnostic in set_diagnostics
+            if _diagnostic_code(diagnostic) == "ARTICLE_SET_CONFLICT"
+        ]
+        if conflicts:
+            detail = conflicts[0].split(" detail=", 1)[-1]
+            return _state_failure(
+                before,
+                fixture_id,
+                transaction_id,
+                "ARTICLE_SET_CONFLICT",
+                detail,
+            )
         return _state_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_SET_INVALID", "prospective complete set invalid")
     electorate_result = _derive_electorate(payload.get("electorate"), payload.get("ballots"))
     if electorate_result is None:
@@ -1509,6 +1635,9 @@ def resolve_article_transaction(
         committed_set["last_resolved_port_call_id"] = payload.get("port_call_id")
     after = copy.deepcopy(before)
     after["article_set"] = committed_set
+    after["watch"] = watch
+    if payload.get("surface") == "port_crew_politics":
+        after["port_call_id"] = payload.get("port_call_id")
     after["proposal_stage"] = None
     sequence = before.get("event_sequence")
     event_ids = payload.get("event_ids", [])

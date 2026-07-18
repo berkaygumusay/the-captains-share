@@ -103,6 +103,13 @@ FIXTURE_NAMES_001_004 = [
     "004_ineligible_duplicate_ballot_rejected.json",
 ]
 
+FIXTURE_NAMES_005_008 = [
+    "005_compatible_articles_coexist.json",
+    "006_conflicting_resulting_set_rejected_atomically.json",
+    "007_same_category_replacement_succeeds.json",
+    "008_amendment_cooldown_boundary.json",
+]
+
 
 def minimal_rules():
     hook_values = {
@@ -811,10 +818,10 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
 
     def test_exact_four_fixture_files_and_locked_root_case_input_schemas(self):
         present = sorted(path.name for path in FIXTURE_DIRECTORY.glob("*.json"))
-        self.assertEqual(FIXTURE_NAMES_001_004, present)
+        self.assertEqual(FIXTURE_NAMES_001_004, present[:4])
         case_count = 0
         input_count = 0
-        for name in present:
+        for name in FIXTURE_NAMES_001_004:
             fixture = self.load_fixture(name)
             self.assertEqual({"schema_version", "rules_version", "id", "purpose", "cases"}, set(fixture))
             self.assertEqual(1, fixture["schema_version"])
@@ -1074,6 +1081,9 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
             {
                 "change_kind": "replacement",
                 "proposed_definition_id": "article.discipline.measured_punishment.v1",
+                "replaced_article_instance_id": before["article_set"]["instances"][-1][
+                    "article_instance_id"
+                ],
             }
         )
         after, events, diagnostics = resolve_article_transaction(
@@ -1082,7 +1092,10 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
             self.definitions,
             self.matrix,
         )
-        self.assertTrue(diagnostics)
+        self.assertTrue(
+            diagnostics[0].startswith("[ARTICLE_ADOPTION_SET_INVALID]"),
+            msg="\n".join(diagnostics),
+        )
         self.assertEqual(before, after)
         self.assertEqual([], events)
 
@@ -1350,6 +1363,464 @@ class ArticleAdoptionFixtureTests(unittest.TestCase):
                     msg="\n".join(diagnostics),
                 )
                 self.assertEqual(case["before"], after)
+                self.assertEqual([], events)
+
+
+class ArticleConflictFixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules, errors = load_json(RULES_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.catalog, errors = load_json(CATALOG_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.matrix, errors = load_json(MATRIX_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.definitions = {
+            definition["id"]: definition for definition in cls.catalog["definitions"]
+        }
+
+    def load_fixture(self, name):
+        fixture, errors = load_json(FIXTURE_DIRECTORY / name)
+        self.assertEqual([], errors)
+        return fixture
+
+    def resolve(self, fixture, case, before, submitted_input, *, definitions=None, matrix=None):
+        return resolve_article_transaction(
+            {
+                "fixture_id": fixture["id"],
+                "case_id": case["id"],
+                "before": copy.deepcopy(before),
+                "submitted_input": copy.deepcopy(submitted_input),
+            },
+            self.rules,
+            self.definitions if definitions is None else definitions,
+            self.matrix if matrix is None else matrix,
+        )
+
+    def assert_rejection_is_pure(self, before, after, events, diagnostics, code):
+        self.assertTrue(diagnostics, "expected rejection diagnostics")
+        self.assertTrue(diagnostics[0].startswith(f"[{code}]"), msg="\n".join(diagnostics))
+        self.assertEqual(before, after)
+        self.assertEqual([], events)
+
+    def freshen_ballot_identities(self, submitted_input, suffix):
+        payload = submitted_input["payload"]
+        submitted_input["id"] = f"submitted_input.mutation.{suffix}"
+        for key in (
+            "transaction_id",
+            "proposal_id",
+            "vote_id",
+            "revision_id",
+            "article_instance_id",
+        ):
+            payload[key] = f"{key}.mutation.{suffix}"
+        payload["electorate"]["id"] = f"article_electorate.mutation.{suffix}"
+        payload["electorate"]["article_terms_snapshot_id"] = (
+            f"politics_projection.mutation.{suffix}"
+        )
+        for index, ballot in enumerate(payload["ballots"]):
+            ballot["id"] = f"article_ballot.mutation.{suffix}.{index + 1}"
+        payload["event_ids"] = [
+            f"article_event.mutation.{suffix}.{index + 1}"
+            for index in range(len(payload["event_ids"]))
+        ]
+
+    def test_exact_eight_cumulative_fixture_files_and_task_three_counts(self):
+        present = sorted(path.name for path in FIXTURE_DIRECTORY.glob("*.json"))
+        self.assertEqual(FIXTURE_NAMES_001_004 + FIXTURE_NAMES_005_008, present)
+        fixtures = [self.load_fixture(name) for name in present]
+        self.assertEqual(9, sum(len(fixture["cases"]) for fixture in fixtures))
+        self.assertEqual(
+            10,
+            sum(
+                len(case["submitted_inputs"])
+                for fixture in fixtures
+                for case in fixture["cases"]
+            ),
+        )
+        fixture_008 = fixtures[-1]
+        self.assertEqual(1, len(fixture_008["cases"]))
+        self.assertEqual(2, len(fixture_008["cases"][0]["submitted_inputs"]))
+
+    def test_replays_all_task_three_fixtures_with_exact_events_and_after_state(self):
+        for name in FIXTURE_NAMES_005_008:
+            with self.subTest(name=name):
+                self.assertEqual(
+                    [],
+                    verify_article_fixture(
+                        FIXTURE_DIRECTORY / name,
+                        self.rules,
+                        self.definitions,
+                        self.matrix,
+                    ),
+                )
+
+    def test_compatible_result_is_stable_under_all_input_permutations(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[0])
+        case = fixture["cases"][0]
+        submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+        expected = self.resolve(fixture, case, case["before"], submitted_input)
+        self.assertEqual([], expected[2])
+
+        definitions = dict(reversed(list(self.definitions.items())))
+        matrix = copy.deepcopy(self.matrix)
+        matrix["definition_ids"].reverse()
+        matrix["classifications"] = {
+            row_id: dict(reversed(list(row.items())))
+            for row_id, row in reversed(list(matrix["classifications"].items()))
+        }
+        before = copy.deepcopy(case["before"])
+        before["article_set"]["instances"].reverse()
+        electorate = submitted_input["payload"]["electorate"]
+        electorate["named_voters"].reverse()
+        electorate["cohorts"].reverse()
+        for cohort in electorate["cohorts"]:
+            cohort["members"].reverse()
+        electorate["membership_proof"] = [
+            *[voter["id"] for voter in electorate["named_voters"]],
+            *[cohort["id"] for cohort in electorate["cohorts"]],
+        ]
+        submitted_input["payload"]["ballots"].reverse()
+
+        actual = self.resolve(
+            fixture,
+            case,
+            before,
+            submitted_input,
+            definitions=definitions,
+            matrix=matrix,
+        )
+        self.assertEqual(expected, actual)
+
+    def test_conflicting_prospective_set_rejects_atomically_with_no_winner(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[1])
+        case = fixture["cases"][0]
+        submitted_input = case["submitted_inputs"][0]
+        after, events, diagnostics = self.resolve(
+            fixture, case, case["before"], submitted_input
+        )
+        self.assertEqual(submitted_input["expected_diagnostics"], diagnostics)
+        self.assert_rejection_is_pure(
+            case["before"], after, events, diagnostics, "ARTICLE_SET_CONFLICT"
+        )
+        self.assertEqual(
+            case["before"]["article_set"]["instances"],
+            after["article_set"]["instances"],
+        )
+        self.assertEqual(
+            case["before"]["article_set"]["category_cooldowns"],
+            after["article_set"]["category_cooldowns"],
+        )
+
+    def test_asymmetric_matrix_preempts_transaction_resolution(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[1])
+        case = fixture["cases"][0]
+        matrix = copy.deepcopy(self.matrix)
+        matrix["classifications"]["article.governance.entrenched.v1"][
+            "article.command.captains_danger.v1"
+        ] = "compatible"
+        after, events, diagnostics = self.resolve(
+            fixture,
+            case,
+            case["before"],
+            case["submitted_inputs"][0],
+            matrix=matrix,
+        )
+        self.assert_rejection_is_pure(
+            case["before"],
+            after,
+            events,
+            diagnostics,
+            "ARTICLE_CONFLICT_MATRIX_INVALID",
+        )
+
+    def test_malformed_matrix_axes_reject_without_traceback_or_mutation(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[1])
+        case = fixture["cases"][0]
+        mutations = (
+            (
+                "unhashable definition axis",
+                lambda matrix, definitions: matrix["definition_ids"].__setitem__(0, {}),
+            ),
+            (
+                "unhashable definitions lookup",
+                lambda matrix, definitions: definitions.append({}),
+            ),
+        )
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                matrix = copy.deepcopy(self.matrix)
+                definitions = [] if label == "unhashable definitions lookup" else copy.deepcopy(self.definitions)
+                mutate(matrix, definitions)
+                after, events, diagnostics = self.resolve(
+                    fixture,
+                    case,
+                    case["before"],
+                    case["submitted_inputs"][0],
+                    definitions=definitions,
+                    matrix=matrix,
+                )
+                self.assert_rejection_is_pure(
+                    case["before"],
+                    after,
+                    events,
+                    diagnostics,
+                    "ARTICLE_CONFLICT_MATRIX_INVALID",
+                )
+
+    def test_replacement_names_exact_old_instance_and_obeys_lineage(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        valid = case["submitted_inputs"][0]
+        old_instance_id = case["before"]["article_set"]["instances"][3][
+            "article_instance_id"
+        ]
+        self.assertEqual(
+            old_instance_id, valid["payload"]["replaced_article_instance_id"]
+        )
+
+        for label, mutate in (
+            (
+                "missing target",
+                lambda item: item["payload"].pop("replaced_article_instance_id"),
+            ),
+            (
+                "wrong target",
+                lambda item: item["payload"].update(
+                    {"replaced_article_instance_id": "article_instance.not_active"}
+                ),
+            ),
+            (
+                "Boolean target",
+                lambda item: item["payload"].update(
+                    {"replaced_article_instance_id": True}
+                ),
+            ),
+        ):
+            with self.subTest(label=label):
+                submitted_input = copy.deepcopy(valid)
+                mutate(submitted_input)
+                after, events, diagnostics = self.resolve(
+                    fixture, case, case["before"], submitted_input
+                )
+                self.assert_rejection_is_pure(
+                    case["before"],
+                    after,
+                    events,
+                    diagnostics,
+                    "ARTICLE_ADOPTION_TARGET_INVALID",
+                )
+
+        same_lineage = copy.deepcopy(valid)
+        same_lineage["payload"].update(
+            {
+                "proposed_definition_id": "article.governance.entrenched.v1",
+                "replaced_article_instance_id": case["before"]["article_set"][
+                    "instances"
+                ][2]["article_instance_id"],
+            }
+        )
+        after, events, diagnostics = self.resolve(
+            fixture, case, case["before"], same_lineage
+        )
+        self.assert_rejection_is_pure(
+            case["before"],
+            after,
+            events,
+            diagnostics,
+            "ARTICLE_ADOPTION_LINEAGE_INVALID",
+        )
+
+        different_lineage_amendment = copy.deepcopy(valid)
+        different_lineage_amendment["payload"]["change_kind"] = "amendment"
+        different_lineage_amendment["payload"].pop("replaced_article_instance_id")
+        after, events, diagnostics = self.resolve(
+            fixture, case, case["before"], different_lineage_amendment
+        )
+        self.assert_rejection_is_pure(
+            case["before"],
+            after,
+            events,
+            diagnostics,
+            "ARTICLE_ADOPTION_LINEAGE_INVALID",
+        )
+
+    def test_pass_changes_only_target_category_once_and_starts_cooldown(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        before = case["before"]
+        after = case["expected_after"]
+        self.assertEqual(before["article_set"]["revision"] + 1, after["article_set"]["revision"])
+        self.assertEqual(9, after["article_set"]["category_cooldowns"]["command_and_ship"])
+        self.assertEqual(
+            [item["article_instance_id"] for item in before["article_set"]["instances"][:3] + before["article_set"]["instances"][4:]],
+            [item["article_instance_id"] for item in after["article_set"]["instances"][:3] + after["article_set"]["instances"][4:]],
+        )
+        self.assertEqual(
+            ["ArticleBallotResolved", "ArticleInstanceAdopted", "ArticleSetChanged"],
+            [event["kind"] for event in case["expected_events"]],
+        )
+        self.assertEqual((12, 8, 4, "passed"), tuple(case["expected_events"][0][key] for key in ("eligible_weight", "yes_weight", "no_weight", "outcome")))
+
+    def test_second_ballot_in_same_port_call_rejects_without_changes(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        after, events, diagnostics = self.resolve(
+            fixture, case, case["before"], case["submitted_inputs"][0]
+        )
+        self.assertEqual([], diagnostics)
+        self.assertTrue(events)
+        before_second = copy.deepcopy(after)
+        before_second["proposal_stage"] = "ballot_ready"
+        second = copy.deepcopy(case["submitted_inputs"][0])
+        self.freshen_ballot_identities(second, "same_port")
+        second["payload"].update(
+            {
+                "expected_revision": after["article_set"]["revision"],
+                "revision_id": "article_set_revision.mutation.same_port.003",
+                "proposed_definition_id": "article.command.captains_danger.v1",
+                "replaced_article_instance_id": after["article_set"]["instances"][3][
+                    "article_instance_id"
+                ],
+            }
+        )
+        second_after, second_events, second_diagnostics = self.resolve(
+            fixture, case, before_second, second
+        )
+        self.assert_rejection_is_pure(
+            before_second,
+            second_after,
+            second_events,
+            second_diagnostics,
+            "ARTICLE_ADOPTION_PORT_LIMIT",
+        )
+
+    def test_failed_and_passed_valid_ballots_each_advance_once_and_start_cooldown(self):
+        failed_fixture = self.load_fixture(FIXTURE_NAMES_001_004[2])
+        failed_case = failed_fixture["cases"][0]
+        passed_fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        passed_case = passed_fixture["cases"][0]
+        for label, case, category, expected_instances_equal in (
+            ("failed", failed_case, "welfare_and_compensation", True),
+            ("passed", passed_case, "command_and_ship", False),
+        ):
+            with self.subTest(label=label):
+                self.assertEqual(
+                    case["before"]["article_set"]["revision"] + 1,
+                    case["expected_after"]["article_set"]["revision"],
+                )
+                self.assertEqual(
+                    case["before"]["watch"] + 3,
+                    case["expected_after"]["article_set"]["category_cooldowns"][category],
+                )
+                self.assertEqual(
+                    expected_instances_equal,
+                    case["before"]["article_set"]["instances"]
+                    == case["expected_after"]["article_set"]["instances"],
+                )
+
+    def test_failed_port_ballot_records_port_limit_and_blocks_a_second_ballot(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        failed = copy.deepcopy(case["submitted_inputs"][0])
+        self.freshen_ballot_identities(failed, "failed_port")
+        for ballot in failed["payload"]["ballots"]:
+            ballot["choice"] = "no"
+        failed["payload"]["event_ids"] = [
+            "article_event.mutation.failed_port.1"
+        ]
+
+        after, events, diagnostics = self.resolve(
+            fixture, case, case["before"], failed
+        )
+        self.assertEqual([], diagnostics)
+        self.assertEqual(1, len(events))
+        self.assertEqual("failed", events[0]["outcome"])
+        self.assertEqual(
+            case["before"]["article_set"]["instances"],
+            after["article_set"]["instances"],
+        )
+        self.assertEqual(2, after["article_set"]["revision"])
+        self.assertEqual(9, after["article_set"]["category_cooldowns"]["command_and_ship"])
+        self.assertEqual(
+            case["before"]["port_call_id"],
+            after["article_set"]["last_resolved_port_call_id"],
+        )
+
+        before_second = copy.deepcopy(after)
+        before_second["proposal_stage"] = "ballot_ready"
+        second = copy.deepcopy(case["submitted_inputs"][0])
+        self.freshen_ballot_identities(second, "failed_port_second")
+        second["payload"].update(
+            {
+                "expected_revision": after["article_set"]["revision"],
+                "revision_id": "article_set_revision.mutation.failed_port_second.003",
+            }
+        )
+        second_after, second_events, second_diagnostics = self.resolve(
+            fixture, case, before_second, second
+        )
+        self.assert_rejection_is_pure(
+            before_second,
+            second_after,
+            second_events,
+            second_diagnostics,
+            "ARTICLE_ADOPTION_PORT_LIMIT",
+        )
+
+    def test_cooldown_watch_eight_rejects_and_watch_nine_accepts(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[3])
+        case = fixture["cases"][0]
+        first, second = case["submitted_inputs"]
+        after_eight, events_eight, diagnostics_eight = self.resolve(
+            fixture, case, case["before"], first
+        )
+        self.assert_rejection_is_pure(
+            case["before"],
+            after_eight,
+            events_eight,
+            diagnostics_eight,
+            "ARTICLE_ADOPTION_COOLDOWN",
+        )
+        after_nine, events_nine, diagnostics_nine = self.resolve(
+            fixture, case, after_eight, second
+        )
+        self.assertEqual([], diagnostics_nine)
+        self.assertEqual(second["expected_event_ids"], [event["event_id"] for event in events_nine])
+        self.assertEqual(case["expected_after"], after_nine)
+        self.assertEqual(
+            case["before"]["article_set"]["revision"] + 1,
+            after_nine["article_set"]["revision"],
+        )
+
+    def test_boolean_and_malformed_cooldown_inputs_reject_without_traceback_or_mutation(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[3])
+        case = fixture["cases"][0]
+        second = case["submitted_inputs"][1]
+        mutations = (
+            ("Boolean Watch", lambda before, item: item["payload"].update({"watch": True})),
+            (
+                "Boolean cooldown",
+                lambda before, item: before["article_set"]["category_cooldowns"].update(
+                    {"prize_and_common_stock": True}
+                ),
+            ),
+            ("object event sequence", lambda before, item: before.update({"event_sequence": {}})),
+            ("object payload", lambda before, item: item.update({"payload": {}})),
+        )
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                before = copy.deepcopy(case["before"])
+                submitted_input = copy.deepcopy(second)
+                mutate(before, submitted_input)
+                after, events, diagnostics = self.resolve(
+                    fixture, case, before, submitted_input
+                )
+                self.assertTrue(diagnostics)
+                self.assertEqual(before, after)
                 self.assertEqual([], events)
 
 

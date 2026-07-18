@@ -26,7 +26,7 @@
 - The pre-proposal governance projection supplies electorate and threshold. A proposed governance Article never uses its own threshold to enact itself.
 - Proposal phases are `eligible`, `drafted`, `debated`, `ballot_ready`, `passed`, `failed`, `withdrawn`; transitions are closed in rules JSON.
 - `adoption` fills the baseline, `amendment` selects a complete same-lineage successor, and `replacement` selects a complete different-lineage definition. No partial patch exists.
-- A resolved Article ballot, passed or failed, starts a three-completed-Watch category cooldown. A vote at Watch 6 rejects at Watch 8 and is eligible at Watch 9.
+- A resolved Article ballot, passed or failed, starts a three-completed-Watch category cooldown and creates exactly one new `ArticleSetRevisionV1`/`revision_id`. A failed valid ballot leaves the five Article instances unchanged but advances revision once because cooldown and `last_resolved_port_call_id` are authoritative revision state. A vote resolved at Watch 6 rejects at Watch 8 and is eligible at Watch 9. Invalid/rejected input never advances revision or starts cooldown.
 - At most one Article ballot resolves per port call. An unresolved proposal or challenge at `challenge_pending`, `active`, `deferred_for_combat`, or `electorate_locked` blocks a new Article ballot.
 - Sea events may unlock/schedule proposals, but debate/vote resolves only at origin bootstrap or port `CrewPolitics`; it cannot be a nested second Watch outcome.
 - Ledger terms lock at prize-secure/open-account through division. Formal-vote terms lock on challenge activation through deferral/resume and resolution.
@@ -60,7 +60,7 @@ def verify_article_fixture(path: Path, rules: dict, definitions: dict[str, dict]
 def verify_repository(root: Path) -> list[str]: ...
 ```
 
-All functions are pure over inputs and return fresh dictionaries. CLI discovers only `prototypes/articles/fixtures/*.json`, sorts paths lexically, and exits 0 only when rules, catalog, matrix, twelve fixtures, Week 2 regression verification, and repository integration pass.
+All functions are pure over inputs and return fresh dictionaries. A single projection call validates only call-local IDs, roles, sources, and explicit bindings. Cross-call same-ID/different-content or same-ID/different-snapshot reuse is enforced by `verify_article_fixture` and `verify_repository`, which own a deterministic namespace-binding registry while replaying ordered cases; pure two-argument adapters retain no hidden history. CLI discovers only `prototypes/articles/fixtures/*.json`, sorts paths lexically, and exits 0 only when rules, catalog, matrix, twelve fixtures, Week 2 regression verification, and repository integration pass.
 
 ## Locked Schemas
 
@@ -123,9 +123,11 @@ All functions are pure over inputs and return fresh dictionaries. CLI discovers 
 
 Every projected semantic term has exactly one source Article instance. Consumer projections never independently author same-ID/different-content values.
 
-`resolved_hooks` is an ordered array of exact `ResolvedHookV1` records: `article_instance_id`, `article_definition_id`, `category`, `hook_kind`, nonnegative `hook_index`, and complete typed `payload`. Order is category order, instance ID, hook index. `term_sources` is an ordered array of exact `TermSourceV1` records, each with `semantic_term_id`, instance ID, definition ID, and hook index, sorted by `semantic_term_id` Unicode code-point order. Required term IDs cover reserve, claimant-role table, injury eligibility/schedule, adoption electorate/threshold, challenge electorate/majority, command authority, and discipline enforcement. Missing, duplicate, foreign, or unordered array records reject; JSON object-member order is never semantic.
+`resolved_hooks` is an ordered array of exact `ResolvedHookV1` records: `article_instance_id`, `article_definition_id`, `category`, `hook_kind`, nonnegative `hook_index`, and complete typed `payload`. Order is category order, instance ID, hook index. `term_sources` is an ordered array of exact `TermSourceV1` records, each with opaque `term_source_id`, `semantic_term_id`, `article_instance_id`, `article_definition_id`, and nonnegative `hook_index`, sorted by `semantic_term_id` Unicode code-point order. `term_source_id` values are unique, stable authored identities and are never parsed or derived by adapters. Required semantic term IDs cover reserve, claimant-role table, injury eligibility/schedule, adoption electorate/threshold, challenge electorate/majority, command authority, and discipline enforcement. Missing, duplicate-ID, duplicate-term, foreign, or unordered array records reject; JSON object-member order is never semantic.
 
-`EconomyProjectionContextV1` carries distinct authored opaque `legacy_snapshot_id` and `legacy_source_article_id`, boundary occurrence ID, `ledger_account_id`, and captured Watch. `FormalVoteProjectionContextV1` carries authored opaque `legacy_projection_id`, boundary occurrence ID, `challenge_id`, and captured Watch. Adapters copy—not allocate or parse—these IDs and bind all of them explicitly to one Article-set snapshot. Per-term Article provenance remains only in `term_sources`; legacy `source_article_id` must never be resolved as a definition/instance/projection ID. Reusing one opaque ID across legacy identity roles or binding one ID to two Article snapshots rejects.
+`EconomyProjectionContextV1` carries distinct authored opaque `legacy_snapshot_id` and `legacy_source_article_id`, boundary occurrence ID, `ledger_account_id`, captured Watch, and `claimant_roster`. `claimant_roster` is an ordered array sorted by `claimant_id` Unicode code-point order; every exact record has `claimant_id`, `destination_id`, and `role`, where role is `ordinary|captain|quartermaster|other_officer`. Claimant and destination IDs are nonempty opaque strings; claimant IDs are unique, destination IDs are unique within the projection, roles must have one authored units entry in the active prize hook, and Boolean/numeric inference is forbidden. The adapter copies claimant/destination IDs and looks up share units only from the role table; it never invents roster membership, roles, destinations, or IDs.
+
+`FormalVoteProjectionContextV1` carries authored opaque `legacy_projection_id`, boundary occurrence ID, `challenge_id`, and captured Watch. Adapters copy—not allocate or parse—these IDs and bind all of them explicitly to one Article-set snapshot. Per-term Article provenance remains only in `term_sources`; legacy `source_article_id` must never be resolved as a definition/instance/projection ID. Reusing one opaque ID across legacy identity roles in one call rejects. Binding one projection ID to two Article snapshots or two structural payloads rejects at ordered fixture/repository replay through the namespace-binding registry.
 
 ## Locked Prototype Catalog
 
@@ -195,6 +197,16 @@ Every fixture file root has exactly `schema_version`, `rules_version`, `id`, `pu
 
 The repository contains exactly twelve files, fourteen unique case IDs, and twenty-two unique submitted-input IDs: eighteen accepted and four rejected. The four rejected commands are fixture 004's invalid electorate, fixture 006's incompatible prospective set, fixture 008's Watch-8 cooldown attempt, and fixture 012's active-challenge amendment attempt. Files 001 and 012 contain two cases each; file 008 contains one case with two inputs; files 002–007 and 009–011 contain one case each. File 012's ledger case contains four inputs (`open_account_a`, `pass_prize_amendment`, `open_account_b`, `divide_account_a`); its formal-vote case contains five (`activate_challenge`, `reject_amendment_attempt`, `defer_for_combat`, `resume_challenge`, `lock_and_resolve`). All other cases contain one input.
 
+## Commit Isolation and Corrective-Commit Protocol
+
+- Before Task 1, commit this pre-flight plan correction alone: stage only `docs/superpowers/plans/2026-07-16-m0-week-3-articles.md`, require that exact cached-path manifest, and commit `docs: harden M0 week three execution plan`. Task 1 begins only after that commit leaves the worktree/index clean.
+- Every task starts from a clean index/worktree and records its base SHA before dispatch. Each task stages only the literal files named by its commit step; recursive directory staging is forbidden.
+- Before every task commit, sort `git diff --cached --name-only` and compare it byte-for-byte with that task's literal staged-path manifest. Any missing, extra, or previously owned path aborts the commit.
+- Review fixes discovered before a task's first commit remain in that task and are included only after re-review. A fix discovered after a task commit is a dedicated `fix:` corrective commit containing only literal affected source/test paths plus covering-test evidence; never amend, squash, or mix it into a later task's semantic commit.
+- A Task 5 audit `REJECT` first produces dedicated source corrective commit(s), reruns the affected focused/full gates, then uses a fresh no-oral auditor. The eventual Task 5 commit contains only the audit artifact and its gate tests.
+- Task 6 production/whole-branch findings that touch Tasks 1–5 produce dedicated corrective commit(s) before or after the closure-record commit as appropriate, with literal staging and covering tests. After every correction, rerun the complete Week 3 gate and obtain unconditional re-review.
+- SDD reports and the ignored progress ledger are never staged. No task advances while its index is nonempty or Critical/Important review findings remain.
+
 ---
 
 ### Task 1: Contract, Research Authority, Rules Vocabulary, and Validator Core
@@ -262,7 +274,18 @@ Expected: tests pass, JSON parses, Python compiles, whitespace clean.
 Fresh Technical Director reviews closure, bounds, ordering, projection separation, rejection purity, diagnostics, and historical containment. Fix all Critical/Important findings and obtain unconditional re-review.
 
 ```bash
-git add docs/superpowers/plans/2026-07-16-m0-week-3-articles.md docs/design/articles-contract.md docs/research/research-register.csv prototypes/articles/article-rules.json tools/verify_m0_week3.py tests/test_verify_m0_week3.py
+git add \
+  docs/design/articles-contract.md \
+  docs/research/research-register.csv \
+  prototypes/articles/article-rules.json \
+  tools/verify_m0_week3.py tests/test_verify_m0_week3.py
+git diff --cached --name-only | LC_ALL=C sort > /tmp/m0w3-task1-staged.txt
+diff -u <(printf '%s\n' \
+  docs/design/articles-contract.md \
+  docs/research/research-register.csv \
+  prototypes/articles/article-rules.json \
+  tests/test_verify_m0_week3.py tools/verify_m0_week3.py | LC_ALL=C sort) \
+  /tmp/m0w3-task1-staged.txt
 git commit -m "feat: define M0 Articles contract"
 ```
 
@@ -318,12 +341,12 @@ Author the locked root/`cases` schema and exact repository totals above. Every c
 
 1. `001`: subcase A installs the baseline five non-contingently at origin (`revision 0→1`) with five `ArticleInstanceAdopted` events plus `ArticleSetFounded`; subcase B offers the optional same-lineage welfare amendment, eligible 10, yes 7/no 3, and passes without ever exposing an incomplete constitution.
 2. `002`: same-lineage amendment `equal_hands→deep_chest` at port; eligible 12; yes 7/no 5; revision increments once; only prize category changes.
-3. `003`: optional origin same-lineage welfare amendment `fixed_claims→generous_claims`; eligible 10; yes 5/no 5; valid failed vote; the complete baseline remains unchanged and vote fact is the only event.
+3. `003`: optional origin same-lineage welfare amendment `fixed_claims→generous_claims`; eligible 10; yes 5/no 5; valid failed vote; the five baseline instances remain unchanged, revision increments exactly once for the new cooldown/port-call state, and the vote fact is the only event.
 4. `004`: one named/cohort overlap plus one ineligible ballot; reject `[ARTICLE_ADOPTION_ELECTORATE_INVALID]` before tally; no event or mutation.
 
 - [ ] **Step 8: Implement adoption resolution**
 
-Bootstrap validates and atomically installs all five baseline instances without ballots, emitting five ordered `ArticleInstanceAdopted` events and one `ArticleSetFounded`. For optional/later changes, validate version/ID/revision/surface/Watch/blockers, copy current set, apply proposed change, validate complete copy, derive electorate, validate exactly one named/cohort ballot per eligible electorate entry, apply the old threshold, then commit. Passed change events are `ArticleBallotResolved`, `ArticleInstanceAdopted`, `ArticleSetChanged`; a valid failed ballot emits only `ArticleBallotResolved`; invalid input emits none.
+Bootstrap validates and atomically installs all five baseline instances without ballots, emitting five ordered `ArticleInstanceAdopted` events and one `ArticleSetFounded`. For optional/later changes, validate version/ID/revision/surface/Watch/blockers, copy current set, apply proposed change, validate complete copy, derive electorate, validate exactly one named/cohort ballot per eligible electorate entry, apply the old threshold, then commit. Passed change events are `ArticleBallotResolved`, `ArticleInstanceAdopted`, `ArticleSetChanged`; a valid failed ballot emits only `ArticleBallotResolved` while advancing revision exactly once for cooldown/port-call state; invalid input emits none and advances nothing.
 
 - [ ] **Step 9: Run GREEN**
 
@@ -341,7 +364,24 @@ Expected: focused tests pass and assert exactly four currently present fixtures.
 Fresh QA manually recomputes four electorates/tallies, matrix completeness, authority derivation, and state-preserving rejections. Fix all Critical/Important findings and obtain unconditional re-review.
 
 ```bash
-git add prototypes/articles tools/verify_m0_week3.py tests/test_verify_m0_week3.py
+git add \
+  prototypes/articles/article-definitions.json \
+  prototypes/articles/conflict-matrix.json \
+  prototypes/articles/fixtures/001_starting_slate_exact_threshold_passes.json \
+  prototypes/articles/fixtures/002_amendment_strict_majority_passes.json \
+  prototypes/articles/fixtures/003_tied_vote_rejected_without_mutation.json \
+  prototypes/articles/fixtures/004_ineligible_duplicate_ballot_rejected.json \
+  tools/verify_m0_week3.py tests/test_verify_m0_week3.py
+git diff --cached --name-only | LC_ALL=C sort > /tmp/m0w3-task2-staged.txt
+diff -u <(printf '%s\n' \
+  prototypes/articles/article-definitions.json \
+  prototypes/articles/conflict-matrix.json \
+  prototypes/articles/fixtures/001_starting_slate_exact_threshold_passes.json \
+  prototypes/articles/fixtures/002_amendment_strict_majority_passes.json \
+  prototypes/articles/fixtures/003_tied_vote_rejected_without_mutation.json \
+  prototypes/articles/fixtures/004_ineligible_duplicate_ballot_rejected.json \
+  tests/test_verify_m0_week3.py tools/verify_m0_week3.py | LC_ALL=C sort) \
+  /tmp/m0w3-task2-staged.txt
 git commit -m "test: add Article adoption fixtures"
 ```
 
@@ -361,7 +401,7 @@ git commit -m "test: add Article adoption fixtures"
 
 - [ ] **Step 1: Write failing conflict/cooldown tests**
 
-Create `ArticleConflictFixtureTests`. Require compatible pairs to compose identically under permutations; any resulting-set conflict rejects all changes; replacement names the exact old instance; wrong/missing target rejects; one pass increments once; a second ballot in one port call rejects; passed and failed votes start cooldown; Watch before expiry rejects and exact expiry succeeds; events/diagnostics are stable.
+Create `ArticleConflictFixtureTests`. Require compatible pairs to compose identically under permutations; any resulting-set conflict rejects all changes; replacement names the exact old instance; wrong/missing target rejects; one pass increments once; a second ballot in one port call rejects; passed and failed valid votes each advance revision once and start cooldown; Watch before expiry rejects and exact expiry succeeds; events/diagnostics are stable.
 
 - [ ] **Step 2: Run RED**
 
@@ -380,7 +420,7 @@ Expected: fixtures 005–008 or boundary behavior absent.
 
 - [ ] **Step 4: Complete implementation**
 
-Validate complete prospective content before electorate/tally. Enforce exact removal, category/lineage rules, one-ballot-per-port, first-eligible Watch, stable ordering, and atomic events/state. Invalid rejection never starts cooldown; a resolved valid pass or fail does.
+Validate complete prospective content before electorate/tally. Enforce exact removal, category/lineage rules, one-ballot-per-port, first-eligible Watch, stable ordering, and atomic events/state. Invalid rejection never starts cooldown or advances revision; a resolved valid pass or fail does both exactly once.
 
 - [ ] **Step 5: Add mutation/permutation coverage**
 
@@ -399,7 +439,20 @@ Expected: focused tests pass and assert exactly eight currently present fixtures
 Fresh Systems/Combat Designer reviews full-set semantics, no-winner conflicts, replacement atomicity, exact cooldown, one ballot/port, and order independence. Fix all Critical/Important findings and obtain unconditional re-review.
 
 ```bash
-git add prototypes/articles/fixtures tools/verify_m0_week3.py tests/test_verify_m0_week3.py
+git add \
+  prototypes/articles/fixtures/005_compatible_articles_coexist.json \
+  prototypes/articles/fixtures/006_conflicting_resulting_set_rejected_atomically.json \
+  prototypes/articles/fixtures/007_same_category_replacement_succeeds.json \
+  prototypes/articles/fixtures/008_amendment_cooldown_boundary.json \
+  tools/verify_m0_week3.py tests/test_verify_m0_week3.py
+git diff --cached --name-only | LC_ALL=C sort > /tmp/m0w3-task3-staged.txt
+diff -u <(printf '%s\n' \
+  prototypes/articles/fixtures/005_compatible_articles_coexist.json \
+  prototypes/articles/fixtures/006_conflicting_resulting_set_rejected_atomically.json \
+  prototypes/articles/fixtures/007_same_category_replacement_succeeds.json \
+  prototypes/articles/fixtures/008_amendment_cooldown_boundary.json \
+  tests/test_verify_m0_week3.py tools/verify_m0_week3.py | LC_ALL=C sort) \
+  /tmp/m0w3-task3-staged.txt
 git commit -m "test: cover Article conflicts and cooldowns"
 ```
 
@@ -423,7 +476,7 @@ git commit -m "test: cover Article conflicts and cooldowns"
 
 - [ ] **Step 1: Write failing integration tests**
 
-Create `ArticleIntegrationFixtureTests`. Require exact projection keys/types/order; distinct authored legacy IDs and boundary bindings; rejection of cross-role ID reuse and same-ID/different-snapshot binding; unique ordered hook/term sources; same-ID/different-content rejection within each projection namespace; roster-expanded economy claimants; no claimant/voter inference; `vote_override:null`; challenge/electorate binding; no roster in Article terms; old structural equality after amendment; occurrence idempotency; public and private/`record_only` visibility with separately derived receipts/player exposure; no violation fact for permitted/hard-rejected action; breach creates no direct grievance/challenge/vote/loss; two-thirds exact/one-below behavior; council concurrence present/absent; measured-punishment hard rejection with unchanged state/revision/Watch/events/RNG; Week 2 remains green.
+Create `ArticleIntegrationFixtureTests`. Require exact projection keys/types/order; distinct authored legacy IDs and boundary bindings; call-local rejection of cross-role ID reuse; fixture/repository-registry rejection of same-ID/different-snapshot binding and same-ID/different-content within each projection namespace; unique ordered hook/term-source IDs; roster-expanded economy claimants from the exact context roster; no claimant/voter inference; `vote_override:null`; challenge/electorate binding; no roster in Article terms; old structural equality after amendment; occurrence idempotency; public and private/`record_only` visibility with separately derived receipts/player exposure; no violation fact for permitted/hard-rejected action; breach creates no direct grievance/challenge/vote/loss; two-thirds exact/one-below behavior; council concurrence present/absent; measured-punishment hard rejection with unchanged state/revision/Watch/events/RNG; Week 2 remains green.
 
 - [ ] **Step 2: Run RED**
 
@@ -435,7 +488,7 @@ Expected: missing fixtures/projection functions.
 
 - [ ] **Step 3: Implement pure projections**
 
-Economy projection consumes canonical snapshot plus `EconomyProjectionContextV1`, copies distinct authored IDs into legacy `snapshot_id` and opaque `source_article_id`, expands role units into the ordered claimant table, and fixes null override. Politics consumes `FormalVoteProjectionContextV1`, copies `legacy_projection_id` into legacy `id`, and returns rule terms rather than members. Contexts bind both ID roles, boundary occurrence, account/challenge authority, and Watch to the Article-set snapshot. Reject zero/multiple writers, missing sources/context, cross-role ID reuse, duplicate ID with different content/binding, or overflow. Adapters never allocate or parse IDs.
+Economy projection consumes canonical snapshot plus `EconomyProjectionContextV1`, copies distinct authored IDs into legacy `snapshot_id` and opaque `source_article_id`, validates the exact ordered claimant roster, maps each authored role through the active role-unit table into the ordered claimant output, and fixes null override. Politics consumes `FormalVoteProjectionContextV1`, copies `legacy_projection_id` into legacy `id`, and returns rule terms rather than members. Contexts bind both ID roles, boundary occurrence, account/challenge authority, and Watch to the Article-set snapshot. Adapters reject zero/multiple writers, missing sources/context, call-local cross-role ID reuse, malformed/duplicate/unknown-role claimant records, or overflow; they never allocate, parse, or infer IDs/roster data. Ordered fixture/repository replay owns the cross-call namespace-binding registry and rejects duplicate projection IDs with different content or snapshot binding.
 
 - [ ] **Step 4: Implement versioned violation normalization**
 
@@ -454,7 +507,7 @@ Make Articles contract authoritative. Flow spec links and summarizes without dup
 
 - [ ] **Step 7: Refactor stale Week 2 gate assertions**
 
-Only methods `test_flow_and_master_plan_close_week_two_without_closing_later_work` and `test_placeholder_and_branch_scope_scans_are_clean` may change. The first becomes a dated Week 2 scorecard/decision assertion; the second becomes artifact-local to the Week 2 merge/evidence set. Add an AST/source-segment guard comparing the execution branch's merge-base copy with the working copy and require every other Week 2 test method body to remain byte-identical. Preserve all fixture counts, rule locks, arithmetic, normalization, snapshots, politics, and losses.
+Only methods `test_flow_and_master_plan_close_week_two_without_closing_later_work`, `test_dependency_register_closes_only_week_two_and_remains_acyclic`, and `test_placeholder_scan_is_clean` may change. The first becomes a dated Week 2 scorecard/decision assertion. The dependency test continues to require the exact Week 2 rows/edges/statuses but stops comparing later-milestone rows byte-for-byte to merge-base; Week 3 owns validation of its new rows and the complete acyclic graph. The placeholder test becomes artifact-local to the Week 2 merge/evidence set. Add an AST/source-segment guard comparing the execution branch's merge-base copy with the working copy and require every other Week 2 test method body to remain byte-identical. Preserve all fixture counts, rule locks, arithmetic, normalization, snapshots, politics, and losses.
 
 - [ ] **Step 8: Run cross-version GREEN**
 
@@ -471,7 +524,26 @@ Expected: all available tests pass, integration tests assert the exact twelve-fi
 Fresh Technical Director checks exact adapter shapes, sources, leases, and no Week 2 semantic change. Separate politics/economy reviewer checks evidence-only fixture 011 and non-retroactive fixture 012. Fix Critical/Important findings and obtain unconditional re-reviews.
 
 ```bash
-git add docs/design/game-flow-spec.md docs/design/economy-ledger-contract.md docs/design/crew-politics-contract.md prototypes/articles/fixtures tools/verify_m0_week3.py tests/test_verify_m0_week2.py tests/test_verify_m0_week3.py
+git add \
+  docs/design/game-flow-spec.md \
+  docs/design/economy-ledger-contract.md \
+  docs/design/crew-politics-contract.md \
+  prototypes/articles/fixtures/009_economy_terms_projection.json \
+  prototypes/articles/fixtures/010_politics_terms_projection.json \
+  prototypes/articles/fixtures/011_visible_violation_emits_evidence.json \
+  prototypes/articles/fixtures/012_locked_snapshot_survives_later_amendment.json \
+  tools/verify_m0_week3.py tests/test_verify_m0_week2.py tests/test_verify_m0_week3.py
+git diff --cached --name-only | LC_ALL=C sort > /tmp/m0w3-task4-staged.txt
+diff -u <(printf '%s\n' \
+  docs/design/crew-politics-contract.md \
+  docs/design/economy-ledger-contract.md \
+  docs/design/game-flow-spec.md \
+  prototypes/articles/fixtures/009_economy_terms_projection.json \
+  prototypes/articles/fixtures/010_politics_terms_projection.json \
+  prototypes/articles/fixtures/011_visible_violation_emits_evidence.json \
+  prototypes/articles/fixtures/012_locked_snapshot_survives_later_amendment.json \
+  tests/test_verify_m0_week2.py tests/test_verify_m0_week3.py tools/verify_m0_week3.py | LC_ALL=C sort) \
+  /tmp/m0w3-task4-staged.txt
 git commit -m "feat: bind Articles to immutable consumer terms"
 ```
 
@@ -519,6 +591,11 @@ Fresh Game Director reviews only audit evidence, causal legibility, prototype/pr
 
 ```bash
 git add docs/playtests/m0-week-3-articles-audit.md tests/test_verify_m0_week3.py
+git diff --cached --name-only | LC_ALL=C sort > /tmp/m0w3-task5-staged.txt
+diff -u <(printf '%s\n' \
+  docs/playtests/m0-week-3-articles-audit.md \
+  tests/test_verify_m0_week3.py | LC_ALL=C sort) \
+  /tmp/m0w3-task5-staged.txt
 git commit -m "docs: audit M0 Articles fixtures"
 ```
 
@@ -624,6 +701,15 @@ Fresh Producer reviews bookkeeping, claims, allowlist, historical records, remai
 
 ```bash
 git add docs/production/m0-week-3-scorecard.md docs/production/decision-log.csv docs/production/dependency-register.csv docs/production/game-development-master-plan.md docs/research/research-register.csv tests/test_verify_m0_week3.py
+git diff --cached --name-only | LC_ALL=C sort > /tmp/m0w3-task6-staged.txt
+diff -u <(printf '%s\n' \
+  docs/production/decision-log.csv \
+  docs/production/dependency-register.csv \
+  docs/production/game-development-master-plan.md \
+  docs/production/m0-week-3-scorecard.md \
+  docs/research/research-register.csv \
+  tests/test_verify_m0_week3.py | LC_ALL=C sort) \
+  /tmp/m0w3-task6-staged.txt
 git commit -m "docs: close M0 week three Articles gate"
 ```
 

@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "categories": [
+    "prize_and_common_stock",
+    "welfare_and_compensation",
+    "offices_and_votes",
+    "command_and_ship",
+    "conduct_and_discipline"
+  ],
+  "proposal_lifecycle": {
+    "phases": [
+      "eligible",
+      "drafted",
+      "debated",
+      "ballot_ready",
+      "passed",
+      "failed",
+      "withdrawn"
+    ],
+    "transitions": [
+      ["eligible", "drafted"],
+      ["drafted", "debated"],
+      ["drafted", "withdrawn"],
+      ["debated", "ballot_ready"],
+      ["debated", "withdrawn"],
+      ["ballot_ready", "passed"],
+      ["ballot_ready", "failed"]
+    ]
+  },
+  "surfaces": ["origin", "port_crew_politics"],
+  "change_kinds": ["adoption", "amendment", "replacement"],
+  "stances": ["support", "oppose", "propose_amendment"],
+  "ballots": ["yes", "no"],
+  "majority_rules": ["strict_yes", "two_thirds_yes"],
+  "cooldown_completed_watches": 3,
+  "blocker_stages": [
+    "challenge_pending",
+    "active",
+    "deferred_for_combat",
+    "electorate_locked"
+  ],
+  "integer_bounds": {
+    "signed_64": {"minimum": -9223372036854775808, "maximum": 9223372036854775807},
+    "weight": {"minimum": 1, "maximum": 64},
+    "electorate": {"minimum": 1, "maximum": 256},
+    "share_units": {"minimum": 0, "maximum": 256},
+    "basis_points": {"minimum": 0, "maximum": 10000},
+    "severity": {"minimum": 1, "maximum": 5},
+    "watch_and_revision": {"minimum": 0, "maximum": 9223372036854775807}
+  },
+  "hooks": [
+    {"id": "economy.reserve_rule", "owner_category": "prize_and_common_stock"},
+    {"id": "economy.injury_compensation_rule", "owner_category": "welfare_and_compensation"},
+    {"id": "politics.electorate_rule", "owner_category": "offices_and_votes"},
+    {"id": "command.flagship_change_rule", "owner_category": "command_and_ship"},
+    {"id": "conduct.discipline_rule", "owner_category": "conduct_and_discipline"}
+  ],
+  "enforcement_modes": ["hard_guard", "breachable"],
+  "article_event_schema": {
+    "required": [
+      "event_id",
+      "sequence",
+      "watch",
+      "revision_id",
+      "article_instance_id",
+      "kind",
+      "transaction_id"
+    ]
+  },
+  "violation_fact_schema": {
+    "event": "ArticleViolationRecorded",
+    "required": [
+      "fact_instance_id",
+      "article_instance_id",
+      "definition_id",
+      "action_id",
+      "actor_id",
+      "subject_id",
+      "watch",
+      "severity",
+      "visibility_rule",
+      "causation_id"
+    ]
+  },
+  "article_set_snapshot_schema": {
+    "name": "ArticleSetSnapshotV1",
+    "required": ["snapshot_id", "revision_id", "ordered_articles"],
+    "article_required": ["article_instance_id", "definition_id", "category"],
+    "reference_binding": "exact_structural_equality",
+    "hash_algorithm": null
+  },
+  "economy_projection_schema": {
+    "required": [
+      "snapshot_id",
+      "source_article_id",
+      "reserve_rule",
+      "claimants",
+      "vote_override"
+    ],
+    "vote_override": null
+  },
+  "politics_projection_schema": {
+    "required": ["id", "electorate_rule", "majority_rule"]
+  },
+  "diagnostic_precedence": [
+    "JSON_INVALID",
+    "ARTICLE_RULES_TYPE_INVALID",
+    "ARTICLE_RULES_VERSION_MISMATCH",
+    "ARTICLE_KEY_INVALID",
+    "ARTICLE_INTEGER_INVALID",
+    "ARTICLE_CATEGORY_INVALID",
+    "ARTICLE_LIFECYCLE_INVALID",
+    "ARTICLE_VOCABULARY_INVALID",
+    "ARTICLE_HOOK_INVALID",
+    "ARTICLE_ENFORCEMENT_INVALID",
+    "ARTICLE_SCHEMA_INVALID",
+    "ARTICLE_ID_DUPLICATE",
+    "ARTICLE_CATALOG_INVALID",
+    "ARTICLE_MATRIX_INVALID"
+  ],
+  "definitions": [
+    {
+      "id": "article.prize.common_tenth",
+      "category": "prize_and_common_stock",
+      "lineage_id": "article.lineage.common_stock",
+      "title": "A Tenth Kept for the Company",
+      "bootstrap": true,
+      "hook_id": "economy.reserve_rule",
+      "hook_value": {"kind": "basis_points", "basis_points": 1000},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.prize.common_sixth",
+      "category": "prize_and_common_stock",
+      "lineage_id": "article.lineage.common_stock",
+      "title": "A Sixth Kept for the Company",
+      "bootstrap": false,
+      "hook_id": "economy.reserve_rule",
+      "hook_value": {"kind": "basis_points", "basis_points": 1667},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.welfare.injury_fixed",
+      "category": "welfare_and_compensation",
+      "lineage_id": "article.lineage.injury_compensation",
+      "title": "Fixed Compensation for Injury",
+      "bootstrap": true,
+      "hook_id": "economy.injury_compensation_rule",
+      "hook_value": {"kind": "severity_table", "severity_units": [1, 2, 3, 4, 5]},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.welfare.injury_enhanced",
+      "category": "welfare_and_compensation",
+      "lineage_id": "article.lineage.injury_compensation",
+      "title": "Enhanced Compensation for Injury",
+      "bootstrap": false,
+      "hook_id": "economy.injury_compensation_rule",
+      "hook_value": {"kind": "severity_table", "severity_units": [2, 3, 4, 5, 6]},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.offices.strict_yes",
+      "category": "offices_and_votes",
+      "lineage_id": "article.lineage.company_vote",
+      "title": "A Strict Majority of the Company",
+      "bootstrap": true,
+      "hook_id": "politics.electorate_rule",
+      "hook_value": {"electorate_rule": "eligible_named_and_cohort_members", "majority_rule": "strict_yes"},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.offices.two_thirds",
+      "category": "offices_and_votes",
+      "lineage_id": "article.lineage.company_vote",
+      "title": "Two Thirds for Constitutional Change",
+      "bootstrap": false,
+      "hook_id": "politics.electorate_rule",
+      "hook_value": {"electorate_rule": "eligible_named_and_cohort_members", "majority_rule": "two_thirds_yes"},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.command.company_flagship_vote",
+      "category": "command_and_ship",
+      "lineage_id": "article.lineage.flagship_change",
+      "title": "Company Consent to Change the Flagship",
+      "bootstrap": true,
+      "hook_id": "command.flagship_change_rule",
+      "hook_value": {"kind": "company_vote", "surface": "port_crew_politics"},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.command.port_only_refit",
+      "category": "command_and_ship",
+      "lineage_id": "article.lineage.flagship_change",
+      "title": "Flagship Changes Only in Port",
+      "bootstrap": false,
+      "hook_id": "command.flagship_change_rule",
+      "hook_value": {"kind": "company_vote", "surface": "port_crew_politics", "port_only": true},
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "visibility_rule": null
+    },
+    {
+      "id": "article.conduct.no_private_violence",
+      "category": "conduct_and_discipline",
+      "lineage_id": "article.lineage.company_discipline",
+      "title": "No Private Violence Within the Company",
+      "bootstrap": true,
+      "hook_id": "conduct.discipline_rule",
+      "hook_value": {"prohibition": "private_violence_against_company_member"},
+      "enforcement": "breachable",
+      "violation_action": "commit_private_violence_against_company_member",
+      "visibility_rule": "witnesses_and_company_record"
+    },
+    {
+      "id": "article.conduct.secure_arms_night",
+      "category": "conduct_and_discipline",
+      "lineage_id": "article.lineage.company_discipline",
+      "title": "Secure Arms Below at Night",
+      "bootstrap": false,
+      "hook_id": "conduct.discipline_rule",
+      "hook_value": {"prohibition": "carry_unsecured_arms_below_at_night"},
+      "enforcement": "breachable",
+      "violation_action": "carry_unsecured_arms_below_at_night",
+      "visibility_rule": "witnesses_and_company_record"
+    }
+  ],
+  "conflict_matrix": {
+    "article.prize.common_tenth": {
+      "article.prize.common_tenth": "self",
+      "article.prize.common_sixth": "incompatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.prize.common_sixth": {
+      "article.prize.common_tenth": "incompatible",
+      "article.prize.common_sixth": "self",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.welfare.injury_fixed": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "self",
+      "article.welfare.injury_enhanced": "incompatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.welfare.injury_enhanced": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "incompatible",
+      "article.welfare.injury_enhanced": "self",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.offices.strict_yes": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "self",
+      "article.offices.two_thirds": "incompatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.offices.two_thirds": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "incompatible",
+      "article.offices.two_thirds": "self",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.command.company_flagship_vote": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "self",
+      "article.command.port_only_refit": "incompatible",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.command.port_only_refit": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "incompatible",
+      "article.command.port_only_refit": "self",
+      "article.conduct.no_private_violence": "compatible",
+      "article.conduct.secure_arms_night": "compatible"
+    },
+    "article.conduct.no_private_violence": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "self",
+      "article.conduct.secure_arms_night": "incompatible"
+    },
+    "article.conduct.secure_arms_night": {
+      "article.prize.common_tenth": "compatible",
+      "article.prize.common_sixth": "compatible",
+      "article.welfare.injury_fixed": "compatible",
+      "article.welfare.injury_enhanced": "compatible",
+      "article.offices.strict_yes": "compatible",
+      "article.offices.two_thirds": "compatible",
+      "article.command.company_flagship_vote": "compatible",
+      "article.command.port_only_refit": "compatible",
+      "article.conduct.no_private_violence": "incompatible",
+      "article.conduct.secure_arms_night": "self"
+    }
+  },
+  "rng": null
+}

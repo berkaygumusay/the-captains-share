@@ -1333,6 +1333,145 @@ def _derive_electorate(electorate: Any, ballots: Any) -> Optional[Tuple[Dict[str
     return weights, eligible_weight, yes_weight, no_weight
 
 
+class _ArticleReplayHistory:
+    """History owned by one ordered fixture-case replay, never by the pure resolver."""
+
+    def __init__(self, initial_state: Any):
+        self.resolved_identity_values: Set[str] = set()
+        self.resolved_port_call_ids: Set[str] = set()
+        if isinstance(initial_state, dict):
+            article_set = initial_state.get("article_set")
+            if isinstance(article_set, dict):
+                port_call_id = article_set.get("last_resolved_port_call_id")
+                if _nonempty_string(port_call_id):
+                    self.resolved_port_call_ids.add(port_call_id)
+
+
+def _replay_identity_roles(submitted_input: Any) -> List[Tuple[str, Any]]:
+    """Collect identities that remain consumed after any accepted transaction."""
+    if not isinstance(submitted_input, dict):
+        return []
+    payload = submitted_input.get("payload")
+    if not isinstance(payload, dict):
+        return [("adoption_input_id", submitted_input.get("id"))]
+    identities: List[Tuple[str, Any]] = [
+        ("adoption_input_id", submitted_input.get("id")),
+        ("transaction_id", payload.get("transaction_id")),
+        ("new_revision_id", payload.get("revision_id")),
+    ]
+    command = submitted_input.get("command")
+    if command == "found_article_set":
+        article_instance_ids = payload.get("article_instance_ids")
+        if isinstance(article_instance_ids, list):
+            identities.extend(
+                (f"new_article_instance_id[{index}]", value)
+                for index, value in enumerate(article_instance_ids)
+            )
+    elif command == "resolve_article_ballot":
+        electorate = payload.get("electorate")
+        identities.extend(
+            [
+                ("proposal_id", payload.get("proposal_id")),
+                ("vote_id", payload.get("vote_id")),
+                (
+                    "electorate_snapshot_id",
+                    electorate.get("id") if isinstance(electorate, dict) else None,
+                ),
+                (
+                    "article_terms_snapshot_id",
+                    electorate.get("article_terms_snapshot_id")
+                    if isinstance(electorate, dict)
+                    else None,
+                ),
+                ("new_article_instance_id", payload.get("article_instance_id")),
+            ]
+        )
+        ballots = payload.get("ballots")
+        if isinstance(ballots, list):
+            identities.extend(
+                (
+                    f"ballot_id[{index}]",
+                    ballot.get("id") if isinstance(ballot, dict) else None,
+                )
+                for index, ballot in enumerate(ballots)
+            )
+    event_ids = payload.get("event_ids")
+    if isinstance(event_ids, list):
+        identities.extend(
+            (f"event_id[{index}]", value) for index, value in enumerate(event_ids)
+        )
+    return identities
+
+
+def _resolve_article_transaction_for_replay(
+    fixture: Dict[str, Any],
+    rules: Dict[str, Any],
+    definitions: Dict[str, Dict[str, Any]],
+    matrix: Dict[str, Any],
+    history: _ArticleReplayHistory,
+) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
+    """Apply history gates around the stateless public transaction resolver."""
+    before = fixture.get("before") if isinstance(fixture, dict) else None
+    submitted_input = fixture.get("submitted_input") if isinstance(fixture, dict) else None
+    fixture_id = fixture.get("fixture_id", "unknown") if isinstance(fixture, dict) else "unknown"
+    payload = submitted_input.get("payload") if isinstance(submitted_input, dict) else None
+    transaction_id = (
+        payload.get("transaction_id", submitted_input.get("id", "unknown"))
+        if isinstance(payload, dict)
+        else submitted_input.get("id", "unknown")
+        if isinstance(submitted_input, dict)
+        else "unknown"
+    )
+    identities = _replay_identity_roles(submitted_input)
+    identity_diagnostics = [
+        _artifact_diagnostic(
+            "ARTICLE_ADOPTION_ID_INVALID",
+            fixture_id,
+            transaction_id,
+            f"role={role} identity already resolved",
+        )
+        for role, value in identities
+        if isinstance(value, str) and value in history.resolved_identity_values
+    ]
+    if identity_diagnostics:
+        return copy.deepcopy(before), [], _artifact_sort(identity_diagnostics)
+
+    if (
+        isinstance(submitted_input, dict)
+        and submitted_input.get("command") == "resolve_article_ballot"
+        and isinstance(payload, dict)
+        and payload.get("surface") == "port_crew_politics"
+        and _nonempty_string(payload.get("port_call_id"))
+        and payload["port_call_id"] in history.resolved_port_call_ids
+    ):
+        return _state_failure(
+            before,
+            fixture_id,
+            transaction_id,
+            "ARTICLE_ADOPTION_PORT_LIMIT",
+            "one Article ballot already resolved in port call history",
+        )
+
+    after, events, diagnostics = resolve_article_transaction(
+        fixture, rules, definitions, matrix
+    )
+    if diagnostics:
+        return after, events, diagnostics
+
+    history.resolved_identity_values.update(
+        value for _role, value in identities if _nonempty_string(value)
+    )
+    if (
+        isinstance(submitted_input, dict)
+        and submitted_input.get("command") == "resolve_article_ballot"
+        and isinstance(payload, dict)
+        and payload.get("surface") == "port_crew_politics"
+        and _nonempty_string(payload.get("port_call_id"))
+    ):
+        history.resolved_port_call_ids.add(payload["port_call_id"])
+    return after, events, []
+
+
 def resolve_article_transaction(
     fixture: Dict[str, Any],
     rules: Dict[str, Any],
@@ -1689,6 +1828,7 @@ def verify_article_fixture(
         if case.get("run_loss") is not False or case.get("loss_reason") is not None or case.get("expected_projections") != []:
             diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, case.get("id", "case"), "non-loss or projections differ"))
         before = copy.deepcopy(case.get("before"))
+        history = _ArticleReplayHistory(before)
         emitted: List[Dict[str, Any]] = []
         inputs = case.get("submitted_inputs")
         if not isinstance(inputs, list) or not inputs:
@@ -1698,11 +1838,12 @@ def verify_article_fixture(
             if not isinstance(submitted_input, dict) or set(submitted_input) != {"id", "command", "payload", "expected_acceptance", "expected_diagnostics", "expected_event_ids"}:
                 diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, "input", "closed input keys differ"))
                 continue
-            after, events, actual_errors = resolve_article_transaction(
+            after, events, actual_errors = _resolve_article_transaction_for_replay(
                 {"fixture_id": fixture_id, "case_id": case.get("id"), "before": before, "submitted_input": submitted_input},
                 rules,
                 definitions,
                 matrix,
+                history,
             )
             input_payload = submitted_input.get("payload")
             transaction_id = input_payload.get("transaction_id", submitted_input.get("id", "input")) if isinstance(input_payload, dict) else submitted_input.get("id", "input")

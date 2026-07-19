@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import tools.verify_m0_week3 as week3
 from tools.verify_m0_week3 import (
     load_json,
     resolve_article_set,
@@ -1428,6 +1429,61 @@ class ArticleConflictFixtureTests(unittest.TestCase):
             for index in range(len(payload["event_ids"]))
         ]
 
+    def failed_port_ballot(self, case, before, suffix, watch, port_call_id):
+        submitted_input = copy.deepcopy(case["submitted_inputs"][0])
+        self.freshen_ballot_identities(submitted_input, suffix)
+        payload = submitted_input["payload"]
+        payload.update(
+            {
+                "expected_revision": before["article_set"]["revision"],
+                "revision_id": f"article_set_revision.mutation.{suffix}",
+                "watch": watch,
+                "port_call_id": port_call_id,
+            }
+        )
+        for ballot in payload["ballots"]:
+            ballot["choice"] = "no"
+        payload["event_ids"] = [f"article_event.mutation.{suffix}.1"]
+        return submitted_input
+
+    def authoritative_ballot_state(self, state, watch, port_call_id):
+        advanced = copy.deepcopy(state)
+        advanced.update(
+            {
+                "watch": watch,
+                "port_call_id": port_call_id,
+                "proposal_stage": "ballot_ready",
+            }
+        )
+        return advanced
+
+    def replay_history(self, before):
+        history_type = getattr(week3, "_ArticleReplayHistory", None)
+        self.assertIsNotNone(
+            history_type,
+            "ordered replay must own identity and resolved-port history",
+        )
+        return history_type(before)
+
+    def resolve_for_replay(self, fixture, case, before, submitted_input, history):
+        resolver = getattr(week3, "_resolve_article_transaction_for_replay", None)
+        self.assertIsNotNone(
+            resolver,
+            "ordered replay wrapper must preserve pure resolver signatures",
+        )
+        return resolver(
+            {
+                "fixture_id": fixture["id"],
+                "case_id": case["id"],
+                "before": copy.deepcopy(before),
+                "submitted_input": copy.deepcopy(submitted_input),
+            },
+            self.rules,
+            self.definitions,
+            self.matrix,
+            history,
+        )
+
     def test_exact_eight_cumulative_fixture_files_and_task_three_counts(self):
         present = sorted(path.name for path in FIXTURE_DIRECTORY.glob("*.json"))
         self.assertEqual(FIXTURE_NAMES_001_004 + FIXTURE_NAMES_005_008, present)
@@ -1494,6 +1550,238 @@ class ArticleConflictFixtureTests(unittest.TestCase):
             matrix=matrix,
         )
         self.assertEqual(expected, actual)
+
+        expected_set = resolve_article_set(
+            case["before"]["article_set"], self.definitions, self.matrix
+        )
+        permuted_set = copy.deepcopy(case["before"]["article_set"])
+        permuted_set["instances"].reverse()
+        actual_set = resolve_article_set(permuted_set, definitions, matrix)
+        self.assertEqual([], expected_set[1])
+        self.assertEqual([], actual_set[1])
+        self.assertEqual(expected_set[0], actual_set[0])
+        self.assertEqual(
+            expected_set[0]["resolved_hooks"],
+            actual_set[0]["resolved_hooks"],
+        )
+
+    def test_replay_rejects_every_ephemeral_identity_reused_after_failed_ballot(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        reuse_mutations = (
+            ("adoption_input_id", lambda current, prior: current.update({"id": prior["id"]})),
+            ("transaction_id", lambda current, prior: current["payload"].update({"transaction_id": prior["payload"]["transaction_id"]})),
+            ("proposal_id", lambda current, prior: current["payload"].update({"proposal_id": prior["payload"]["proposal_id"]})),
+            ("vote_id", lambda current, prior: current["payload"].update({"vote_id": prior["payload"]["vote_id"]})),
+            ("electorate_snapshot_id", lambda current, prior: current["payload"]["electorate"].update({"id": prior["payload"]["electorate"]["id"]})),
+            ("article_terms_snapshot_id", lambda current, prior: current["payload"]["electorate"].update({"article_terms_snapshot_id": prior["payload"]["electorate"]["article_terms_snapshot_id"]})),
+            ("new_article_instance_id", lambda current, prior: current["payload"].update({"article_instance_id": prior["payload"]["article_instance_id"]})),
+            ("ballot_id", lambda current, prior: current["payload"]["ballots"][0].update({"id": prior["payload"]["ballots"][0]["id"]})),
+            ("event_id", lambda current, prior: current["payload"].update({"event_ids": prior["payload"]["event_ids"]})),
+        )
+        for role, reuse in reuse_mutations:
+            with self.subTest(role=role):
+                history = self.replay_history(case["before"])
+                first = self.failed_port_ballot(
+                    case,
+                    case["before"],
+                    f"history_first_{role}",
+                    6,
+                    "port_call.history.a",
+                )
+                first_before = self.authoritative_ballot_state(
+                    case["before"], 6, "port_call.history.a"
+                )
+                after_first, first_events, first_diagnostics = self.resolve_for_replay(
+                    fixture, case, first_before, first, history
+                )
+                self.assertEqual([], first_diagnostics)
+                self.assertEqual("failed", first_events[0]["outcome"])
+
+                second_before = self.authoritative_ballot_state(
+                    after_first, 9, "port_call.history.b"
+                )
+                second = self.failed_port_ballot(
+                    case,
+                    second_before,
+                    f"history_second_{role}",
+                    9,
+                    "port_call.history.b",
+                )
+                reuse(second, first)
+                after, events, diagnostics = self.resolve_for_replay(
+                    fixture, case, second_before, second, history
+                )
+                self.assert_rejection_is_pure(
+                    second_before,
+                    after,
+                    events,
+                    diagnostics,
+                    "ARTICLE_ADOPTION_ID_INVALID",
+                )
+                self.assertIn(f"role={role}", diagnostics[0])
+
+    def test_replay_rejects_nonconsecutive_resolved_port_revisit(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        history = self.replay_history(case["before"])
+        state = self.authoritative_ballot_state(
+            case["before"], 6, "port_call.history.a"
+        )
+        for suffix, watch, port_call_id in (
+            ("port_a_6", 6, "port_call.history.a"),
+            ("port_b_9", 9, "port_call.history.b"),
+        ):
+            submitted_input = self.failed_port_ballot(
+                case, state, suffix, watch, port_call_id
+            )
+            state, events, diagnostics = self.resolve_for_replay(
+                fixture, case, state, submitted_input, history
+            )
+            self.assertEqual([], diagnostics)
+            self.assertEqual("failed", events[0]["outcome"])
+            state = self.authoritative_ballot_state(
+                state, watch + 3, "port_call.history.a"
+                if suffix == "port_b_9"
+                else "port_call.history.b"
+            )
+
+        revisit = self.failed_port_ballot(
+            case, state, "port_a_12", 12, "port_call.history.a"
+        )
+        after, events, diagnostics = self.resolve_for_replay(
+            fixture, case, state, revisit, history
+        )
+        self.assert_rejection_is_pure(
+            state,
+            after,
+            events,
+            diagnostics,
+            "ARTICLE_ADOPTION_PORT_LIMIT",
+        )
+
+    def test_rejected_replay_input_consumes_neither_identities_nor_port(self):
+        fixture = self.load_fixture(FIXTURE_NAMES_005_008[2])
+        case = fixture["cases"][0]
+        for rejection_kind in ("cooldown", "invalid"):
+            with self.subTest(rejection_kind=rejection_kind):
+                history = self.replay_history(case["before"])
+                first_before = self.authoritative_ballot_state(
+                    case["before"], 6, "port_call.history.a"
+                )
+                first = self.failed_port_ballot(
+                    case, first_before, f"{rejection_kind}_first", 6, "port_call.history.a"
+                )
+                state, _events, diagnostics = self.resolve_for_replay(
+                    fixture, case, first_before, first, history
+                )
+                self.assertEqual([], diagnostics)
+
+                attempt_watch = 8 if rejection_kind == "cooldown" else 9
+                attempt_before = self.authoritative_ballot_state(
+                    state, attempt_watch, f"port_call.history.{rejection_kind}"
+                )
+                attempt = self.failed_port_ballot(
+                    case,
+                    attempt_before,
+                    f"{rejection_kind}_retry",
+                    attempt_watch,
+                    f"port_call.history.{rejection_kind}",
+                )
+                if rejection_kind == "invalid":
+                    attempt["payload"]["ballots"][0]["choice"] = "abstain"
+                rejected_after, rejected_events, rejected_diagnostics = self.resolve_for_replay(
+                    fixture, case, attempt_before, attempt, history
+                )
+                self.assert_rejection_is_pure(
+                    attempt_before,
+                    rejected_after,
+                    rejected_events,
+                    rejected_diagnostics,
+                    "ARTICLE_ADOPTION_COOLDOWN"
+                    if rejection_kind == "cooldown"
+                    else "ARTICLE_ADOPTION_ELECTORATE_INVALID",
+                )
+
+                retry_before = self.authoritative_ballot_state(
+                    state, 9, f"port_call.history.{rejection_kind}"
+                )
+                retry = copy.deepcopy(attempt)
+                retry["payload"]["watch"] = 9
+                if rejection_kind == "invalid":
+                    retry["payload"]["ballots"][0]["choice"] = "no"
+                after, events, diagnostics = self.resolve_for_replay(
+                    fixture, case, retry_before, retry, history
+                )
+                self.assertEqual([], diagnostics)
+                self.assertEqual("failed", events[0]["outcome"])
+                self.assertEqual(
+                    retry["payload"]["port_call_id"],
+                    after["article_set"]["last_resolved_port_call_id"],
+                )
+
+    def test_fixture_verifier_routes_ordered_inputs_through_replay_history(self):
+        source = self.load_fixture(FIXTURE_NAMES_001_004[0])
+        foundation_case, ballot_case = source["cases"]
+        before = copy.deepcopy(foundation_case["before"])
+        before["proposal_stage"] = "ballot_ready"
+        foundation = copy.deepcopy(foundation_case["submitted_inputs"][0])
+        after_foundation, foundation_events, diagnostics = resolve_article_transaction(
+            {
+                "fixture_id": "fixture.article_replay.integration",
+                "case_id": "case.article_replay.integration",
+                "before": before,
+                "submitted_input": foundation,
+            },
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertEqual([], diagnostics)
+
+        duplicate_event = copy.deepcopy(ballot_case["submitted_inputs"][0])
+        duplicate_event["payload"]["event_ids"][0] = foundation["payload"][
+            "event_ids"
+        ][0]
+        duplicate_event.update(
+            {
+                "expected_acceptance": False,
+                "expected_diagnostics": [
+                    "[ARTICLE_ADOPTION_ID_INVALID] "
+                    "fixture=fixture.article_replay.integration "
+                    "transaction=article_transaction.001.welfare_amendment "
+                    "detail=role=event_id[0] identity already resolved"
+                ],
+                "expected_event_ids": [],
+            }
+        )
+        replay_fixture = {
+            "schema_version": 1,
+            "rules_version": 1,
+            "id": "fixture.article_replay.integration",
+            "purpose": "Ordered replay rejects an event identity consumed by founding.",
+            "cases": [
+                {
+                    "id": "case.article_replay.integration",
+                    "before": before,
+                    "submitted_inputs": [foundation, duplicate_event],
+                    "expected_events": foundation_events,
+                    "expected_after": after_foundation,
+                    "expected_projections": [],
+                    "run_loss": False,
+                    "loss_reason": None,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "article_replay_integration.json"
+            path.write_text(json.dumps(replay_fixture), encoding="utf-8")
+            self.assertEqual(
+                [],
+                verify_article_fixture(
+                    path, self.rules, self.definitions, self.matrix
+                ),
+            )
 
     def test_conflicting_prospective_set_rejects_atomically_with_no_winner(self):
         fixture = self.load_fixture(FIXTURE_NAMES_005_008[1])

@@ -76,3 +76,41 @@ The ordered `OutcomeSelected(player_escape)` occurrence in combat fixture 002 de
 Every economy occurrence consumed by politics requires its own closed version-1 normalization entry. Week 2 locks entries for economy fixture 001's prize-source and division facts and economy fixture 004's injury-claim and compensation-paid facts. Each entry identifies the exact source fixture, fixture ID, fact-instance ID, semantic fact, and payload predicate, then declares a field rule for every political occurrence field: occurrence ID, semantic ID, source system/event/sequence, Watch, actor, subject, severity, interpretation, visibility/witnesses, and causation. A field rule is either a source mapping or an explicit constant; visibility alone uses the closed boolean mapping `true → public`, `false → record_only`.
 
 The validator may derive an economy occurrence only by executing that entry against exactly one matching emitted fact. It does not supply generic Watch, captain actor, severity, subject, witness, or prose defaults. A consumed economy fact with no entry, a source mutation that breaks the exact match, or a mapping mutation is rejected with a stable normalization diagnostic.
+
+## Week 3 Article projection and violation overlay
+
+The [Articles contract](articles-contract.md) owns the canonical Article-set
+snapshot and typed governance hooks. At formal-challenge activation, its pure
+adapter returns exactly the existing Week 2 three-key terms object: authored
+legacy `id`, `electorate_rule`, and `majority_rule`. It contains rules, never
+named voters or cohort members. The complete pre-lock roster still derives at
+the existing politics boundary, and electorate conservation remains a hard
+guard. The activation input carries that closed, disjoint named/cohort roster;
+the challenge lease preserves it and its recomputed eligible weight. Resolution
+must supply one ordered ballot per eligible named voter and one aggregate ballot
+per eligible cohort. Cohort weight is recomputed from its listed members, and
+eligible/challenger totals derive from those ballots rather than authored totals.
+Activation binds the challenge, boundary occurrence, captured Watch, Article
+snapshot, revision, and complete projection context. Before resolution, the
+adapter recomputes the three-key projection from that locked snapshot/context,
+requires the activation-time registry binding, and revalidates the roster's
+Article authority and disjoint identity roles; any lease mutation rejects
+without state, event, or registry change. That immutable projection survives
+`deferred_for_combat → active → electorate_locked → resolved`; a later Article
+change cannot rewrite it, and an active challenge blocks an Article ballot.
+
+Week 3 also defines a closed `ArticleViolationOccurrenceV1 →
+PoliticalFactInstanceV2` overlay whose source catalog admits `articles`. It is
+separate from, and does not mutate or claim compatibility with, the locked Week
+2 `politics-rules.json` version-1 normalization catalog. Observation receipts
+and player exposure validate as separate derivations. A direct receipt names the
+fact actor as its source; a record-only receipt names the source event, preserving
+the locked Week 2 receipt-source rule. A typed restitution
+demand is evidence only: normalization creates no grievance, ledger obligation,
+pending challenge, resolved vote, or loss. Permitted actions and hard-guard
+rejections emit no violation occurrence.
+
+The Article adoption/amendment vote is a separate deterministic yes/no process.
+It never calls this contract's captaincy challenge resolver, consumes no margin
+stream, and cannot depose the captain. Only a completed losing formal captaincy
+vote may produce `deposed_by_vote`.

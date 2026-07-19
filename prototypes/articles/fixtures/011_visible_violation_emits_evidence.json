@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "fixture.article_integration.011",
+  "purpose": "Record one visible concealed-prize breach as occurrence evidence, normalize it to PoliticalFactInstanceV2, and derive receipts without creating politics or ledger consequences.",
+  "cases": [
+    {
+      "id": "case.article_integration.011.visible_violation",
+      "before": {
+        "article_snapshots": {
+          "article_snapshot.player_company.001": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.player_company.001",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 1,
+            "article_set_revision_id": "article_set_revision.player_company.001",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.bootstrap",
+            "ordered_article_instance_ids": ["article_instance.009.baseline.1", "article_instance.009.baseline.2", "article_instance.009.baseline.3", "article_instance.009.baseline.4", "article_instance.009.baseline.5"],
+            "resolved_hooks": [
+              {"article_instance_id": "article_instance.009.baseline.1", "article_definition_id": "article.prize.equal_hands.v1", "category": "prize_and_common_stock", "hook_kind": "economy.reserve_rule", "hook_index": 0, "payload": {"reserve_basis_points": 1000, "role_share_units": {"ordinary": 2, "captain": 4, "quartermaster": 4, "other_officer": 3}}},
+              {"article_instance_id": "article_instance.009.baseline.2", "article_definition_id": "article.welfare.fixed_claims.v1", "category": "welfare_and_compensation", "hook_kind": "economy.injury_compensation_rule", "hook_index": 0, "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}},
+              {"article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "category": "offices_and_votes", "hook_kind": "politics.electorate_rule", "hook_index": 0, "payload": {"electorate_rule": "eligible_named_and_cohort_members", "adoption_majority_rule": "strict_yes", "challenge_majority_rule": "strict_challenger", "adoption_margin": null}},
+              {"article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "category": "command_and_ship", "hook_kind": "command.flagship_change_rule", "hook_index": 0, "payload": {"immediate_danger_authority": "captain", "ordinary_attack_authority": "captain", "pursuit_authority": "captain", "flagship_change_authority": "captain"}},
+              {"article_instance_id": "article_instance.009.baseline.5", "article_definition_id": "article.discipline.no_concealed_prize.v1", "category": "conduct_and_discipline", "hook_kind": "conduct.discipline_rule", "hook_index": 0, "payload": {"action_id": "conceal_prize", "enforcement": "breachable", "severity": 3, "visibility_rule": "public", "restitution_demand": "typed_no_obligation"}}
+            ],
+            "term_sources": [
+              {"term_source_id": "term_source.009.command.flagship", "semantic_term_id": "command.flagship_change_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.command.danger", "semantic_term_id": "command.immediate_danger_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.command.attack", "semantic_term_id": "command.ordinary_attack_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.command.pursuit", "semantic_term_id": "command.pursuit_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.conduct.enforcement", "semantic_term_id": "conduct.discipline_enforcement", "article_instance_id": "article_instance.009.baseline.5", "article_definition_id": "article.discipline.no_concealed_prize.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.roles", "semantic_term_id": "economy.claimant_role_share_units", "article_instance_id": "article_instance.009.baseline.1", "article_definition_id": "article.prize.equal_hands.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.injury.units", "semantic_term_id": "economy.injury_compensation_units", "article_instance_id": "article_instance.009.baseline.2", "article_definition_id": "article.welfare.fixed_claims.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.injury.eligible", "semantic_term_id": "economy.injury_eligible_injuries", "article_instance_id": "article_instance.009.baseline.2", "article_definition_id": "article.welfare.fixed_claims.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.reserve", "semantic_term_id": "economy.reserve_basis_points", "article_instance_id": "article_instance.009.baseline.1", "article_definition_id": "article.prize.equal_hands.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.adoption.electorate", "semantic_term_id": "politics.adoption_electorate_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.adoption.majority", "semantic_term_id": "politics.adoption_majority_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.challenge.electorate", "semantic_term_id": "politics.challenge_electorate_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.challenge.majority", "semantic_term_id": "politics.challenge_majority_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0}
+            ]
+          }
+        },
+        "article_violation_occurrences": [],
+        "political_facts_v2": [],
+        "observation_receipts_v2": [],
+        "player_exposure_fact_ids": [],
+        "grievances": [],
+        "ledger_obligations": [],
+        "pending_challenges": [],
+        "resolved_votes": [],
+        "watch": 4,
+        "event_sequence": 0,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.011.record_visible_violation",
+          "command": "record_article_violation",
+          "payload": {
+            "transaction_id": "violation_transaction.011",
+            "snapshot_id": "article_snapshot.player_company.001",
+            "occurrence": {
+              "schema_version": 1,
+              "source_system": "articles",
+              "occurrence_id": "political_fact.011.concealed_prize",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "article_instance_id": "article_instance.009.baseline.5",
+              "article_set_revision_id": "article_set_revision.player_company.001",
+              "hook_kind": "conduct.discipline_rule",
+              "action_id": "conceal_prize",
+              "actor_id": "crew.shaw",
+              "subject_id": "article_set.player_company",
+              "watch": 4,
+              "severity": 3,
+              "visibility_rule": "public",
+              "witness_ids": ["crew.baptiste", "crew.mercer"],
+              "evidence_ids": ["evidence.011.ledger", "evidence.011.witness_statement"],
+              "causation_id": "article_action.011.conceal_prize",
+              "restitution_demand": {"kind": "typed_no_obligation", "currency": "piece_of_eight", "amount": 0}
+            },
+            "receipt_requests": [
+              {"receipt_id": "observation_receipt.011.captain", "observer_id": "captain.player"},
+              {"receipt_id": "observation_receipt.011.baptiste", "observer_id": "crew.baptiste"}
+            ],
+            "captain_id": "captain.player",
+            "event_id": "article_event.011.violation_recorded",
+            "expected_fact": {
+              "schema_version": 2,
+              "id": "political_fact.011.concealed_prize",
+              "semantic_fact_id": "ArticleViolationRecorded",
+              "source_system": "articles",
+              "source_event_id": "article_action.011.conceal_prize",
+              "source_sequence": null,
+              "watch": 4,
+              "actor_id": "crew.shaw",
+              "subject_id": "article_set.player_company",
+              "severity": 3,
+              "interpretation": "conceal_prize",
+              "visibility_rule": "public",
+              "witness_ids": ["crew.baptiste", "crew.mercer"],
+              "causation_id": "article_action.011.conceal_prize",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "article_instance_id": "article_instance.009.baseline.5",
+              "article_set_revision_id": "article_set_revision.player_company.001",
+              "hook_kind": "conduct.discipline_rule",
+              "action_id": "conceal_prize",
+              "evidence_ids": ["evidence.011.ledger", "evidence.011.witness_statement"],
+              "restitution_demand": {"kind": "typed_no_obligation", "currency": "piece_of_eight", "amount": 0}
+            },
+            "expected_receipts": [
+              {"id": "observation_receipt.011.captain", "fact_instance_id": "political_fact.011.concealed_prize", "observer_id": "captain.player", "channel": "direct", "delivery_watch": 4, "source_id": "crew.shaw", "source_receipt_id": null, "player_visible": true, "fidelity": 100, "claim": {"semantic_fact_id": "ArticleViolationRecorded", "action_id": "conceal_prize"}, "canonical_evidence": true},
+              {"id": "observation_receipt.011.baptiste", "fact_instance_id": "political_fact.011.concealed_prize", "observer_id": "crew.baptiste", "channel": "direct", "delivery_watch": 4, "source_id": "crew.shaw", "source_receipt_id": null, "player_visible": true, "fidelity": 100, "claim": {"semantic_fact_id": "ArticleViolationRecorded", "action_id": "conceal_prize"}, "canonical_evidence": true}
+            ],
+            "expected_player_exposure": true
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": ["article_event.011.violation_recorded"]
+        }
+      ],
+      "expected_events": [
+        {"event_id": "article_event.011.violation_recorded", "sequence": 1, "watch": 4, "revision_id": "article_set_revision.player_company.001", "article_instance_id": "article_instance.009.baseline.5", "kind": "ArticleViolationRecorded", "transaction_id": "violation_transaction.011", "fact_instance_id": "political_fact.011.concealed_prize"}
+      ],
+      "expected_after": {
+        "article_snapshots": {
+          "article_snapshot.player_company.001": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.player_company.001",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 1,
+            "article_set_revision_id": "article_set_revision.player_company.001",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.bootstrap",
+            "ordered_article_instance_ids": ["article_instance.009.baseline.1", "article_instance.009.baseline.2", "article_instance.009.baseline.3", "article_instance.009.baseline.4", "article_instance.009.baseline.5"],
+            "resolved_hooks": [
+              {"article_instance_id": "article_instance.009.baseline.1", "article_definition_id": "article.prize.equal_hands.v1", "category": "prize_and_common_stock", "hook_kind": "economy.reserve_rule", "hook_index": 0, "payload": {"reserve_basis_points": 1000, "role_share_units": {"ordinary": 2, "captain": 4, "quartermaster": 4, "other_officer": 3}}},
+              {"article_instance_id": "article_instance.009.baseline.2", "article_definition_id": "article.welfare.fixed_claims.v1", "category": "welfare_and_compensation", "hook_kind": "economy.injury_compensation_rule", "hook_index": 0, "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}},
+              {"article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "category": "offices_and_votes", "hook_kind": "politics.electorate_rule", "hook_index": 0, "payload": {"electorate_rule": "eligible_named_and_cohort_members", "adoption_majority_rule": "strict_yes", "challenge_majority_rule": "strict_challenger", "adoption_margin": null}},
+              {"article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "category": "command_and_ship", "hook_kind": "command.flagship_change_rule", "hook_index": 0, "payload": {"immediate_danger_authority": "captain", "ordinary_attack_authority": "captain", "pursuit_authority": "captain", "flagship_change_authority": "captain"}},
+              {"article_instance_id": "article_instance.009.baseline.5", "article_definition_id": "article.discipline.no_concealed_prize.v1", "category": "conduct_and_discipline", "hook_kind": "conduct.discipline_rule", "hook_index": 0, "payload": {"action_id": "conceal_prize", "enforcement": "breachable", "severity": 3, "visibility_rule": "public", "restitution_demand": "typed_no_obligation"}}
+            ],
+            "term_sources": [
+              {"term_source_id": "term_source.009.command.flagship", "semantic_term_id": "command.flagship_change_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.command.danger", "semantic_term_id": "command.immediate_danger_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.command.attack", "semantic_term_id": "command.ordinary_attack_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.command.pursuit", "semantic_term_id": "command.pursuit_authority", "article_instance_id": "article_instance.009.baseline.4", "article_definition_id": "article.command.captains_danger.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.conduct.enforcement", "semantic_term_id": "conduct.discipline_enforcement", "article_instance_id": "article_instance.009.baseline.5", "article_definition_id": "article.discipline.no_concealed_prize.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.roles", "semantic_term_id": "economy.claimant_role_share_units", "article_instance_id": "article_instance.009.baseline.1", "article_definition_id": "article.prize.equal_hands.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.injury.units", "semantic_term_id": "economy.injury_compensation_units", "article_instance_id": "article_instance.009.baseline.2", "article_definition_id": "article.welfare.fixed_claims.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.injury.eligible", "semantic_term_id": "economy.injury_eligible_injuries", "article_instance_id": "article_instance.009.baseline.2", "article_definition_id": "article.welfare.fixed_claims.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.economy.reserve", "semantic_term_id": "economy.reserve_basis_points", "article_instance_id": "article_instance.009.baseline.1", "article_definition_id": "article.prize.equal_hands.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.adoption.electorate", "semantic_term_id": "politics.adoption_electorate_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.adoption.majority", "semantic_term_id": "politics.adoption_majority_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.challenge.electorate", "semantic_term_id": "politics.challenge_electorate_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0},
+              {"term_source_id": "term_source.009.politics.challenge.majority", "semantic_term_id": "politics.challenge_majority_rule", "article_instance_id": "article_instance.009.baseline.3", "article_definition_id": "article.governance.whole_company.v1", "hook_index": 0}
+            ]
+          }
+        },
+        "article_violation_occurrences": [
+          {"schema_version": 1, "source_system": "articles", "occurrence_id": "political_fact.011.concealed_prize", "article_definition_id": "article.discipline.no_concealed_prize.v1", "article_instance_id": "article_instance.009.baseline.5", "article_set_revision_id": "article_set_revision.player_company.001", "hook_kind": "conduct.discipline_rule", "action_id": "conceal_prize", "actor_id": "crew.shaw", "subject_id": "article_set.player_company", "watch": 4, "severity": 3, "visibility_rule": "public", "witness_ids": ["crew.baptiste", "crew.mercer"], "evidence_ids": ["evidence.011.ledger", "evidence.011.witness_statement"], "causation_id": "article_action.011.conceal_prize", "restitution_demand": {"kind": "typed_no_obligation", "currency": "piece_of_eight", "amount": 0}}
+        ],
+        "political_facts_v2": [
+          {"schema_version": 2, "id": "political_fact.011.concealed_prize", "semantic_fact_id": "ArticleViolationRecorded", "source_system": "articles", "source_event_id": "article_action.011.conceal_prize", "source_sequence": null, "watch": 4, "actor_id": "crew.shaw", "subject_id": "article_set.player_company", "severity": 3, "interpretation": "conceal_prize", "visibility_rule": "public", "witness_ids": ["crew.baptiste", "crew.mercer"], "causation_id": "article_action.011.conceal_prize", "article_definition_id": "article.discipline.no_concealed_prize.v1", "article_instance_id": "article_instance.009.baseline.5", "article_set_revision_id": "article_set_revision.player_company.001", "hook_kind": "conduct.discipline_rule", "action_id": "conceal_prize", "evidence_ids": ["evidence.011.ledger", "evidence.011.witness_statement"], "restitution_demand": {"kind": "typed_no_obligation", "currency": "piece_of_eight", "amount": 0}}
+        ],
+        "observation_receipts_v2": [
+          {"id": "observation_receipt.011.captain", "fact_instance_id": "political_fact.011.concealed_prize", "observer_id": "captain.player", "channel": "direct", "delivery_watch": 4, "source_id": "crew.shaw", "source_receipt_id": null, "player_visible": true, "fidelity": 100, "claim": {"semantic_fact_id": "ArticleViolationRecorded", "action_id": "conceal_prize"}, "canonical_evidence": true},
+          {"id": "observation_receipt.011.baptiste", "fact_instance_id": "political_fact.011.concealed_prize", "observer_id": "crew.baptiste", "channel": "direct", "delivery_watch": 4, "source_id": "crew.shaw", "source_receipt_id": null, "player_visible": true, "fidelity": 100, "claim": {"semantic_fact_id": "ArticleViolationRecorded", "action_id": "conceal_prize"}, "canonical_evidence": true}
+        ],
+        "player_exposure_fact_ids": ["political_fact.011.concealed_prize"],
+        "grievances": [],
+        "ledger_obligations": [],
+        "pending_challenges": [],
+        "resolved_votes": [],
+        "watch": 4,
+        "event_sequence": 1,
+        "rng_cursor": 0
+      },
+      "expected_projections": [
+        {"namespace": "politics_fact_v2", "projection_id": "political_fact.011.concealed_prize", "article_snapshot_id": "article_snapshot.player_company.001"}
+      ],
+      "run_loss": false,
+      "loss_reason": null
+    }
+  ]
+}

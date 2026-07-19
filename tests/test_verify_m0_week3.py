@@ -1485,9 +1485,13 @@ class ArticleConflictFixtureTests(unittest.TestCase):
         )
 
     def test_exact_eight_cumulative_fixture_files_and_task_three_counts(self):
-        present = sorted(path.name for path in FIXTURE_DIRECTORY.glob("*.json"))
-        self.assertEqual(FIXTURE_NAMES_001_004 + FIXTURE_NAMES_005_008, present)
-        fixtures = [self.load_fixture(name) for name in present]
+        task_three_names = FIXTURE_NAMES_001_004 + FIXTURE_NAMES_005_008
+        present = sorted(
+            path.name
+            for path in FIXTURE_DIRECTORY.glob("00[1-8]_*.json")
+        )
+        self.assertEqual(task_three_names, present)
+        fixtures = [self.load_fixture(name) for name in task_three_names]
         self.assertEqual(9, sum(len(fixture["cases"]) for fixture in fixtures))
         self.assertEqual(
             10,
@@ -2110,6 +2114,975 @@ class ArticleConflictFixtureTests(unittest.TestCase):
                 self.assertTrue(diagnostics)
                 self.assertEqual(before, after)
                 self.assertEqual([], events)
+
+
+class ArticleIntegrationFixtureTests(unittest.TestCase):
+    FIXTURE_NAMES = [
+        "009_economy_terms_projection.json",
+        "010_politics_terms_projection.json",
+        "011_visible_violation_emits_evidence.json",
+        "012_locked_snapshot_survives_later_amendment.json",
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rules, errors = load_json(RULES_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.catalog, errors = load_json(CATALOG_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.matrix, errors = load_json(MATRIX_PATH)
+        if errors:
+            raise AssertionError(errors)
+        cls.definitions = {
+            definition["id"]: definition for definition in cls.catalog["definitions"]
+        }
+
+    def load_fixture(self, name):
+        fixture, errors = load_json(FIXTURE_DIRECTORY / name)
+        self.assertEqual([], errors)
+        return fixture
+
+    def test_exact_twelve_file_fourteen_case_twenty_two_input_repository(self):
+        paths = sorted(FIXTURE_DIRECTORY.glob("*.json"))
+        fixtures = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+        cases = [case for fixture in fixtures for case in fixture["cases"]]
+        inputs = [item for case in cases for item in case["submitted_inputs"]]
+        self.assertEqual(12, len(paths))
+        self.assertEqual(14, len(cases))
+        self.assertEqual(22, len(inputs))
+        self.assertEqual(14, len({case["id"] for case in cases}))
+        self.assertEqual(22, len({item["id"] for item in inputs}))
+        self.assertEqual(
+            (18, 4),
+            (
+                sum(item["expected_acceptance"] is True for item in inputs),
+                sum(item["expected_acceptance"] is False for item in inputs),
+            ),
+        )
+        self.assertEqual(
+            {
+                "submitted_input.004",
+                "submitted_input.006",
+                "submitted_input.008.watch8",
+                "submitted_input.012.reject_amendment_attempt",
+            },
+            {
+                item["id"]
+                for item in inputs
+                if item["expected_acceptance"] is False
+            },
+        )
+        self.assertEqual(
+            self.FIXTURE_NAMES,
+            [path.name for path in paths[-4:]],
+        )
+
+    def test_economy_projection_is_exact_pure_roster_expanded_and_fresh(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[0])
+        case = fixture["cases"][0]
+        payload = case["submitted_inputs"][0]["payload"]
+        snapshot = case["before"]["article_snapshots"][payload["snapshot_id"]]
+        context = payload["context"]
+        snapshot_before = copy.deepcopy(snapshot)
+        context_before = copy.deepcopy(context)
+        first, errors = week3.project_economy_terms(snapshot, context)
+        second, repeat_errors = week3.project_economy_terms(snapshot, context)
+        self.assertEqual([], errors)
+        self.assertEqual([], repeat_errors)
+        self.assertEqual(payload["expected_projection"], first)
+        self.assertEqual(first, second)
+        self.assertIsNot(first, second)
+        self.assertIsNot(first["claimants"], second["claimants"])
+        self.assertEqual(snapshot_before, snapshot)
+        self.assertEqual(context_before, context)
+        self.assertEqual(
+            ["snapshot_id", "source_article_id", "reserve_rule", "claimants", "vote_override"],
+            list(first),
+        )
+        self.assertIsNone(first["vote_override"])
+        self.assertEqual(
+            context["claimant_roster"],
+            [
+                {
+                    "claimant_id": item["claimant_id"],
+                    "destination_account_id": item["destination_account_id"],
+                    "role": roster["role"],
+                }
+                for item, roster in zip(first["claimants"], context["claimant_roster"])
+            ],
+        )
+
+        for label, mutate in (
+            ("no roster inference", lambda value: value.update({"claimant_roster": []})),
+            ("unknown role", lambda value: value["claimant_roster"][0].update({"role": "gunner"})),
+            ("Boolean Watch", lambda value: value.update({"captured_watch": True})),
+            ("cross-role ID", lambda value: value.update({"legacy_source_article_id": value["legacy_snapshot_id"]})),
+        ):
+            with self.subTest(label=label):
+                malformed = copy.deepcopy(context)
+                mutate(malformed)
+                projection, diagnostics = week3.project_economy_terms(snapshot, malformed)
+                self.assertIsNone(projection)
+                self.assertTrue(diagnostics)
+                self.assertTrue(all(item.startswith("[") for item in diagnostics))
+
+    def test_politics_projection_has_rule_terms_only_and_explicit_challenge_binding(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[1])
+        case = fixture["cases"][0]
+        payload = case["submitted_inputs"][0]["payload"]
+        snapshot = case["before"]["article_snapshots"][payload["snapshot_id"]]
+        projection, errors = week3.project_formal_vote_terms(snapshot, payload["context"])
+        self.assertEqual([], errors)
+        self.assertEqual(payload["expected_projection"], projection)
+        self.assertEqual(["id", "electorate_rule", "majority_rule"], list(projection))
+        self.assertEqual("strict_challenger", projection["majority_rule"])
+        self.assertNotIn("named_voters", projection)
+        self.assertNotIn("cohorts", projection)
+        self.assertNotIn("claimants", projection)
+        self.assertNotEqual(payload["context"]["legacy_projection_id"], payload["context"]["challenge_id"])
+
+        malformed = copy.deepcopy(payload["context"])
+        malformed["challenge_id"] = malformed["legacy_projection_id"]
+        projection, diagnostics = week3.project_formal_vote_terms(snapshot, malformed)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+
+    def test_economy_lease_is_revalidated_before_division(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        case = fixture["cases"][0]
+        registry = week3._ProjectionBindingRegistry()
+        opened, events, errors, projection = week3._resolve_integration_transaction(
+            fixture["id"], case["before"], case["submitted_inputs"][0], registry, {}
+        )
+        self.assertEqual([], events)
+        self.assertEqual([], errors)
+        self.assertIsNotNone(projection)
+        account_id = case["submitted_inputs"][0]["payload"]["context"][
+            "ledger_account_id"
+        ]
+        lease = opened["economy_leases"][account_id]
+        self.assertEqual(
+            {
+                "article_snapshot_id",
+                "article_set_revision",
+                "context",
+                "projection",
+                "divided",
+            },
+            set(lease),
+        )
+        self.assertEqual(case["submitted_inputs"][0]["payload"]["context"], lease["context"])
+        division_input = case["submitted_inputs"][-1]
+        locked_bindings = copy.deepcopy(registry._bindings)
+        locked_contexts = copy.deepcopy(registry._contexts)
+        for label, mutate in (
+            (
+                "projection terms",
+                lambda item: item["economy_leases"][account_id]["projection"][
+                    "reserve_rule"
+                ].__setitem__("basis_points", 9999),
+            ),
+            (
+                "snapshot identity",
+                lambda item: item["economy_leases"][account_id].__setitem__(
+                    "article_snapshot_id", "article_snapshot.foreign"
+                ),
+            ),
+            (
+                "Article revision",
+                lambda item: item["economy_leases"][account_id].__setitem__(
+                    "article_set_revision", 99
+                ),
+            ),
+            (
+                "boundary occurrence",
+                lambda item: item["economy_leases"][account_id]["context"].__setitem__(
+                    "boundary_occurrence_id", "occurrence.forged"
+                ),
+            ),
+            (
+                "extra lease field",
+                lambda item: item["economy_leases"][account_id].__setitem__(
+                    "unexpected", True
+                ),
+            ),
+        ):
+            with self.subTest(label=label):
+                malformed = copy.deepcopy(opened)
+                mutate(malformed)
+                after, events, errors, projected = week3._resolve_integration_transaction(
+                    fixture["id"], malformed, division_input, registry, {}
+                )
+                self.assertEqual(malformed, after)
+                self.assertEqual([], events)
+                self.assertTrue(errors)
+                self.assertIsNone(projected)
+                self.assertEqual(locked_bindings, registry._bindings)
+                self.assertEqual(locked_contexts, registry._contexts)
+
+        divided, events, errors, projected = week3._resolve_integration_transaction(
+            fixture["id"], opened, division_input, registry, {}
+        )
+        self.assertEqual([], events)
+        self.assertEqual([], errors)
+        self.assertEqual(projection, projected)
+        self.assertTrue(divided["economy_leases"][account_id]["divided"])
+
+        malformed_division = copy.deepcopy(division_input)
+        malformed_division["payload"]["ledger_account_id"] = []
+        after, events, errors, projected = week3._resolve_integration_transaction(
+            fixture["id"], opened, malformed_division, registry, {}
+        )
+        self.assertEqual(opened, after)
+        self.assertEqual([], events)
+        self.assertTrue(errors)
+        self.assertIsNone(projected)
+        self.assertEqual(locked_bindings, registry._bindings)
+        self.assertEqual(locked_contexts, registry._contexts)
+
+    def test_snapshot_hooks_sources_and_projection_registry_are_closed(self):
+        economy = self.load_fixture(self.FIXTURE_NAMES[0])["cases"][0]
+        snapshot = next(iter(economy["before"]["article_snapshots"].values()))
+        self.assertEqual(
+            sorted(snapshot["resolved_hooks"], key=lambda item: (
+                CATEGORIES.index(item["category"]), item["article_instance_id"], item["hook_index"]
+            )),
+            snapshot["resolved_hooks"],
+        )
+        self.assertEqual(
+            sorted(snapshot["term_sources"], key=lambda item: item["semantic_term_id"]),
+            snapshot["term_sources"],
+        )
+        self.assertEqual(
+            len(snapshot["term_sources"]),
+            len({item["term_source_id"] for item in snapshot["term_sources"]}),
+        )
+        self.assertEqual(
+            len(snapshot["term_sources"]),
+            len({item["semantic_term_id"] for item in snapshot["term_sources"]}),
+        )
+        self.assertEqual([], week3._validate_article_snapshot(snapshot))
+
+        registry = week3._ProjectionBindingRegistry()
+        payload = economy["submitted_inputs"][0]["payload"]
+        projection, errors = week3.project_economy_terms(snapshot, payload["context"])
+        self.assertEqual([], errors)
+        self.assertEqual([], registry.bind("economy", projection["snapshot_id"], snapshot, projection, "fixture", "first"))
+        self.assertEqual([], registry.bind("economy", projection["snapshot_id"], snapshot, projection, "fixture", "repeat"))
+        changed = copy.deepcopy(projection)
+        changed["reserve_rule"]["basis_points"] += 1
+        self.assertTrue(registry.bind("economy", projection["snapshot_id"], snapshot, changed, "fixture", "content"))
+        other_snapshot = copy.deepcopy(snapshot)
+        other_snapshot["snapshot_id"] = "article_snapshot.registry.other"
+        self.assertTrue(registry.bind("economy", projection["snapshot_id"], other_snapshot, projection, "fixture", "snapshot"))
+        self.assertEqual({}, registry._contexts)
+
+    def test_snapshot_rejects_noncanonical_definition_hook_term_and_order_bindings(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        baseline = fixture["cases"][0]["submitted_inputs"][1]["payload"][
+            "new_snapshot"
+        ]
+
+        wrong_payload = copy.deepcopy(baseline)
+        reserve_hook = next(
+            item
+            for item in wrong_payload["resolved_hooks"]
+            if item["hook_kind"] == "economy.reserve_rule"
+        )
+        reserve_hook["payload"] = copy.deepcopy(
+            self.definitions["article.prize.equal_hands.v1"]["hooks"][0]["payload"]
+        )
+
+        swapped_sources = copy.deepcopy(baseline)
+        injury_source = next(
+            item
+            for item in swapped_sources["term_sources"]
+            if item["semantic_term_id"] == "economy.injury_compensation_units"
+        )
+        adoption_source = next(
+            item
+            for item in swapped_sources["term_sources"]
+            if item["semantic_term_id"] == "politics.adoption_majority_rule"
+        )
+        injury_binding = {
+            key: injury_source[key]
+            for key in ("article_instance_id", "article_definition_id", "hook_index")
+        }
+        adoption_binding = {
+            key: adoption_source[key]
+            for key in ("article_instance_id", "article_definition_id", "hook_index")
+        }
+        injury_source.update(adoption_binding)
+        adoption_source.update(injury_binding)
+
+        rotated_instances = copy.deepcopy(baseline)
+        rotated_instances["ordered_article_instance_ids"] = (
+            rotated_instances["ordered_article_instance_ids"][1:]
+            + rotated_instances["ordered_article_instance_ids"][:1]
+        )
+
+        wrong_index = copy.deepcopy(baseline)
+        indexed_hook = wrong_index["resolved_hooks"][0]
+        indexed_hook["hook_index"] = 7
+        for source in wrong_index["term_sources"]:
+            if source["article_instance_id"] == indexed_hook["article_instance_id"]:
+                source["hook_index"] = 7
+
+        for label, snapshot in (
+            ("definition payload", wrong_payload),
+            ("semantic source ownership", swapped_sources),
+            ("canonical instance order", rotated_instances),
+            ("canonical hook index", wrong_index),
+        ):
+            with self.subTest(label=label):
+                self.assertTrue(week3._validate_article_snapshot(snapshot))
+
+    def test_violation_normalization_receipts_visibility_and_idempotency(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[2])
+        case = fixture["cases"][0]
+        payload = case["submitted_inputs"][0]["payload"]
+        occurrence = payload["occurrence"]
+        fact, errors = week3._normalize_article_violation(occurrence)
+        repeat, repeat_errors = week3._normalize_article_violation(occurrence)
+        self.assertEqual([], errors)
+        self.assertEqual([], repeat_errors)
+        self.assertEqual(fact, repeat)
+        self.assertIsNot(fact, repeat)
+        self.assertEqual(payload["expected_fact"], fact)
+        receipts, exposure, receipt_errors = week3._derive_violation_receipts(
+            fact, payload["receipt_requests"], payload["captain_id"]
+        )
+        self.assertEqual([], receipt_errors)
+        self.assertEqual(payload["expected_receipts"], receipts)
+        self.assertEqual(payload["expected_player_exposure"], exposure)
+        self.assertEqual("articles", fact["source_system"])
+        self.assertEqual("typed_no_obligation", fact["restitution_demand"]["kind"])
+        self.assertTrue(receipts)
+        self.assertTrue(
+            all(
+                receipt["source_id"] == fact["actor_id"]
+                for receipt in receipts
+                if receipt["channel"] == "direct"
+            )
+        )
+        for forbidden in ("grievance_id", "obligation_id", "challenge_id", "vote_id", "loss_reason"):
+            self.assertNotIn(forbidden, fact)
+
+        for visibility, expected_channel, expected_exposure in (
+            ("private", "direct", False),
+            ("record_only", "record", False),
+        ):
+            with self.subTest(visibility=visibility):
+                mutation = copy.deepcopy(occurrence)
+                mutation["visibility_rule"] = visibility
+                mutation["witness_ids"] = [mutation["actor_id"]]
+                private_fact, diagnostics = week3._normalize_article_violation(mutation)
+                self.assertEqual([], diagnostics)
+                request = copy.deepcopy(payload["receipt_requests"][:1])
+                request[0]["observer_id"] = mutation["actor_id"]
+                private_receipts, private_exposure, diagnostics = week3._derive_violation_receipts(
+                    private_fact, request, payload["captain_id"]
+                )
+                self.assertEqual([], diagnostics)
+                self.assertEqual(expected_channel, private_receipts[0]["channel"])
+                self.assertIs(expected_exposure, private_exposure)
+
+    def test_violation_rejects_boolean_numerics_and_malformed_fact_containers(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[2])
+        payload = fixture["cases"][0]["submitted_inputs"][0]["payload"]
+        occurrence = copy.deepcopy(payload["occurrence"])
+        occurrence["restitution_demand"]["amount"] = False
+        fact, diagnostics = week3._normalize_article_violation(occurrence)
+        self.assertIsNone(fact)
+        self.assertTrue(diagnostics)
+
+        valid_fact, diagnostics = week3._normalize_article_violation(
+            payload["occurrence"]
+        )
+        self.assertEqual([], diagnostics)
+        for label, mutate in (
+            ("Boolean Watch", lambda value: value.update({"watch": True})),
+            ("null witnesses", lambda value: value.update({"witness_ids": None})),
+            ("Boolean severity", lambda value: value.update({"severity": True})),
+            ("array visibility", lambda value: value.update({"visibility_rule": []})),
+        ):
+            with self.subTest(label=label):
+                malformed = copy.deepcopy(valid_fact)
+                mutate(malformed)
+                receipts, exposure, errors = week3._derive_violation_receipts(
+                    malformed,
+                    payload["receipt_requests"],
+                    payload["captain_id"],
+                )
+                self.assertEqual([], receipts)
+                self.assertFalse(exposure)
+                self.assertTrue(errors)
+
+    def test_private_receipt_rejects_unhashable_observer_without_traceback(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[2])
+        payload = fixture["cases"][0]["submitted_inputs"][0]["payload"]
+        occurrence = copy.deepcopy(payload["occurrence"])
+        occurrence["visibility_rule"] = "private"
+        fact, diagnostics = week3._normalize_article_violation(occurrence)
+        self.assertEqual([], diagnostics)
+        receipts, exposure, diagnostics = week3._derive_violation_receipts(
+            fact,
+            [{"receipt_id": "receipt.malformed", "observer_id": []}],
+            payload["captain_id"],
+        )
+        self.assertEqual([], receipts)
+        self.assertFalse(exposure)
+        self.assertTrue(diagnostics)
+
+    def test_violation_occurrence_replay_is_noop_and_rebinding_rejects(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[2])
+        case = fixture["cases"][0]
+        submitted_input = case["submitted_inputs"][0]
+        projection_registry = week3._ProjectionBindingRegistry()
+        occurrence_registry = {}
+        first_after, first_events, first_errors, first_fact = week3._resolve_integration_transaction(
+            fixture["id"],
+            case["before"],
+            submitted_input,
+            projection_registry,
+            occurrence_registry,
+        )
+        self.assertEqual([], first_errors)
+        self.assertEqual(1, len(first_events))
+        self.assertIsNotNone(first_fact)
+
+        second_after, second_events, second_errors, second_fact = week3._resolve_integration_transaction(
+            fixture["id"],
+            first_after,
+            submitted_input,
+            projection_registry,
+            occurrence_registry,
+        )
+        self.assertEqual([], second_errors)
+        self.assertEqual([], second_events)
+        self.assertEqual(first_after, second_after)
+        self.assertEqual(first_fact, second_fact)
+
+        rebound = copy.deepcopy(submitted_input)
+        rebound["payload"]["occurrence"]["evidence_ids"].append("evidence.011.zz_rebound")
+        rebound_after, rebound_events, rebound_errors, _fact = week3._resolve_integration_transaction(
+            fixture["id"],
+            first_after,
+            rebound,
+            projection_registry,
+            occurrence_registry,
+        )
+        self.assertTrue(rebound_errors)
+        self.assertTrue(rebound_errors[0].startswith("[ARTICLE_VIOLATION_ID_INVALID]"))
+        self.assertEqual(first_after, rebound_after)
+        self.assertEqual([], rebound_events)
+
+    def test_rejected_violation_receipts_do_not_consume_occurrence_identity(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[2])
+        case = fixture["cases"][0]
+        rejected = copy.deepcopy(case["submitted_inputs"][0])
+        rejected["payload"]["receipt_requests"][1]["observer_id"] = rejected[
+            "payload"
+        ]["receipt_requests"][0]["observer_id"]
+        registry = week3._ProjectionBindingRegistry()
+        occurrences = {}
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"], case["before"], rejected, registry, occurrences
+        )
+        self.assertEqual(case["before"], after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+        self.assertEqual({}, occurrences)
+
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            case["before"],
+            case["submitted_inputs"][0],
+            registry,
+            occurrences,
+        )
+        self.assertEqual([], diagnostics)
+        self.assertEqual(1, len(events))
+        self.assertIsNotNone(projection)
+
+    def test_threshold_command_and_enforcement_boundaries(self):
+        self.assertTrue(week3._article_vote_passes("two_thirds_yes", 8, 12))
+        self.assertFalse(week3._article_vote_passes("two_thirds_yes", 7, 12))
+        self.assertTrue(week3._article_vote_passes("strict_yes", 6, 10))
+        self.assertFalse(week3._article_vote_passes("strict_yes", 5, 10))
+
+        command_snapshot = self.load_fixture(self.FIXTURE_NAMES[3])["cases"][0][
+            "submitted_inputs"
+        ][1]["payload"]["new_snapshot"]
+        for concurrence, accepted in (("crew.quartermaster", True), (None, False)):
+            before = {"watch": 7, "revision": 2, "event_sequence": 0, "rng_cursor": 4}
+            after, events, facts, diagnostics = week3._evaluate_authored_action(
+                command_snapshot,
+                {
+                    "action_id": "ordinary_attack",
+                    "immediate_danger": False,
+                    "eligible_officer_concurrence_id": concurrence,
+                },
+                before,
+            )
+            self.assertIs(accepted, not diagnostics)
+            if not accepted:
+                self.assertEqual(before, after)
+                self.assertEqual([], events)
+                self.assertEqual([], facts)
+
+        discipline_snapshot = copy.deepcopy(command_snapshot)
+        discipline_hook = next(item for item in discipline_snapshot["resolved_hooks"] if item["hook_kind"] == "conduct.discipline_rule")
+        discipline_hook["article_definition_id"] = (
+            "article.discipline.measured_punishment.v1"
+        )
+        discipline_hook["payload"] = copy.deepcopy(
+            self.definitions["article.discipline.measured_punishment.v1"]["hooks"][0]["payload"]
+        )
+        for source in discipline_snapshot["term_sources"]:
+            if source["article_instance_id"] == discipline_hook["article_instance_id"]:
+                source["article_definition_id"] = discipline_hook[
+                    "article_definition_id"
+                ]
+        before = {"watch": 7, "revision": 2, "event_sequence": 9, "rng_cursor": 4}
+        after, events, facts, diagnostics = week3._evaluate_authored_action(
+            discipline_snapshot,
+            {
+                "action_id": "irreversible_punishment_without_quartermaster_concurrence",
+                "actor_id": "captain.player",
+                "subject_id": "crew.mercer",
+            },
+            before,
+        )
+        self.assertTrue(diagnostics)
+        self.assertEqual(before, after)
+        self.assertEqual([], events)
+        self.assertEqual([], facts)
+
+    def test_all_integration_fixtures_replay_and_leases_are_nonretroactive(self):
+        for name in self.FIXTURE_NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(
+                    [],
+                    verify_article_fixture(
+                        FIXTURE_DIRECTORY / name,
+                        self.rules,
+                        self.definitions,
+                        self.matrix,
+                    ),
+                )
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        ledger_case, vote_case = fixture["cases"]
+        account_a = ledger_case["expected_after"]["economy_leases"]["ledger_account.012.a"]
+        account_b = ledger_case["expected_after"]["economy_leases"]["ledger_account.012.b"]
+        self.assertEqual(1, account_a["article_set_revision"])
+        self.assertEqual(2, account_b["article_set_revision"])
+        self.assertEqual(1000, account_a["projection"]["reserve_rule"]["basis_points"])
+        self.assertEqual(2500, account_b["projection"]["reserve_rule"]["basis_points"])
+        self.assertTrue(account_a["divided"])
+        challenge = vote_case["expected_after"]["formal_vote_leases"]["challenge.012"]
+        self.assertEqual(2, challenge["article_set_revision"])
+        self.assertEqual("resolved", challenge["stage"])
+        self.assertEqual("politics_projection.012.revision2", challenge["projection"]["id"])
+        self.assertEqual("captain_retained", challenge["outcome"])
+
+    def test_prize_amendment_creates_revision_two_instead_of_selecting_future_state(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        ledger_case = fixture["cases"][0]
+        snapshots = ledger_case["before"]["article_snapshots"]
+        self.assertEqual(
+            ["article_snapshot.player_company.001"], sorted(snapshots)
+        )
+        amendment = ledger_case["submitted_inputs"][1]["payload"]
+        self.assertIn("new_snapshot", amendment)
+        self.assertIn("article_ballot_input", amendment)
+        self.assertEqual(
+            "article_snapshot.player_company.002",
+            amendment["new_snapshot"]["snapshot_id"],
+        )
+
+    def test_prize_amendment_reuses_canonical_ballot_and_binds_successor_snapshot(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        case = fixture["cases"][0]
+        submitted_input = case["submitted_inputs"][1]
+        for label, mutate in (
+            (
+                "other Article set",
+                lambda before, item: item["payload"]["new_snapshot"].update(
+                    {"article_set_id": "article_set.unrelated"}
+                ),
+            ),
+            (
+                "foreign transaction",
+                lambda before, item: item["payload"]["new_snapshot"].update(
+                    {"source_transaction_id": "article_transaction.forged"}
+                ),
+            ),
+            (
+                "regressed Watch",
+                lambda before, item: item["payload"]["new_snapshot"].update(
+                    {"captured_watch": 0}
+                ),
+            ),
+            (
+                "ballot omitted",
+                lambda before, item: item["payload"]["article_ballot_input"][
+                    "payload"
+                ].update({"ballots": []}),
+            ),
+            (
+                "proposal not ready",
+                lambda before, item: before.update({"proposal_stage": "debated"}),
+            ),
+        ):
+            with self.subTest(label=label):
+                before = copy.deepcopy(case["before"])
+                malformed = copy.deepcopy(submitted_input)
+                mutate(before, malformed)
+                after, events, diagnostics, projection = week3._resolve_integration_transaction(
+                    fixture["id"],
+                    before,
+                    malformed,
+                    week3._ProjectionBindingRegistry(),
+                    {},
+                    self.rules,
+                    self.definitions,
+                    self.matrix,
+                )
+                self.assertEqual(before, after)
+                self.assertEqual([], events)
+                self.assertIsNone(projection)
+                self.assertTrue(diagnostics)
+
+    def test_integration_replay_rejects_malformed_commands_and_boolean_state_purely(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        ledger_case, vote_case = fixture["cases"]
+
+        malformed_command = copy.deepcopy(ledger_case["submitted_inputs"][0])
+        malformed_command["command"] = []
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            ledger_case["before"],
+            malformed_command,
+            week3._ProjectionBindingRegistry(),
+            {},
+        )
+        self.assertEqual(ledger_case["before"], after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+
+        malformed_revision_before = copy.deepcopy(ledger_case["before"])
+        malformed_amendment = copy.deepcopy(ledger_case["submitted_inputs"][1])
+        malformed_amendment["payload"]["new_snapshot"][
+            "article_set_revision"
+        ] = "2"
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            malformed_revision_before,
+            malformed_amendment,
+            week3._ProjectionBindingRegistry(),
+            {},
+            self.rules,
+            self.definitions,
+            self.matrix,
+        )
+        self.assertEqual(malformed_revision_before, after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+
+        registry = week3._ProjectionBindingRegistry()
+        activation = vote_case["submitted_inputs"][0]
+        active, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"], vote_case["before"], activation, registry, {}
+        )
+        self.assertEqual([], diagnostics)
+        self.assertEqual([], events)
+        self.assertIsNotNone(projection)
+        defer_input = vote_case["submitted_inputs"][2]
+        for field in ("event_sequence", "watch"):
+            with self.subTest(field=field):
+                malformed = copy.deepcopy(active)
+                malformed[field] = True
+                after, events, diagnostics, projection = week3._resolve_integration_transaction(
+                    fixture["id"], malformed, defer_input, registry, {}
+                )
+                self.assertEqual(malformed, after)
+                self.assertEqual([], events)
+                self.assertIsNone(projection)
+                self.assertTrue(diagnostics)
+
+        malformed_challenge = copy.deepcopy(defer_input)
+        malformed_challenge["payload"]["challenge_id"] = []
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"], active, malformed_challenge, registry, {}
+        )
+        self.assertEqual(active, after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+
+    def test_malformed_consumer_containers_do_not_consume_replay_registries(self):
+        violation_fixture = self.load_fixture(self.FIXTURE_NAMES[2])
+        violation_case = violation_fixture["cases"][0]
+        malformed_violation = copy.deepcopy(violation_case["before"])
+        malformed_violation["article_violation_occurrences"] = {}
+        occurrences = {}
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            violation_fixture["id"],
+            malformed_violation,
+            violation_case["submitted_inputs"][0],
+            week3._ProjectionBindingRegistry(),
+            occurrences,
+        )
+        self.assertEqual(malformed_violation, after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+        self.assertEqual({}, occurrences)
+
+        economy_fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        economy_case = economy_fixture["cases"][0]
+        malformed_economy = copy.deepcopy(economy_case["before"])
+        malformed_economy["economy_leases"] = []
+        registry = week3._ProjectionBindingRegistry()
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            economy_fixture["id"],
+            malformed_economy,
+            economy_case["submitted_inputs"][0],
+            registry,
+            {},
+        )
+        self.assertEqual(malformed_economy, after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+        self.assertEqual({}, registry._bindings)
+        self.assertEqual({}, registry._contexts)
+
+    def test_formal_challenge_lease_requires_roster_and_derives_ballot_totals(self):
+        fixture = self.load_fixture(self.FIXTURE_NAMES[3])
+        vote_case = fixture["cases"][1]
+        activation = copy.deepcopy(vote_case["submitted_inputs"][0])
+        roster = activation["payload"].pop("pre_lock_roster")
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            vote_case["before"],
+            activation,
+            week3._ProjectionBindingRegistry(),
+            {},
+        )
+        self.assertEqual(vote_case["before"], after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+
+        activation["payload"]["pre_lock_roster"] = copy.deepcopy(roster)
+        registry = week3._ProjectionBindingRegistry()
+        active, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            vote_case["before"],
+            activation,
+            registry,
+            {},
+        )
+        self.assertEqual([], diagnostics)
+        lease = active["formal_vote_leases"][activation["payload"]["context"]["challenge_id"]]
+        self.assertEqual(
+            {
+                "article_snapshot_id",
+                "article_set_revision",
+                "context",
+                "projection",
+                "pre_lock_roster",
+                "eligible_weight",
+                "stage",
+                "outcome",
+            },
+            set(lease),
+        )
+        self.assertEqual(activation["payload"]["context"], lease["context"])
+        self.assertEqual(roster, lease["pre_lock_roster"])
+        self.assertEqual(roster["eligible_weight"], lease["eligible_weight"])
+        ballots = vote_case["submitted_inputs"][-1]["payload"]["ballots"]
+        self.assertEqual(roster["membership_proof"], [item["voter_id"] for item in ballots])
+        self.assertEqual(
+            {"cohort.deckhands", "cohort.specialists"},
+            {
+                item["voter_id"]
+                for item in ballots
+                if item["voter_id"].startswith("cohort.")
+            },
+        )
+        self.assertTrue(all("weight" not in item for item in ballots))
+
+        locked_bindings = copy.deepcopy(registry._bindings)
+        locked_contexts = copy.deepcopy(registry._contexts)
+        lease_mutations = (
+            (
+                "leased roster Article authority",
+                lambda item: item["formal_vote_leases"]["challenge.012"][
+                    "pre_lock_roster"
+                ].__setitem__(
+                    "article_terms_snapshot_id", "politics_projection.foreign"
+                ),
+            ),
+            (
+                "leased roster identity",
+                lambda item: item["formal_vote_leases"]["challenge.012"][
+                    "pre_lock_roster"
+                ].__setitem__("id", "challenge.012"),
+            ),
+            (
+                "leased projection identity",
+                lambda item: item["formal_vote_leases"]["challenge.012"][
+                    "projection"
+                ].__setitem__("id", "politics_projection.foreign"),
+            ),
+            (
+                "leased context identity",
+                lambda item: item["formal_vote_leases"]["challenge.012"][
+                    "context"
+                ].__setitem__("legacy_projection_id", "politics_projection.foreign"),
+            ),
+            (
+                "leased boundary occurrence",
+                lambda item: item["formal_vote_leases"]["challenge.012"][
+                    "context"
+                ].__setitem__("boundary_occurrence_id", "occurrence.forged"),
+            ),
+            (
+                "leased context shape",
+                lambda item: item["formal_vote_leases"]["challenge.012"][
+                    "context"
+                ].__setitem__("unexpected", True),
+            ),
+            (
+                "leased snapshot identity",
+                lambda item: item["formal_vote_leases"]["challenge.012"].__setitem__(
+                    "article_snapshot_id", "article_snapshot.foreign"
+                ),
+            ),
+            (
+                "leased extra field",
+                lambda item: item["formal_vote_leases"]["challenge.012"].__setitem__(
+                    "unexpected", True
+                ),
+            ),
+        )
+        defer_input = vote_case["submitted_inputs"][2]
+        for label, mutate in lease_mutations:
+            with self.subTest(transition="defer", label=label):
+                malformed_active = copy.deepcopy(active)
+                mutate(malformed_active)
+                after, events, errors, projected = week3._resolve_integration_transaction(
+                    fixture["id"], malformed_active, defer_input, registry, {}
+                )
+                self.assertEqual(malformed_active, after)
+                self.assertEqual([], events)
+                self.assertIsNone(projected)
+                self.assertTrue(errors)
+                self.assertEqual(locked_bindings, registry._bindings)
+                self.assertEqual(locked_contexts, registry._contexts)
+
+        deferred, events, errors, projected = week3._resolve_integration_transaction(
+            fixture["id"], active, defer_input, registry, {}
+        )
+        self.assertEqual([], errors)
+        self.assertTrue(events)
+        self.assertEqual(lease["projection"], projected)
+        resume_input = vote_case["submitted_inputs"][3]
+        for label, mutate in lease_mutations:
+            with self.subTest(transition="resume", label=label):
+                malformed_deferred = copy.deepcopy(deferred)
+                mutate(malformed_deferred)
+                after, events, errors, projected = week3._resolve_integration_transaction(
+                    fixture["id"], malformed_deferred, resume_input, registry, {}
+                )
+                self.assertEqual(malformed_deferred, after)
+                self.assertEqual([], events)
+                self.assertIsNone(projected)
+                self.assertTrue(errors)
+                self.assertEqual(locked_bindings, registry._bindings)
+                self.assertEqual(locked_contexts, registry._contexts)
+
+        resolution_input = vote_case["submitted_inputs"][-1]
+        for label, mutate in lease_mutations:
+            with self.subTest(label=label):
+                malformed_active = copy.deepcopy(active)
+                mutate(malformed_active)
+                after, events, errors, projected = week3._resolve_integration_transaction(
+                    fixture["id"],
+                    malformed_active,
+                    resolution_input,
+                    registry,
+                    {},
+                )
+                self.assertEqual(malformed_active, after)
+                self.assertEqual([], events)
+                self.assertIsNone(projected)
+                self.assertTrue(errors)
+                self.assertEqual(locked_bindings, registry._bindings)
+                self.assertEqual(locked_contexts, registry._contexts)
+
+        for label, value in (
+            ("foreign Article authority", "politics_projection.foreign"),
+            ("empty Article authority", ""),
+            ("malformed electorate ID", []),
+            ("projection/electorate ID collision", "politics_projection.012.revision2"),
+            ("challenge/electorate ID collision", "challenge.012"),
+        ):
+            with self.subTest(label=label):
+                malformed = copy.deepcopy(activation)
+                if "electorate ID" in label:
+                    malformed["payload"]["pre_lock_roster"]["id"] = value
+                else:
+                    malformed["payload"]["pre_lock_roster"][
+                        "article_terms_snapshot_id"
+                    ] = value
+                after, events, errors, projection = week3._resolve_integration_transaction(
+                    fixture["id"],
+                    vote_case["before"],
+                    malformed,
+                    week3._ProjectionBindingRegistry(),
+                    {},
+                )
+                self.assertEqual(vote_case["before"], after)
+                self.assertEqual([], events)
+                self.assertIsNone(projection)
+                self.assertTrue(errors)
+
+        resolution = copy.deepcopy(vote_case["submitted_inputs"][-1])
+        resolution["payload"]["eligible_weight"] += 1
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            active,
+            resolution,
+            registry,
+            {},
+        )
+        self.assertEqual(active, after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
+
+        malformed_ballot = copy.deepcopy(vote_case["submitted_inputs"][-1])
+        malformed_ballot["payload"]["ballots"][0]["choice"] = []
+        after, events, diagnostics, projection = week3._resolve_integration_transaction(
+            fixture["id"],
+            active,
+            malformed_ballot,
+            registry,
+            {},
+        )
+        self.assertEqual(active, after)
+        self.assertEqual([], events)
+        self.assertIsNone(projection)
+        self.assertTrue(diagnostics)
 
 
 class ArticleRepositoryValidationTests(unittest.TestCase):

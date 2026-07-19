@@ -668,9 +668,41 @@ flowchart TD
     Active --> Rules["Future events, shares, cards, and votes use new rule"]
 ```
 
-The captain cannot silently rewrite Articles. Attempting to bypass them creates a grievance and may accelerate a challenge.
+The captain cannot silently rewrite Articles. A named breach first records an
+occurrence-specific violation fact under the [Articles contract](articles-contract.md).
+Politics derives observation receipts, player exposure, and any later grievance
+or challenge separately; the breach does not create those consequences directly.
 
-### 15.1 Ship Development Flow
+### 15.1 Week 3 Article authority and consumer leases
+
+The [Articles contract](articles-contract.md) is authoritative for the five
+categories, complete-set conflict/replacement rules, cooldown, typed hooks,
+violation evidence, and immutable consumer projections. Founding installs one
+Article per category atomically. Later changes resolve only through the separate
+deterministic Article yes/no vote at origin or port `CrewPolitics`; that vote is
+not the captaincy challenge resolver and cannot emit `deposed_by_vote`.
+An accepted amendment creates and inserts its next canonical snapshot in the
+same transaction as `ArticleBallotResolved`, `ArticleInstanceAdopted`, and
+`ArticleSetChanged`; it reuses the canonical Article ballot resolver's proposal,
+port, cooldown, lineage, electorate, and pre-proposal-threshold guards. A future
+snapshot is not preinstalled in runtime state.
+Every resolved hook is bound to its locked definition payload and zero hook
+index, category order fixes the ordered instance IDs, and each semantic term
+source must name its owning hook.
+
+Prize-secure/open-account captures one economy projection for the life of that
+account. Formal-challenge activation captures one politics projection through
+combat deferral, resume, electorate lock, and resolution. A later Article
+revision affects only a later boundary and never rewrites either open lease.
+Account division and every post-activation challenge transition first
+recompute their projection from the exact locked snapshot/context and verify
+the boundary-time registry binding; a changed lease rejects atomically.
+Roster membership remains explicit boundary input rather than Article content;
+the activation lease stores the validated weighted roster, and resolution derives
+totals from one ballot per named voter plus one aggregate ballot per cohort.
+Each challenge transition also rebinds roster authority and identity roles.
+
+### 15.2 Ship Development Flow
 
 The ship is a persistent run entity rather than a replaceable health bar:
 
@@ -685,7 +717,7 @@ The ship is a persistent run entity rather than a replaceable health bar:
 
 Whether the full release supports commanding multiple permanent vessels remains an open scope decision. The core flow requires only one active player flagship.
 
-### 15.2 Crew Roster and Office Flow
+### 15.3 Crew Roster and Office Flow
 
 1. Ordinary casualties reduce Crew Count and relevant station capability.
 2. Named characters may become healthy, wounded, incapacitated, missing, or dead.

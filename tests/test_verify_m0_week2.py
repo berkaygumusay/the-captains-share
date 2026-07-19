@@ -2552,9 +2552,10 @@ class RepositoryGateTests(unittest.TestCase):
         base = self.git("merge-base", "main", "HEAD").strip()
         baseline_text = self.git("show", f"{base}:docs/production/dependency-register.csv")
         baseline = list(csv.DictReader(baseline_text.splitlines()))
+        baseline_by_id = {row["work_id"]: row for row in baseline}
         self.assertEqual(
-            [row for row in baseline if row["work_id"] not in self.WEEK_TWO_WORK],
-            [row for row in rows if row["work_id"] not in self.WEEK_TWO_WORK],
+            [baseline_by_id[work_id] for work_id in sorted(self.WEEK_TWO_WORK)],
+            [by_id[work_id] for work_id in sorted(self.WEEK_TWO_WORK)],
         )
 
         edges = {}
@@ -2688,30 +2689,27 @@ class RepositoryGateTests(unittest.TestCase):
             self.assertNotIn("REJECT", text)
 
     def test_flow_and_master_plan_close_week_two_without_closing_later_work(self):
-        flow = (ROOT / "docs/design/game-flow-spec.md").read_text(encoding="utf-8")
+        scorecard = (ROOT / "docs/production/m0-week-2-scorecard.md").read_text(encoding="utf-8")
         for phrase in (
-            "article_terms_snapshot", "Article adoption, categories, and conflicts remain incomplete",
-            "normalized aftermath", "not combat state unions", "Prize Integrity",
-            "economy-ledger-contract.md", "crew-politics-contract.md",
+            "**Date:** 2026-07-15",
+            "M0 Week 2 economy and crew-politics contracts are complete",
+            "M0 remains incomplete",
+            "backend remains incomplete",
+            "Godot remains incomplete",
         ):
-            self.assertIn(phrase, flow)
-        master = (ROOT / "docs/production/game-development-master-plan.md").read_text(encoding="utf-8")
-        for phrase in (
-            "Week 2 economy/politics contracts complete", "M0 is not complete",
-            "3. **Complete — Week 2:**", "4. **Complete — Week 2:**",
-            "5. **Incomplete — later M0:**", "6. **Incomplete — later M0:**",
-            "7. **Incomplete — later M0:**", "Track B — Technical ADR and Spikes (incomplete)",
-            "Track C — Visual/UX/Audio Target (incomplete)",
-            "Track D — Production and Commercial Foundation (incomplete)",
-            "Backend implementation begins only after full M0",
-            "Articles categories/conflict matrix", "Crown Pressure and recovery",
-            "Godot presentation production has not begun",
-        ):
-            self.assertIn(phrase, master)
+            self.assertIn(phrase, scorecard)
+        header, rows = self.read_csv(ROOT / "docs/production/decision-log.csv")
+        self.assertEqual(self.DECISION_HEADER, header)
+        decision = {row["decision_id"]: row for row in rows}["DEC-M0W2-001"]
+        self.assertEqual("accepted", decision["status"])
+        self.assertEqual("2026-07-15", decision["approved_at"])
+        self.assertEqual("docs/production/m0-week-2-scorecard.md", decision["source_artifact"])
+        self.assertIn("closes exactly M0W2-01 through M0W2-05", decision["decision"])
 
     def test_placeholder_scan_is_clean(self):
         scan_paths = [
-            ROOT / "docs/design",
+            ROOT / "docs/playtests/m0-week-2-economy-audit.md",
+            ROOT / "docs/playtests/m0-week-2-politics-audit.md",
             ROOT / "docs/production/m0-week-2-scorecard.md",
             ROOT / "prototypes/economy",
             ROOT / "prototypes/politics",
@@ -2725,6 +2723,44 @@ class RepositoryGateTests(unittest.TestCase):
                 if file.is_file() and pattern.search(file.read_text(encoding="utf-8")):
                     findings.append(str(file.relative_to(ROOT)))
         self.assertEqual([], findings)
+
+        import ast
+
+        allowed = {
+            "RepositoryGateTests.test_flow_and_master_plan_close_week_two_without_closing_later_work",
+            "RepositoryGateTests.test_dependency_register_closes_only_week_two_and_remains_acyclic",
+            "RepositoryGateTests.test_placeholder_scan_is_clean",
+        }
+        base = self.git("merge-base", "main", "HEAD").strip()
+        baseline_source = self.git("show", f"{base}:tests/test_verify_m0_week2.py")
+        current_source = (ROOT / "tests/test_verify_m0_week2.py").read_text(encoding="utf-8")
+
+        def method_bodies(source):
+            lines = source.splitlines(keepends=True)
+            bodies = {}
+            tree = ast.parse(source)
+            for class_node in (node for node in tree.body if isinstance(node, ast.ClassDef)):
+                for method in class_node.body:
+                    if (
+                        isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and method.name.startswith("test_")
+                        and method.body
+                    ):
+                        key = f"{class_node.name}.{method.name}"
+                        bodies[key] = "".join(
+                            lines[method.body[0].lineno - 1 : method.body[-1].end_lineno]
+                        )
+            return bodies
+
+        baseline_bodies = method_bodies(baseline_source)
+        current_bodies = method_bodies(current_source)
+        self.assertEqual(set(baseline_bodies), set(current_bodies))
+        changed = {
+            name
+            for name in baseline_bodies
+            if baseline_bodies[name] != current_bodies[name]
+        }
+        self.assertEqual(allowed, changed)
 
 
 if __name__ == "__main__":

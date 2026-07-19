@@ -384,3 +384,30 @@ context and are returned sorted. Capacity rejection uses
 one summary line to standard output, sorted diagnostics to standard error, and
 returns zero only when every discovered Week 2 artifact passes. Missing politics
 fixture directories are valid during Task 1 and count as zero artifacts.
+
+## 13. Week 3 Article projection adapter
+
+The [Articles contract](articles-contract.md) owns the canonical Article-set
+snapshot and typed-hook compilation. Its pure economy adapter compiles an
+explicit prize-secure/open-account context into the existing Week 2 snapshot;
+it does not enlarge or reinterpret that contract. The returned object still has
+exactly these five keys, in this order:
+
+1. `snapshot_id`
+2. `source_article_id`
+3. `reserve_rule`
+4. `claimants`
+5. `vote_override`
+
+Both legacy identity fields are distinct authored opaque IDs. The adapter maps
+the exact ordered context roster through the active role-unit table; it never
+infers a claimant, role, destination, or ID. `vote_override` is JSON null in
+Week 3. The boundary explicitly binds its occurrence, ledger account, captured
+Watch, Article snapshot, and Article-set revision. The complete five-key result
+locks with the account through division, so a later amendment can affect a new
+account but cannot retroactively change an open one. Before division, the
+adapter recomputes the result from the lease's exact snapshot/context and
+requires the open-account registry binding; any lease or context mutation
+rejects without division or registry change. Week 2 rules, fixtures, stage
+order, conservation, obligation priority, and snapshot validation remain
+unchanged.

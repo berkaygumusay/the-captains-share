@@ -239,6 +239,134 @@ EXPECTED_HOOK_PAYLOADS = {
 KNOWN_CAPABILITIES = {"eligible_officer_concurrence"}
 EXCLUDED_MEMBER_REASONS = {"dead", "missing", "incapacitated", "ineligible"}
 
+ARTICLE_SNAPSHOT_KEYS = {
+    "schema_version",
+    "snapshot_id",
+    "article_set_id",
+    "article_set_revision",
+    "article_set_revision_id",
+    "captured_watch",
+    "source_transaction_id",
+    "ordered_article_instance_ids",
+    "resolved_hooks",
+    "term_sources",
+}
+
+RESOLVED_HOOK_KEYS = {
+    "article_instance_id",
+    "article_definition_id",
+    "category",
+    "hook_kind",
+    "hook_index",
+    "payload",
+}
+
+TERM_SOURCE_KEYS = {
+    "term_source_id",
+    "semantic_term_id",
+    "article_instance_id",
+    "article_definition_id",
+    "hook_index",
+}
+
+REQUIRED_SEMANTIC_TERMS = {
+    "command.flagship_change_authority",
+    "command.immediate_danger_authority",
+    "command.ordinary_attack_authority",
+    "command.pursuit_authority",
+    "conduct.discipline_enforcement",
+    "economy.claimant_role_share_units",
+    "economy.injury_compensation_units",
+    "economy.injury_eligible_injuries",
+    "economy.reserve_basis_points",
+    "politics.adoption_electorate_rule",
+    "politics.adoption_majority_rule",
+    "politics.challenge_electorate_rule",
+    "politics.challenge_majority_rule",
+}
+
+SEMANTIC_TERM_HOOKS = {
+    "economy.reserve_basis_points": "economy.reserve_rule",
+    "economy.claimant_role_share_units": "economy.reserve_rule",
+    "economy.injury_eligible_injuries": "economy.injury_compensation_rule",
+    "economy.injury_compensation_units": "economy.injury_compensation_rule",
+    "politics.adoption_electorate_rule": "politics.electorate_rule",
+    "politics.adoption_majority_rule": "politics.electorate_rule",
+    "politics.challenge_electorate_rule": "politics.electorate_rule",
+    "politics.challenge_majority_rule": "politics.electorate_rule",
+    "command.immediate_danger_authority": "command.flagship_change_rule",
+    "command.ordinary_attack_authority": "command.flagship_change_rule",
+    "command.pursuit_authority": "command.flagship_change_rule",
+    "command.flagship_change_authority": "command.flagship_change_rule",
+    "conduct.discipline_enforcement": "conduct.discipline_rule",
+}
+
+ECONOMY_CONTEXT_KEYS = {
+    "schema_version",
+    "legacy_snapshot_id",
+    "legacy_source_article_id",
+    "boundary_occurrence_id",
+    "ledger_account_id",
+    "captured_watch",
+    "article_snapshot_id",
+    "article_set_revision_id",
+    "claimant_roster",
+}
+
+POLITICS_CONTEXT_KEYS = {
+    "schema_version",
+    "legacy_projection_id",
+    "boundary_occurrence_id",
+    "challenge_id",
+    "captured_watch",
+    "article_snapshot_id",
+    "article_set_revision_id",
+}
+
+ARTICLE_VIOLATION_OCCURRENCE_KEYS = {
+    "schema_version",
+    "source_system",
+    "occurrence_id",
+    "article_definition_id",
+    "article_instance_id",
+    "article_set_revision_id",
+    "hook_kind",
+    "action_id",
+    "actor_id",
+    "subject_id",
+    "watch",
+    "severity",
+    "visibility_rule",
+    "witness_ids",
+    "evidence_ids",
+    "causation_id",
+    "restitution_demand",
+}
+
+POLITICAL_FACT_V2_KEYS = {
+    "schema_version",
+    "id",
+    "semantic_fact_id",
+    "source_system",
+    "source_event_id",
+    "source_sequence",
+    "watch",
+    "actor_id",
+    "subject_id",
+    "severity",
+    "interpretation",
+    "visibility_rule",
+    "witness_ids",
+    "causation_id",
+    "article_definition_id",
+    "article_instance_id",
+    "article_set_revision_id",
+    "hook_kind",
+    "action_id",
+    "evidence_ids",
+    "restitution_demand",
+}
+
 
 def _diagnostic(code: str, detail: str) -> str:
     return f"[{code}] fixture=article-rules transaction=rules {detail}"
@@ -597,7 +725,7 @@ def _artifact_sort(diagnostics: Iterable[str]) -> List[str]:
     return sorted(set(diagnostics))
 
 
-def _catalog_hook_valid(definition_id: str, hook_kind: str, payload: Any) -> bool:
+def _hook_payload_shape_valid(hook_kind: str, payload: Any) -> bool:
     if not isinstance(payload, dict):
         return False
     if hook_kind == "economy.reserve_rule":
@@ -675,6 +803,16 @@ def _catalog_hook_valid(definition_id: str, hook_kind: str, payload: Any) -> boo
             and payload.get("restitution_demand") is None
         )
     return False
+
+
+def _catalog_hook_valid(definition_id: str, hook_kind: str, payload: Any) -> bool:
+    metadata = EXPECTED_DEFINITION_METADATA.get(definition_id)
+    return (
+        metadata is not None
+        and hook_kind == metadata[2]
+        and _hook_payload_shape_valid(hook_kind, payload)
+        and payload == EXPECTED_HOOK_PAYLOADS.get(definition_id)
+    )
 
 
 def _validate_consumed_definition(
@@ -859,9 +997,9 @@ def verify_article_catalog(path: Path, rules: Dict[str, Any]) -> List[str]:
         hook_kind = hook.get("kind")
         if hook_kind != expected_hook or hook_owners.get(hook_kind) != category:
             diagnostics.append(_artifact_diagnostic("ARTICLE_HOOK_INVALID", fixture_id, transaction_id, f"{path_detail} foreign or unknown hook"))
-        elif not _catalog_hook_valid(definition_id, hook_kind, hook.get("payload")):
+        elif not _hook_payload_shape_valid(hook_kind, hook.get("payload")):
             diagnostics.append(_artifact_diagnostic("ARTICLE_HOOK_INVALID", fixture_id, transaction_id, f"{path_detail} typed hook payload invalid"))
-        elif hook.get("payload") != EXPECTED_HOOK_PAYLOADS.get(definition_id):
+        elif not _catalog_hook_valid(definition_id, hook_kind, hook.get("payload")):
             diagnostics.append(_artifact_diagnostic("ARTICLE_CATALOG_INVALID", fixture_id, transaction_id, f"{path_detail} locked prototype payload differs"))
     if category_counts != {category: 2 for category in CATEGORIES}:
         diagnostics.append(_artifact_diagnostic("ARTICLE_CATALOG_INVALID", fixture_id, transaction_id, "expected two definitions per category"))
@@ -1088,6 +1226,867 @@ def resolve_article_set(
     canonical_set = copy.deepcopy(article_set)
     canonical_set["instances"] = ordered_instances
     return {"article_set": canonical_set, "resolved_hooks": resolved_hooks}, []
+
+
+def _projection_diagnostic(code: str, identity: Any, detail: str) -> str:
+    fixture_id = identity if _nonempty_string(identity) else "projection"
+    return _artifact_diagnostic(code, fixture_id, "project", detail)
+
+
+def _validate_article_snapshot(snapshot: Any) -> List[str]:
+    """Validate the exact authored ArticleSetSnapshotV1 projection boundary."""
+    identity = snapshot.get("snapshot_id") if isinstance(snapshot, dict) else "snapshot"
+    errors: List[str] = []
+    if not isinstance(snapshot, dict) or set(snapshot) != ARTICLE_SNAPSHOT_KEYS:
+        return [_projection_diagnostic("ARTICLE_SNAPSHOT_INVALID", identity, "closed snapshot keys differ")]
+    if (
+        type(snapshot.get("schema_version")) is not int
+        or snapshot.get("schema_version") != 1
+        or type(snapshot.get("article_set_revision")) is not int
+        or not 0 <= snapshot["article_set_revision"] <= MAX_I64
+        or type(snapshot.get("captured_watch")) is not int
+        or not 0 <= snapshot["captured_watch"] <= MAX_I64
+    ):
+        errors.append(_projection_diagnostic("ARTICLE_INTEGER_INVALID", identity, "snapshot version revision or Watch invalid"))
+    for key in (
+        "snapshot_id",
+        "article_set_id",
+        "article_set_revision_id",
+        "source_transaction_id",
+    ):
+        if not _nonempty_string(snapshot.get(key)):
+            errors.append(_projection_diagnostic("ARTICLE_SNAPSHOT_INVALID", identity, f"field={key} identity invalid"))
+    instance_ids = snapshot.get("ordered_article_instance_ids")
+    if (
+        not isinstance(instance_ids, list)
+        or len(instance_ids) != 5
+        or any(not _nonempty_string(value) for value in instance_ids)
+        or len(set(instance_ids)) != 5
+    ):
+        errors.append(_projection_diagnostic("ARTICLE_SNAPSHOT_INVALID", identity, "ordered Article instance IDs invalid"))
+        instance_ids = []
+
+    hooks = snapshot.get("resolved_hooks")
+    hook_lookup: Dict[Tuple[str, int], Dict[str, Any]] = {}
+    if not isinstance(hooks, list) or len(hooks) != 5:
+        errors.append(_projection_diagnostic("ARTICLE_HOOK_INVALID", identity, "exactly five resolved hooks required"))
+        hooks = []
+    expected_hook_order = sorted(
+        hooks,
+        key=lambda item: (
+            CATEGORIES.index(item.get("category"))
+            if isinstance(item, dict) and item.get("category") in CATEGORIES
+            else len(CATEGORIES),
+            item.get("article_instance_id", "")
+            if isinstance(item, dict) and isinstance(item.get("article_instance_id"), str)
+            else "",
+            item.get("hook_index", MAX_I64) if isinstance(item, dict) and type(item.get("hook_index")) is int else MAX_I64,
+        ),
+    )
+    if hooks != expected_hook_order:
+        errors.append(_projection_diagnostic("ARTICLE_HOOK_INVALID", identity, "resolved hook order differs"))
+    if instance_ids and [
+        hook.get("article_instance_id") if isinstance(hook, dict) else None
+        for hook in hooks
+    ] != instance_ids:
+        errors.append(_projection_diagnostic("ARTICLE_SNAPSHOT_INVALID", identity, "ordered Article instance IDs differ from canonical hook order"))
+    seen_hook_kinds: Set[str] = set()
+    for hook in hooks:
+        if not isinstance(hook, dict) or set(hook) != RESOLVED_HOOK_KEYS:
+            errors.append(_projection_diagnostic("ARTICLE_HOOK_INVALID", identity, "resolved hook closed keys differ"))
+            continue
+        instance_id = hook.get("article_instance_id")
+        definition_id = hook.get("article_definition_id")
+        category = hook.get("category")
+        hook_kind = hook.get("hook_kind")
+        hook_index = hook.get("hook_index")
+        if (
+            not _nonempty_string(instance_id)
+            or instance_id not in instance_ids
+            or not _nonempty_string(definition_id)
+            or category not in CATEGORIES
+            or not isinstance(hook_kind, str)
+            or HOOK_OWNERS.get(hook_kind) != category
+            or type(hook_index) is not int
+            or hook_index != 0
+            or EXPECTED_DEFINITION_METADATA.get(definition_id, (None, None, None))[1] != category
+            or not _catalog_hook_valid(definition_id, hook_kind, hook.get("payload"))
+        ):
+            errors.append(_projection_diagnostic("ARTICLE_HOOK_INVALID", identity, f"hook={hook_kind} typed binding invalid"))
+            continue
+        if hook_kind in seen_hook_kinds:
+            errors.append(_projection_diagnostic("ARTICLE_HOOK_COLLISION", identity, f"hook={hook_kind}"))
+        seen_hook_kinds.add(hook_kind)
+        hook_lookup[(instance_id, hook_index)] = hook
+    if seen_hook_kinds != set(HOOK_OWNERS):
+        errors.append(_projection_diagnostic("ARTICLE_HOOK_INVALID", identity, "zero or multiple active writers"))
+
+    sources = snapshot.get("term_sources")
+    if not isinstance(sources, list):
+        errors.append(_projection_diagnostic("ARTICLE_TERM_SOURCE_INVALID", identity, "term sources must be array"))
+        sources = []
+    if sources != sorted(
+        sources,
+        key=lambda item: item.get("semantic_term_id", "")
+        if isinstance(item, dict) and isinstance(item.get("semantic_term_id"), str)
+        else "",
+    ):
+        errors.append(_projection_diagnostic("ARTICLE_TERM_SOURCE_INVALID", identity, "term source order differs"))
+    source_ids: Set[str] = set()
+    semantic_ids: Set[str] = set()
+    for source in sources:
+        if not isinstance(source, dict) or set(source) != TERM_SOURCE_KEYS:
+            errors.append(_projection_diagnostic("ARTICLE_TERM_SOURCE_INVALID", identity, "term source closed keys differ"))
+            continue
+        source_id = source.get("term_source_id")
+        semantic_id = source.get("semantic_term_id")
+        hook_index = source.get("hook_index")
+        hook = hook_lookup.get((source.get("article_instance_id"), hook_index)) if type(hook_index) is int else None
+        if (
+            not _nonempty_string(source_id)
+            or not _nonempty_string(semantic_id)
+            or type(hook_index) is not int
+            or hook_index < 0
+            or hook is None
+            or source.get("article_definition_id") != hook.get("article_definition_id")
+            or hook.get("hook_kind") != SEMANTIC_TERM_HOOKS.get(semantic_id)
+        ):
+            errors.append(_projection_diagnostic("ARTICLE_TERM_SOURCE_INVALID", identity, f"term={semantic_id} binding invalid"))
+            continue
+        if source_id in source_ids or semantic_id in semantic_ids:
+            errors.append(_projection_diagnostic("ARTICLE_TERM_SOURCE_INVALID", identity, f"term={semantic_id} duplicate identity or term"))
+        source_ids.add(source_id)
+        semantic_ids.add(semantic_id)
+    if semantic_ids != REQUIRED_SEMANTIC_TERMS:
+        errors.append(_projection_diagnostic("ARTICLE_TERM_SOURCE_INVALID", identity, "required semantic term coverage differs"))
+    return _artifact_sort(errors)
+
+
+def _snapshot_hook(snapshot: Dict[str, Any], hook_kind: str) -> Optional[Dict[str, Any]]:
+    matches = [
+        hook
+        for hook in snapshot.get("resolved_hooks", [])
+        if isinstance(hook, dict) and hook.get("hook_kind") == hook_kind
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _snapshot_has_sources(snapshot: Dict[str, Any], semantic_terms: Set[str], hook: Dict[str, Any]) -> bool:
+    sources = [
+        item
+        for item in snapshot.get("term_sources", [])
+        if isinstance(item, dict)
+        and isinstance(item.get("semantic_term_id"), str)
+        and item.get("semantic_term_id") in semantic_terms
+    ]
+    return (
+        len(sources) == len(semantic_terms)
+        and {item.get("semantic_term_id") for item in sources} == semantic_terms
+        and all(
+            item.get("article_instance_id") == hook.get("article_instance_id")
+            and item.get("article_definition_id") == hook.get("article_definition_id")
+            and item.get("hook_index") == hook.get("hook_index")
+            for item in sources
+        )
+    )
+
+
+def _context_identity_errors(
+    values: List[Tuple[str, Any]], fixture_id: Any
+) -> List[str]:
+    errors: List[str] = []
+    seen: Dict[str, str] = {}
+    for role, value in values:
+        if not _nonempty_string(value):
+            errors.append(_projection_diagnostic("ARTICLE_PROJECTION_CONTEXT_INVALID", fixture_id, f"role={role} identity invalid"))
+        elif value in seen:
+            errors.append(_projection_diagnostic("ARTICLE_PROJECTION_ID_INVALID", fixture_id, f"roles={seen[value]}/{role} reuse one opaque ID"))
+        else:
+            seen[value] = role
+    return errors
+
+
+def project_economy_terms(
+    snapshot: Dict[str, Any], context: Dict[str, Any]
+) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """Compile one canonical Article snapshot into the locked Week 2 economy shape."""
+    errors = _validate_article_snapshot(snapshot)
+    snapshot_value = snapshot if isinstance(snapshot, dict) else {}
+    identity = context.get("legacy_snapshot_id") if isinstance(context, dict) else "economy-projection"
+    if not isinstance(context, dict) or set(context) != ECONOMY_CONTEXT_KEYS:
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_CONTEXT_INVALID", identity, "closed EconomyProjectionContextV1 keys differ"))
+        return None, _artifact_sort(errors)
+    errors.extend(
+        _context_identity_errors(
+            [
+                ("legacy_snapshot_id", context.get("legacy_snapshot_id")),
+                ("legacy_source_article_id", context.get("legacy_source_article_id")),
+                ("boundary_occurrence_id", context.get("boundary_occurrence_id")),
+                ("ledger_account_id", context.get("ledger_account_id")),
+                ("article_snapshot_id", context.get("article_snapshot_id")),
+                ("article_set_revision_id", context.get("article_set_revision_id")),
+            ],
+            identity,
+        )
+    )
+    if (
+        type(context.get("schema_version")) is not int
+        or context.get("schema_version") != 1
+        or type(context.get("captured_watch")) is not int
+        or not 0 <= context["captured_watch"] <= MAX_I64
+        or context.get("captured_watch") != snapshot_value.get("captured_watch")
+        or context.get("article_snapshot_id") != snapshot_value.get("snapshot_id")
+        or context.get("article_set_revision_id") != snapshot_value.get("article_set_revision_id")
+    ):
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_BINDING_INVALID", identity, "snapshot revision boundary or Watch binding differs"))
+    hook = _snapshot_hook(snapshot_value, "economy.reserve_rule")
+    source_terms = {"economy.reserve_basis_points", "economy.claimant_role_share_units"}
+    if hook is None or not _snapshot_has_sources(snapshot_value, source_terms, hook):
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_SOURCE_INVALID", identity, "economy writer or term source missing"))
+    roster = context.get("claimant_roster")
+    if not isinstance(roster, list) or not roster:
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_ROSTER_INVALID", identity, "claimant roster must be nonempty ordered array"))
+        roster = []
+    claimant_ids: Set[str] = set()
+    previous_id: Optional[str] = None
+    for claimant in roster:
+        if not isinstance(claimant, dict) or set(claimant) != {"claimant_id", "destination_account_id", "role"}:
+            errors.append(_projection_diagnostic("ARTICLE_PROJECTION_ROSTER_INVALID", identity, "claimant closed keys differ"))
+            continue
+        claimant_id = claimant.get("claimant_id")
+        destination = claimant.get("destination_account_id")
+        role = claimant.get("role")
+        if (
+            not _nonempty_string(claimant_id)
+            or claimant_id in claimant_ids
+            or previous_id is not None and claimant_id <= previous_id
+            or not isinstance(role, str)
+            or role not in {"ordinary", "captain", "quartermaster", "other_officer"}
+            or not isinstance(destination, str)
+            or destination not in {"crew.distributed_shares", "captain.personal_share"}
+            or (role == "captain") != (destination == "captain.personal_share")
+        ):
+            errors.append(_projection_diagnostic("ARTICLE_PROJECTION_ROSTER_INVALID", identity, f"claimant={claimant_id} malformed duplicate unordered or role/destination mismatch"))
+        if _nonempty_string(claimant_id):
+            claimant_ids.add(claimant_id)
+            previous_id = claimant_id
+    payload = hook.get("payload") if isinstance(hook, dict) else None
+    role_units = payload.get("role_share_units") if isinstance(payload, dict) else None
+    if not isinstance(role_units, dict):
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_SOURCE_INVALID", identity, "role units missing"))
+    if errors:
+        return None, _artifact_sort(errors)
+    projection = {
+        "snapshot_id": context["legacy_snapshot_id"],
+        "source_article_id": context["legacy_source_article_id"],
+        "reserve_rule": {
+            "kind": "percentage_floor",
+            "basis_points": payload["reserve_basis_points"],
+        },
+        "claimants": [
+            {
+                "claimant_id": claimant["claimant_id"],
+                "destination_account_id": claimant["destination_account_id"],
+                "share_units": role_units[claimant["role"]],
+            }
+            for claimant in roster
+        ],
+        "vote_override": None,
+    }
+    return copy.deepcopy(projection), []
+
+
+def project_formal_vote_terms(
+    snapshot: Dict[str, Any], context: Dict[str, Any]
+) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """Compile one canonical Article snapshot into the locked Week 2 politics shape."""
+    errors = _validate_article_snapshot(snapshot)
+    snapshot_value = snapshot if isinstance(snapshot, dict) else {}
+    identity = context.get("legacy_projection_id") if isinstance(context, dict) else "politics-projection"
+    if not isinstance(context, dict) or set(context) != POLITICS_CONTEXT_KEYS:
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_CONTEXT_INVALID", identity, "closed FormalVoteProjectionContextV1 keys differ"))
+        return None, _artifact_sort(errors)
+    errors.extend(
+        _context_identity_errors(
+            [
+                ("legacy_projection_id", context.get("legacy_projection_id")),
+                ("boundary_occurrence_id", context.get("boundary_occurrence_id")),
+                ("challenge_id", context.get("challenge_id")),
+                ("article_snapshot_id", context.get("article_snapshot_id")),
+                ("article_set_revision_id", context.get("article_set_revision_id")),
+            ],
+            identity,
+        )
+    )
+    if (
+        type(context.get("schema_version")) is not int
+        or context.get("schema_version") != 1
+        or type(context.get("captured_watch")) is not int
+        or not 0 <= context["captured_watch"] <= MAX_I64
+        or context.get("captured_watch") != snapshot_value.get("captured_watch")
+        or context.get("article_snapshot_id") != snapshot_value.get("snapshot_id")
+        or context.get("article_set_revision_id") != snapshot_value.get("article_set_revision_id")
+    ):
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_BINDING_INVALID", identity, "snapshot revision challenge boundary or Watch binding differs"))
+    hook = _snapshot_hook(snapshot_value, "politics.electorate_rule")
+    source_terms = {"politics.challenge_electorate_rule", "politics.challenge_majority_rule"}
+    if hook is None or not _snapshot_has_sources(snapshot_value, source_terms, hook):
+        errors.append(_projection_diagnostic("ARTICLE_PROJECTION_SOURCE_INVALID", identity, "politics writer or term source missing"))
+    payload = hook.get("payload") if isinstance(hook, dict) else None
+    if errors:
+        return None, _artifact_sort(errors)
+    projection = {
+        "id": context["legacy_projection_id"],
+        "electorate_rule": payload["electorate_rule"],
+        "majority_rule": payload["challenge_majority_rule"],
+    }
+    return copy.deepcopy(projection), []
+
+
+class _ProjectionBindingRegistry:
+    """Cross-call bindings owned by ordered replay, never by public adapters."""
+
+    def __init__(self) -> None:
+        self._bindings: Dict[Tuple[str, str], Tuple[Dict[str, Any], Dict[str, Any]]] = {}
+        self._contexts: Dict[Tuple[str, str], Dict[str, Any]] = {}
+
+    def bind(
+        self,
+        namespace: str,
+        projection_id: Any,
+        snapshot: Any,
+        projection: Any,
+        fixture_id: str,
+        transaction_id: str,
+        authority_context: Optional[Dict[str, Any]] = None,
+    ) -> List[str]:
+        if namespace not in {"economy", "politics"} or not _nonempty_string(projection_id):
+            return [_artifact_diagnostic("ARTICLE_PROJECTION_ID_INVALID", fixture_id, transaction_id, "namespace or projection ID invalid")]
+        key = (namespace, projection_id)
+        value = (copy.deepcopy(snapshot), copy.deepcopy(projection))
+        previous = self._bindings.get(key)
+        if previous is not None and previous != value:
+            return [_artifact_diagnostic("ARTICLE_PROJECTION_BINDING_INVALID", fixture_id, transaction_id, f"namespace={namespace} projection_id={projection_id} rebound")]
+        if authority_context is not None:
+            if not isinstance(authority_context, dict):
+                return [_artifact_diagnostic("ARTICLE_PROJECTION_BINDING_INVALID", fixture_id, transaction_id, f"namespace={namespace} projection_id={projection_id} authority context invalid")]
+            previous_context = self._contexts.get(key)
+            if previous_context is not None and previous_context != authority_context:
+                return [_artifact_diagnostic("ARTICLE_PROJECTION_BINDING_INVALID", fixture_id, transaction_id, f"namespace={namespace} projection_id={projection_id} authority context rebound")]
+        self._bindings[key] = value
+        if authority_context is not None:
+            self._contexts[key] = copy.deepcopy(authority_context)
+        return []
+
+    def validate_existing(
+        self,
+        namespace: str,
+        projection_id: Any,
+        snapshot: Any,
+        projection: Any,
+        fixture_id: str,
+        transaction_id: str,
+        authority_context: Optional[Dict[str, Any]] = None,
+    ) -> List[str]:
+        """Validate an activation-time binding without creating a new binding."""
+        if namespace not in {"economy", "politics"} or not _nonempty_string(projection_id):
+            return [_artifact_diagnostic("ARTICLE_PROJECTION_ID_INVALID", fixture_id, transaction_id, "namespace or projection ID invalid")]
+        key = (namespace, projection_id)
+        expected = self._bindings.get(key)
+        actual = (copy.deepcopy(snapshot), copy.deepcopy(projection))
+        context_differs = (
+            authority_context is not None
+            and self._contexts.get(key) != authority_context
+        )
+        if expected is None or expected != actual or context_differs:
+            return [_artifact_diagnostic("ARTICLE_PROJECTION_BINDING_INVALID", fixture_id, transaction_id, f"namespace={namespace} projection_id={projection_id} is not the locked activation binding")]
+        return []
+
+
+def _article_vote_passes(majority_rule: Any, yes_weight: Any, eligible_weight: Any) -> bool:
+    if (
+        type(yes_weight) is not int
+        or type(eligible_weight) is not int
+        or not 0 <= yes_weight <= eligible_weight <= 256
+    ):
+        return False
+    if majority_rule == "strict_yes":
+        return yes_weight > eligible_weight - yes_weight
+    if majority_rule == "two_thirds_yes":
+        return yes_weight * 3 >= eligible_weight * 2
+    return False
+
+
+def _validate_pre_lock_roster(
+    roster: Any,
+    fixture_id: str,
+    transaction_id: str,
+    expected_terms_id: Optional[str] = None,
+    forbidden_identity_values: Optional[Iterable[Any]] = None,
+) -> List[str]:
+    """Reuse the canonical weighted named/cohort membership proof."""
+    if not isinstance(roster, dict):
+        return [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "closed pre-lock roster keys differ")]
+    if (
+        not _nonempty_string(roster.get("id"))
+        or not _nonempty_string(roster.get("article_terms_snapshot_id"))
+        or expected_terms_id is not None
+        and roster.get("article_terms_snapshot_id") != expected_terms_id
+    ):
+        return [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "electorate identity or Article authority differs")]
+    if any(
+        roster.get("id") == value
+        for value in (forbidden_identity_values or [])
+        if _nonempty_string(value)
+    ):
+        return [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "electorate identity collides with a bound authority role")]
+    proof = roster.get("membership_proof")
+    if not isinstance(proof, list):
+        return [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "membership proof missing")]
+    synthetic_ballots = [
+        {
+            "id": f"roster_validation_ballot.{index}",
+            "voter_id": voter_id,
+            "choice": "yes",
+        }
+        for index, voter_id in enumerate(proof)
+    ]
+    if _derive_electorate(roster, synthetic_ballots) is None:
+        return [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "weighted membership disjointness proof or eligible weight differs")]
+    return []
+
+
+def _validate_economy_lease(
+    lease: Dict[str, Any],
+    snapshots: Dict[str, Any],
+    account_id: Any,
+    registry: _ProjectionBindingRegistry,
+    fixture_id: str,
+    transaction_id: str,
+) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """Recompute the immutable account terms before the division boundary."""
+    expected_lease_keys = {
+        "article_snapshot_id",
+        "article_set_revision",
+        "context",
+        "projection",
+        "divided",
+    }
+    snapshot_id = lease.get("article_snapshot_id")
+    snapshot = snapshots.get(snapshot_id) if _nonempty_string(snapshot_id) else None
+    context = lease.get("context")
+    errors: List[str] = []
+    projection: Optional[Dict[str, Any]] = None
+    if set(lease) != expected_lease_keys or not isinstance(snapshot, dict):
+        errors.append(
+            _artifact_diagnostic(
+                "ARTICLE_PROJECTION_BINDING_INVALID",
+                fixture_id,
+                transaction_id,
+                "economy lease shape or locked snapshot differs",
+            )
+        )
+    else:
+        projection, projection_errors = project_economy_terms(snapshot, context)
+        errors.extend(projection_errors)
+        if (
+            projection is None
+            or projection != lease.get("projection")
+            or not isinstance(context, dict)
+            or context.get("ledger_account_id") != account_id
+        ):
+            errors.append(
+                _artifact_diagnostic(
+                    "ARTICLE_PROJECTION_BINDING_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    "economy lease projection or account authority differs",
+                )
+            )
+        if lease.get("article_set_revision") != snapshot.get("article_set_revision"):
+            errors.append(
+                _artifact_diagnostic(
+                    "ARTICLE_PROJECTION_BINDING_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    "economy lease Article revision differs",
+                )
+            )
+        if projection is not None:
+            errors.extend(
+                registry.validate_existing(
+                    "economy",
+                    projection.get("snapshot_id"),
+                    snapshot,
+                    projection,
+                    fixture_id,
+                    transaction_id,
+                    context,
+                )
+            )
+    return projection, _artifact_sort(errors)
+
+
+def _validate_formal_vote_lease(
+    lease: Dict[str, Any],
+    snapshots: Dict[str, Any],
+    challenge_id: str,
+    registry: _ProjectionBindingRegistry,
+    fixture_id: str,
+    transaction_id: str,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]], List[str]]:
+    """Recompute and validate immutable authority for every leased transition."""
+    expected_lease_keys = {
+        "article_snapshot_id",
+        "article_set_revision",
+        "context",
+        "projection",
+        "pre_lock_roster",
+        "eligible_weight",
+        "stage",
+        "outcome",
+    }
+    snapshot_id = lease.get("article_snapshot_id")
+    snapshot = snapshots.get(snapshot_id) if _nonempty_string(snapshot_id) else None
+    context = lease.get("context")
+    errors: List[str] = []
+    projection: Optional[Dict[str, Any]] = None
+    if set(lease) != expected_lease_keys or not isinstance(snapshot, dict):
+        errors.append(
+            _artifact_diagnostic(
+                "ARTICLE_PROJECTION_BINDING_INVALID",
+                fixture_id,
+                transaction_id,
+                "formal-vote lease shape or locked snapshot differs",
+            )
+        )
+    else:
+        projection, projection_errors = project_formal_vote_terms(snapshot, context)
+        errors.extend(projection_errors)
+        authority_differs = (
+            not isinstance(context, dict)
+            or context.get("challenge_id") != challenge_id
+        )
+        if (
+            projection is None
+            or projection != lease.get("projection")
+            or authority_differs
+        ):
+            errors.append(
+                _artifact_diagnostic(
+                    "ARTICLE_PROJECTION_BINDING_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    "formal-vote lease projection or challenge authority differs",
+                )
+            )
+        if lease.get("article_set_revision") != snapshot.get("article_set_revision"):
+            errors.append(
+                _artifact_diagnostic(
+                    "ARTICLE_PROJECTION_BINDING_INVALID",
+                    fixture_id,
+                    transaction_id,
+                    "formal-vote lease Article revision differs",
+                )
+            )
+        if projection is not None:
+            errors.extend(
+                registry.validate_existing(
+                    "politics",
+                    projection.get("id"),
+                    snapshot,
+                    projection,
+                    fixture_id,
+                    transaction_id,
+                    context,
+                )
+            )
+    roster = lease.get("pre_lock_roster")
+    errors.extend(
+        _validate_pre_lock_roster(
+            roster,
+            fixture_id,
+            transaction_id,
+            projection.get("id") if isinstance(projection, dict) else None,
+            list(context.values()) + [transaction_id]
+            if isinstance(context, dict)
+            else [transaction_id],
+        )
+    )
+    if (
+        not isinstance(roster, dict)
+        or type(lease.get("eligible_weight")) is not int
+        or lease.get("eligible_weight") != roster.get("eligible_weight")
+        or (
+            lease.get("stage") != "resolved"
+            and lease.get("outcome") is not None
+        )
+    ):
+        errors.append(
+            _artifact_diagnostic(
+                "ARTICLE_ELECTORATE_INVALID",
+                fixture_id,
+                transaction_id,
+                "formal-vote lease electorate weight or outcome differs",
+            )
+        )
+    return snapshot, projection, _artifact_sort(errors)
+
+
+def _derive_formal_ballot_totals(
+    ballots: Any,
+    roster: Dict[str, Any],
+    fixture_id: str,
+    transaction_id: str,
+) -> Tuple[Optional[Tuple[int, int]], List[str]]:
+    if not isinstance(ballots, list) or not ballots:
+        return None, [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "formal ballots must be a nonempty array")]
+    canonical_ballots: List[Dict[str, Any]] = []
+    for ballot in ballots:
+        if not isinstance(ballot, dict) or set(ballot) != {"id", "voter_id", "choice"}:
+            return None, [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "formal ballot closed keys differ")]
+        choice = ballot.get("choice")
+        if (
+            not _nonempty_string(ballot.get("id"))
+            or not _nonempty_string(ballot.get("voter_id"))
+            or not isinstance(choice, str)
+            or choice not in {"captain", "challenger"}
+        ):
+            return None, [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, f"ballot voter={ballot.get('voter_id')} invalid")]
+        canonical_ballots.append(
+            {
+                "id": ballot["id"],
+                "voter_id": ballot["voter_id"],
+                "choice": "yes" if choice == "challenger" else "no",
+            }
+        )
+    if [item.get("voter_id") for item in ballots] != roster.get("membership_proof"):
+        return None, [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "formal ballot order differs from membership proof")]
+    result = _derive_electorate(roster, canonical_ballots)
+    if result is None:
+        return None, [_artifact_diagnostic("ARTICLE_ELECTORATE_INVALID", fixture_id, transaction_id, "formal ballots differ from weighted roster proof")]
+    _weights, eligible_weight, challenger_weight, _captain_weight = result
+    return (eligible_weight, challenger_weight), []
+
+
+def _normalize_article_violation(
+    occurrence: Any,
+) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """Closed Week 3 V1 occurrence to PoliticalFactInstanceV2 overlay."""
+    identity = occurrence.get("occurrence_id") if isinstance(occurrence, dict) else "violation"
+    errors: List[str] = []
+    if not isinstance(occurrence, dict) or set(occurrence) != ARTICLE_VIOLATION_OCCURRENCE_KEYS:
+        return None, [_artifact_diagnostic("ARTICLE_VIOLATION_INVALID", str(identity), "normalize", "closed ArticleViolationOccurrenceV1 keys differ")]
+    for key in (
+        "occurrence_id",
+        "article_definition_id",
+        "article_instance_id",
+        "article_set_revision_id",
+        "hook_kind",
+        "action_id",
+        "actor_id",
+        "subject_id",
+        "causation_id",
+    ):
+        if not _nonempty_string(occurrence.get(key)):
+            errors.append(_artifact_diagnostic("ARTICLE_VIOLATION_INVALID", str(identity), "normalize", f"field={key} identity invalid"))
+    if (
+        type(occurrence.get("schema_version")) is not int
+        or occurrence.get("schema_version") != 1
+        or occurrence.get("source_system") != "articles"
+        or occurrence.get("hook_kind") != "conduct.discipline_rule"
+        or type(occurrence.get("watch")) is not int
+        or not 0 <= occurrence["watch"] <= MAX_I64
+        or type(occurrence.get("severity")) is not int
+        or not 1 <= occurrence["severity"] <= 5
+        or not isinstance(occurrence.get("visibility_rule"), str)
+        or occurrence.get("visibility_rule") not in {"public", "witnesses_only", "record_only", "private"}
+    ):
+        errors.append(_artifact_diagnostic("ARTICLE_VIOLATION_INVALID", str(identity), "normalize", "version source hook numeric or visibility value invalid"))
+    witness_ids = occurrence.get("witness_ids")
+    evidence_ids = occurrence.get("evidence_ids")
+    for field, values in (("witness_ids", witness_ids), ("evidence_ids", evidence_ids)):
+        if (
+            not isinstance(values, list)
+            or any(not _nonempty_string(value) for value in values)
+            or len(values) != len(set(values))
+            or values != sorted(values)
+        ):
+            errors.append(_artifact_diagnostic("ARTICLE_VIOLATION_INVALID", str(identity), "normalize", f"field={field} unique ordered IDs required"))
+    restitution = occurrence.get("restitution_demand")
+    if restitution is not None and (
+        not isinstance(restitution, dict)
+        or set(restitution) != {"kind", "currency", "amount"}
+        or restitution.get("kind") != "typed_no_obligation"
+        or restitution.get("currency") != "piece_of_eight"
+        or type(restitution.get("amount")) is not int
+        or restitution.get("amount") != 0
+    ):
+        errors.append(_artifact_diagnostic("ARTICLE_VIOLATION_INVALID", str(identity), "normalize", "restitution demand is not the evidence-only typed value"))
+    if errors:
+        return None, _artifact_sort(errors)
+    fact = {
+        "schema_version": 2,
+        "id": occurrence["occurrence_id"],
+        "semantic_fact_id": "ArticleViolationRecorded",
+        "source_system": "articles",
+        "source_event_id": occurrence["causation_id"],
+        "source_sequence": None,
+        "watch": occurrence["watch"],
+        "actor_id": occurrence["actor_id"],
+        "subject_id": occurrence["subject_id"],
+        "severity": occurrence["severity"],
+        "interpretation": occurrence["action_id"],
+        "visibility_rule": occurrence["visibility_rule"],
+        "witness_ids": copy.deepcopy(occurrence["witness_ids"]),
+        "causation_id": occurrence["causation_id"],
+        "article_definition_id": occurrence["article_definition_id"],
+        "article_instance_id": occurrence["article_instance_id"],
+        "article_set_revision_id": occurrence["article_set_revision_id"],
+        "hook_kind": occurrence["hook_kind"],
+        "action_id": occurrence["action_id"],
+        "evidence_ids": copy.deepcopy(occurrence["evidence_ids"]),
+        "restitution_demand": copy.deepcopy(occurrence["restitution_demand"]),
+    }
+    if set(fact) != POLITICAL_FACT_V2_KEYS:
+        return None, [_artifact_diagnostic("ARTICLE_VIOLATION_INVALID", str(identity), "normalize", "PoliticalFactInstanceV2 keys differ")]
+    return copy.deepcopy(fact), []
+
+
+def _derive_violation_receipts(
+    fact: Any, receipt_requests: Any, captain_id: Any
+) -> Tuple[List[Dict[str, Any]], bool, List[str]]:
+    """Validate V2 observation receipts separately from normalization."""
+    identity = fact.get("id") if isinstance(fact, dict) else "violation"
+    errors: List[str] = []
+    fact_lists_valid = all(
+        isinstance(fact.get(field), list)
+        and all(_nonempty_string(value) for value in fact[field])
+        and fact[field] == sorted(fact[field])
+        and len(fact[field]) == len(set(fact[field]))
+        for field in ("witness_ids", "evidence_ids")
+    ) if isinstance(fact, dict) else False
+    restitution = fact.get("restitution_demand") if isinstance(fact, dict) else None
+    fact_valid = (
+        isinstance(fact, dict)
+        and set(fact) == POLITICAL_FACT_V2_KEYS
+        and fact.get("schema_version") == 2
+        and type(fact.get("schema_version")) is int
+        and fact.get("semantic_fact_id") == "ArticleViolationRecorded"
+        and fact.get("source_system") == "articles"
+        and fact.get("source_sequence") is None
+        and type(fact.get("watch")) is int
+        and 0 <= fact.get("watch", -1) <= MAX_I64
+        and type(fact.get("severity")) is int
+        and 1 <= fact.get("severity", 0) <= 5
+        and isinstance(fact.get("visibility_rule"), str)
+        and fact.get("visibility_rule") in {"public", "witnesses_only", "record_only", "private"}
+        and all(
+            _nonempty_string(fact.get(field))
+            for field in (
+                "id", "source_event_id", "actor_id", "subject_id", "interpretation",
+                "causation_id", "article_definition_id", "article_instance_id",
+                "article_set_revision_id", "hook_kind", "action_id",
+            )
+        )
+        and fact.get("hook_kind") == "conduct.discipline_rule"
+        and fact.get("interpretation") == fact.get("action_id")
+        and fact_lists_valid
+        and isinstance(restitution, dict)
+        and set(restitution) == {"kind", "currency", "amount"}
+        and restitution.get("kind") == "typed_no_obligation"
+        and restitution.get("currency") == "piece_of_eight"
+        and type(restitution.get("amount")) is int
+        and restitution.get("amount") == 0
+    )
+    if not fact_valid:
+        return [], False, [_artifact_diagnostic("ARTICLE_RECEIPT_INVALID", str(identity), "receipts", "PoliticalFactInstanceV2 invalid")]
+    if not _nonempty_string(captain_id) or not isinstance(receipt_requests, list):
+        return [], False, [_artifact_diagnostic("ARTICLE_RECEIPT_INVALID", str(identity), "receipts", "captain or receipt requests invalid")]
+    receipt_ids: Set[str] = set()
+    observer_ids: Set[str] = set()
+    receipts: List[Dict[str, Any]] = []
+    visibility = fact["visibility_rule"]
+    for request in receipt_requests:
+        if not isinstance(request, dict) or set(request) != {"receipt_id", "observer_id"}:
+            errors.append(_artifact_diagnostic("ARTICLE_RECEIPT_INVALID", str(identity), "receipts", "receipt request closed keys differ"))
+            continue
+        receipt_id = request.get("receipt_id")
+        observer_id = request.get("observer_id")
+        if (
+            not _nonempty_string(receipt_id)
+            or not _nonempty_string(observer_id)
+            or receipt_id in receipt_ids
+            or observer_id in observer_ids
+        ):
+            errors.append(_artifact_diagnostic("ARTICLE_RECEIPT_INVALID", str(identity), "receipts", f"receipt={receipt_id} duplicate or malformed"))
+            continue
+        eligible = (
+            visibility == "public"
+            or visibility == "witnesses_only" and observer_id in fact["witness_ids"]
+            or visibility == "private" and observer_id in {fact["actor_id"], fact["subject_id"]}
+            or visibility == "record_only"
+        )
+        if not eligible:
+            errors.append(_artifact_diagnostic("ARTICLE_RECEIPT_INVALID", str(identity), "receipts", f"receipt={receipt_id} duplicate malformed or observer ineligible"))
+            continue
+        channel = "record" if visibility == "record_only" else "direct"
+        player_visible = visibility == "public" or observer_id == captain_id
+        receipts.append(
+            {
+                "id": receipt_id,
+                "fact_instance_id": fact["id"],
+                "observer_id": observer_id,
+                "channel": channel,
+                "delivery_watch": fact["watch"],
+                "source_id": fact["source_event_id"] if channel == "record" else fact["actor_id"],
+                "source_receipt_id": None,
+                "player_visible": player_visible,
+                "fidelity": 100,
+                "claim": {
+                    "semantic_fact_id": fact["semantic_fact_id"],
+                    "action_id": fact["action_id"],
+                },
+                "canonical_evidence": True,
+            }
+        )
+        receipt_ids.add(receipt_id)
+        observer_ids.add(observer_id)
+    return copy.deepcopy(receipts), any(item["player_visible"] for item in receipts), _artifact_sort(errors)
+
+
+def _evaluate_authored_action(
+    snapshot: Dict[str, Any], context: Dict[str, Any], state: Dict[str, Any]
+) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
+    """Evaluate the two runtime hook families without directly mutating consumers."""
+    before = copy.deepcopy(state)
+    snapshot_errors = _validate_article_snapshot(snapshot)
+    if snapshot_errors or not isinstance(context, dict):
+        return before, [], [], snapshot_errors or [_projection_diagnostic("ARTICLE_ACTION_INVALID", "action", "context must be object")]
+    action_id = context.get("action_id")
+    command_hook = _snapshot_hook(snapshot, "command.flagship_change_rule")
+    discipline_hook = _snapshot_hook(snapshot, "conduct.discipline_rule")
+    authority_field = {
+        "ordinary_attack": "ordinary_attack_authority",
+        "pursuit": "pursuit_authority",
+        "flagship_change": "flagship_change_authority",
+    }.get(action_id)
+    if authority_field is not None and command_hook is not None:
+        authority = command_hook["payload"].get(authority_field)
+        if (
+            context.get("immediate_danger") is not True
+            and authority == "eligible_officer_concurrence"
+            and not _nonempty_string(context.get("eligible_officer_concurrence_id"))
+        ):
+            return before, [], [], [_projection_diagnostic("ARTICLE_HARD_GUARD", action_id, "eligible officer concurrence required")]
+        return before, [], [], []
+    if discipline_hook is not None and action_id == discipline_hook["payload"].get("action_id"):
+        if discipline_hook["payload"].get("enforcement") == "hard_guard":
+            return before, [], [], [_projection_diagnostic("ARTICLE_HARD_GUARD", action_id, "authored action rejected")]
+        occurrence = context.get("occurrence")
+        fact, diagnostics = _normalize_article_violation(occurrence)
+        return before, [], [fact] if fact is not None else [], diagnostics
+    return before, [], [], []
 
 
 def _state_failure(before: Dict[str, Any], fixture_id: str, transaction_id: str, code: str, detail: str) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[str]]:
@@ -1808,11 +2807,505 @@ def resolve_article_transaction(
     return after, events, []
 
 
-def verify_article_fixture(
+INTEGRATION_COMMANDS = {
+    "project_economy_terms",
+    "project_formal_vote_terms",
+    "record_article_violation",
+    "open_economy_account",
+    "amend_article_snapshot",
+    "divide_economy_account",
+    "activate_formal_challenge",
+    "attempt_article_amendment",
+    "defer_formal_challenge",
+    "resume_formal_challenge",
+    "lock_and_resolve_formal_challenge",
+}
+
+
+def _integration_failure(
+    before: Any, fixture_id: str, transaction_id: str, code: str, detail: str
+) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[str], Optional[Dict[str, Any]]]:
+    state = copy.deepcopy(before) if isinstance(before, dict) else {}
+    return state, [], [_artifact_diagnostic(code, fixture_id, transaction_id, detail)], None
+
+
+def _integration_event(
+    event_id: str,
+    sequence: int,
+    watch: int,
+    revision_id: str,
+    article_instance_id: Optional[str],
+    kind: str,
+    transaction_id: str,
+    **extra: Any,
+) -> Dict[str, Any]:
+    event = _event(
+        event_id,
+        sequence,
+        watch,
+        revision_id,
+        article_instance_id,
+        kind,
+        transaction_id,
+    )
+    event.update(copy.deepcopy(extra))
+    return event
+
+
+def _snapshot_matches_article_set(
+    snapshot: Any,
+    article_set: Any,
+    definitions: Any,
+    fixture_id: str,
+    transaction_id: str,
+) -> List[str]:
+    errors = _validate_article_snapshot(snapshot)
+    if not isinstance(snapshot, dict) or not isinstance(article_set, dict) or not isinstance(definitions, dict):
+        errors.append(_artifact_diagnostic("ARTICLE_SNAPSHOT_INVALID", fixture_id, transaction_id, "snapshot Article-set binding inputs invalid"))
+        return _artifact_sort(errors)
+    instances = article_set.get("instances")
+    if not isinstance(instances, list):
+        errors.append(_artifact_diagnostic("ARTICLE_SNAPSHOT_INVALID", fixture_id, transaction_id, "Article-set instances invalid"))
+        return _artifact_sort(errors)
+    expected_hooks: List[Dict[str, Any]] = []
+    for instance in instances:
+        definition_id = instance.get("article_definition_id") if isinstance(instance, dict) else None
+        definition = definitions.get(definition_id) if _nonempty_string(definition_id) else None
+        hooks = definition.get("hooks") if isinstance(definition, dict) else None
+        if not isinstance(instance, dict) or not isinstance(hooks, list) or len(hooks) != 1:
+            errors.append(_artifact_diagnostic("ARTICLE_SNAPSHOT_INVALID", fixture_id, transaction_id, "Article-set definition hook missing"))
+            continue
+        expected_hooks.append(
+            {
+                "article_instance_id": instance.get("article_instance_id"),
+                "article_definition_id": definition_id,
+                "category": instance.get("category"),
+                "hook_kind": hooks[0].get("kind"),
+                "hook_index": 0,
+                "payload": copy.deepcopy(hooks[0].get("payload")),
+            }
+        )
+    if (
+        snapshot.get("article_set_id") != article_set.get("article_set_id")
+        or snapshot.get("article_set_revision") != article_set.get("revision")
+        or snapshot.get("article_set_revision_id") != article_set.get("revision_id")
+        or snapshot.get("ordered_article_instance_ids")
+        != [item.get("article_instance_id") for item in instances if isinstance(item, dict)]
+        or snapshot.get("resolved_hooks") != expected_hooks
+    ):
+        errors.append(_artifact_diagnostic("ARTICLE_SNAPSHOT_INVALID", fixture_id, transaction_id, "snapshot differs from canonical Article-set state"))
+    return _artifact_sort(errors)
+
+
+def _resolve_integration_transaction(
+    fixture_id: str,
+    before: Any,
+    submitted_input: Any,
+    registry: _ProjectionBindingRegistry,
+    occurrence_registry: Dict[str, Dict[str, Any]],
+    rules: Optional[Dict[str, Any]] = None,
+    definitions: Optional[Dict[str, Dict[str, Any]]] = None,
+    matrix: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[str], Optional[Dict[str, Any]]]:
+    if not isinstance(before, dict) or not isinstance(submitted_input, dict):
+        return _integration_failure(before, fixture_id, "input", "ARTICLE_INTEGRATION_INVALID", "state or input must be object")
+    payload = submitted_input.get("payload")
+    transaction_id = payload.get("transaction_id", submitted_input.get("id", "input")) if isinstance(payload, dict) else submitted_input.get("id", "input")
+    command_value = submitted_input.get("command")
+    if (
+        set(submitted_input) != {"id", "command", "payload", "expected_acceptance", "expected_diagnostics", "expected_event_ids"}
+        or not _nonempty_string(submitted_input.get("id"))
+        or not isinstance(command_value, str)
+        or command_value not in INTEGRATION_COMMANDS
+        or not isinstance(payload, dict)
+        or not _nonempty_string(transaction_id)
+    ):
+        return _integration_failure(before, fixture_id, str(transaction_id), "ARTICLE_INTEGRATION_INVALID", "closed integration input invalid")
+    snapshots = before.get("article_snapshots")
+    if not isinstance(snapshots, dict):
+        return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_SNAPSHOT_INVALID", "snapshot registry missing")
+    command = command_value
+    snapshot_id = payload.get("snapshot_id")
+    snapshot = snapshots.get(snapshot_id) if _nonempty_string(snapshot_id) else None
+    after = copy.deepcopy(before)
+
+    if command in {"project_economy_terms", "project_formal_vote_terms"}:
+        if set(payload) != {"transaction_id", "snapshot_id", "context", "expected_projection"} or not isinstance(snapshot, dict):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_PROJECTION_CONTEXT_INVALID", "projection payload or snapshot invalid")
+        if command == "project_economy_terms":
+            projection, errors = project_economy_terms(snapshot, payload["context"])
+            namespace = "economy"
+            projection_id = projection.get("snapshot_id") if isinstance(projection, dict) else None
+        else:
+            projection, errors = project_formal_vote_terms(snapshot, payload["context"])
+            namespace = "politics"
+            projection_id = projection.get("id") if isinstance(projection, dict) else None
+            errors.extend(
+                _validate_pre_lock_roster(
+                    before.get("pre_lock_roster"), fixture_id, transaction_id,
+                    projection.get("id") if isinstance(projection, dict) else None,
+                    list(payload.get("context", {}).values()) + [transaction_id]
+                    if isinstance(payload.get("context"), dict)
+                    else [transaction_id],
+                )
+            )
+            if before.get("article_adoption_vote_resolver") != "separate_deterministic_yes_no":
+                errors.append(
+                    _artifact_diagnostic(
+                        "ARTICLE_ELECTORATE_INVALID",
+                        fixture_id,
+                        transaction_id,
+                        "Article adoption vote authority is not separate yes/no",
+                    )
+                )
+        if errors or projection is None:
+            return copy.deepcopy(before), [], errors, None
+        if projection != payload.get("expected_projection"):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_PROJECTION_MISMATCH", "authored expected projection differs")
+        binding_errors = registry.bind(
+            namespace,
+            projection_id,
+            snapshot,
+            projection,
+            fixture_id,
+            transaction_id,
+            payload["context"],
+        )
+        if binding_errors:
+            return copy.deepcopy(before), [], binding_errors, None
+        return after, [], [], projection
+
+    if command == "record_article_violation":
+        expected_keys = {
+            "transaction_id", "snapshot_id", "occurrence", "receipt_requests", "captain_id",
+            "event_id", "expected_fact", "expected_receipts", "expected_player_exposure",
+        }
+        if set(payload) != expected_keys or not isinstance(snapshot, dict):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_VIOLATION_INVALID", "violation payload or snapshot invalid")
+        violation_lists = (
+            "article_violation_occurrences",
+            "political_facts_v2",
+            "observation_receipts_v2",
+            "player_exposure_fact_ids",
+        )
+        if any(not isinstance(before.get(key), list) for key in violation_lists):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_VIOLATION_INVALID", "violation state containers invalid")
+        snapshot_errors = _validate_article_snapshot(snapshot)
+        if snapshot_errors:
+            return copy.deepcopy(before), [], snapshot_errors, None
+        discipline = _snapshot_hook(snapshot, "conduct.discipline_rule")
+        occurrence = payload.get("occurrence")
+        if (
+            not isinstance(discipline, dict)
+            or discipline["payload"].get("enforcement") != "breachable"
+            or not isinstance(occurrence, dict)
+            or occurrence.get("action_id") != discipline["payload"].get("action_id")
+            or occurrence.get("severity") != discipline["payload"].get("severity")
+            or occurrence.get("visibility_rule") != discipline["payload"].get("visibility_rule")
+            or occurrence.get("article_instance_id") != discipline.get("article_instance_id")
+            or occurrence.get("article_definition_id") != discipline.get("article_definition_id")
+            or occurrence.get("article_set_revision_id") != snapshot.get("article_set_revision_id")
+        ):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_VIOLATION_INVALID", "occurrence does not bind the active breach writer")
+        fact, errors = _normalize_article_violation(occurrence)
+        if errors or fact is None:
+            return copy.deepcopy(before), [], errors, None
+        previous = occurrence_registry.get(fact["id"])
+        if previous is not None and previous != occurrence:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_VIOLATION_ID_INVALID", "occurrence ID rebound to different content")
+        if previous is not None:
+            return copy.deepcopy(before), [], [], copy.deepcopy(fact)
+        receipts, exposure, receipt_errors = _derive_violation_receipts(
+            fact, payload.get("receipt_requests"), payload.get("captain_id")
+        )
+        if receipt_errors:
+            return copy.deepcopy(before), [], receipt_errors, None
+        if (
+            fact != payload.get("expected_fact")
+            or receipts != payload.get("expected_receipts")
+            or exposure is not payload.get("expected_player_exposure")
+        ):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_VIOLATION_MISMATCH", "normalized fact receipt or exposure differs")
+        sequence = before.get("event_sequence")
+        if type(sequence) is not int or not 0 <= sequence < MAX_I64 or not _nonempty_string(payload.get("event_id")):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_VIOLATION_INVALID", "event sequence or ID invalid")
+        event = _integration_event(
+            payload["event_id"], sequence + 1, occurrence["watch"], snapshot["article_set_revision_id"],
+            occurrence["article_instance_id"], "ArticleViolationRecorded", transaction_id,
+            fact_instance_id=fact["id"],
+        )
+        occurrence_registry[fact["id"]] = copy.deepcopy(occurrence)
+        after["article_violation_occurrences"].append(copy.deepcopy(occurrence))
+        after["political_facts_v2"].append(copy.deepcopy(fact))
+        after["observation_receipts_v2"].extend(copy.deepcopy(receipts))
+        if exposure:
+            after["player_exposure_fact_ids"].append(fact["id"])
+        after["event_sequence"] = sequence + 1
+        return after, [event], [], fact
+
+    if command == "open_economy_account":
+        if set(payload) != {"transaction_id", "snapshot_id", "context", "expected_projection"} or not isinstance(snapshot, dict):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_PROJECTION_CONTEXT_INVALID", "open-account payload invalid")
+        projection, errors = project_economy_terms(snapshot, payload["context"])
+        if errors or projection is None:
+            return copy.deepcopy(before), [], errors, None
+        account_id = payload["context"].get("ledger_account_id")
+        economy_leases = before.get("economy_leases")
+        if not isinstance(economy_leases, dict):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "economy lease container invalid")
+        if projection != payload.get("expected_projection") or account_id in economy_leases:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_PROJECTION_MISMATCH", "account projection differs or lease exists")
+        binding_errors = registry.bind(
+            "economy",
+            projection["snapshot_id"],
+            snapshot,
+            projection,
+            fixture_id,
+            transaction_id,
+            payload["context"],
+        )
+        if binding_errors:
+            return copy.deepcopy(before), [], binding_errors, None
+        after["economy_leases"][account_id] = {
+            "article_snapshot_id": snapshot["snapshot_id"],
+            "article_set_revision": snapshot["article_set_revision"],
+            "context": copy.deepcopy(payload["context"]),
+            "projection": copy.deepcopy(projection),
+            "divided": False,
+        }
+        return after, [], [], projection
+
+    if command == "amend_article_snapshot":
+        if set(payload) != {"transaction_id", "new_snapshot", "article_ballot_input"}:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "amendment payload keys differ")
+        challenge_stage = before.get("challenge_stage")
+        if isinstance(challenge_stage, str) and challenge_stage in {"challenge_pending", "active", "deferred_for_combat", "electorate_locked"}:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_BLOCKED", "active challenge blocks Article amendment")
+        current_id = before.get("current_article_snapshot_id")
+        current = snapshots.get(current_id) if _nonempty_string(current_id) else None
+        target = payload.get("new_snapshot")
+        ballot_input = payload.get("article_ballot_input")
+        if (
+            not isinstance(rules, dict)
+            or not isinstance(definitions, dict)
+            or not isinstance(matrix, dict)
+            or not isinstance(current, dict)
+            or not isinstance(target, dict)
+            or not isinstance(ballot_input, dict)
+        ):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "canonical amendment dependencies invalid")
+        ballot_payload = ballot_input.get("payload")
+        if not isinstance(ballot_payload, dict) or ballot_payload.get("transaction_id") != transaction_id:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_INPUT_INVALID", "canonical ballot transaction binding differs")
+        current_errors = _snapshot_matches_article_set(
+            current,
+            before.get("article_set"),
+            definitions,
+            fixture_id,
+            transaction_id,
+        )
+        if current_errors:
+            return copy.deepcopy(before), [], current_errors, None
+        ballot_after, events, ballot_errors = resolve_article_transaction(
+            {
+                "fixture_id": fixture_id,
+                "before": before,
+                "submitted_input": ballot_input,
+            },
+            rules,
+            definitions,
+            matrix,
+        )
+        if ballot_errors or not isinstance(ballot_after, dict):
+            return copy.deepcopy(before), [], ballot_errors or [_artifact_diagnostic("ARTICLE_ADOPTION_INPUT_INVALID", fixture_id, transaction_id, "canonical ballot did not produce state")], None
+        target_errors = _snapshot_matches_article_set(
+            target,
+            ballot_after.get("article_set"),
+            definitions,
+            fixture_id,
+            transaction_id,
+        )
+        target_id = target.get("snapshot_id")
+        if (
+            target.get("source_transaction_id") != transaction_id
+            or target.get("captured_watch") != ballot_after.get("watch")
+            or not _nonempty_string(target_id)
+            or target_id in snapshots
+            or [event.get("kind") for event in events]
+            != ["ArticleBallotResolved", "ArticleInstanceAdopted", "ArticleSetChanged"]
+            or events[0].get("outcome") != "passed"
+        ):
+            target_errors.append(_artifact_diagnostic("ARTICLE_SNAPSHOT_INVALID", fixture_id, transaction_id, "successor snapshot transaction Watch identity or passed events differ"))
+        if target_errors:
+            return copy.deepcopy(before), [], _artifact_sort(target_errors), None
+        ballot_after["article_snapshots"][target_id] = copy.deepcopy(target)
+        ballot_after["current_article_snapshot_id"] = target_id
+        return ballot_after, events, [], None
+
+    if command == "divide_economy_account":
+        if set(payload) != {"transaction_id", "ledger_account_id"}:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "division payload keys differ")
+        account_id = payload.get("ledger_account_id")
+        if not _nonempty_string(account_id):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "ledger account identity invalid")
+        lease = after.get("economy_leases", {}).get(account_id) if isinstance(after.get("economy_leases"), dict) else None
+        if not isinstance(lease, dict) or lease.get("divided") is not False:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "open undivided account lease required")
+        locked_projection, lease_errors = _validate_economy_lease(
+            lease, snapshots, account_id, registry, fixture_id, transaction_id
+        )
+        if lease_errors:
+            return copy.deepcopy(before), [], lease_errors, None
+        lease["divided"] = True
+        return after, [], [], copy.deepcopy(locked_projection)
+
+    if command == "activate_formal_challenge":
+        if set(payload) != {"transaction_id", "snapshot_id", "context", "pre_lock_roster", "expected_projection"} or not isinstance(snapshot, dict):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_PROJECTION_CONTEXT_INVALID", "challenge activation payload invalid")
+        if before.get("challenge_stage") is not None:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "challenge already active")
+        if not isinstance(before.get("formal_vote_leases"), dict):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "formal-vote lease container invalid")
+        projection, errors = project_formal_vote_terms(snapshot, payload["context"])
+        errors.extend(
+            _validate_pre_lock_roster(
+                payload.get("pre_lock_roster"), fixture_id, transaction_id,
+                projection.get("id") if isinstance(projection, dict) else None,
+                list(payload.get("context", {}).values()) + [transaction_id]
+                if isinstance(payload.get("context"), dict)
+                else [transaction_id],
+            )
+        )
+        if errors or projection is None:
+            return copy.deepcopy(before), [], errors, None
+        challenge_id = payload["context"].get("challenge_id")
+        if projection != payload.get("expected_projection"):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_PROJECTION_MISMATCH", "challenge projection differs")
+        binding_errors = registry.bind(
+            "politics",
+            projection["id"],
+            snapshot,
+            projection,
+            fixture_id,
+            transaction_id,
+            payload["context"],
+        )
+        if binding_errors:
+            return copy.deepcopy(before), [], binding_errors, None
+        after["formal_vote_leases"][challenge_id] = {
+            "article_snapshot_id": snapshot["snapshot_id"],
+            "article_set_revision": snapshot["article_set_revision"],
+            "context": copy.deepcopy(payload["context"]),
+            "projection": copy.deepcopy(projection),
+            "pre_lock_roster": copy.deepcopy(payload["pre_lock_roster"]),
+            "eligible_weight": payload["pre_lock_roster"]["eligible_weight"],
+            "stage": "active",
+            "outcome": None,
+        }
+        after["challenge_stage"] = "active"
+        return after, [], [], projection
+
+    if command == "attempt_article_amendment":
+        if set(payload) != {"transaction_id"}:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "attempt payload keys differ")
+        if before.get("challenge_stage") in {"challenge_pending", "active", "deferred_for_combat", "electorate_locked"}:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_ADOPTION_BLOCKED", "active challenge blocks Article amendment")
+        return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "fixture attempt expected an active challenge")
+
+    challenge_id = payload.get("challenge_id")
+    leases = after.get("formal_vote_leases")
+    if not _nonempty_string(challenge_id):
+        return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "formal challenge identity invalid")
+    lease = leases.get(challenge_id) if isinstance(leases, dict) else None
+    if not isinstance(lease, dict):
+        return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "formal-vote lease missing")
+    locked_snapshot, locked_projection, lease_errors = _validate_formal_vote_lease(
+        lease, snapshots, challenge_id, registry, fixture_id, transaction_id
+    )
+    if lease_errors:
+        return copy.deepcopy(before), [], lease_errors, None
+    if command in {"defer_formal_challenge", "resume_formal_challenge"}:
+        if set(payload) != {"transaction_id", "challenge_id", "event_id"} or not _nonempty_string(payload.get("event_id")):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "challenge transition payload invalid")
+        expected_stage = "active" if command == "defer_formal_challenge" else "deferred_for_combat"
+        target_stage = "deferred_for_combat" if command == "defer_formal_challenge" else "active"
+        if lease.get("stage") != expected_stage or before.get("challenge_stage") != expected_stage:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "challenge transition source stage invalid")
+        lease["stage"] = target_stage
+        after["challenge_stage"] = target_stage
+        sequence = before.get("event_sequence")
+        watch = before.get("watch")
+        if (
+            type(sequence) is not int
+            or not 0 <= sequence < MAX_I64
+            or type(watch) is not int
+            or not 0 <= watch <= MAX_I64
+            or locked_snapshot is None
+        ):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGER_INVALID", "challenge transition sequence Watch or snapshot invalid")
+        event = _integration_event(payload["event_id"], sequence + 1, before["watch"], locked_snapshot["article_set_revision_id"], None, "ChallengeDeferredForCombat" if target_stage == "deferred_for_combat" else "ChallengeResumed", transaction_id, challenge_id=challenge_id)
+        after["event_sequence"] = sequence + 1
+        return after, [event], [], copy.deepcopy(locked_projection)
+    if command == "lock_and_resolve_formal_challenge":
+        if set(payload) != {"transaction_id", "challenge_id", "event_ids", "ballots", "eligible_weight", "challenger_weight"}:
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "resolution payload keys differ")
+        event_ids = payload.get("event_ids")
+        eligible = payload.get("eligible_weight")
+        challenger = payload.get("challenger_weight")
+        roster = lease.get("pre_lock_roster")
+        totals, ballot_errors = _derive_formal_ballot_totals(
+            payload.get("ballots"), roster, fixture_id, transaction_id
+        )
+        electorate_errors = _artifact_sort(ballot_errors)
+        if (
+            lease.get("stage") != "active"
+            or before.get("challenge_stage") != "active"
+            or not isinstance(event_ids, list)
+            or len(event_ids) != 2
+            or any(not _nonempty_string(value) for value in event_ids)
+            or type(eligible) is not int
+            or type(challenger) is not int
+            or not 1 <= eligible <= 256
+            or not 0 <= challenger <= eligible
+            or electorate_errors
+            or totals != (eligible, challenger)
+            or lease.get("eligible_weight") != eligible
+        ):
+            if electorate_errors:
+                return copy.deepcopy(before), [], electorate_errors, None
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_ELECTORATE_INVALID", "resolution stage IDs or derived electorate totals invalid")
+        outcome = "deposed_by_vote" if challenger > eligible - challenger else "captain_retained"
+        lease["stage"] = "resolved"
+        lease["outcome"] = outcome
+        after["challenge_stage"] = "resolved"
+        sequence = before.get("event_sequence")
+        watch = before.get("watch")
+        snapshot = locked_snapshot
+        snapshot_errors = _validate_article_snapshot(snapshot)
+        if (
+            type(sequence) is not int
+            or not 0 <= sequence <= MAX_I64 - 2
+            or type(watch) is not int
+            or not 0 <= watch <= MAX_I64
+            or snapshot_errors
+        ):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGER_INVALID", "resolution sequence Watch or snapshot invalid")
+        events = [
+            _integration_event(event_ids[0], sequence + 1, before["watch"], snapshot["article_set_revision_id"], None, "ChallengeElectorateLocked", transaction_id, challenge_id=challenge_id, eligible_weight=eligible),
+            _integration_event(event_ids[1], sequence + 2, before["watch"], snapshot["article_set_revision_id"], None, "ChallengeResolved", transaction_id, challenge_id=challenge_id, challenger_weight=challenger, outcome=outcome),
+        ]
+        after["event_sequence"] = sequence + 2
+        return after, events, [], copy.deepcopy(locked_projection)
+    return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_INTEGRATION_INVALID", "unknown integration command")
+
+
+def _verify_article_fixture_with_registries(
     path: Path,
     rules: Dict[str, Any],
     definitions: Dict[str, Dict[str, Any]],
     matrix: Dict[str, Any],
+    projection_registry: _ProjectionBindingRegistry,
+    occurrence_registry: Dict[str, Dict[str, Any]],
 ) -> List[str]:
     """Replay a fixture and compare authoritative events and full resulting state."""
     fixture, diagnostics = load_json(Path(path))
@@ -1825,8 +3318,8 @@ def verify_article_fixture(
         if not isinstance(case, dict) or set(case) != {"id", "before", "submitted_inputs", "expected_events", "expected_after", "expected_projections", "run_loss", "loss_reason"}:
             diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, "case", "closed case keys differ"))
             continue
-        if case.get("run_loss") is not False or case.get("loss_reason") is not None or case.get("expected_projections") != []:
-            diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, case.get("id", "case"), "non-loss or projections differ"))
+        if case.get("run_loss") is not False or case.get("loss_reason") is not None or not isinstance(case.get("expected_projections"), list):
+            diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, case.get("id", "case"), "non-loss or projection container differs"))
         before = copy.deepcopy(case.get("before"))
         history = _ArticleReplayHistory(before)
         emitted: List[Dict[str, Any]] = []
@@ -1838,13 +3331,25 @@ def verify_article_fixture(
             if not isinstance(submitted_input, dict) or set(submitted_input) != {"id", "command", "payload", "expected_acceptance", "expected_diagnostics", "expected_event_ids"}:
                 diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, "input", "closed input keys differ"))
                 continue
-            after, events, actual_errors = _resolve_article_transaction_for_replay(
-                {"fixture_id": fixture_id, "case_id": case.get("id"), "before": before, "submitted_input": submitted_input},
-                rules,
-                definitions,
-                matrix,
-                history,
-            )
+            if submitted_input.get("command") in INTEGRATION_COMMANDS:
+                after, events, actual_errors, _projection = _resolve_integration_transaction(
+                    fixture_id,
+                    before,
+                    submitted_input,
+                    projection_registry,
+                    occurrence_registry,
+                    rules,
+                    definitions,
+                    matrix,
+                )
+            else:
+                after, events, actual_errors = _resolve_article_transaction_for_replay(
+                    {"fixture_id": fixture_id, "case_id": case.get("id"), "before": before, "submitted_input": submitted_input},
+                    rules,
+                    definitions,
+                    matrix,
+                    history,
+                )
             input_payload = submitted_input.get("payload")
             transaction_id = input_payload.get("transaction_id", submitted_input.get("id", "input")) if isinstance(input_payload, dict) else submitted_input.get("id", "input")
             if actual_errors != submitted_input.get("expected_diagnostics"):
@@ -1862,6 +3367,23 @@ def verify_article_fixture(
     return _artifact_sort(diagnostics)
 
 
+def verify_article_fixture(
+    path: Path,
+    rules: Dict[str, Any],
+    definitions: Dict[str, Dict[str, Any]],
+    matrix: Dict[str, Any],
+) -> List[str]:
+    """Verify one fixture with call-local replay registries and no adapter state."""
+    return _verify_article_fixture_with_registries(
+        path,
+        rules,
+        definitions,
+        matrix,
+        _ProjectionBindingRegistry(),
+        {},
+    )
+
+
 def verify_repository(root: Path) -> List[str]:
     """Verify available Week 3 artifacts while diagnosing absent inputs safely."""
     root = Path(root)
@@ -1873,6 +3395,77 @@ def verify_repository(root: Path) -> List[str]:
                 "[ARTICLE_REPOSITORY_ARTIFACT_MISSING] fixture=repository "
                 f"transaction=load detail=path={relative_path}"
             )
+    catalog_path = root / "prototypes" / "articles" / "article-definitions.json"
+    matrix_path = root / "prototypes" / "articles" / "conflict-matrix.json"
+    if not diagnostics and catalog_path.is_file() and matrix_path.is_file():
+        rules, load_errors = load_json(rules_path)
+        catalog, catalog_load_errors = load_json(catalog_path)
+        matrix, matrix_load_errors = load_json(matrix_path)
+        diagnostics.extend(load_errors + catalog_load_errors + matrix_load_errors)
+        if isinstance(rules, dict):
+            diagnostics.extend(verify_article_catalog(catalog_path, rules))
+        if isinstance(catalog, dict) and isinstance(catalog.get("definitions"), list):
+            definitions = {
+                item.get("id"): item
+                for item in catalog["definitions"]
+                if isinstance(item, dict) and _nonempty_string(item.get("id"))
+            }
+        else:
+            definitions = {}
+        if isinstance(rules, dict) and isinstance(matrix, dict):
+            diagnostics.extend(verify_conflict_matrix(matrix_path, rules, definitions))
+            projection_registry = _ProjectionBindingRegistry()
+            occurrence_registry: Dict[str, Dict[str, Any]] = {}
+            fixture_paths = sorted((root / "prototypes" / "articles" / "fixtures").glob("*.json"))
+            repository_case_ids: List[Any] = []
+            repository_input_ids: List[Any] = []
+            accepted_count = 0
+            rejected_count = 0
+            for fixture_path in fixture_paths:
+                diagnostics.extend(
+                    _verify_article_fixture_with_registries(
+                        fixture_path,
+                        rules,
+                        definitions,
+                        matrix,
+                        projection_registry,
+                        occurrence_registry,
+                    )
+                )
+                fixture, fixture_load_errors = load_json(fixture_path)
+                diagnostics.extend(fixture_load_errors)
+                if not isinstance(fixture, dict) or not isinstance(fixture.get("cases"), list):
+                    continue
+                for case in fixture["cases"]:
+                    if not isinstance(case, dict):
+                        continue
+                    repository_case_ids.append(case.get("id"))
+                    inputs = case.get("submitted_inputs")
+                    if not isinstance(inputs, list):
+                        continue
+                    for item in inputs:
+                        if not isinstance(item, dict):
+                            continue
+                        repository_input_ids.append(item.get("id"))
+                        if item.get("expected_acceptance") is True:
+                            accepted_count += 1
+                        elif item.get("expected_acceptance") is False:
+                            rejected_count += 1
+            if len(fixture_paths) == 12 and (
+                len(repository_case_ids) != 14
+                or len(repository_input_ids) != 22
+                or len(set(value for value in repository_case_ids if _nonempty_string(value))) != 14
+                or len(set(value for value in repository_input_ids if _nonempty_string(value))) != 22
+                or (accepted_count, rejected_count) != (18, 4)
+            ):
+                diagnostics.append(
+                    _artifact_diagnostic(
+                        "ARTICLE_REPOSITORY_COUNT_INVALID",
+                        "repository",
+                        "fixtures",
+                        "expected=12_files/14_cases/22_inputs/18_accepted/4_rejected",
+                    )
+                )
     return _sort_diagnostics(diagnostics)
 
 

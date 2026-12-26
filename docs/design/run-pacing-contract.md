@@ -7,6 +7,8 @@ This contract turns the product contract and master-plan run rhythm into
 content, combat, and playtest budgets. The machine-readable defaults are in
 [`run-pacing-defaults.json`](../../prototypes/pacing/run-pacing-defaults.json).
 
+> **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Run shape, Watch mix, scene and contact counts live in `prototypes/foundation/run.json` and `voyage.json`, explained in `docs/foundation/05-sefer-olay-ilerleme.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+
 ## Terminology
 
 - **run:** One complete captaincy from origin and Articles through a loss or a

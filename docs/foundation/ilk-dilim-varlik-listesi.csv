@@ -1,0 +1,187 @@
+asset_id,type,description,size_px,states,priority,source_method,notes
+env_sky_base,environment,"Painted storm sky, no ships and no land",864x408,whisper;notice;patrol;bounty;blockade,P1,ai_draft_cleanup,Safe area 640x360 centred. Light break is a separate layer.
+env_light_break,environment,The gap of light in the cloud with its soft edge,864x200,whisper;notice;patrol;bounty;blockade,P1,hand_pixel,"Width follows the pressure stage: 34, 25, 17, 10 and 4 percent of sky height."
+env_cloud_band,environment,Cloud strips that drift over the sky,864x96,far;near,P1,ai_draft_cleanup,Tiles horizontally. Drift stops with reduced motion.
+env_sea_bahama,environment,Sea surface of the Bahama Banks,128x64,near*6;middle*6;far*4,P1,hand_pixel,Milky blue-green over sand. Tiles in both directions.
+env_sea_glint,environment,Light path on the water under the break,64x32,narrow*4;wide*4,P1,hand_pixel,Uses the light ramp only.
+env_rain,environment,Rain streaks,16x32,light;heavy,P1,hand_pixel,"Density follows the setting: none, low, full."
+env_horizon_haze,environment,Haze line that separates sea and sky,864x12,clear;rain,P2,hand_pixel,
+env_cay_silhouette,environment,Low cays and mangrove on the horizon,160x24,bare;palms;mangrove,P1,ai_draft_cleanup,S scale.
+env_shoal,environment,Shallow water patch over sand and reef,160x40,sand;reef,P1,ai_draft_cleanup,Used by the event scenes shoal_water and wreck_ground.
+env_wreck,environment,Ribs of a wreck from the 1715 fleet,144x72,awash;beached,P1,ai_draft_cleanup,No bodies and no treasure glow.
+env_open_boat,environment,Open boat with occupants as separate figures,48x16,empty;rowed*4,P1,hand_pixel,M scale.
+env_far_sail,environment,A sail on the horizon,12x14,merchant;navy;unknown,P1,hand_pixel,Number of navy sails follows the pressure stage.
+ship_good_intent_hull,ship,"Player sloop hull, one mast, four guns a side",128x32,sound;worn;broken,P1,ai_draft_cleanup,"M scale 5 px per metre. Four carriage guns a side, six swivels on the rail."
+ship_good_intent_rig,ship,"Gaff mainsail, two headsails, raked mast",176x132,full*4;reefed*4;torn*4;dismasted,P1,ai_draft_cleanup,"Separate mast, boom and sail layers. Pivot at the waterline amidships."
+ship_good_intent_far,ship,Player sloop at S scale,88x66,full*2;torn;dismasted,P1,hand_pixel,"Redrawn, never scaled down."
+ship_snow_hull,ship,Merchant snow hull,136x36,sound;worn;broken,P1,ai_draft_cleanup,enemy.merchant_snow
+ship_snow_rig,ship,Two square-rigged masts and a try-sail mast,168x152,full*4;torn*4;struck,P1,ai_draft_cleanup,
+ship_snow_far,ship,Merchant snow at S scale,84x76,full*2;torn,P1,hand_pixel,
+ship_privateer_kit,ship,"Paint, rail and sail differences that turn the sloop kit into a privateer",128x32,sound;worn;broken,P1,hand_pixel,enemy.privateer_sloop. Same rig pieces as the player sloop.
+ship_hired_sloop_hull,ship,Hull of the sloop hired by a governor and manned by the Navy,144x36,sound;worn;broken,P1,ai_draft_cleanup,"enemy.hired_sloop. A merchant sloop in navy order: plain sides, taut lines, crowded deck. No cutter hull and no red coats before 1739."
+ship_hired_sloop_rig,ship,"Rig of the governor's hired sloop, with a square topsail",184x144,full*4;torn*4;struck,P1,ai_draft_cleanup,enemy.hired_sloop. One mast.
+ship_hired_sloop_far,ship,The governor's hired sloop at S scale,92x72,full*2;torn,P1,hand_pixel,enemy.hired_sloop
+ship_rival_kit,ship,Patched sails and stripped rail for a rival pirate sloop,128x32,sound;worn;broken,P2,hand_pixel,enemy.rival_pirate
+ship_coaster_hull,ship,Armed coaster hull and rig,128x96,sound;worn;broken,P2,ai_draft_cleanup,enemy.armed_coaster
+ship_merchantman_hull,ship,"Three-masted merchant hull, high stern with four gun ports",168x44,sound;worn;broken,P2,ai_draft_cleanup,enemy.armed_merchantman. Stern ports open and closed as a separate layer. Shared by enemy.register_ship.
+ship_merchantman_rig,ship,Three square-rigged masts,208x184,full*4;torn*4;struck,P2,ai_draft_cleanup,enemy.armed_merchantman and enemy.register_ship
+ship_merchantman_far,ship,Three-masted merchant at S scale,104x92,full*2;torn,P2,hand_pixel,enemy.armed_merchantman and enemy.register_ship
+ship_register_kit,ship,"Stern gallery, lower row of gun ports, paint and flag that turn the merchantman kit into a Spanish register ship",168x44,sound;worn;broken,P2,hand_pixel,enemy.register_ship. Same rig pieces as ship_merchantman_rig. Soldiers along the rail are a separate crowd layer.
+ship_deck_hands,ship,"Hands on deck at M scale, 9 px tall",8x12,stand*2;haul*4;brace;load*4;board*4;down,P1,hand_pixel,Four clothing tints. No faces.
+ship_flag,ship,Ensigns and plain flags,16x12,red_ensign_1707*4;french_white*4;spanish*4;black*4;struck,P1,hand_pixel,The union canton has no red diagonal saltire before 1801.
+port_nassau_back,port,"Ridge, broken fort, crowded anchorage",864x200,open;patrol;blockade,P1,ai_draft_cleanup,Fort guns present but plainly neglected.
+port_harbour_back,port,"Whitewashed houses, chapel, swept landing",864x200,open;patrol;blockade,P1,ai_draft_cleanup,port.harbour_island is the second port of the slice.
+port_kit_shack,port,Timber shacks,48x40,small;wide;open_front,P1,ai_draft_cleanup,Flat plank fronts and gabled roofs.
+port_kit_tent,port,Tents of old sailcloth,44x32,closed;open,P1,hand_pixel,
+port_kit_white_house,port,Limewashed houses,56x44,small;large,P1,ai_draft_cleanup,
+port_kit_quay,port,"Landing, planks, sand edge",64x40,sand;planks;stone;steps,P1,hand_pixel,Tiles horizontally.
+port_kit_goods,port,"Barrels, sacks, rope, spars, nets, scale",24x24,barrel;hogshead;sack;rope;spars;net;scale;crate;anchor;notice,P1,hand_pixel,Goods are goods. No people for sale are ever drawn as goods.
+port_people,port,"Townspeople at L scale, 18 px tall",12x20,carrier*4;talker*2;seller*2;sitter;watcher;child_walking*4,P1,hand_pixel,"Six clothing tints, mixed skin ramps, women at work."
+port_palm,port,Palms and scrub,48x64,still;wind*3,P2,ai_draft_cleanup,
+int_captain_cabin,interior,Stern cabin with three windows and the navy coat on its hook,864x408,night;grey_day,P1,ai_draft_cleanup,The coat is never worn and never removed. Windows show env layers.
+int_surgeon_corner,interior,"Chest, basin, two hammocks, lantern",864x408,quiet;after_battle,P1,ai_draft_cleanup,Tools and bandages only. No wounds and no blood pool.
+int_hold,interior,"Hold with pump, ribs and eight plugged holes",864x408,full;empty,P1,ai_draft_cleanup,The plugged holes are never pointed at by the frame. Used by the event scene hold.
+int_main_deck,interior,"Deck at eye height, mast and rail",864x408,clear;rain,P1,ai_draft_cleanup,Used by petition and crew scenes.
+top_capstan_head,stage,Polished capstan head seen from above,864x408,lamplit,P1,ai_draft_cleanup,Division screen. Wear marks from years of coins.
+top_deck_plan,stage,Deck of the sloop seen from above,864x408,day;lamplit,P1,hand_pixel,"Vote screen. Mast, hatch, four guns a side."
+top_chart_table,stage,"Chart table, dividers, log",864x408,lamplit,P1,ai_draft_cleanup,Map screen.
+evt_scene_layouts,event_art,"The twelve base scenes of events, crew scenes and recovery scenes, each put together from finished layers",864x408,open_sea;storm_sea;shoal_water;wreck_ground;harbour;quay;main_deck;hold;captain_cabin;surgeon_corner;chart_table;capstan_head,P1,engine_drawn,No new painting. Layers of each scene are listed in voyage.json event_art.scenes. Also sets the three prop places.
+evt_prop_light,event_art,Small lights: a hanging lantern and a candle in a tin holder,64x64,lantern;candle,P1,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. Uses the light ramp."
+evt_prop_paper,event_art,Paper that matters: a folded letter with a seal and the open ledger,64x64,letter;ledger,P1,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. Writing is scribble, never readable."
+evt_prop_boat,event_art,The ship's boat with its oars shipped,96x48,boat,P1,hand_pixel,"Box 96x48, pivot bottom centre, close view, not to ship scale. At sea it floats on the prop line. env_open_boat is the small far version."
+evt_prop_deck_work,event_art,"Things of the working ship: a coil of rope, the carpenter's tools, a wet plank, the pump brake",64x64,rope_coil;tools;wet_plank;pump,P1,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale."
+evt_prop_counting,event_art,"Things that count or gamble: Mercer's knotted tally cord, dice on a board, the three-lock chest",64x64,tally_cord;dice;chest,P1,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. The chest is plain oak and iron. No gold glow."
+evt_prop_galley,event_art,"Food and water: kettle, bread sack, water cask, table knife",64x64,kettle;bread_sack;water_cask;knife,P1,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale."
+evt_prop_arms,event_art,A four-pounder on its truck and a powder keg,96x64,gun;powder_keg,P1,hand_pixel,"Box 96x64, pivot bottom centre, close view, not to ship scale. Slim long gun, no carronade."
+evt_prop_surgery,event_art,Baptiste's instruments in their roll and clean bandages,64x64,surgeon_tools;bandage,P1,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. No blood."
+evt_prop_paper_more,event_art,"Chart, round-robin petition, notice board",64x64,chart;petition;notice_board,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. Writing is scribble, never readable."
+evt_prop_money,event_art,A leather purse and a small pile of coins,64x64,purse;coin_pile,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. Dull company silver."
+evt_prop_rigging,event_art,"Anchor, block and line, broken spar, torn sail, net",64x64,anchor;block_and_line;broken_spar;sail_torn;net,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale."
+evt_prop_cargo,event_art,"Cask, crate, cloth bale, catch of fish",64x64,cask;crate;cloth_bale;fish_catch,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. Goods are goods. No people as goods."
+evt_prop_deck_life,event_art,"The cracked bell, fiddle, hammock, sea coat, spyglass",64x64,bell;fiddle;hammock;sea_coat;spyglass,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. The sea coat is a hand's brown coat, not the captain's blue one."
+evt_prop_arms_more,event_art,Cutlass and musket,64x64,cutlass;musket,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale."
+evt_prop_sickbay_more,event_art,Medicine box and sewn burial canvas,64x64,medicine_box;burial_canvas,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. The canvas is closed and quiet."
+evt_prop_flags,event_art,A Crown flag and a plain flag on a short staff,64x64,flag_crown;flag_plain,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. The union canton has no red diagonal saltire before 1801."
+evt_prop_air,event_art,"Sea bird, fog bank, small fire",96x48,bird;fog_bank;fire*4,P2,hand_pixel,"Box 96x48, pivot bottom centre, close view, not to ship scale. The fire is the only one that moves. It stands still with reduced motion."
+chr_mercer_bust,character,Portrait bust of Mercer,160x200,counting;waiting;disappointed;ashamed;rare_smile,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
+chr_mercer_token,character,Round token of Mercer for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_shaw_bust,character,Portrait bust of Shaw,160x200,grinning;mishearing;angry;at_the_gun;tired,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
+chr_shaw_token,character,Round token of Shaw for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_baptiste_bust,character,Portrait bust of Baptiste,160x200,listening;dry_smile;at_work;cold_anger;offering_paper,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
+chr_baptiste_token,character,Round token of Baptiste for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_cole_bust,character,Portrait bust of Cole,160x200,listening;delight;evasive;looking_at_land;grief,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
+chr_cole_token,character,Round token of Cole for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_rooke_bust,character,Portrait bust of Rooke,160x200,calculating;amused;caught;excited;ashamed,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
+chr_rooke_token,character,Round token of Rooke for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_harrow_bust,character,Portrait bust of Harrow,160x200,authority;caught;pride;tired,P1,ai_draft_cleanup,Expression names follow characters.json.
+chr_captain_bust,character,Captain portraits that share one shoulder line,160x200,body_a;body_b,P1,ai_draft_cleanup,"Two of six bodies in the slice. Listening face, plain coat."
+chr_captain_token,character,Captain tokens,64x64,body_a;body_b,P1,hand_pixel,
+chr_cohort_token,character,Group tokens,64x64,deckhands;gunners;artisans,P1,hand_pixel,"Three figures each, told apart by tool and stance."
+chr_nell_garrick_bust,character,"Keeper of the scale, Nassau",160x200,neutral;doubtful,P2,ai_draft_cleanup,
+chr_samuel_quao_bust,character,"Harbour pilot, Nassau",160x200,neutral;amused,P2,ai_draft_cleanup,
+chr_temperance_coombe_bust,character,"Buyer, Harbour Island",160x200,neutral;closed,P2,ai_draft_cleanup,
+crd_art_hold_course,card_art,"Bow into the sea, one hand on the tiller",128x84,default,P1,ai_draft_cleanup,Used by hold_course. Safe area 96x60. No faces of named crew.
+crd_art_trim_sails,card_art,Hands hauling a sheet,128x84,default,P1,ai_draft_cleanup,"Used by trim_sails, luff_up. Safe area 96x60. No faces of named crew."
+crd_art_come_about,card_art,Boom sweeping across,128x84,default,P1,ai_draft_cleanup,Used by come_about. Safe area 96x60. No faces of named crew.
+crd_art_break_off,card_art,Wake opening behind the stern,128x84,default,P1,ai_draft_cleanup,"Used by break_off, cut_and_run. Safe area 96x60. No faces of named crew."
+crd_art_round_shot,card_art,Shot leaving the port,128x84,default,P1,ai_draft_cleanup,"Used by fire_round, waterline_shot. Safe area 96x60. No faces of named crew."
+crd_art_chain_shot,card_art,Chain cutting a shroud,128x84,default,P1,ai_draft_cleanup,Used by chain_shot. Safe area 96x60. No faces of named crew.
+crd_art_broadside,card_art,Four guns in line,128x84,default,P1,ai_draft_cleanup,"Used by full_broadside, shaws_rolling_fire. Safe area 96x60. No faces of named crew."
+crd_art_raking_fire,card_art,"Shot along a deck line, seen from behind the gun",128x84,default,P1,ai_draft_cleanup,"Used by raking_fire, bow_chasers. Safe area 96x60. No faces of named crew."
+crd_art_grape,card_art,Splinters across an empty rail,128x84,default,P1,ai_draft_cleanup,"Used by grapeshot, musket_volley. Safe area 96x60. No faces of named crew."
+crd_art_lay_guns,card_art,Quoin and hand under a barrel,128x84,default,P1,ai_draft_cleanup,"Used by lay_the_guns, warning_shot. Safe area 96x60. No faces of named crew."
+crd_art_brace,card_art,Shoulders against the rail,128x84,default,P1,ai_draft_cleanup,Used by brace. Safe area 96x60. No faces of named crew.
+crd_art_rally,card_art,"Call raised, heads turning",128x84,default,P1,ai_draft_cleanup,"Used by rally_hands, cutlass_drill. Safe area 96x60. No faces of named crew."
+crd_art_jury_rig,card_art,Lashing on a sprung spar,128x84,default,P1,ai_draft_cleanup,"Used by jury_rig, coles_fished_mast. Safe area 96x60. No faces of named crew."
+crd_art_board,card_art,Boots on two rails,128x84,default,P1,ai_draft_cleanup,"Used by board_and_seize, over_the_rail, mercers_first_wave. Safe area 96x60. No faces of named crew."
+crd_art_hooks,card_art,Hook in the air,128x84,default,P1,ai_draft_cleanup,"Used by grappling_hooks, grenadoes. Safe area 96x60. No faces of named crew."
+crd_art_colours,card_art,A halyard and a flag going up,128x84,default,P1,ai_draft_cleanup,"Used by raise_black_flag, false_colours, vapouring. Safe area 96x60. No faces of named crew."
+crd_art_smoke,card_art,Hull dissolving in smoke,128x84,default,P1,ai_draft_cleanup,"Used by powder_smoke, catch_the_squall. Safe area 96x60. No faces of named crew."
+crd_art_parley,card_art,Paper held out over the water,128x84,default,P1,ai_draft_cleanup,"Used by promise_quarter, rooke_reads_the_manifest. Safe area 96x60. No faces of named crew."
+crd_art_below,card_art,"Lantern hung low below deck: a plugged shot hole in the side, a scrubbed table and rolled bandages under the light",128x84,default,P1,ai_draft_cleanup,"Used by plug_the_shot_holes, baptistes_sickbay (Baptiste's Table). Safe area 96x60. No faces of named crew, no wounded man, no blood."
+crd_frame,card_ui,Combat card frame by family,142x226u,sail;fire;blade;bone;hands,P1,hand_vector,"Family is told by top-edge cut and emblem, then by colour."
+crd_frame_overlay,card_ui,"Upgraded, officer and unavailable overlays",142x226u,upgraded;officer;closed;temporary,P1,hand_vector,
+crd_article_frame,card_ui,Article sheet,392x330u,in_force;proposed;breached,P1,hand_vector,
+ico_ship_stats,icon,"Hull, rigging, crew, readiness, provisions, powder",24x24u,hull;rigging;crew;readiness;provisions;powder,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_money,icon,Money and obligations,24x24u,common_stock;captain_share;concealed_purse;debt;carried_prize;injury_claim,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_pressure,icon,Crown Pressure and its five stage marks,24x24u,crown;whisper;notice;patrol;bounty;blockade,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_pillars,icon,Four pillars,24x24u,fairness;fortune;courage;seamanship,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_people,icon,"Named crew, groups, captain, rival",24x24u,mercer;shaw;baptiste;cole;rooke;deckhands;gunners;artisans;captain;rival,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_certainty,icon,"Exact, estimate, direction only, hidden, changed",24x24u,exact;estimate;trend;hidden;changed,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_combat_core,icon,"Command, escape, resolve, prize, position, prevention, sink risk",24x24u,command;escape;resolve;prize;position;prevention;sink_risk;deck;discard;exhaust,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_range,icon,Range bands,24x24u,chase;gun;alongside,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_intent,icon,Enemy intent by target,24x24u,hull;rigging;crew;readiness;close_in;open_range;escape;repair;demand;board,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_condition,icon,Combat conditions,24x24u,nightfall;ragged_crew;torn_rigging;dismasted;enemy_crippled;enemy_guns_silent;short_handed;skeleton_crew;fire_aboard;grappled;guns_laid;cutlasses_ready,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_politics,icon,"Promise, grievance, petition, challenge, ballot",24x24u,promise;promise_kept;promise_broken;grievance;petition;challenge;for_you;undecided;against_you,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_article,icon,Five Article categories,24x24u,prize;welfare;offices;command;conduct,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_port,icon,Port services and captain actions,24x24u,repair;stores;powder;recruit;surgeon;sell;careen;intelligence;armourer;drill;meet;leave;bribe;witness;pardon;article,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_watch,icon,Five Watch outcomes,24x24u,event;contact;politics;quiet;observation,P1,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_route,icon,Route tags,24x24u,storm;shoals;fog;calm;merchant_lane;navy_patrol;wreck_ground;protected;concealed;fast,P2,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_system,icon,"Settings, help, sound, language, warning, lock, close",24x24u,settings;help;sound;language;warning;lock;close;back;page_left;page_right;save;replay,P2,hand_vector,"24 grid, 2 u stroke, readable at 16 u."
+ico_glyph_keyboard,icon,Keyboard keys in use,28x28u,enter;esc;arrows;tab;w;h;r;c;q;e,P1,hand_vector,Letters are live text on a blank key.
+ico_glyph_xbox,icon,Xbox and Steam Deck buttons,28x28u,a;b;x;y;lb;rb;lt;rt;view;menu;dpad;left_stick,P1,hand_vector,
+ico_glyph_playstation,icon,PlayStation buttons,28x28u,cross;circle;square;triangle;l1;r1;l2;r2;create;options;dpad;left_stick,P2,hand_vector,
+ui_theme,ui,"Panel, paper, option, primary action, ring, tabs, slider, scroll bar",n/a,default;high_contrast,P1,engine_drawn,Drawn by the engine from ui-tokens.json. No bitmaps.
+ui_paper_grain,ui,Very light grain for paper surfaces,256x256,default,P2,hand_pixel,At most 3 percent value change. Off in high contrast.
+ui_coin,ui,Coin for the division piles,32x16u,company;captain;concealed,P1,hand_vector,Concealed is a dashed outline.
+ui_tally_block,ui,One vote block,24x22u,for_you;undecided;against_you,P1,hand_vector,"Solid, hatched, solid with a dark foot."
+ui_wordmark_temp,ui,Working title lettering,640x160u,default,P2,hand_vector,Placeholder until the name search is done.
+font_libre_caslon_text,font,Voice family,n/a,regular;bold,P1,licensed_library,OFL-1.1. Glyph test in ui-tokens.json before import.
+font_atkinson_next,font,Plain family,n/a,regular;semibold;bold,P1,licensed_library,OFL-1.1. Tabular figures on.
+map_bahama_chart,map,Chart of the Bahama Banks and its neighbours,800x600u,default,P1,hand_vector,No names inside the art. Labels are live text.
+map_marks,map,Chart marks,24x24u,port;closed_port;wreck;navy_seen;route;hidden_route;wind,P1,hand_vector,
+vfx_muzzle_flash,vfx,Gun flash,48x32,small*4;large*4,P1,hand_pixel,Removed by the flash setting.
+vfx_gun_smoke,vfx,Smoke that drifts downwind,64x48,puff*8;bank*8,P1,hand_pixel,Largest cloud leaves half of the target readable.
+vfx_splash,vfx,Shot in the water,24x32,near*6;far*4,P1,hand_pixel,
+vfx_splinters,vfx,Wood fragments,32x32,hull*6;spar*6,P1,hand_pixel,No body parts and no blood.
+vfx_rope_snap,vfx,A parted line,48x48,default*5,P2,hand_pixel,
+vfx_wake,vfx,Bow wave and wake,96x16,slow*4;fast*4,P1,hand_pixel,
+vfx_lantern_glow,vfx,Light circle of a lantern,96x96,steady;gutter*4,P1,hand_pixel,
+vfx_hook_line,vfx,Grapple and line,64x32,throw*4;hold,P2,hand_pixel,
+vfx_fire_small,vfx,Small deck fire,24x24,default*6,P2,hand_pixel,
+vfx_night_mask,vfx,Darkness from turn 8 on,864x408,turn_8;turn_9;turn_10,P1,hand_pixel,Never covers interface text.
+amb_sea_open,audio_ambience,"Hull, water and wind at sea",n/a,calm;fresh;storm,P1,licensed_library,60 s loops with no loud landmark
+amb_rain,audio_ambience,Rain on deck and sail,n/a,light;heavy,P1,licensed_library,45 s loops
+amb_below_deck,audio_ambience,"Timber, pump, distant water",n/a,quiet;working,P1,recorded_foley,60 s loop. The pump is the pulse of the ship.
+amb_nassau,audio_ambience,"Hammering, voices, surf, dogs",n/a,open;patrol,P1,licensed_library,60 s loops. No single readable sentence.
+amb_harbour_island,audio_ambience,"Wind, chapel bell far off, chickens",n/a,open;patrol,P1,licensed_library,60 s loops
+amb_deck_crowd,audio_ambience,Low crowd of forty people,n/a,restless;split;silent,P1,licensed_library,30 s loops
+mus_title,audio_music,Log of the Good Intent,n/a,full,P2,composed,Stems at one tempo and key per cue.
+mus_sea,audio_music,At sea,n/a,calm;watchful;hunted,P1,composed,Stems at one tempo and key per cue.
+mus_combat,audio_music,Engagement,n/a,low;high,P1,composed,Stems at one tempo and key per cue.
+mus_division,audio_music,Counting,n/a,bed;stinger,P2,composed,Stems at one tempo and key per cue.
+mus_politics,audio_music,Deck divided,n/a,bed;tension;release,P1,composed,Stems at one tempo and key per cue.
+mus_ends,audio_music,Three endings,n/a,won;sunk;deposed,P2,composed,Stems at one tempo and key per cue.
+sfx_gun_fire,audio_sfx,Four-pounder fired aboard,n/a,near_1;near_2;near_3;near_4,P1,licensed_library,Critical. Caption with side and distance.
+sfx_gun_far,audio_sfx,Gun heard over water,n/a,1;2;3,P1,licensed_library,Critical. Caption with direction.
+sfx_shot_hull,audio_sfx,Shot into our hull,n/a,1;2;3;4,P1,licensed_library,Critical.
+sfx_shot_rig,audio_sfx,Shot through rigging,n/a,1;2;3,P1,licensed_library,Critical.
+sfx_shot_water,audio_sfx,Miss and near splash,n/a,1;2;3,P2,licensed_library,Warning shots and wasted fire. The rules have no misses.
+sfx_muskets,audio_sfx,Musket volley,n/a,1;2;3,P1,licensed_library,
+sfx_boarders,audio_sfx,Boots and shout on the rail,n/a,1;2,P1,licensed_library,Critical.
+sfx_sail_handling,audio_sfx,"Blocks, canvas, sheets",n/a,1;2;3;4,P1,licensed_library,
+sfx_rope_part,audio_sfx,Line parting,n/a,1;2,P2,licensed_library,
+sfx_wood_strain,audio_sfx,Hull working,n/a,1;2;3,P1,licensed_library,
+sfx_pump,audio_sfx,Pump stroke,n/a,slow;fast,P1,recorded_foley,Speed follows Hull.
+sfx_ship_bell,audio_sfx,The cracked bell,n/a,watch;alarm;last,P1,licensed_library,Critical. Short and flat. Starts every Watch.
+sfx_coin_single,audio_sfx,One coin set down,n/a,1;2;3;4;5,P1,recorded_foley,Company coins ring dull.
+sfx_coin_captain,audio_sfx,Coin on the captain pile,n/a,1;2;3,P1,recorded_foley,Brighter than company coins.
+sfx_coin_hidden,audio_sfx,Purse in cloth,n/a,1;2,P1,recorded_foley,No ring at all.
+sfx_chest_lock,audio_sfx,Three locks turning,n/a,open;close,P2,recorded_foley,
+sfx_ledger_page,audio_sfx,Page and pen,n/a,turn;write;strike_out,P1,recorded_foley,
+sfx_paper_petition,audio_sfx,Heavy sheet unrolled,n/a,1,P1,recorded_foley,
+sfx_feet_cross,audio_sfx,One person crosses the deck,n/a,1;2;3;4,P1,recorded_foley,Critical in the vote.
+sfx_feet_group,audio_sfx,A group crosses the deck,n/a,1;2;3,P1,recorded_foley,Critical in the vote.
+sfx_crowd_reaction,audio_sfx,Wordless crowd reaction,n/a,approve;grumble;hush,P1,licensed_library,Critical.
+sfx_water_rising,audio_sfx,Sea entering the hull,n/a,1,P1,licensed_library,Critical. Sinking.
+sfx_ui_focus,audio_sfx,Focus moved,n/a,1,P1,recorded_foley,"Wooden tick, 40 ms."
+sfx_ui_select,audio_sfx,Option chosen,n/a,1;2,P1,recorded_foley,
+sfx_ui_commit,audio_sfx,Hold completed,n/a,rise;done,P1,recorded_foley,
+sfx_ui_refuse,audio_sfx,Closed option,n/a,1,P1,recorded_foley,"Dry knock, never a buzzer."
+sfx_ui_paper,audio_sfx,Paper panel opened,n/a,open;close,P2,recorded_foley,
+sfx_ui_why,audio_sfx,Why window opened,n/a,1,P2,recorded_foley,
+voc_mercer,audio_voice,Wordless breaths and efforts of Mercer,n/a,agree;refuse;weigh;effort,P2,recorded_foley,No words. Under 900 ms each.
+voc_shaw,audio_voice,Wordless breaths and efforts of Shaw,n/a,agree;refuse;weigh;effort,P2,recorded_foley,No words. Under 900 ms each.
+voc_baptiste,audio_voice,Wordless breaths and efforts of Baptiste,n/a,agree;refuse;weigh;effort,P2,recorded_foley,No words. Under 900 ms each.
+voc_cole,audio_voice,Wordless breaths and efforts of Cole,n/a,agree;refuse;weigh;effort,P2,recorded_foley,No words. Under 900 ms each.
+voc_rooke,audio_voice,Wordless breaths and efforts of Rooke,n/a,agree;refuse;weigh;effort,P2,recorded_foley,No words. Under 900 ms each.

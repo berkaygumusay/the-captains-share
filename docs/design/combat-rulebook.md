@@ -8,6 +8,8 @@ defines the shared semantics that later card, enemy, and fixture definitions
 must use; it does not define their content. Numeric defaults are duplicated in
 [`combat-defaults.json`](../../prototypes/combat/combat-defaults.json).
 
+> **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Cards, enemies, system conditions and the short chase live in `prototypes/foundation/combat/`, explained in `docs/foundation/03-savas.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+
 ## 1. Purpose and authority
 
 Every combat tests at least two of these tensions `[P]`:

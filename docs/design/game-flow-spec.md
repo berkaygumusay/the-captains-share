@@ -4,6 +4,8 @@
 **Status:** Upstream flow draft. Implementation remains blocked until the design contracts listed in `docs/production/game-development-master-plan.md` are approved.
 **Scope:** Game rules and player flow only. UI, visual composition, LLM providers, balancing algorithms, storage format, and engine-specific implementation are downstream concerns.
 
+> **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Numbers, names and rules added later live in `docs/foundation/` and `prototypes/foundation/`; the full command and event list is in `docs/foundation/07-teknik-temel.md`, TK-04. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+
 ## 1. Purpose
 
 This document is the source of truth for the intended states and transitions from the start of a run to its conclusion. It is not yet a complete balance or mathematical rules specification. Every later system must implement or present this flow without becoming its owner:
@@ -226,7 +228,8 @@ On arrival, the game resolves in this order:
 3. Propagate news and update port availability.
 4. Increase or transform Crown Pressure as required by elapsed time and notoriety.
 5. Make carried prizes and cargo available for sale or use.
-6. Open port actions.
+6. After the guaranteed crew scene, resolve a crew-brought Article proposal if one is due (`articles-contract.md`, section 5.3).
+7. Open port actions.
 
 ### 7.2 Port Actions
 
@@ -1011,7 +1014,6 @@ Future UI, AI, CLI, and tests issue the same conceptual commands.
 - `ChooseDialogueOption`
 - `RespondToPetition`
 - `MakePromise`
-- `InvokeArticle`
 - `CallCompanyVote`
 - `RespondToChallenge`
 

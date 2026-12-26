@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaptanın Payı arayüz taslakları</title>
+<!-- Gri kutu taslak. Tek dosya, dış istek yok. Sayılar örnektir; bağlayıcı kurallar docs/foundation/ belgelerindedir.
+Tuşlar: oklar gezer, Enter seçer, W neden değişti, N ekran notu, Q ve E ekran değiştirir, G klavye/kumanda resimleri, Esc kapatır. -->
+<style>
+:root{
+--tar:#0C151B;--ink:#13222B;--night:#1C323E;--storm:#2A4654;--line:#5F8291;
+--fog:#A8BCC0;--salt:#EAF0EA;--light:#FFF0BE;--brass:#E8B04A;--verdigris:#74C4AB;
+--foam:#9CD2E2;--madder:#F4968A;--logwood:#C0ABE2;
+--paper:#D3DBD0;--paper2:#BCC7BB;--pink:#14222B;--pmut:#3F5058;--pbrass:#6B4300;
+--pverd:#1B5647;--pfoam:#164B63;--pmad:#8E241C;--plog:#523785;
+--csail:#8DB4D9;--cfire:#E58F5B;--cblade:#DB8093;--cbone:#E4E2C8;--chands:#A9C66B;
+--serif:'Libre Caslon Text','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+--sans:'Atkinson Hyperlegible Next','Atkinson Hyperlegible','Avenir Next','Segoe UI',system-ui,sans-serif;
+--panel:rgba(19,34,43,.95);--onlight:#14222B;
+}
+.hc{--tar:#000;--ink:#000;--night:#0C151B;--storm:#1C323E;--line:#A8BCC0;--fog:#DCE6E4;--salt:#FFF;--panel:#000;
+--madder:#FFB3A8;--logwood:#D6C6F2;--verdigris:#9BE3CC;--brass:#FFCB6B;--foam:#B9E6F3;
+--paper:#FFF;--paper2:#EDF2EC;--pmut:#26353C;--pbrass:#4E3000;--pverd:#0B3F32;--pfoam:#0A374B;--pmad:#701410;--plog:#3B2269}
+.hcl{--tar:#FFF;--ink:#FFF;--night:#EDF2EC;--storm:#D3DBD0;--line:#3F5058;--fog:#26353C;--salt:#0C151B;--panel:#FFF;--light:#0C151B;--onlight:#FFF;--madder:#701410;--logwood:#3B2269;--verdigris:#0B3F32;--brass:#4E3000;--foam:#0A374B;--csail:#1F4A73;--cfire:#7A3208;--cblade:#7A1E36;--cbone:#3F3D24;--chands:#35500C;
+--paper:#FFF;--paper2:#EDF2EC;--pink:#0C151B;--pmut:#26353C;--pbrass:#4E3000;--pverd:#0B3F32;--pfoam:#0A374B;--pmad:#701410;--plog:#3B2269}
+.hcl .paper{outline:2px solid #26353C;outline-offset:-2px}.hcl .pan{outline:2px solid #26353C;outline-offset:-2px;clip-path:none}.hcl .paper .opt:focus{background:#D3DBD0}
+.plain{--serif:var(--sans)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--tar);overflow:hidden}
+body{font-family:var(--sans);color:var(--salt);font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums lining-nums}
+button{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+#root{color:var(--salt);position:absolute;left:0;top:0;width:1280px;height:760px;transform-origin:0 0}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;background:var(--tar)}
+#world{position:absolute;left:0;top:0;width:1280px;height:720px;image-rendering:pixelated}
+#ui{position:absolute;inset:0}
+.abs{position:absolute}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i.s{width:16px;height:16px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2}
+h1{font-size:26px}h2{font-size:21px}h3{font-size:17px}
+.say{font-family:var(--serif);font-size:18px;line-height:1.5}
+.body{font-size:16px;line-height:1.5}
+.sm{font-size:15px;line-height:1.35}.xs{font-size:13px;line-height:1.35}
+.mut{color:var(--fog)}
+.row{display:flex;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.num{font-weight:700}
+
+/* two materials: tar (live state) and salt paper (binding record) */
+.pan{position:absolute;background:var(--panel);padding:18px 20px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.paper{position:absolute;background:var(--paper);color:var(--pink);padding:20px 22px;clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.paper .mut{color:var(--pmut)}
+.paper .rule{border-top:1px solid var(--pmut);opacity:.5}
+
+/* HUD */
+#hud{position:absolute;left:0;top:0;width:1280px;height:54px;background:var(--panel);display:flex;align-items:stretch;padding:0 20px 0 32px;gap:14px}
+#hud .place{width:216px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
+#hud .place b{font-family:var(--serif);font-size:17px;line-height:1.2;font-weight:600}
+#hud .place span{font-size:13px;color:var(--fog);line-height:1.3}
+#hud .mid{flex:1;display:flex;justify-content:center;gap:2px}
+.stat{display:flex;align-items:center;gap:6px;padding:0 9px;white-space:nowrap;font-size:15px}
+.stat .l{font-size:13px;color:var(--fog);line-height:1.2}
+.two{display:flex;flex-direction:column;line-height:1.2}
+.chg{white-space:nowrap}.tri{width:8px;height:10px;margin:0 6px;fill:currentColor;vertical-align:0;opacity:.8}
+.stat.low{color:var(--madder)}
+.stat .bar{display:block;width:78px;height:4px;background:var(--storm);margin-top:2px;position:relative}
+.stat .bar i{position:absolute;left:0;top:0;bottom:0;background:currentColor}
+.c-brass{color:var(--brass)}.c-verd{color:var(--verdigris)}.c-log{color:var(--logwood)}.c-mad{color:var(--madder)}.c-foam{color:var(--foam)}.c-light{color:var(--light)}
+.paper .c-brass{color:var(--pbrass)}.paper .c-verd{color:var(--pverd)}.paper .c-log{color:var(--plog)}.paper .c-mad{color:var(--pmad)}.paper .c-foam{color:var(--pfoam)}
+#hints{position:absolute;left:0;bottom:0;width:1280px;height:34px;background:var(--panel);display:flex;align-items:center;gap:22px;padding:0 32px;font-size:14px;color:var(--fog)}
+kbd{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--fog);padding:1px 7px;border-radius:3px;margin-right:7px;display:inline-block;min-width:22px;text-align:center}
+.pad kbd{border-radius:11px}
+
+/* controls: focus is the break in the storm */
+.opt{display:block;width:100%;background:var(--night);padding:10px 14px 10px 20px;position:relative;outline:0}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line)}
+.opt .t{font-weight:600;font-size:16px;line-height:1.3;display:block}
+.opt .d{font-size:15px;color:var(--fog);display:block;line-height:1.35}
+.opt.sel{background:var(--storm)}
+.opt.sel::before{background:var(--light);width:10px}
+.opt:focus,.tok:focus,.card:focus,.stat:focus,.tab:focus,.mini:focus,.prow:focus,.hit:focus{outline:3px solid var(--light);outline-offset:0;z-index:3}
+.opt:focus{background:var(--storm)}
+.opt:focus::before{background:var(--light);width:10px}
+.opt[aria-disabled=true]{background:repeating-linear-gradient(135deg,var(--ink) 0 8px,var(--night) 8px 10px);cursor:not-allowed}
+.opt[aria-disabled=true] .t{color:var(--fog)}
+.paper .opt{background:var(--paper2);color:var(--pink)}
+.paper .opt .d{color:var(--pmut)}
+.paper .opt::before{background:var(--pmut)}
+.paper .opt.sel{background:var(--light)}.paper .opt.sel::before{background:var(--pink)}.hcl .paper .opt.sel{background:#D3DBD0}
+.paper .opt:focus,.paper .hit:focus,.paper .mini:focus{outline-color:var(--pink);background:var(--light)}
+.paper .opt:focus .d{color:var(--pmut)}
+.go{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--light);color:var(--onlight);font-weight:700;font-size:17px;padding:12px 18px;position:relative;overflow:hidden;width:100%}
+.go:focus{outline:3px solid var(--salt);outline-offset:3px;z-index:3}
+.go .h{font-size:13px;font-weight:600}
+.go .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brass);z-index:0}
+.go>*:not(.fill){position:relative;z-index:1}
+.go.holding .fill{width:100%;transition:width .7s linear}
+.mini{background:var(--storm);padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.mini.sel{background:var(--light);color:var(--onlight)}
+
+/* certainty grammar */
+.fxs{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.fx{display:inline-flex;align-items:center;gap:5px;font-size:15px;color:var(--salt);white-space:nowrap}
+.fx b svg.i.s{width:13px;height:13px;vertical-align:-1px;margin-right:2px;stroke-width:3}
+.fx b{font-weight:700}
+.fx.up b{color:var(--foam)}.fx.dn b{color:var(--madder)}
+.paper .fx{color:var(--pink)}.paper .fx.up b{color:var(--pfoam)}.paper .fx.dn b{color:var(--pmad)}
+.fx.est b,.est:not(.fx){border-bottom:2px dashed currentColor}
+.fx.hid b,.hid:not(.fx){background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(168,188,192,.32) 4px 6px);padding:0 6px;color:var(--fog)}
+.paper .hid{color:var(--pmut);background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(63,80,88,.3) 4px 6px)}
+.delta{white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;font-weight:400;padding:4px 0;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+
+/* overlays */
+#over{position:absolute;inset:0;display:none}
+#over.on{display:block}
+#over .veil{position:absolute;inset:0;background:rgba(12,21,27,.6)}
+.side{position:absolute;right:0;top:0;bottom:0;width:470px;background:var(--ink);padding:28px 30px;overflow:auto;border-left:6px solid var(--light)}
+.side h2{margin-bottom:6px}
+.side dl{margin-top:12px}.side dt{font-size:14px;color:var(--fog);margin-top:12px}.side dd{font-size:15px;line-height:1.45}
+.wl{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:9px 0;border-top:1px solid var(--storm)}
+.wl .n{font-weight:700;font-size:18px}
+
+/* bar under the stage */
+#bar{position:absolute;left:0;top:720px;width:1280px;height:40px;background:var(--tar);display:flex;align-items:center;gap:1px;padding:0 6px;border-top:1px solid var(--storm)}
+#bar button{font-size:13px;padding:5px 7px;color:var(--fog);white-space:nowrap}
+#bar button.on{background:var(--storm);color:var(--salt)}
+#bar button:focus{outline:2px solid var(--light)}
+@media (prefers-reduced-motion:no-preference){.anim{transition:all .22s ease-out}}
+.still .anim{transition:none!important}
+.card{position:relative;width:148px;height:226px;background:var(--night);padding:8px 10px 26px;display:flex;flex-direction:column;gap:5px;border-top:6px solid var(--k);outline:0;line-height:1.25}
+.card.q{background:var(--storm);transform:translateY(-14px)}
+.card.off{background:repeating-linear-gradient(135deg,var(--ink) 0 8px,var(--night) 8px 10px);color:var(--fog)}
+.card .cost{position:absolute;left:8px;top:6px;width:30px;height:30px;background:var(--salt);color:var(--ink);font-weight:700;font-size:18px;display:grid;place-items:center;z-index:1;border-radius:50%}
+.card .pow{position:absolute;right:6px;top:8px;display:flex;align-items:center;background:var(--tar);padding:3px 6px;font-size:14px;font-weight:700;z-index:1}
+.card .art{height:70px;margin:-8px -10px 2px;background:var(--tar);display:grid;place-items:center;color:var(--k)}
+.card .art svg{width:40px;height:40px;stroke-width:1.500}
+.card b{font-size:15px;font-weight:600}
+.card .fam{position:absolute;left:10px;bottom:7px;color:var(--fog)}
+.card .ord{position:absolute;right:8px;bottom:5px;font-weight:700;color:var(--light);font-size:18px}
+.table{height:326px;display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.hcl .pile,.hcl .pile.cap{background:rgba(255,255,255,.95)}.hcl .lane{background:rgba(255,255,255,.93)}
+.pile{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:4px 0 8px;background:linear-gradient(rgba(12,21,27,.12) 0 52%,rgba(12,21,27,.86) 66%);line-height:1.2;outline:0;min-width:0}
+.pile.cap{background:linear-gradient(rgba(12,21,27,.45) 0 52%,rgba(12,21,27,.92) 66%);box-shadow:inset 0 -5px 0 var(--brass)}
+.pile .amt{font-size:24px}.pile .nm{font-size:14px;font-weight:600;margin-top:3px}.pile .re{height:36px;display:flex;align-items:center;text-align:center;line-height:1.15}
+.pile:focus{outline-offset:-3px}
+.co{fill:#B7C2BC;stroke:#14222B;stroke-width:2}.cc{fill:#E8B04A;stroke:#14222B;stroke-width:2}.hidc{fill:var(--ink);stroke:var(--brass);stroke-width:2;stroke-dasharray:4 3}
+.tally{display:flex;gap:2px;height:22px;margin-top:8px;position:relative}
+.tally i{flex:1}.tally .c{background:var(--foam)}.tally .m{background:repeating-linear-gradient(135deg,var(--salt) 0 2px,var(--storm) 2px 6px)}.tally .r{background:#B54A3D;border-bottom:6px solid #5E1F1D}
+.tally .mid{position:absolute;left:calc(50% - 1.500px);top:-5px;bottom:-5px;width:3px;background:var(--salt);box-shadow:0 0 0 2px var(--tar)}
+.lane{background:rgba(12,21,27,.62);display:grid;grid-template-columns:150px 1fr}
+.lh{background:var(--panel);padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.25}
+.lb{display:flex;align-items:center;gap:8px;padding:0 10px;min-width:0}
+.tok{display:flex;gap:9px;align-items:center;background:var(--night);padding:8px 12px 8px 8px;outline:0;height:82px;line-height:1.25;white-space:nowrap}
+.tok .em{width:46px;height:46px;background:var(--tar);display:grid;place-items:center;border-radius:50%;flex:none}
+.pips i{display:inline-block;width:11px;height:11px;border:2px solid var(--salt);border-radius:50%;margin-right:3px;vertical-align:-1px}.pips i.on{background:var(--salt)}
+.yn{display:flex;height:34px;margin-top:10px;gap:3px}.yn>div{display:flex;align-items:center;padding:0 14px}
+.trust{height:10px;background:linear-gradient(90deg,var(--madder) 0 0);background:var(--storm);margin:8px 0 4px;position:relative}.trust i{position:absolute;top:-5px;width:6px;height:20px;background:var(--salt);margin-left:-3px}
+.trust::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--fog)}
+.lb.many{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:0 6px}
+.many .tok{flex-direction:column;justify-content:center;gap:3px;padding:4px 2px;text-align:center;font-size:14px;line-height:1.2;min-width:0;height:88px}
+.many .em{width:26px;height:26px}.many .em svg{width:16px;height:16px}.many .lng,.many .pips+.xs{display:none}
+</style>
+</head>
+<body>
+<div id="root"><main id="stage"><canvas id="world" width="640" height="360" aria-hidden="true"></canvas><div id="ui"></div><div id="over"></div></main><nav id="bar" aria-label="Taslak ekranları"></nav></div>
+<script>
+const IC={
+hull:'M3 12h18l-3 7H6zM12 12V4M12 5l6 5h-6',
+rig:'M12 3v18M12 4c5 2 7 6 7 11h-7M12 7c-4 1-6 4-6 8h6',
+crew:'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 20c0-4 2-7 6-7s6 3 6 7M16 11a3 3 0 1 0-1-5M17 14c3 0 5 2 5 6',
+ready:'M6 4h12l-2 6 2 10H6l2-10zM8 10h8',
+food:'M6 5h12l1 7-1 7H6l-1-7zM5 9h14M5 15h14',
+powder:'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12M14 9l2-4M16 5l3-2M16 5l3 2',
+chest:'M3 10h18v9H3zM3 10c0-4 2-5 4-5h10c2 0 4 1 4 5M12 10v4',
+seal:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12M9 14l-2 7 5-3 5 3-2-7M12 6v6M9.500 9h5',
+crown:'M4 18h16M4 15l-1-8 5 4 4-6 4 6 5-4-1 8z',
+fair:'M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z',
+fort:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v10M8 10l4-3 4 3',
+cour:'M12 21c4 0 7-3 7-7 0-5-5-6-5-11-4 2-5 5-5 8-1-1-2-2-2-3-2 2-2 4-2 6 0 4 3 7 7 7',
+sea:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M15 9l-2 5-4 2 2-5z',
+cmd:'M12 3l3 6 6 1-4.500 4.500L18 21l-6-3-6 3 1.500-6.500L3 10l6-1z',
+time:'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9',
+eye:'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
+lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+knot:'M4 12c4-8 12-8 8 0s4 8 8 0M4 12c4 8 12 8 8 0',
+tear:'M5 3h14v8l-3 2 2 3-4 1 1 4H5zM9 8h6M9 12h3',
+scroll:'M7 4h12v14a3 3 0 0 1-3 3H6M7 4a2 2 0 0 0-3 2v2h3zM7 4v14a3 3 0 0 0 3 3M11 9h5M11 13h5',
+hand:'M7 12V6M10 11V4M13 11V4M16 12V6M7 12c-2-2-4-1-3 1l4 7h7c3-2 3-5 3-8',
+wind:'M3 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 18h7',
+gun:'M3 13l13-5 2 4-13 5zM8 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 8l3-1',
+sword:'M4 20l4-4M6 14l4 4M9 15L20 4M20 4v4M20 4h-4',
+shield:'M12 3l8 3c0 7-3 12-8 15-5-3-8-8-8-15z',
+up:'M12 19V5M6 11l6-6 6 6',dn:'M12 5v14M6 13l6 6 6-6',
+check:'M4 13l5 5L20 6',no:'M6 6l12 12M18 6L6 18',
+pen:'M4 20l3-8L18 3l3 3-9 11zM4 20l6-6',saw:'M3 9h13l5 3v3H3zM3 15l2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3',
+adze:'M5 21L15 6M9 5c4-2 8-1 11 3l-5-1',whistle:'M3 12h11a4 4 0 1 1-4 4M3 12v3h6M14 12l5-6',ram:'M4 20L16 8M14 5l5 5 2-4-3-3z',
+cross:'M12 4v16M4 12h16',bag:'M8 8h8l3 10c0 3-14 3-14 0zM9 4h6l-1 4h-4z',map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',flag:'M5 21V3h13l-3 4 3 4H5',
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.no}"/></svg>`;
+/* 640x360 greybox world painter: palette, light logic and scale only. Placeholder, not final art. */
+const RAMP={
+storm:['#0F1822','#1B2B3A','#2C4357','#476377','#7390A0','#A9BFC4'],
+sky:['#0F1822','#1B2B3A','#2C4357','#476377','#7390A0','#A9BFC4','#F0CC7A','#FFF1C2'],
+sea:['#0D2630','#164049','#265F64','#478480','#7FB0A0','#BFDCC6'],
+glint:['#4F9490','#C79A4B','#F0CC7A','#FFF1C2'],
+wood:['#1A1412','#33231C','#543829','#7C563A','#A87E55','#D0AE82'],
+sail:['#3B3D3F','#6B6A64','#A69F8D','#CFC6AE','#EDE6D2'],
+iron:['#14181C','#2A3138','#47525A','#6F7B81'],
+sand:['#4A4034','#6E5E49','#A08C6C','#CDBB95'],
+leaf:['#10201A','#1E3827','#35573A','#5C7F49'],
+madder:['#2E1114','#4A1B1C','#7E2D2A','#B54A3D'],
+indigo:['#0F162B','#1B2A50','#34508A','#6D8DBE'],
+ochre:['#3A2B10','#6A4C1B','#A07A2C','#CDA550'],
+verd:['#122A27','#24524A','#478B7A','#8CC0AC'],
+skinA:['#2A1712','#4E2B1F','#7C4A33','#A66E4C'],skinB:['#3A1F18','#6E4030','#A8694C','#D69A74'],
+skinC:['#4A2A22','#8A5644','#C48A6C','#EDBE9C'],
+};
+const RGB={};for(const k in RAMP)RGB[k]=RAMP[k].map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+const W=640,H=360;let D,SEED=7;
+const hsh=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(SEED,1274126177);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+const smo=t=>t*t*(3-2*t);
+function vn(x,y){const a=Math.floor(x),b=Math.floor(y),u=smo(x-a),v=smo(y-b);return (hsh(a,b)*(1-u)+hsh(a+1,b)*u)*(1-v)+(hsh(a,b+1)*(1-u)+hsh(a+1,b+1)*u)*v}
+const fbm=(x,y)=>vn(x,y)*.5+vn(x*2+9,y*2+3)*.27+vn(x*4+1,y*4+7)*.15+vn(x*8,y*8)*.08;
+function set(x,y,c){if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255}
+function shade(x,y,r,v){const p=RGB[r],n=p.length-1;v=Math.max(0,Math.min(.9999,v))*n;let i=Math.floor(v);if(v-i>BAY[(y&3)*4+(x&3)])i++;set(x,y,p[i])}
+function poly(P,r,f){let y0=1e9,y1=-1e9;P.forEach(p=>{y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+ for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,y1);y++){const X=[];const yy=y+.5;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[1]<=yy)!==(b[1]<=yy))X.push(a[0]+(yy-a[1])/(b[1]-a[1])*(b[0]-a[0]))}
+ X.sort((a,b)=>a-b);for(let k=0;k+1<X.length;k+=2){const l=X[k],q=X[k+1];for(let x=Math.max(0,Math.round(l));x<Math.min(W,Math.round(q));x++)shade(x,y,r,typeof f==='function'?f((x-l)/Math.max(1,q-l),(y-y0)/Math.max(1,y1-y0),x,y):f)}}}
+function line(a,b,r,v,w=1){const n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])));for(let i=0;i<=n;i++){const x=Math.round(a[0]+(b[0]-a[0])*i/n),y=Math.round(a[1]+(b[1]-a[1])*i/n);for(let k=0;k<w;k++)for(let j=0;j<w;j++)shade(x+k,y+j,r,v)}}
+function disc(cx,cy,rx,ry,r,f){for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v<=1)shade(x,y,r,typeof f==='function'?f(u,v,x,y):f)}}
+const BREAK=[.36,.25,.17,.1,.04];
+function sky(hy,stage,xc=.68,yc=.62,x0=0,x1=W,y0=0){const bw=BREAK[stage],dim=[0,.02,.05,.08,.12][stage];
+ for(let y=y0;y<hy;y++)for(let x=x0;x<x1;x++){const n=fbm(x/92,y/30),t=(y-y0)/(hy-y0);
+  let d=Math.abs(y-(hy*yc+(x-W*xc)*.09))/(hy*bw*.62)+(n-.5)*1.7,ex=Math.exp(-Math.pow((x-W*xc)/(W*(.17+bw*.55)),2));
+  const L=Math.max(0,1-d)*ex;shade(x,y,'sky',.05+.3*t*t+(n-.5)*.55+.12-dim+L*.72)}}
+function sea(hy,stage,xc=.68){const bw=BREAK[stage];
+ for(let y=hy;y<H;y++){const t=(y-hy)/(H-hy);for(let x=0;x<W;x++){const n=fbm(x/(5+46*t)+t*9,(y-hy)/(1.300+7*t)+3);
+  const lane=Math.exp(-Math.pow((x-W*xc)/(26+W*(.05+bw*.4)*(.5+t)),2));
+  if(lane*(bw*2.1+.12)+n*.72>.83-.05*t){shade(x,y,'glint',.35+lane*.8*(1-t*.5));continue}
+  shade(x,y,'sea',.1+.24*(1-t)+(n-.5)*.62+lane*.14)}}
+ for(let x=0;x<W;x++)if(hsh(x>>2,9)>.35)shade(x,hy,'storm',.62)}
+function rain(k){for(let i=0;i<k;i++){const x=Math.floor(hsh(i,1)*W*1.2),y=Math.floor(hsh(i,2)*H),l=4+Math.floor(hsh(i,3)*7);for(let j=0;j<l;j++)if(j%3!==2)shade(x-(j>>1),y+j,'storm',.72)}}
+/* ships are authored in metres: s = px per metre */
+function sloop(ox,oy,s,dir,o={}){const T=p=>p.map(([x,y])=>[ox+x*s*dir,oy-y*s]);const lit=u=>dir>0?u:1-u;
+ poly(T([[1.2,4.8],[-12.4,5.3],[-8.4,18.6],[.5,14.6]]),'sail',(u,v)=>.3+lit(u)*.48+(1-v)*.1);
+ for(let k=1;k<4;k++)line(...T([[1-k*.1,4.9+k*2.5],[-11.700+k*.95,5.4+k*3.3]]),'sail',.28);
+ poly(T([[15.8,5.8],[.4,20.5],[3.8,5.2]]),'sail',(u,v)=>.42+lit(u)*.4);poly(T([[9.6,4.1],[.7,14.8],[2.6,4.6]]),'sail',(u,v)=>.3+lit(u)*.4);
+ line(...T([[1.5,2.4],[-.6,25]]),'wood',.42,Math.max(1,s>>1));line(...T([[1.2,4.7],[-13,5.1]]),'wood',.4,Math.max(1,s>>2));line(...T([[.5,14.6],[-8.7,18.9]]),'wood',.4,Math.max(1,s>>2));line(...T([[9,3.2],[17,6.3]]),'wood',.4,Math.max(1,s>>2));
+ line(...T([[16.6,6.1],[-.5,24.4]]),'iron',.35);line(...T([[-10,3.8],[-.6,24.8]]),'iron',.3);
+ poly(T([[-10.6,4.1],[-4,2.9],[5,2.7],[10,3.7],[9.1,.1],[-9.6,.1]]),'wood',(u,v)=>.2+lit(u)*.36-v*.24);
+ line(...T([[-10.2,2.3],[9.6,2.4]]),'wood',.7);for(let k=0;k<4;k++)poly(T([[-5.4+k*3,2],[-4.4+k*3,2],[-4.4+k*3,1.1],[-5.4+k*3,1.1]]),'iron',.05);
+ for(let k=0;k<(o.men||7);k++){const mx=-8.6+k*2.6;poly(T([[mx,3],[mx+.6,3],[mx+.6,4.5],[mx,4.5]]),'iron',.25);poly(T([[mx+.05,4.5],[mx+.55,4.5],[mx+.55,5],[mx+.05,5]]),'skinB',.6)}
+ if(o.flag)poly(T([[-8.8,19],[-12.6,18.4],[-12.4,16.4],[-8.7,16.8]]),o.flag,.75);
+ for(let x=-12;x<13;x+=.5)if(hsh(Math.round(x*7+ox),4)>.35)shade(Math.round(ox+x*s*dir),Math.round(oy+hsh(Math.round(x*9),2)*2),'sail',.8)}
+function snow(ox,oy,s,dir,o={}){const T=p=>p.map(([x,y])=>[ox+x*s*dir,oy-y*s]);const lit=u=>dir>0?u:1-u;const ms=o.masts||[-3,6];
+ ms.forEach((m,i)=>{line(...T([[m,3],[m-.6,29-i]]),'wood',.4,Math.max(1,s>>1));
+  [[4.8,11.5,5.6],[12.2,19,4.8],[19.6,24.4,3.6]].forEach(([a,b,w],k)=>{if(o.torn&&k==1&&i==0)return;poly(T([[m-w,a],[m+w*.9,a],[m+w*.72,b],[m-w*.8,b]]),'sail',(u,v)=>.26+lit(u)*.5+(1-v)*.08);line(...T([[m-w*.86,b+.2],[m+w*.8,b+.2]]),'wood',.42)})});
+ poly(T([[-12.6,6],[-8,4.1],[6,3.6],[12.4,4.9],[11,.1],[-11.4,.1]]),'wood',(u,v)=>.24+lit(u)*.34-v*.24);line(...T([[-12,3.4],[11.8,3.3]]),'ochre',.75);line(...T([[11.6,4.6],[19,7.6]]),'wood',.42,Math.max(1,s>>2));
+ for(let k=0;k<6;k++)poly(T([[-8+k*3,2.6],[-7+k*3,2.6],[-7+k*3,1.7],[-8+k*3,1.7]]),'iron',.05);
+ if(o.flag)poly(T([[-12.8,11.5],[-17,11],[-16.8,8.6],[-12.8,9]]),o.flag,.8);
+ for(let x=-14;x<14;x+=.5)if(hsh(Math.round(x*7+ox),4)>.35)shade(Math.round(ox+x*s*dir),Math.round(oy+hsh(Math.round(x*9),2)*2),'sail',.8)}
+function far(n,hy){for(let i=0;i<n;i++){const x=70+i*46+Math.floor(hsh(i,8)*20),y=hy;poly([[x,y],[x+7,y],[x+4,y-10],[x+2,y-10]],'sail',.35);line([x-2,y],[x+9,y],'iron',.2)}}
+function planks(y0,y1,step,base,glow){for(let y=y0;y<y1;y++)for(let x=0;x<W;x++){const s=Math.floor((y-y0)/step),j=(y-y0)%step===0,k=(x+Math.floor(hsh(s,5)*160))%170===0;let v=base+(vn(x/30+s*9,y/1.500)-.5)*.13+(hsh(s,3)-.5)*.08;if(glow)v+=glow(x,y);if(j||k)v-=.15;shade(x,y,'wood',v)}}
+const glowAt=(cx,cy,r,a)=>(x,y)=>a*Math.exp(-(Math.pow((x-cx)/r,2)+Math.pow((y-cy)/(r*.72),2)));
+function lantern(x,y){line([x,0],[x,y-9],'iron',.3);poly([[x-5,y-8],[x+5,y-8],[x+6,y+7],[x-6,y+7]],'iron',.2);disc(x,y,4,6,'glint',.98)}
+function man(x,y,h,r,o={}){const w=h*.32;poly([[x-w*.45,y],[x-w*.38,y-h*.5],[x+w*.42,y-h*.5],[x+w*.5,y]],'iron',.35);poly([[x-w*.62,y-h*.42],[x-w*.5,y-h*.84],[x+w*.5,y-h*.84],[x+w*.62,y-h*.42]],r,(u)=>.3+u*.5);disc(x,y-h*.91,h*.075+.6,h*.09+.6,'skinB',u=>.45+u*.3);if(o.hat)line([x-h*.13,y-h*.97],[x+h*.13,y-h*.97],'iron',.2,Math.max(1,Math.round(h*.05)))}
+function bust(id,ox,oy){const P=a=>a.map(([x,y])=>[ox+x,oy+y]);const L=(a,b)=>(u,v)=>a+u*b-v*.08;const C={
+ mercer:{coat:'indigo',skin:'skinC',w:46,hw:20,hh:32},shaw:{coat:'madder',skin:'skinC',w:66,hw:23,hh:29},baptiste:{coat:'iron',skin:'skinA',w:46,hw:20,hh:30},cole:{coat:'ochre',skin:'skinB',w:52,hw:23,hh:27},rooke:{coat:'iron',skin:'skinC',w:40,hw:18,hh:30},harrow:{coat:'indigo',skin:'skinC',w:62,hw:22,hh:31}}[id];
+ const cx=80,cy=74;poly(P([[cx-C.w,200],[cx-C.w+6,136],[cx-26,112],[cx+26,112],[cx+C.w-6,136],[cx+C.w,200]]),C.coat,L(.12,.62));
+ poly(P([[cx-15,122],[cx-13,92],[cx+13,92],[cx+15,122],[cx,140]]),C.skin,L(.12,.4));poly(P([[cx-20,114],[cx,150],[cx-4,200],[cx-16,200],[cx-34,122]]),'sail',L(.3,.4));
+ disc(ox+cx,oy+cy,C.hw,C.hh,C.skin,(u,v)=>.42+u*.38-v*.1);
+ disc(ox+cx-8,oy+cy-2,3,1.600,'iron',.05);disc(ox+cx+9,oy+cy-2,3,1.600,'iron',.05);line([ox+cx-13,oy+cy-8],[ox+cx-4,oy+cy-6],'iron',.12,2);line([ox+cx+5,oy+cy-6],[ox+cx+14,oy+cy-8],'iron',.12,2);
+ poly(P([[cx+1,cy-2],[cx+6,cy+9],[cx-1,cy+9]]),C.skin,.3);line([ox+cx-6,oy+cy+16],[ox+cx+8,oy+cy+15],'iron',.15,2);
+ if(id=='mercer'){disc(ox+cx,oy+cy-23,C.hw,11,'sail',(u)=>.2+u*.3);line([ox+cx-10,oy+120],[ox+cx+4,oy+152],'ochre',.6,2);line([ox+cx+14,oy+118],[ox+cx+4,oy+152],'ochre',.7,2);disc(ox+cx+4,oy+155,4,3,'ochre',.95)}
+ if(id=='shaw'){disc(ox+cx,oy+cy-20,C.hw+1,13,'wood',(u)=>.12+u*.2);poly(P([[cx-66,200],[cx-60,138],[cx-40,122],[cx-34,200]]),'sail',L(.3,.4));poly(P([[cx+66,200],[cx+60,138],[cx+40,122],[cx+34,200]]),'sail',L(.5,.4));for(let k=0;k<9;k++)shade(ox+cx-17+(k*5)%11,oy+cy+4+(k*7)%12,'iron',.1);line([ox+cx-5,oy+cy+17],[ox+cx+11,oy+cy+13],'iron',.1,2)}
+ if(id=='baptiste'){disc(ox+cx,oy+cy-21,C.hw,12,'iron',.14);line([ox+cx-20,oy+cy-14],[ox+cx-19,oy+cy-2],'sail',.5,2);line([ox+cx+18,oy+cy-14],[ox+cx+18,oy+cy-2],'sail',.7,2);poly(P([[cx-26,150],[cx+26,150],[cx+30,200],[cx-30,200]]),'wood',L(.3,.4));line([ox+cx-14,oy+cy-2],[ox+cx+15,oy+cy-2],'ochre',.8);disc(ox+cx-8,oy+cy-2,5,4,'ochre',(u,v)=>u*u+v*v>.5?.9:.3);disc(ox+cx+9,oy+cy-2,5,4,'ochre',(u,v)=>u*u+v*v>.5?.9:.3)}
+ if(id=='cole'){disc(ox+cx,oy+cy-20,C.hw,11,'sand',L(.3,.4));line([ox+cx+18,oy+cy-8],[ox+cx+30,oy+cy-16],'ochre',.9,2);poly(P([[cx-24,146],[cx+24,146],[cx+28,200],[cx-28,200]]),'sand',L(.4,.4));line([ox+128,oy+196],[ox+118,oy+128],'wood',.7,4);poly(P([[100,112],[134,106],[138,126],[104,132]]),'wood',.85)}
+ if(id=='rooke'){disc(ox+cx,oy+cy-19,C.hw+2,13,'wood',(u)=>.1+u*.18);line([ox+cx-20,oy+cy-14],[ox+cx-19,oy+cy+8],'wood',.12,3);poly(P([[cx-14,116],[cx+14,116],[cx+10,130],[cx-10,130]]),'sail',.95);poly(P([[88,168],[142,158],[148,200],[94,200]]),'wood',.55);disc(ox+118,oy+176,3,3,'ochre',.9)}
+ if(id=='harrow'){disc(ox+cx,oy+cy-22,C.hw,11,'sail',L(.35,.4));for(let k=0;k<3;k++)disc(ox+cx+22,oy+138+k*20,3,3,'ochre',.8)}
+ for(let y=60;y<200;y++){for(let x=150;x>70;x--){const i=((oy+y)*W+ox+x)*4;if(D[i+3]===254)break}}}
+const SC={
+sea(st){sky(190,st);sea(190,st);far(Math.max(0,st-1),190);sloop(230,268,5,1,{flag:st>3?null:'indigo'});disc(470,276,20,4,'wood',.35);for(let k=0;k<4;k++)man(459+k*8,275,11,k%2?'sand':'indigo');rain(st*90+70)},
+watch(st){sky(158,st,.3,.66);sea(158,st,.3);far(Math.max(0,st-1),158);sloop(150,214,5,1,{flag:'indigo'});disc(292,226,19,4,'wood',.35);man(292,225,11,'ochre',{hat:1});rain(st*90+70)},
+combat(st){sky(150,st,.51,.84);sea(150,st,.51);sloop(196,216,5,1,{flag:'indigo'});sloop(452,212,5,-1,{flag:'madder',men:8});for(let i=0;i<5;i++){const x=300+i*16;disc(x,200-i*3,9+i,5+i*.6,'storm',(u,v)=>.72-v*.2+u*.1)}rain(150)},
+prize(st){sky(176,st,.44,.66);sea(176,st,.44);sloop(306,262,5,-1,{flag:'madder',men:4});rain(90)},
+port(st){sky(150,st,.74,.6);sea(150,st,.74);poly([[0,152],[60,128],[150,118],[230,132],[330,150],[640,152],[640,160],[0,160]],'leaf',(u,v)=>.15+u*.3);poly([[112,120],[112,100],[124,100],[124,106],[138,106],[138,98],[150,98],[156,108],[168,112],[168,122]],'sand',(u)=>.2+u*.35);
+ sloop(520,178,3,-1,{men:4});for(let i=0;i<4;i++){const x=560+i*24;line([x,168],[x-1,120],'wood',.3)}
+ for(let i=0;i<8;i++){const x=196+i*47,h=15+Math.floor(hsh(i,2)*13),y=172,w=30+Math.floor(hsh(i,7)*10);if(i%3==1){poly([[x-6,y],[x+w/2,y-h-12],[x+w+6,y]],'sail',(u,v,X)=>.62-(u>.5?.2:0)+(X%9==0?-.12:0));poly([[x+w/2-4,y],[x+w/2,y-14],[x+w/2+5,y]],'iron',.12);continue}
+  poly([[x,y],[x,y-h],[x+w,y-h],[x+w,y]],'wood',(u,v,X)=>(X%4==0?.3:.44)+(i%2)*.1);poly([[x-3,y-h],[x+w/2,y-h-11],[x+w+3,y-h]],'wood',(u,v,X)=>(X%3==0?.2:.32));poly([[x+w-12,y],[x+w-12,y-10],[x+w-5,y-10],[x+w-5,y]],'iron',.1);if(hsh(i,6)>.35)poly([[x+5,y-h+4],[x+11,y-h+4],[x+11,y-h+10],[x+5,y-h+10]],'glint',.62)}
+ [205,372,470].forEach((x,i)=>{line([x,176],[x+6,124],'wood',.35,2);for(let k=0;k<6;k++){const a=-2.900+k*.5;line([x+6,124],[x+6+Math.cos(a)*20,124+Math.sin(a)*8+6],'leaf',.7,2)}});
+ poly([[190,172],[640,170],[640,205],[190,205]],'sand',(u,v)=>.45-v*.3+u*.2);for(let i=0;i<13;i++)man(214+i*31+hsh(i,4)*14,190+hsh(i,3)*10,18,['indigo','madder','ochre','sand'][i%4],{hat:i%3==0});for(let i=0;i<5;i++)disc(300+i*62,199,5,6,'wood',(u)=>.4+u*.3);rain(40)},
+cabin(st,who){const lx=who&&who.split(',')[2]?+who.split(',')[2]:250;planks(0,250,16,.2,glowAt(lx,96,190,.36));for(let k=0;k<3;k++){const x=372+k*78;poly([[x-4,36],[x+66,36],[x+66,142],[x-4,142]],'wood',.42);sky(118,st,.76,.55,x,x+62,40);for(let y=118;y<138;y++)for(let i=x;i<x+62;i++)shade(i,y,'sea',.3+(hsh(i>>2,y)-.5)*.2);line([x+30,40],[x+30,137],'wood',.3,2);line([x,86],[x+61,86],'wood',.3,2)}
+ planks(250,360,12,.3,glowAt(lx,240,230,.36));lantern(lx,70);if(who){const m=who.split('@'),q=m[1].split(',').map(Number);if(q[0]<640)bust(m[0],q[0],q[1])}else{poly([[160,236],[420,236],[470,360],[110,360]],'wood',(u,v)=>.42-v*.12+Math.exp(-Math.pow((u-.4)*3,2))*.2);poly([[230,250],[284,246],[290,276],[232,282]],'sail',.9);poly([[290,246],[340,250],[348,282],[296,276]],'sail',.8);man(150,300,110,'madder',{hat:1})}},
+table(st){planks(0,360,26,.2,glowAt(330,150,260,.3))},
+capstan(st){planks(0,360,18,.12,glowAt(408,110,300,.12));const g=glowAt(400,96,220,.3);disc(408,146,252,150,'wood',(u,v,x,y)=>.1+g(x,y)*.3);disc(408,140,246,142,'wood',(u,v,x,y)=>{const r=Math.sqrt(u*u+v*v);return .27+g(x,y)*.55+Math.sin(r*46+vn(x/14,y/9)*2.200)*.05+(vn(x/9,y/9)-.5)*.1});for(let k=0;k<10;k++){const a=k*Math.PI/5+.3;disc(408+Math.cos(a)*226,140+Math.sin(a)*126,7,5,'iron',.05)}},
+deck(st){for(let y=0;y<H;y++)for(let x=0;x<W;x++)shade(x,y,'sea',.12+(fbm(x/40,y/8)-.5)*.5);const top=x=>{const t=(x-8)/480;return t<0||t>1?0:t<.12?.72+t*2.2:t<.62?.985:Math.sqrt(Math.max(0,1-Math.pow((t-.62)/.38,2)))};for(let x=8;x<488;x++){const hw=128*top(x);for(let y=Math.round(180-hw);y<=180+hw;y++){const e=Math.min(y-(180-hw),180+hw-y);let v=.34+(vn(x/26,Math.floor((y-52)/7)*9)-.5)*.14;if((y-52)%7===0)v-=.12;if(e<5)v=e<2?.1:.56;v+=.16*Math.exp(-Math.pow((x-330)/220,2));shade(x,y,'wood',v)}}
+ for(let i=0;i<5;i++)[-1,1].forEach(s=>{const x=92+i*62,y=180+s*117;poly([[x-4,y-9],[x+4,y-9],[x+3,y+9],[x-3,y+9]],'iron',.4)});disc(300,180,7,7,'wood',(u,v)=>.75-u*.2);disc(300,180,11,11,'iron',(u,v)=>u*u+v*v>.62?.3:.9);poly([[180,166],[226,166],[226,194],[180,194]],'iron',.12)}};
+const cache={};
+function paint(name,stage,arg){const key=name+stage+(arg||'');const cv=document.getElementById('world'),cx=cv.getContext('2d');if(!cache[key]){const im=cx.createImageData(W,H);D=im.data;SEED=7;SC[name](stage,arg);cache[key]=im}cx.putImageData(cache[key],0,0)}
+const SHIP='Good Intent';
+const S={cur:0,crisis:false,stance:'even',arg:'half',to:'cole',queue:['gulle','siper'],speech:[],hold:100,way:0,voted:false,pad:false,hc:false,set:'std',dim:0,plain:false,still:false,size:100,route:0,port:0,prize:0,art:0,watch:0};
+const fx=(dir,ico,name,val,cert='')=>`<span class="fx ${dir} ${cert}">${ic(ico,'s')}<span>${name}</span><b>${val}</b></span>`;
+const tr=(dir,ico,name)=>`<span class="fx ${dir}">${ic(ico,'s')}<span>${name}</span><b>${ic(dir==='up'?'up':'dn','s')}${dir==='up'?'yaklaşır':'uzaklaşır'}</b></span>`;
+const hid=t=>`<span class="hid">${t}</span>`;
+const opt=(id,t,d,fxs='',o={})=>`<button class="opt ${o.sel?'sel':''}" data-id="${id}" ${o.why?`data-why="${o.why}"`:''} ${o.off?'aria-disabled="true"':''}><span class="t">${t}</span>${d?`<span class="d">${d}</span>`:''}${fxs?`<span class="fxs">${fxs}</span>`:''}</button>`;
+const go=(id,t,hold)=>`<button class="go" data-id="${id}" ${hold?'data-hold="1"':''}><span class="fill"></span><span>${t}</span>${hold?'<span class="h">Basılı tut</span>':''}</button>`;
+const TRI='<svg class="tri" viewBox="0 0 8 10" aria-label="olacak"><path d="M1 1l6 4-6 4z"/></svg>';
+const ch=(a,b,c='')=>`<span class="chg">${a}${TRI}<b class="${c}">${b}</b></span>`;
+const stat=(i,l,v,why,c='')=>`<button class="stat ${c}" data-why="${why}">${ic(i,'s')}<span class="two"><span class="l">${l}</span><span class="num">${v}</span></span></button>`;
+function hud(o){const h=Object.assign({place:'Açık deniz',time:'Sefer 3, vardiya 2 / 4',mid:'ship',hull:'22/30',rig:'13/18',crew:'41/48',ready:'7/10',food:'16/30',powder:'8/12',cash:64,share:27,press:9,stage:'Devriye'},o);
+ if(S.flip)h.mid=h.mid==='pil'?'ship':'pil';
+ const mid=h.mid==='ship'?stat('hull','Gövde',h.hull,'hull')+stat('rig','Arma',h.rig,'rig')+stat('crew','Tayfa',h.crew,'crew')+stat('ready','Hazırlık',h.ready,'ready')+stat('food','Erzak',h.food,'food')+stat('powder','Barut',h.powder,'powder')
+ :h.mid==='fight'?stat('ready','Hazırlık',h.ready,'ready')+stat('powder','Barut',h.powder,'powder')+stat('chest','Ganimet bütünlüğü','8/12','prize')
+ :h.mid==='pil'?stat('fair','Adalet','−2','fair')+stat('fort','Talih','+1','fort')+stat('cour','Cesaret','−2','cour')+stat('sea','Denizcilik','+2','seam'):'';
+ return `<header id="hud"><div class="place"><b>${h.place}</b><span>${h.time}</span></div><div class="mid">${mid}</div>
+ <button class="stat c-verd" data-why="cash">${ic('chest')}<span class="two"><span class="l">Ortak kasa</span><span class="num">${h.cash}</span></span></button>
+ <button class="stat c-brass" data-why="share">${ic('seal')}<span class="two"><span class="l">Kaptanın Payı</span><span class="num">${h.share}/100</span><span class="bar"><i style="width:${Math.min(100,h.share)}%"></i></span></span></button>
+ <button class="stat c-log" data-why="press">${ic('crown')}<span class="two"><span class="l">Baskı</span><span class="num">${h.press} ${h.stage}</span></span></button></header>`}
+const K=()=>S.pad?{ok:'A',back:'B',why:'Y',flip:'Görünüm',nav:'Sol çubuk'}:{ok:'Enter',back:'Esc',why:'W',flip:'H',nav:'Oklar'};
+const hints=(a,extra='',bare=0)=>{const k=K();return `<footer id="hints"><span><kbd>${k.nav}</kbd>Gez</span><span><kbd>${k.ok}</kbd>${a}</span><span><kbd>${k.why}</kbd>Neden değişti?</span>${bare?'':`<span><kbd>${k.flip}</kbd>Gemi veya sütunlar</span>`}${extra}<span class="grow"></span><span><kbd>${k.back}</kbd>Geri</span></footer>`};
+
+/* ---------- combat preview: sample numbers from prototypes/foundation/combat, rulebook step order ---------- */
+const CARDS=[
+{id:'yelken',n:'Yelken Ayarla',c:1,p:0,r:[0,1,2],f:'Yelken',i:'wind',k:'--csail',t:'Konum +1. Takip mesafesinden başladıysan Kaçış +1. Sonra bir kademe yaklaş.'},
+{id:'gulle',n:'Gülle Ateşi',c:1,p:1,r:[1,2],f:'Ateş',i:'gun',k:'--cfire',t:'Düşman gövdesine 4, armasına 4 hasar. Ganimet −2.'},
+{id:'siper',n:'Siper Al',c:1,p:0,r:[0,1,2],f:'El',i:'shield',k:'--chands',t:'Bu tur gövdene veya tayfana gelecek ilk 4 hasarı önle.'},
+{id:'kes',n:'Teması Kes',c:1,p:0,r:[0,1,2],f:'Yelken',i:'rig',k:'--csail',t:'Mesafeyi bir kademe aç. Kaçış +1. Konum 0 veya üstündeyse Kaçış +1 daha.'},
+{id:'rampa',n:'Rampala ve Zapt Et',c:2,p:0,r:[2],f:'Rampa',i:'sword',k:'--cblade',t:'Gemiyi al.',no:'Borda bordaya değilsin. Konum +2 de gerekiyor.'}];
+const RNG=['Takip','Top mesafesi','Borda borda'];
+function sim(){const s={range:1,pos:1,hull:22,rig:13,crew:41,ready:7,pow:8,esc:0,eh:20,er:8,res:7,prize:8,cmd:3,waste:null};S.queue.forEach(q=>{const c=CARDS.find(c=>c.id===q);s.cmd-=c.c;s.pow-=c.p});
+ S.queue.forEach(q=>{if(q==='yelken'){s.pos=Math.min(3,s.pos+1);s.range=Math.min(2,s.range+1)}if(q==='kes'){s.range=Math.max(0,s.range-1);s.esc+=s.pos>=0?2:1}});
+ if(S.queue.includes('gulle')){if(s.range>0){s.eh-=4;s.er-=4;s.prize-=2;s.res-=1}else s.waste='Gülle Ateşi boşa gider: menzil takip olacak.'}
+ s.hit=s.range>0;s.saved=0;if(s.hit){s.rig-=4;s.saved=S.queue.includes('siper')?3:0;s.hull-=3-s.saved}else{s.rig-=2;s.range=1}return s}
+
+/* ---------- division: economy.json rules and the ledger order of 04 section 2.1, sample prize. S.hold = percent of the outfitting bill kept back ---------- */
+const RES0=36,BILL=99,SH=27,COIN=4; /* reserve before the account, next voyage's bill, share before it, value of one drawn coin */
+const BLOCKS=[['deck','Güverteciler',10,'crew'],['gun','Topçular',7,'gun'],['art','Zanaatkârlar',5,'saw'],['mercer','Mercer',3,'whistle'],['shaw','Shaw',2,'ram'],['baptiste','Baptiste',2,'cross'],['cole','Cole',2,'adze'],['rooke','Rooke',2,'pen'],['cap','Sen',4,'seal']];
+const RIV={cole:'rooke',rooke:'cole',shaw:'mercer',mercer:'shaw',baptiste:'shaw'};
+function divide(st=S.stance){const sale=482,purse=Math.min(35,Math.floor(sale*.12)),hide=st==='hide'?purse:0,gross=sale-hide,fees=52,debt=24,comp=25,cash=gross-fees-debt-comp,res=Math.floor(cash*.1),fromRes=Math.floor((RES0+res)/2),hold=Math.max(0,Math.floor(BILL*S.hold/100)-fromRes),pool=cash-res-hold,unit=Math.floor(pool/37),rem=pool-unit*37;
+ const a={};BLOCKS.forEach(b=>a[b[0]]=b[2]*unit);let extra=0;const re={};
+ if(st==='waive'){const all=S.crisis&&S.arg==='all';extra=all?a.cap:Math.floor(a.cap/2);a.cap-=extra;re.mercer=re.baptiste=1;re.deck=re.gun=re.art=all?2:1;if(all)re.shaw=re.cole=1}
+ if(st==='reward'){const g=Math.floor(a.cap*.3);a.cap-=g;a[S.to]+=g;re[S.to]=2;re[RIV[S.to]]=-1;const led={mercer:'deck',shaw:'gun',cole:'art'}[S.to];if(led)re[led]=1;extra=g}
+ return{purse,fromRes,hide,gross,fees,debt,comp,hold,cash,res,pool,unit,rem,a,re,extra,cap:a.cap}}
+
+/* ---------- vote: politics.json formula on a sample roster of 41 hands ---------- */
+const VOT=[
+{id:'mercer',n:'Mercer',w:3,i:'whistle',v:[['Güven','−1'],['Adalet −2','−1'],['Denizcilik +2','+1'],['Dert: tükenen erzak','−1']],s:-2,sea:1,fairv:1},
+{id:'cole',n:'Cole',w:2,i:'adze',v:[['Güven','+1'],['Denizcilik +2','+1'],['Dert: bakımsız gemi','−1']],s:1,sea:1},
+{id:'art',n:'Zanaatkârlar',w:5,i:'saw',v:[['Güven','+1'],['Denizcilik +2, Cole gibi','+1']],s:2,sea:1},
+{id:'deck',n:'Güverteciler',w:9,i:'crew',v:[['Güven','0'],['Adalet −2, Mercer gibi','−1'],['Denizcilik +2, Mercer gibi','+1']],s:0,sea:1},
+{id:'baptiste',n:'Baptiste',w:2,i:'cross',v:[['Güven','+2'],['Adalet −2','−1'],['Dert: ödenmeyen yaralılar','−2']],s:-1},
+{id:'rooke',n:'Rooke',w:2,i:'pen',v:[['Güven','−2'],['Talih +1, küçük kaldı','0']],s:-2},
+{id:'gun',n:'Topçular',w:6,i:'gun',v:[['Güven','−1'],['Cesaret −2, Shaw gibi','−1'],['Dert: kaçan kaptan','−1']],s:-3},
+{id:'shaw',n:'Shaw',w:2,i:'ram',v:[['Rakip kendisine oy verir','−']],s:-6}];
+const SPE={kayit:v=>v.sea?1:0,dert:v=>v.id==='baptiste'?2:0,soz:v=>v.id==='rooke'?1:0,defter:v=>v.s===0||v.s===-1?1:0,para:v=>v.id==='deck'?2:0};
+const SPN={kayit:'Son söz: yaptıkların',dert:'Son söz: dert kapandı',soz:'Son söz: verdiğin söz',defter:'Son söz: açık defter',para:'Son söz: dağıttığın para'};
+const sgn=n=>n>0?'+'+n:(''+n).replace('-','−');
+const score=v=>v.id==='shaw'?v.s:v.s+S.speech.reduce((n,k)=>n+SPE[k](v),0);
+const side=v=>{const s=score(v);return s>=1?0:s<=-2?2:1};
+function fc(sp=S.speech){const o=S.speech;S.speech=sp;let c=0,m=0,r=0;VOT.forEach(v=>{const k=side(v);k===0?c+=v.w:k===1?m+=v.w:r+=v.w});S.speech=o;return{c,m,r}}
+const tally=(f)=>{let h='';for(let i=0;i<31;i++){const k=i<f.c?'c':i<f.c+f.m?'m':'r';h+=`<i class="${k}"></i>`}return `<div class="tally">${h}<span class="mid" style="left:calc(${15/31*100}% - 1.500px)"></span></div>`};
+
+const SCR=[
+/* 1 */{id:'koken',nav:'Köken',q:'Bu geminin başına hangi borçla geçiyorum?',scene:['cabin',1,'rooke@70,-6'],
+exact:'Her seçeneğin sütun ve para etkisi.',est:'Kişinin güveni: yalnız yönü.',hide:'Sonraki köken kararı. “Bir karar daha var” diye duyurulur.',act:'Bir seçenek seç. Onaydan sonra geri dönülmez.',keys:'Yukarı ve aşağı seçenekler, Enter onay, sağ ok kurulan hikâye.',
+html:()=>`${hud({place:'Good Intent, kıç kamara',time:'Köken, karar 1 / 4',mid:'',cash:50,share:0,press:1,stage:'Fısıltı'})}
+<div class="pan" style="left:32px;top:304px;width:876px;height:368px;display:grid;grid-template-columns:320px 1fr;gap:26px">
+<div><h1>Masadaki Mektup</h1><p class="say" style="margin-top:8px;font-size:16px;line-height:1.42">Gece yarısı. Rooke lambayı masaya koyuyor, yanına da bir mektup. Mühür valinin, tarih nisan. “Beratımız yedi aydır geçersiz, uzatılmadı da” diyor. “O günden beri ne aldıysak korsanlık.” Mektubun geldiği güne defterde sen “kayda değer bir şey yok” yazmıştın.</p></div>
+<div class="col" style="gap:8px">${opt('a','Herkesi kaldır. Direğin dibinde oku.','Bunu herkes duyar.',fx('up','fair','Adalet','+1')+tr('up','whistle','Mercer')+tr('dn','pen','Rooke')+fx('dn','ready','Hazırlık','−1'))}
+${opt('b','Önce Harrow’a sor. Kapıyı kapat.','Yalnız Rooke ile Harrow bilir.',fx('up','sea','Denizcilik','+1')+tr('up','pen','Rooke')+tr('dn','whistle','Mercer')+fx('dn','chest','Ortak kasa','−5'))}
+${opt('c','Sus. Kara görünmeden kimse bilmesin.','Kimse duymaz.',fx('dn','fair','Adalet','−1')+tr('up','pen','Rooke')+fx('up','ready','Hazırlık','+1')+fx('up','rig','Arma','+1'))}</div></div>
+<aside class="paper" style="left:932px;top:72px;width:316px;height:560px"><h2>Kurulan hikâye</h2><p class="sm mut" style="margin:4px 0 12px">Son karardan sonra kaptan seçilirsin.</p>
+<table class="sm"><tr><td style="width:28px" class="c-verd">${ic('check','s')}</td><td><b>Harrow neden düşüyor</b><br>Beratın yedi ay önce geri çağrıldığını sakladı.</td></tr>
+<tr><td class="c-verd" style="padding-top:12px">${ic('check','s')}</td><td style="padding-top:12px"><b>Sana neden bakıyorlar</b><br>Mektup önce sana geldi. Onunla ne yaptığını herkes gördü.</td></tr>
+<tr><td class="mut" style="padding-top:12px">${ic('time','s')}</td><td style="padding-top:12px"><b>Kim yanında</b><br>Bu karar belirleyecek.</td></tr>
+<tr><td class="mut" style="padding-top:12px">${ic('time','s')}</td><td style="padding-top:12px"><b>Harrow nereye</b><br>Üçüncü karar belirleyecek.</td></tr>
+<tr><td class="mut" style="padding-top:12px">${ic('lock','s')}</td><td style="padding-top:12px"><b>İlk Maddeler</b><br>Seçimden sonra beşi birden imzalanır.</td></tr></table>
+<div class="rule" style="margin:16px 0 12px"></div><h3>Good Intent</h3><p class="sm" style="margin-top:4px">Silahlı Jamaika şalopası, tek direk.<br>Gövde 27 / 30, arma 16 / 18<br>Tayfa 46 / 48, barut 10 / 12</p></aside>
+${hints('Seç')}`},
+
+/* 2 */{id:'liman',nav:'Liman',q:'Kalkmadan önce neyi düzeltmeliyim?',scene:['port',2],
+exact:'Fiyat, sonuç değeri, kalan iş hakkı, limanın sınırları, kalkış koşulları.',est:'Rota haberi alınmadan önce hedefin değeri.',hide:'Görüşmede kişinin ne isteyeceği.',act:'Rota seç. Eksik kalkış koşulu varsa düğme kapanır ve nedenini yazar.',keys:'Sol liste yukarı ve aşağı, sağ ok ayrıntı, aşağı köşede kalkış.',
+html:()=>{const A=[['hull','Gövdeyi ve armayı onart','23'],['food','Erzak al','1 / birim'],['powder','Barut al','2 / birim'],['crew','Tayfa topla','3 / kişi'],['cross','Yaralıları tedavi ettir','ücretsiz 2']],B=[['map','Haber topla','6'],['gun','Donanıma bak',''],['hand','Biriyle baş başa konuş',''],['bag','Karaya izin ver','12'],['cmd','Karada talim yaptır',''],['scroll','Madde değişikliği öner',''],['crown','Memura rüşvet ver','yok']];
+const row=(p,i)=>`<button class="opt prow ${S.port===i?'sel':''}" data-id="p${i}" ${p[2]==='yok'?'aria-disabled="true"':''} style="padding:7px 12px 7px 18px;line-height:1.3"><span class="row">${ic(p[0],'s')}<span class="grow" style="font-size:15px;font-weight:600">${p[1]}</span><span class="sm ${p[2]==='yok'?'mut':'c-verd'}">${p[2]==='yok'?'burada memur yok':p[2]}</span></span></button>`;
+return `${hud({place:'Nassau',time:'Sefer 2 bitti, limanda',food:'20/30'})}
+<div class="pan" style="left:32px;top:72px;width:376px;height:600px;padding:14px 16px"><h3>Çarşı, iş hakkı harcamaz</h3><div class="col" style="gap:4px;margin:7px 0 14px">${A.map(row).join('')}</div><div class="row" style="justify-content:space-between"><h3>Kaptanın işleri</h3><span class="sm"><b>2</b> hakkın kaldı</span></div><div class="col" style="gap:4px;margin-top:7px">${B.map((p,i)=>row(p,i+5)).join('')}</div></div>
+<div class="pan" style="left:432px;top:426px;width:470px;height:246px"><h2>Gövdeyi ve armayı onart</h2><p class="sm mut" style="margin:3px 0 8px">Devriye fiyatı yüzde 15 artırdı. Nassau en çok 10 puan onarır.</p>
+<table style="font-size:15px"><tr><td>Gövde</td><td class="r">${ch(22,30,'c-foam')}</td></tr><tr><td>Arma</td><td class="r">${ch(13,15,'c-foam')}</td></tr><tr><td>Ortak kasa</td><td class="r">${ch(64,41,'c-mad')}</td></tr><tr><td>Cole’un derdi: bakımsız gemi</td><td class="r c-foam"><b>kapanır</b></td></tr></table>
+<div class="row" style="margin-top:10px"><button class="mini" data-id="r4">Yalnız gövde, 19</button><button class="mini sel" data-id="r8">Gövde ve 2 arma, 23</button></div></div>
+<div class="pan" style="left:926px;top:426px;width:322px;height:246px;display:flex;flex-direction:column"><h2>Kalkışa hazır mı?</h2>
+<table class="sm" style="margin-top:6px"><tr><td>${ic('check','s')}</td><td>Dört vardiyaya 16 erzak</td><td class="r">20 var</td></tr><tr><td>${ic('check','s')}</td><td>Gemiyi yürütecek tayfa</td><td class="r">41</td></tr><tr><td>${ic('check','s')}</td><td>Mürettebat sahnesi</td><td class="r">görüldü</td></tr></table><div class="grow"></div>${go('depart','Rota seç')}</div>
+${hints('Yap')}`}},
+
+/* 3 */{id:'harita',nav:'Harita',q:'Bu sefer neyi göze alıyorum?',scene:['table',2],
+exact:'Vardiya sayısı, erzak gideri, karşılaşma yüzdesi, yol etiketleri, gidiş biçiminin bedeli.',est:'Kazancın aralığı. Av seferinde kademe yüzdeleri kesindir.',hide:'Vardiyaların sırası ve karşılaşmanın gerçekten olup olmayacağı. “Bilinmiyor” yazar.',act:'Denize açıl. Basılı tutarak onaylanır.',keys:'Yukarı ve aşağı rotalar, sol ve sağ gidiş biçimi.',
+html:()=>{const R=[['Rüzgârüstü Geçidi','Av',4,16,'yüzde 65','<b>5</b> yumuşak, <b>45</b> olağan, <b>50</b> zor','ticaret yolu, kıyı, devriye','Port Royal'],['Bahama Sığlıkları','Batık arama',4,16,'yüzde 30','<span class="est">yaklaşık 90–210</span>','batık, sığlık','Harbour Adası'],['Karolina Kıyısı','Av',4,16,'yüzde 65','<b>25</b> yumuşak, <b>55</b> olağan, <b>20</b> zor','ticaret yolu, sis','Charles Town']],r=R[S.route];
+const pth=['M310 337C356 372 424 392 474 432C512 462 534 486 548 510','M310 337C262 316 196 280 132 246','M310 337C270 290 220 190 168 92'];
+const V=[['Doğrudan','ek bedel yok'],['Hızlı','3 vardiya, arma −1, hazırlık −1'],S.route===1?['Temkinli','5 vardiya, sığlık yoldan çıkar']:['Gizli','karşılaşma yarıya iner, devriye yoldan çıkar, hazırlık −1']];
+return `${hud({place:'Seyir masası',time:'Sefer 3 başlıyor',food:'24/30'})}
+<div class="paper" style="left:32px;top:72px;width:800px;height:600px;padding:0"><svg viewBox="0 0 800 600" width="800" height="600" style="display:block" font-family="inherit">
+<g fill="#BCC7BB" stroke="#3F5058" stroke-width="2"><path d="M-4 -4H232C214 22 168 40 140 60 100 86 60 96 42 126 66 176 104 230 122 282 134 330 124 352 108 344 84 310 60 250 44 216 24 200 0 196 -4 196z"/><path d="M-4 404C80 388 190 396 288 432 372 456 470 486 514 516 500 530 430 524 380 520 300 500 210 460 120 440 70 432 30 436 -4 446z"/><path d="M560 540C590 520 620 512 700 516L804 526V604H500C516 590 540 588 566 584 556 570 548 556 560 540z"/><path d="M236 604C270 584 330 582 372 604z"/>
+<path d="M256 330l16 8 6 36-10 22-14-20z"/><path d="M296 328l20-6 14 6-8 12-22 2z"/><path d="M310 262l30-4 6 14-8 14-10-16-18-2z"/><path d="M352 304l26 16 6 26-10-14-22-20z"/><path d="M392 356l8 16-2 20-10-20z"/><path d="M446 384l14 20-4 12-14-22z"/><path d="M548 470l34 4-4 14-28-4z"/></g>
+<g stroke="#3F5058" stroke-width="1" opacity=".4"><path d="M0 112H800M0 300H800M0 487H800M178 0V600M376 0V600M574 0V600"/></g>
+<g fill="none" stroke-linecap="round">${pth.map((d,i)=>`<path d="${d}" stroke="${i===S.route?'#8E241C':'#3F5058'}" stroke-width="${i===S.route?6:3}" stroke-dasharray="${i===S.route?'':'3 10'}"/>`).join('')}</g>
+<g font-size="15" fill="#14222B"><circle cx="310" cy="334" r="7"/><text x="328" y="332" font-weight="700" font-size="17">Nassau</text><circle cx="140" cy="60" r="5"/><text x="152" y="54">Charles Town</text><text x="24" y="156">Florida</text><text x="90" y="426">Küba</text><text x="640" y="566">Saint-Domingue</text><text x="284" y="595">Jamaika</text><text x="118" y="236">Batıklar</text><circle cx="372" cy="306" r="4"/><text x="384" y="306">Harbour Adası</text></g>
+<g transform="translate(700,96)" stroke="#14222B" stroke-width="3" fill="none"><circle r="40" stroke-width="1.500"/><path d="M26 -26L-20 20M-20 20h16M-20 20v-16"/></g><text x="660" y="164" font-size="14" fill="#14222B">Rüzgâr: poyraz</text>
+<g fill="#523785"><path d="M590 420l14-24 14 24z"/><text x="556" y="440" font-size="14">HMS Warden, 5 vardiya önce</text></g></svg></div>
+<div class="col abs" style="left:852px;top:72px;width:396px;gap:6px">${R.map((x,i)=>`<button class="opt ${i===S.route?'sel':''}" data-id="rt${i}" style="padding:8px 14px 8px 20px"><span class="row"><span class="grow"><b style="font-weight:600">${x[0]}</b><br><span class="sm mut">${x[1]}</span></span><span class="sm">${x[2]} vardiya</span></span></button>`).join('')}</div>
+<div class="pan" style="left:852px;top:274px;width:396px;height:398px;display:flex;flex-direction:column"><h2>${r[1]}, ${r[0]}</h2>
+<table style="margin-top:4px;font-size:15px;line-height:1.25"><tr><td>Erzak gideri</td><td class="r"><b>${r[3]}</b>, elinde 24 var</td></tr><tr><td>Karşılaşma olasılığı</td><td class="r"><b>${r[4]}</b></td></tr><tr><td>${S.route===1?'Kazanç':'Av, yüzde'}</td><td class="r">${r[5]}</td></tr><tr><td>Varış</td><td class="r"><b>${r[7]}</b></td></tr><tr><td>Yolda</td><td class="r"><b>${r[6]}</b></td></tr><tr><td>Vardiyaların sırası</td><td class="r">${hid('bilinmiyor')}</td></tr></table>
+<h3 style="margin:6px 0 4px">Nasıl gidiyorsun?</h3><div class="row" style="gap:6px">${V.map((v,i)=>`<button class="mini ${S.way===i?'sel':''}" data-id="w${i}">${v[0]}</button>`).join('')}</div><p class="sm" style="margin-top:6px">${V[S.way][0]}: ${V[S.way][1]}.</p><div class="grow"></div>${go('sail','Denize açıl',1)}</div>
+${hints('Rotayı seç')}`}},
+
+/* 4 */{id:'vardiya',nav:'Vardiya',q:'Bu olayda kimi veya neyi feda ederim?',scene:['watch',2],
+exact:'Kaynak, para, Baskı ve sütun etkileri; riskin yüzdesi ve sonucu; kimin gördüğü; kapalı seçeneğin nedeni.',est:'Kişinin güveni: yönü yazılır, sayısı seçimden sonra çıkar.',hide:'Zincir olayın devamı. “Bunun devamı olabilir” yazısıyla duyurulur.',act:'Bir seçenek seç.',keys:'Yukarı ve aşağı seçenekler, Enter onay, W seçili etkinin kaynağı.',
+html:()=>`${hud({})}
+<div class="abs pan" style="left:712px;top:72px;width:536px;height:122px;padding:12px 20px"><h3>Bunu görecek olanlar</h3><table class="sm" style="margin-top:2px;line-height:1.3"><tr><td class="row">${ic('whistle','s')} Mercer, Baptiste</td><td class="r">Adalete bakar</td></tr><tr><td class="row">${ic('pen','s')} Rooke</td><td class="r">Talihe bakar</td></tr><tr><td class="row">${ic('crew','s')} Güverteciler</td><td class="r">Mercer’e bakar</td></tr></table></div>
+<div class="pan" style="left:32px;top:484px;width:656px;height:188px;padding:20px 26px"><h1>Şapkadaki Kâğıtlar</h1><p class="say" style="margin-top:8px;font-size:17px;line-height:1.42">Kanodaki adam bir şeker tüccarının defterini tutuyor, adı Étienne Royer. Şapkasını eğip mumla kapatılmış üç kâğıt gösterdi. “Bir gemi, bir gün, on beş sekizlik” diyor. Astarda dördüncü bir mum lekesi var, hâlâ yumuşak. “Onu sormayın.”</p></div>
+<div class="col abs" style="left:712px;top:206px;width:536px;gap:9px">${opt('a','On beş say, bir kâğıt seç.','Yüzde 30: Baskı +2 daha.',fx('dn','chest','Ortak kasa','−15')+fx('up','map','Sıradaki limanda','bir iz'))}
+${opt('b','Üçünü de yirmi altıya al.','',fx('dn','chest','Ortak kasa','−26')+fx('up','map','Sıradaki limanda','bir iz')+fx('up','fort','Talih','+1'))}
+${opt('c','Kâğıt alma, sat: Nassau’da kimler demirli.','',fx('up','chest','Ortak kasa','+14')+fx('dn','fair','Adalet','−1'))}
+${opt('d','Şapkayı al. Kanosu onda kalsın.','',fx('up','map','Sıradaki limanda','bir iz')+fx('dn','fair','Adalet','−2')+fx('dn','crown','Baskı','+1'))}</div>
+${hints('Seç')}`},
+
+/* 5 */{id:'savas',nav:'Savaş',q:'Bu tur neyi kazanıp neyi göze alıyorum?',scene:['combat',2],
+exact:'İki geminin bütün değerleri, düşman niyeti, koşulu ve tutmazsa ne olacağı, tur sonu, batma riski, teslim eşiği.',est:'Ganimetin limandaki satış değeri.',hide:'Düşmanın sonraki niyetleri ve destendeki kartların sırası.',act:'Turu oyna. Oynanana kadar kartlar geri alınır, oynandıktan sonra alınmaz.',keys:'Sol ve sağ ok el, Enter sıraya koy veya geri al, R turu oyna. Teslim ol ve Teslim iste ayrı düğmedir, ikinci onay ister.',
+html:()=>{const s=sim(),b=(l,v,m,n,c,mark)=>`<div style="margin-top:7px"><div class="row sm" style="justify-content:space-between"><span>${l}</span><span>${n!==undefined&&n!==v?ch(v,n,c||'c-mad'):`<b>${v}</b> / ${m}`}</span></div><div style="height:7px;background:var(--storm);position:relative;margin-top:2px"><i style="position:absolute;inset:0 auto 0 0;width:${v/m*100}%;background:repeating-linear-gradient(135deg,var(--madder) 0 3px,var(--night) 3px 6px)"></i><i class="anim" style="position:absolute;inset:0 auto 0 0;width:${Math.min(v,n===undefined?v:n)/m*100}%;background:var(--salt)"></i>${mark?`<i style="position:absolute;top:-4px;bottom:-4px;width:3px;left:${mark/m*100}%;background:var(--tar);box-shadow:0 0 0 1px var(--salt)"></i>`:''}</div></div>`;
+return `${hud({time:'Çatışma, tur 3',mid:'fight'})}
+<div class="pan" style="left:32px;top:68px;width:246px;height:204px;padding:12px 16px"><h3>Good Intent</h3>${b('Gövde',22,30,s.hull)}${b('Arma',13,18,s.rig)}${b('Tayfa',41,48,s.crew)}${b('Kaçış',0,4,s.esc,'c-foam')}</div>
+<div class="pan" style="right:32px;top:68px;width:246px;height:204px;padding:12px 16px"><h3 style="white-space:nowrap;font-size:16px">Beratlı Şalopa</h3>${b('Gövde',20,30,s.eh,'c-foam')}${b('Arma',8,18,s.er,'c-foam')}${b('Direnç, 3’te teslim',7,15,s.res,'c-foam',3)}${b('Kaçış',0,4)}</div>
+<div class="pan" style="left:302px;top:68px;width:676px;height:98px;padding:10px 18px"><div class="row" style="align-items:flex-start;gap:14px"><span class="c-mad">${ic('gun')}</span><div class="grow"><b>Düşman bu tur: Zincirli Borda</b><p class="sm">Takipte değilsen <b class="c-mad">arma −4, gövde −3</b>. Takipteysen yaklaşır, <b class="c-mad">arma −2</b>.</p><p class="sm" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--storm)">${s.waste?`<b class="c-mad">${s.waste}</b>`:s.hit?`Bu sırayla <b class="c-mad">tutacak</b>. Arma ${ch(13,s.rig,'c-mad')}, gövde ${s.saved?'<b class="c-foam">siperde</b>':ch(22,s.hull,'c-mad')}`:`Bu sırayla <b class="c-foam">tutmayacak</b>, ama yine yanaşacak. Arma ${ch(13,s.rig,'c-mad')}`}</p></div><div style="text-align:right" class="sm"><b class="c-foam">Batma riski yok</b><br><span class="mut">bu tur, kesin</span></div></div></div>
+<div class="abs row" style="left:302px;top:172px;width:676px;justify-content:space-between;background:var(--panel);padding:0 18px;height:46px">
+<div class="row" style="gap:4px">${RNG.map((r,i)=>`<span class="sm" style="padding:4px 10px;${i===s.range?'background:var(--salt);color:var(--ink);font-weight:700':i===1?'background:var(--storm)':'color:var(--fog)'}">${r}</span>`).join('')}</div>
+<div class="row sm" style="gap:5px"><span class="mut" style="margin-right:4px">Konum</span>${[-3,-2,-1,0,1,2,3].map(p=>`<span style="width:27px;text-align:center;padding:3px 0;${p===s.pos?'background:var(--salt);color:var(--ink);font-weight:700':'background:var(--night)'}">${sgn(p)}</span>`).join('')}</div></div>
+<div class="abs row" style="left:32px;top:446px;gap:10px;align-items:stretch">${CARDS.map(c=>{const q=S.queue.indexOf(c.id),off=!!c.no;return `<button class="card ${q>=0?'q':''} ${off?'off':''}" data-id="k_${c.id}" ${off?'aria-disabled="true"':''} style="--k:var(${c.k})"><span class="cost">${c.c}</span>${c.p?`<span class="pow">${ic('powder','s')}${c.p}</span>`:''}<span class="art">${ic(c.i)}</span><b>${c.n}</b><span class="xs">${off?c.no:c.t}</span><span class="fam xs">${c.f}</span>${q>=0?`<span class="ord">${q+1}</span>`:''}</button>`}).join('')}</div>
+<div class="pan" style="left:846px;top:446px;width:402px;height:226px;padding:14px 18px;display:flex;flex-direction:column"><div class="row" style="justify-content:space-between"><h3>Emir sırası</h3><span class="sm">Komuta <b>${s.cmd}</b> / 3</span></div>
+<div class="row" style="margin-top:8px;gap:6px">${[0,1,2].map(i=>{const c=CARDS.find(c=>c.id===S.queue[i]);return `<span class="sm" style="flex:1;height:44px;display:flex;align-items:center;padding:0 9px;line-height:1.15;${c?'background:var(--storm)':'border:2px dashed var(--line);color:var(--fog)'}">${c?`${i+1}. ${c.n}`:'boş'}</span>`}).join('')}</div>
+<div class="sm" style="margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px"><span>Barut ${ch(8,s.pow)}</span><span>Ganimet ${ch(8,s.prize)}</span><span class="mut">Destede 8</span><span class="mut">Iskartada 0</span></div><div class="grow"></div>
+<div class="row" style="gap:6px"><button class="mini" data-id="concede" style="height:46px">Teslim ol</button><button class="mini" data-id="demand" style="height:46px">Teslim iste</button><div class="grow">${go('commit','Turu oyna')}</div></div></div>
+${hints('Sıraya koy veya geri al',`<span><kbd>${S.pad?'X':'R'}</kbd>Turu oyna</span>`)}`}},
+
+/* 6 */{id:'ganimet',nav:'Ganimet',q:'Bu gemiyle ne yapacağız?',scene:['prize',2],
+exact:'Sikke, ambar yükü, ayrılacak tayfa, siyasi etki, ganimetin durumu.',est:'Yükün ve teknenin satış değeri; hep aralıkla.',hide:'Limandaki kesin fiyat. Satış anında açılır.',act:'Bir karar ver. Ganimet limana kadar defterde “taşınan değer” olarak durur.',keys:'Yukarı ve aşağı kararlar, sol ok sayım.',
+html:()=>`${hud({place:'Ele geçirilen şalopa',time:'Sefer 3, vardiya 3 / 4',rig:'9/18',powder:'6/12',crew:'38/48',food:'12/30'})}
+<div class="paper" style="left:32px;top:72px;width:420px;height:500px"><h2>Beratlı Şalopa</h2><p class="sm mut" style="margin:2px 0 10px">Rooke’un sayımı, savaştan bir saat sonra</p>
+<table><tr class="sm mut"><th>Kalem</th><th class="r">Ambar</th><th class="r">Değer</th></tr><tr><td>Gemi levazımı</td><td class="r">7</td><td class="r"><span class="est">yaklaşık 260–370</span></td></tr><tr><td>Tekne, hırpalanmış</td><td class="r"></td><td class="r"><span class="est">yaklaşık 125–138</span></td></tr></table>
+<div class="rule" style="margin:12px 0"></div><table><tr><td>Hepsi satılırsa</td><td class="r"><b class="est">yaklaşık 385–508</b></td></tr><tr><td>Sana düşecek</td><td class="r c-brass"><b class="est">yaklaşık 20–32</b></td></tr></table>
+<p class="sm" style="margin:14px 0 4px">Ambar: 3 dolu, bu yükle 10 / 12</p><div style="height:10px;background:var(--paper2);position:relative"><i style="position:absolute;inset:0 auto 0 0;width:83%;background:repeating-linear-gradient(135deg,#3F5058 0 4px,#BCC7BB 4px 8px)"></i><i style="position:absolute;inset:0 auto 0 0;width:25%;background:#3F5058"></i></div>
+<div class="rule" style="margin:16px 0 10px"></div><h3>Savaşın bedeli</h3><table class="sm"><tr><td>Tedavi gereken</td><td class="r">2 kişi, 10 sekizlik</td></tr><tr><td>İş göremez</td><td class="r">1 kişi, 15 sekizlik</td></tr><tr><td>Hafif yaralı, işine döndü</td><td class="r">7 kişi</td></tr></table></div>
+<div class="col abs" style="left:752px;top:252px;width:496px;gap:8px">${opt('a','Yükü al, tekneyi de götür','Tayfadan bir takım tekneye geçer. Limanda çekme parası ödenir.',fx('up','fort','Talih','+2')+fx('up','cour','Cesaret','+1')+fx('dn','chest','Çekme gideri','10')+fx('dn','crown','Baskı','+2'))}
+${opt('b','Yükü al, tekneyi bırak','Kaptanı limanda seni anlatacak.',fx('up','fort','Talih','+2')+fx('up','cour','Cesaret','+1')+fx('up','fair','Adalet','+1')+fx('dn','crown','Baskı','+2'))}
+${opt('c','Yükü al, tekneyi batır','Adamlarını sandala bindirirsin.',fx('up','fort','Talih','+2')+fx('up','cour','Cesaret','+1')+fx('dn','crown','Baskı','+2'))}
+${opt('d','Hepsini serbest bırak','Shaw bunu unutmaz.',fx('dn','fort','Talih','−1')+fx('dn','cour','Cesaret','−1')+fx('up','fair','Adalet','+1'))}</div>
+${hints('Karar ver')}`},
+
+/* 7 */{id:'bolusme',nav:'Bölüşme',q:'Herkesin gözü önünde kendime ne ayırıyorum?',scene:['capstan',2],
+exact:'Defterin her satırı, her öbeğin payı, senin payın, tutumun etkisi, kesenin sınırı, Rooke’un susma koşulu.',est:'Yok. Bu masadaki her sayı kesindir.',hide:'Yok. Rooke’un güveni ileride düşerse ne olacağı gizli değildir, koşul olarak yazılır.',act:'Paraları dağıt. Basılı tutarak onaylanır. Saklarsan önce sonuçları sayan onay kutusu açılır.',keys:'Sol ve sağ ok dört tutum. Odak önizler, Enter seçer. Yukarı ok öbekler ve defter, aşağı ok alt seçenek.',
+html:()=>{const d=divide(),e=divide('even'),st=S.stance;const L=[['Satıştan gelen',d.gross,''],['Liman, demirleme, çekme','−'+d.fees,''],['Vadesi gelen borç','−'+d.debt,''],['Tazminat, 3 kişi','−'+d.comp,''],['Kalan',d.cash,'b'],['İhtiyat, yüzde 10','−'+d.res,'v'],['Donatım için kasada kalan',(d.hold?'−':'')+d.hold,''],['Bölüşülecek',d.pool,'b']];
+const say={even:'Herkes yazılı payını alır. Ne eksik ne fazla.',waive:S.crisis&&S.arg==='all'?'Bu sefer kaptan eli boş kalkar.':'Kendi payının yarısını tayfanın önüne koyarsın.',reward:'Payından bir avuç alır, tek bir kişinin önüne koyarsın.',hide:'Bir kese deftere girmez. Bunu sen bilirsin, bir de Rooke.'}[st];
+return `${hud({place:'Nassau, ırgat başı',time:'Hesap 3, Beratlı Şalopa',mid:'pil',cash:RES0})}
+<div class="paper" style="left:32px;top:72px;width:328px;height:412px;padding:16px 22px"><h2>Hesap defteri</h2><table style="margin-top:6px;font-size:15px">${L.map(l=>`<tr ${l[2]==='b'?'style="font-weight:700;border-top:1px solid #3F5058"':''}><td style="padding:4px 0">${l[0]}</td><td class="r ${l[2]==='v'?'c-verd':''}" style="padding:4px 0"><b>${l[1]}</b></td></tr>`).join('')}</table>
+<div class="row" style="gap:4px;margin:8px 0"><span class="sm grow">Donatım</span>${[0,50,100,125].map(p=>`<button class="mini ${S.hold===p?'sel':''}" data-id="h_${p}" style="padding:3px 8px;background:${S.hold===p?'var(--light)':'var(--paper2)'}">%${p}</button>`).join('')}</div>
+<div class="rule" style="margin:0 0 7px"></div><p class="sm">37 pay var. Pay başına <b>${d.unit}</b> sekizlik.<br>Artan <b>${d.rem}</b> ortak kasaya gider.</p>${d.hide?`<p class="sm c-mad"><b>Deftere girmeyen: ${d.hide} sekizlik</b></p>`:S.hold>110?`<p class="sm c-mad"><b>Tayfa “para kasada tutuldu” der: Adalet −2</b></p>`:`<p class="sm mut">Donatım faturası ${BILL}, ihtiyattan ${d.fromRes}.</p>`}</div>
+<div class="abs" style="left:384px;top:72px;width:864px;height:412px"><span class="abs xs" style="left:0;top:0;background:var(--panel);padding:3px 10px">Bir sikke resmi ${COIN} sekizlik</span><div class="table">${BLOCKS.map(b=>{const cap=b[0]==='cap',v=d.a[b[0]]+(cap?d.hide:0),o=e.a[b[0]],k=n=>Math.round(n/COIN),n=k(v),rr=d.re[b[0]]||0,tw=b[2]>=5||n>12;let coins='';for(let i=0;i<n;i++){const col=tw?i%2:0,rw=tw?i>>1:i;coins+=`<ellipse cx="${tw?(col?66:30):48}" cy="${164-rw*13}" rx="16" ry="7.500" class="${cap&&i>=k(d.a.cap)?'hidc':cap?'cc':'co'}"/>`}
+return `<button class="hit pile ${cap?'cap':''}" data-id="b_${b[0]}" data-why="b_${b[0]}"><span class="re sm">${rr?`<b class="${rr>0?'c-foam':'c-mad'}">Güven ${sgn(rr)}</b>`:''}</span><svg viewBox="0 0 96 176" width="92" height="169">${coins}</svg><span class="amt num">${v}</span><span class="sm ${v!==o?(v>o?'c-foam':'c-mad'):'mut'}">${v!==o?sgn(v-o):`${b[2]} pay`}</span><span class="nm">${b[1]}</span></button>`}).join('')}</div>
+<div class="row" style="background:var(--panel);padding:0 20px;height:76px;margin-top:10px;gap:20px"><p class="say grow" style="font-size:17px;line-height:1.35">${say}${st==='waive'?` <span class="sm c-foam" style="font-family:var(--sans)"><b>Mürettebata ortak ek: +${d.extra}</b></span>`:''}</p><span class="c-brass row">${ic('seal')}<span class="sm">Kaptanın Payı${d.hide?' ve saklı kese':''}<br><span style="font-size:18px">${ch(SH,SH+d.cap+d.hide)}</span> / 100</span></span><span class="c-verd row">${ic('chest')}<span class="sm">Ortak kasa<br><span style="font-size:18px">${ch(RES0,RES0+d.res+d.rem+d.hold)}</span></span></span></div></div>
+<div class="abs" style="left:32px;top:498px;width:1216px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+${opt('s_even','Harfiyen böl','Defterde ne yazıyorsa o.',fx('up','fair','Adalet','+1'),{sel:st==='even'})}
+${opt('s_waive','Payından vazgeç',S.crisis&&S.arg==='all'?'Payının tamamı mürettebata.':'Payının yarısı mürettebata.',fx('up','fair','Adalet',S.crisis&&S.arg==='all'?'+3':'+2')+fx('up','tear','Açık dertler',S.crisis&&S.arg==='all'?'−2':'−1'),{sel:st==='waive'})}
+${opt('s_reward','Birini ödüllendir',`Kendi payından ${Math.floor(e.cap*.3)} sekizlik.`,fx('up','hand','O kişi','+2')+fx('up','crew','Grubu','+1')+fx('dn','hand','Rakibi','−1'),{sel:st==='reward'})}
+${opt('s_hide','Sakla',`${e.purse} sekizlik. Bir kese en çok 35 alır.`,fx('up','seal','Saklı kese','+'+e.purse)+fx('dn','tear','Çıkarsa Adalet','−5'),{sel:st==='hide'})}</div>
+<div class="abs row" style="left:32px;top:612px;width:1216px;height:62px;background:var(--panel);padding:0 20px;gap:12px"><div class="row grow" style="gap:10px">${st==='waive'?`<span class="sm mut">Ne kadarı?</span><button class="mini ${S.crisis&&S.arg==='all'?'':'sel'}" data-id="a_half">Yarısı, ${Math.floor(e.cap/2)}</button>${S.crisis?`<button class="mini ${S.arg==='all'?'sel':''}" data-id="a_all">Tamamı, ${e.cap}</button>`:''}`:st==='reward'?`<span class="sm mut">Kime?</span>${BLOCKS.slice(3,8).map(b=>`<button class="mini ${S.to===b[0]?'sel':''}" data-id="t_${b[0]}">${b[1]}</button>`).join('')}<span class="sm mut">Rakibi: ${BLOCKS.find(b=>b[0]===RIV[S.to])[1]}</span>`:st==='hide'?`<span class="sm">Rooke bunu <b>kesin görür</b>. Güveni <b>2</b> veya üstündeyken susar, <b class="c-mad">şu an −2: ilk denetimde 9 sekizlik ister</b>. Ortaya çıkarsa “Ganimet saklanmaz” çiğnenmiş olur.</span>`:`<span class="sm mut">Dört tutumdan birini seç. Odakladığın tutum masada hemen görünür.</span>`}</div><div style="width:250px">${go('pay','Paraları dağıt',st!=='hide')}</div></div>
+${hints('Tutumu seç')}`}},
+
+/* 8 */{id:'sohbet',nav:'Sohbet',q:'Bu kişiye ne borçlanıyorum?',scene:['cabin',2,'baptiste@18,143,112'],
+exact:'Kaynak etkisi, sözün içeriği ve süresi, kişinin baktığı sütunlar, güvenin bugünkü değeri.',est:'Güvenin değişimi: yalnız yönü. Oluşan dert: “aklında bir şey var”.',hide:'Karakterin sırrı. Var olduğu da yazılmaz.',act:'Bir cevap ver.',keys:'Yukarı ve aşağı cevaplar, sağ ok kişi dosyası, W güvenin geçmişi.',
+html:()=>`${hud({place:'Cerrahın köşesi',time:'Sefer 3, vardiya 1 / 4',mid:'pil'})}
+<div class="abs pan" style="left:390px;top:72px;width:500px;height:138px;padding:16px 22px"><h3>Isaac Baptiste, cerrah</h3><p class="say" style="margin-top:6px">“Rampadan önce bir saat, Kaptan. Masanın altına kum dökmem ve kimlerin gittiğini öğrenmem gerek. Bunu verebilir misiniz?”</p></div>
+<div class="col abs" style="left:390px;top:226px;width:500px;gap:9px">
+${opt('a','“Rampadan bir saat önce bileceksin. Söz.”','Bozarsan yeni dert açılır, şiddeti 3.',tr('up','cross','Baptiste')+fx('','knot','Yeni söz','12 vardiya')+fx('dn','ready','Hazırlık','−1'))}
+${opt('b','“Elimden geleni yaparım. Her seferinde bir saatim olmaz.”','',tr('dn','cross','Baptiste')+fx('up','ready','Hazırlık','+2'))}
+${opt('c','“Adımı oradan sil. Kimse dövüşe listeyle girmez.”','',tr('dn','cross','Baptiste')+tr('up','gun','Topçular')+fx('up','cour','Cesaret','+1'))}</div>
+<aside class="pan" style="left:914px;top:72px;width:334px;height:560px"><h2>Kişi dosyası</h2>
+<table style="margin-top:8px"><tr><td>Sana güveni</td><td class="r"><b>Yakın, +1</b></td></tr></table><div class="trust"><i style="left:60%"></i></div><div class="row xs mut" style="justify-content:space-between"><span>−5</span><span>0</span><span>+5</span></div>
+<h3 style="margin-top:14px">Neye bakar</h3><table class="sm"><tr><td class="row">${ic('fair','s')} Adalet</td><td class="r">şu an −2</td></tr><tr><td class="row">${ic('cour','s')} Cesaret, tersinden</td><td class="r">boş yere can harcama</td></tr></table>
+<h3 style="margin-top:14px">Son üç değişiklik</h3><table class="sm"><tr><td class="c-mad"><b>−2</b></td><td style="padding-left:10px">Yaralılar bekletildi, hesap 2</td></tr><tr><td class="c-foam"><b>+1</b></td><td style="padding-left:10px">Çekilme gemiyi kurtardı</td></tr><tr><td class="c-foam"><b>+1</b></td><td style="padding-left:10px">Yaralıların hakkı ödendi, hesap 1</td></tr></table>
+<h3 style="margin-top:14px">Kimi etkiler</h3><p class="sm">Gemide yaralı veya yeni adam varken güverteciler ona da kulak verir.</p>
+<h3 style="margin-top:14px">Aranızda</h3><p class="sm">Açık söz yok. Bir söz tuttun.<br><b>Aklında bir şey var.</b></p></aside>
+${hints('Söyle')}`},
+
+/* 9 */{id:'dilekce',nav:'Dilekçe',q:'Bu isteği karşılamazsam kim karşıma geçer?',scene:['cabin',2],
+exact:'Dert, kanıtı, süresi, imzalayanlar, her cevabın etkisi, bugünkü oy dağılımı.',est:'Oy aralığı, yalnızca kararsızlar yüzünden aralıktır.',hide:'Yok. Sana ulaşmamış bir söylenti varsa ekran bunu sezdirmez.',act:'Bir cevap ver. Süre dolarsa dert bir kademe ağırlaşır.',keys:'Yukarı ve aşağı cevaplar, sol ok kanıt satırları, W dayanak.',
+html:()=>{const n=['Baptiste','Güverteciler','Tobias Finch','Walter Ames','Kit Loveday','Daniel Frew','Owen Tripp','Enoch Crane','Nathan Stott','Hob Lacey'];const f=fc([]);
+return `${hud({place:'Ana güverte',time:'Sefer 3, vardiya 4 / 4',mid:'pil'})}
+<div class="paper" style="left:32px;top:72px;width:560px;height:600px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Yaralının parası beklemez</h2><p class="sm mut">Baptiste getirdi, imzalar yuvarlak atılmış</p></div><span class="sm" style="text-align:right"><b class="c-mad">Şiddet 3 / 5</b><br>1 vardiya kaldı</span></div>
+<svg viewBox="0 0 516 330" width="516" height="330" style="margin-top:6px"><circle cx="258" cy="166" r="76" fill="#BCC7BB" stroke="#3F5058" stroke-width="2"/><text text-anchor="middle" font-size="15" fill="#14222B"><tspan x="258" y="150">Eksik kalan</tspan><tspan x="258" y="172" font-weight="700" font-size="19">15 sekizlik</tspan><tspan x="258" y="194">ödensin</tspan></text>
+${n.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/10,c=Math.cos(a),s=Math.sin(a);return `<path d="M${258+c*80} ${166+s*80}L${258+c*106} ${166+s*106}" stroke="#14222B" stroke-width="${i<2?5:2}"/><text x="${258+c*114}" y="${166+s*124+5}" font-size="${i<2?16:14}" font-weight="${i<2?700:400}" fill="#14222B" text-anchor="${Math.abs(c)<.2?'middle':c>0?'start':'end'}">${x}</text>`}).join('')}</svg>
+<div class="rule" style="margin:2px 0 8px"></div><h3>Kanıt</h3><table class="sm"><tr><td>Sefer 2, savaş: üç yaralı</td><td class="r">herkes gördü</td></tr><tr><td>Hesap 2: 25 yerine 10 ödendi</td><td class="r">Rooke’un defteri</td></tr><tr><td>Madde: “Sabit yaralı payı”</td><td class="r">yürürlükte</td></tr></table></div>
+<div class="col abs" style="left:616px;top:72px;width:632px;gap:7px">
+${opt('a','“Kasadan ilk çıkan para yaralıların olacak.”','Dert, 15 sekizlik limanda ödenince kapanır. O güne kadar açık durur ve süresi işler.',fx('','time','Kalan süre','1 vardiya'))}
+${opt('b','Kendi kesenden öde.','Dert hemen kapanır. Bunu herkes görür.',fx('dn','seal','Kaptanın Payı','−12')+fx('up','fair','Adalet','+2')+tr('up','cross','Baptiste')+tr('up','whistle','Mercer'))}
+${opt('c','“Kasa kaldırmaz. Beklesinler.”','Dilekçe geri çevrilmiş sayılır.',tr('dn','cross','Baptiste')+fx('dn','tear','Şiddet',ch(3,4)))}</div>
+<div class="pan" style="left:616px;top:524px;width:632px;height:148px;padding:14px 20px"><div class="row" style="justify-content:space-between"><h3>Bugün oylama olsa</h3><span class="sm">Seni indirmek için <b>16</b> oy gerek</span></div>${tally(f)}<div class="row sm" style="justify-content:space-between;margin-top:8px"><span class="c-foam"><b>${f.c}</b> kesin sende</span><span><b>${f.m}</b> kararsız</span><span class="c-mad"><b>${f.r}</b> kesin rakipte</span></div><p class="sm" style="margin-top:10px">Reddedersen Baptiste karşına geçer. Kesin rakipte ${ch(f.r,f.r+2,'c-mad')}</p></div>
+${hints('Cevap ver')}`}},
+
+/* 10 */{id:'oylama',nav:'Oylama',q:'Kimi ikna edersem kaptan kalırım?',scene:['deck',2],
+exact:'Her oyun ağırlığı, puanı, puanın her satırı, kesin oylar, gereken çoğunluk.',est:'Yok. Kararsız oy tahmin değildir: üç eşit sonuçtan kaçının sana yarayacağı açık yazılır.',hide:'Yalnızca kararsızların son adımı. Oylama anında açılır.',act:'Oylamayı başlat. Sonuçları sayan onay kutusu açılır, orada basılı tutulur.',keys:'Oklar kişiler arasında gezer, aşağı ok son sözlere iner, Enter seçer veya geri alır.',
+html:()=>{const f=fc(),lane=k=>VOT.filter(v=>side(v)===k);const T=v=>{const s=score(v),k=side(v),pr=s===0?2:1;return `<button class="tok hit" data-id="v_${v.id}" data-why="v_${v.id}"><span class="em">${ic(v.i)}</span><span><b>${v.n}</b><br><span class="sm">${v.w} oy${v.id==='shaw'?'':`<span class="lng">, puan</span> ${sgn(s)}`}</span>${k===1?`<br><span class="pips">${[0,1,2].map(i=>`<i class="${i<pr?'on':''}"></i>`).join('')}</span><span class="xs"> 3’te ${pr} senin</span>`:''}</span></button>`};
+const ln=(k,y,h,t,c,n)=>`<div class="lane abs" style="left:32px;top:${y}px;width:872px;height:${h}px"><div class="lh"><b class="${c}">${t}</b><span class="num" style="font-size:24px">${n}</span></div><div class="lb ${lane(k).length>4?'many':''}">${lane(k).map(T).join('')||'<span class="sm mut">Kimse yok</span>'}</div></div>`;
+const cur=VOT.find(v=>v.id===(S.fv||'deck')),cs=score(cur),add=cur.id==='shaw'?[]:S.speech.filter(k=>SPE[k](cur)).map(k=>[SPN[k],sgn(SPE[k](cur))]);
+const O=[['kayit','Yaptıklarını say','En yüksek sütunun: Denizcilik.',fx('up','sea','Buna bakan herkes','+1')],['dert','Bir derdi orada kapat','Ödenmeyen yaralılar, payından 15.',fx('up','cross','Baptiste','+2')+fx('dn','seal','Pay','−15')],['soz','Birine söz ver','Rooke’a, 6 vardiya süreli.',fx('up','pen','Rooke','+1')],['defter','Defteri aç','Saklı kese yok, defter temiz.',fx('up','pen','Her kararsız','+1')],['para','Bir grubu parayla kazan','Güvertecilere payından 12.',fx('up','crew','Güverteciler','+2')+fx('dn','fair','Sonra Adalet','−2')]];
+return `${hud({place:'Ana güverte',time:'Resmî meydan okuma, Shaw',mid:'pil'})}
+<div class="pan" style="left:32px;top:62px;width:872px;height:90px;padding:9px 20px"><div class="row" style="justify-content:space-between"><h2>Güverte ikiye ayrılıyor</h2><span class="sm">31 oy, sen oy kullanmazsın. Shaw’a <b>16</b> gerek; eşitlikte kaptan kalırsın.</span></div>${tally(f)}</div>
+${ln(2,158,102,'Shaw’ın yanında','c-mad',f.r)}${ln(1,266,102,'Ortada','',f.m)}${ln(0,374,102,'Senin yanında','c-foam',f.c)}
+<aside class="pan" style="left:924px;top:62px;width:324px;height:414px;padding:16px 20px"><h2>${cur.n}</h2><p class="sm mut">Neden burada duruyor?</p><table style="margin-top:10px;font-size:15px">${cur.v.concat(add).map(l=>`<tr><td>${l[0]}</td><td class="r"><b class="${l[1][0]==='+'?'c-foam':l[1][0]==='−'?'c-mad':''}">${l[1]}</b></td></tr>`).join('')}${cur.id==='shaw'?'':`<tr style="border-top:2px solid var(--line)"><td><b>Puan</b></td><td class="r"><b style="font-size:18px">${sgn(cs)}</b></td></tr>`}</table>
+<p class="sm" style="margin-top:12px">${cur.id==='shaw'?'Rakibin oyu değişmez.':cs>=1?'1 ve üstü kesin sana.':cs<=-2?'−2 ve altı kesin Shaw’a.':cs===0?'Kararsız. Son adımda −1, 0 veya +1 gelir; 0 ve +1 sana yarar.':'Kararsız. Son adımda −1, 0 veya +1 gelir; yalnızca +1 sana yarar.'}</p></aside>
+<div class="pan" style="left:32px;top:486px;width:1216px;height:186px;padding:10px 20px"><div class="row" style="gap:22px;margin-bottom:8px"><h3 class="grow">Son sözler, iki hakkın var, <span style="white-space:nowrap">${S.speech.length} kullandın</span></h3><span class="sm">Sonuç: sende <b class="c-foam">${f.c}–${f.c+f.m}</b>, Shaw’da <b class="c-mad">${f.r}–${f.r+f.m}</b></span><div style="width:266px">${go('vote','Oylamayı başlat')}</div></div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${O.map(o=>{const on=S.speech.includes(o[0]),full=!on&&S.speech.length>=2;return `<button class="opt ${on?'sel':''}" data-id="sp_${o[0]}" ${full?'aria-disabled="true"':''} style="padding:8px 8px 8px 16px;height:112px;display:flex;flex-direction:column;justify-content:flex-start"><span class="t" style="font-size:15px">${o[1]}</span><span class="d xs">${o[2]}</span><span class="fxs" style="gap:2px 12px">${o[3]}</span></button>`}).join('')}</div></div>
+${hints('Son sözü seç')}`}},
+
+/* 11 */{id:'maddeler',nav:'Maddeler',q:'Hangi kuralla yaşamayı kabul ediyoruz?',scene:['table',2],
+exact:'Eski ve yeni metin, değişen sayı, evet ve hayır oyları, bekleme süresi.',est:'Yok. Madde oylamasında kararsız oy yoktur.',hide:'Yok.',act:'Destekle ya da karşı çık, sonra oylat. Mürettebatın teklifi geri çekilemez. Oylamadan önce onay kutusu açılır.',keys:'Sol liste beş kategori, sağ ok teklif, Enter oylama.',
+html:()=>{const A=[['fair','Ganimet ve ortak kasa','Eşit eller',1],['cross','Yaralı ve bakım','Sabit yaralı payı',0],['hand','Görev ve oylama','Bütün kumpanya oy verir',0],['cmd','Komuta ve gemi','Tehlikede söz kaptanın',0],['eye','Davranış ve ceza','Ganimet saklanmaz',0]];
+return `${hud({place:'Nassau',time:'Bu kumpanyanın Maddeleri',mid:'pil'})}
+<div class="paper" style="left:32px;top:72px;width:384px;height:600px;padding:18px"><h2 style="margin-bottom:10px">Beş Madde</h2><div class="col" style="gap:8px">${A.map((a,i)=>`<button class="opt ${i===0?'sel':''}" data-id="m${i}" style="padding:12px 14px 12px 20px"><span class="row">${ic(a[0])}<span class="grow"><span class="d">${a[1]}</span><b style="font-family:var(--serif);font-size:17px">${a[2]}</b></span>${a[3]?`<span class="xs" style="color:var(--pmad)"><b>teklif var</b></span>`:''}</span></button>`).join('')}</div>
+<div class="rule" style="margin:16px 0 10px"></div><p class="sm">Bir liman uğrağında en çok bir Madde oylanır. Oylanan bölüm 3 vardiya kapanır.</p></div>
+<div class="paper" style="left:440px;top:72px;width:392px;height:330px"><p class="sm mut">Yürürlükteki</p><h2>Eşit eller</h2><p class="say" style="font-size:17px;margin-top:8px">Her hesabın onda biri ihtiyata ayrılır, kalanı yazılı paylara bölünür ve kaptan dört paydan fazlasını isteyemez.</p><table style="margin-top:12px"><tr><td>İhtiyat</td><td class="r"><b>yüzde 10</b></td></tr><tr><td>Kaptana düşen pay</td><td class="r"><b>4</b></td></tr><tr><td>Son hesapta sana düşen</td><td class="r"><b>28</b></td></tr></table></div>
+<div class="paper" style="left:856px;top:72px;width:392px;height:330px;box-shadow:inset 0 6px 0 var(--pmad)"><p class="sm mut">Mercer’in teklifi</p><h2>Derin sandık</h2><p class="say" style="font-size:17px;margin-top:8px">Kötü günde kimse avuç açmasın diye her hesabın dörtte biri ihtiyatta kalır, kaptan da üç payla yetinir.</p><table style="margin-top:12px"><tr><td>İhtiyat</td><td class="r c-verd"><b>yüzde 25</b></td></tr><tr><td>Kaptana düşen pay</td><td class="r c-mad"><b>3</b></td></tr><tr><td>Son hesapta sana düşerdi</td><td class="r c-mad"><b>21</b></td></tr></table></div>
+<div class="pan" style="left:440px;top:418px;width:808px;height:254px"><div class="row" style="justify-content:space-between"><h2>Oylansa geçer</h2><span class="sm">Evet, hayırdan fazla olmalı. Eşitlikte geçmez.</span></div>
+<div class="yn"><div style="flex:19;background:var(--foam);color:var(--ink)"><b>Evet 19</b></div><div style="flex:12;background:repeating-linear-gradient(135deg,#7E2D2A 0 6px,#5E1F1D 6px 12px) #7E2D2A;color:#fff"><b>Hayır 12</b></div></div>
+<p class="sm" style="margin-top:8px">Evet: Güverteciler, Zanaatkârlar, Mercer, Baptiste. Hayır: Topçular, Shaw, Cole, Rooke.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr 236px;gap:10px;margin-top:14px;align-items:stretch">${opt('sup','Teklifi destekle','Geçerse kendi payını kısarsın.',fx('up','fair','Adalet','+1'))}${opt('opp','Karşı çık','Yine de oylanır.',tr('dn','whistle','Mercer'))}<div style="align-self:end">${go('ballot','Oylat')}</div></div></div>
+${hints('Seç')}`}},
+
+/* 12 */{id:'hesap',nav:'Hesap kapatma',q:'Şimdi mi kapatıyorum, bir sefer daha mı?',scene:['sea',3],
+exact:'Kapanış hesabı, eşik, fazladan seferin baskı ve güven bedeli, dört çıkışın bedeli, son seferin şartı.',est:'Bir sefer daha gidilirse beklenen ek pay.',hide:'Son seferde çıkacak ayartma. “Bir tekliftir, reddedilebilir” diye duyurulur.',act:'Hesabı kapat ve son sefere çık. Onay kutusu sonuçları sayar, orada basılı tutulur.',keys:'Sol ve sağ ok iki yol, aşağı ok dört çıkış.',
+html:()=>`${hud({place:'Nassau',time:'Sefer 5 bitti',cash:88,share:113,press:13,stage:'Ödül',hull:'22/30',rig:'14/18',crew:'37/48',powder:'9/12',food:'20/30'})}
+<div class="pan" style="left:32px;top:72px;width:812px;height:600px"><h1>Payın eşiği geçti</h1><p class="say" style="margin-top:4px">Yüz on üç sekizlik. Küçük bir eve ve kimsenin vuramayacağı bir kapıya yeter. Mürettebat da bunu biliyor.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+<button class="opt sel" data-id="close" style="padding:14px 18px 14px 26px;height:236px;display:flex;flex-direction:column;justify-content:flex-start"><h2 style="font-size:20px">Hesabı kapat, son sefere çık</h2><span class="sm" style="margin:4px 0 8px">Tur sona yürür. Varışa kaptan olarak ulaşırsan kazanırsın.</span><table style="font-size:15px"><tr><td>Kaptanın Payı</td><td class="r c-brass"><b>113, artık bölünmez</b></td></tr><tr><td>Açık söz</td><td class="r"><b>1</b>, Baptiste’e haber</td></tr><tr><td>Yolda</td><td class="r"><b>1</b> avcı, <b>1</b> ayartma</td></tr><tr><td>Son sayım</td><td class="r"><b>21</b> oy kesin sende</td></tr></table></button>
+<button class="opt" data-id="more" style="padding:14px 18px 14px 26px;height:236px;display:flex;flex-direction:column;justify-content:flex-start"><h2 style="font-size:20px">Bir sefer daha</h2><span class="sm" style="margin:4px 0 8px">Daha çok para, daha dar bir deniz.</span><table style="font-size:15px"><tr><td>Beklenen ek pay</td><td class="r c-brass"><b class="est">yaklaşık 45–140</b></td></tr><tr><td>Baskı, kalkışta +3, varışta +1</td><td class="r c-log">${ch(13,17)} <b>Abluka</b></td></tr><tr><td>Adalet</td><td class="r c-mad"><b>−2</b></td></tr><tr><td>Güverteciler, Zanaatkârlar</td><td class="r c-mad"><b>Güven −1</b></td></tr></table></button></div>
+<h3 style="margin:14px 0 7px">Nereye kayboluyorsun?</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${opt('e1','Başka Bir Ad','4 vardiya, payından 8. Baskı −3.',fx('up','pen','Rooke','destekler')+fx('dn','whistle','Mercer','karşı'),{sel:1})}${opt('e2','Af Listesi','4 vardiya, payından 10. Baskı −5.',fx('up','whistle','Mercer','destekler')+fx('dn','ram','Shaw','karşı'))}${opt('e3','Uzun Su','5 vardiya, gövde −5. Baskı −3.',fx('up','ram','Shaw','destekler')+fx('dn','adze','Cole','karşı'))}${opt('e4','Haritada Olmayan Kıyı','3 vardiya. Zanaatkârların güveni 0’ın altında.','',{off:1})}</div></div>
+<div class="paper" style="left:868px;top:72px;width:380px;height:510px"><h2>Kapanış hesabı</h2><table style="margin-top:8px"><tr><td>Ortak kasa ve ihtiyat</td><td class="r"><b>88</b></td></tr><tr><td>Taşınan ganimet</td><td class="r"><b>0</b></td></tr><tr><td>Borç</td><td class="r"><b>−24</b></td></tr><tr><td>Tazminat</td><td class="r"><b>−10</b></td></tr><tr><td>Son sefer donatımı</td><td class="r"><b>−22</b></td></tr><tr style="border-top:1px solid #3F5058"><td><b>Kumpanyada kalan</b></td><td class="r"><b>32</b></td></tr></table><div class="rule" style="margin:12px 0"></div><p class="sm">Kaptanın Payı daha önce dağıtıldı. Bu hesaba girmez, yeniden bölünmez.</p>
+<div class="rule" style="margin:12px 0"></div><h3>Son seferin şartı</h3><p class="sm" style="margin-top:4px">Avcı pusuda bekler; ilk ateşi gövdeden 14, armadan 5 götürür. Yolda zengin bir gemi çıkacak. Almazsan Talih −2. Alırsan önce onunla dövüşürsün, ama pusu boşa düşer.</p><p class="sm" style="margin-top:8px">Bayrak indirirsen payının dörtte biri gider, limana dönersin.</p></div>
+<div class="abs" style="left:868px;top:606px;width:380px">${go('final','Hesabı kapat')}</div>
+${hints('Yolu seç')}`},
+
+/* 13 */{id:'ozet',nav:'Özet',q:'Bu tur neden böyle bitti?',scene:['sea',0],
+exact:'Bütün sayılar, belirleyici kararlar, açılan seçenekler, tohum.',est:'Yok.',hide:'Yok; gizli kalan her şey burada açılır.',act:'Yeni tura başla. Aynı tohumla oyna ikinci eylemdir.',keys:'Yukarı ve aşağı anlar, Enter anın kaydını açar.',
+html:()=>{const M=[['Köken','Mektup direğin dibinde okundu','Mercer yaklaştı','c-foam'],['Vardiya 7','Kiralık şalopadan çekilme','Cesaret −1, Denizcilik +2','c-foam'],['Hesap 2','Yaralılar bekletildi','İlk dilekçe','c-mad'],['Hesap 3','35 sekizlik deftere girmedi','Rooke bedelini istedi','c-mad'],['Vardiya 16','Shaw meydan okudu','16’ya 15, kaptan kaldın','c-foam'],['Vardiya 24','Port Royal, başka bir ad','Pay 105','c-brass']];
+return `<div class="paper" style="left:32px;top:32px;width:760px;height:634px;padding:26px 30px"><h1 style="font-size:34px">Pay güvende</h1><p class="say" style="margin-top:6px">Yeni adın iyi bir ad. Kısa, kolay yazılıyor. Biri sokakta eskisini seslendiğinde dönüp bakmıyorsun. Üç adım sonra duruyorsun.</p>
+<h2 style="margin:18px 0 6px">Turu belirleyen altı an</h2><div class="col" style="gap:6px">${M.map((m,i)=>`<button class="opt" data-id="mo${i}" style="padding:9px 14px 9px 20px"><span class="row"><span class="sm mut" style="width:84px">${m[0]}</span><b class="grow" style="font-weight:600">${m[1]}</b><span class="sm ${m[3]}"><b>${m[2]}</b></span></span></button>`).join('')}</div>
+<div class="rule" style="margin:14px 0 10px"></div><p class="sm">Tuttuğun söz 4, bozduğun söz 1. Deftere girmeyen bir kese vardı. Rooke hangi gün olduğunu biliyor.</p></div>
+<div class="pan" style="left:816px;top:32px;width:432px;height:352px"><h2>Son hesap</h2><table style="margin-top:8px"><tr><td>Kaptanın Payı</td><td class="r c-brass"><b>105</b> / 100</td></tr><tr><td>Mürettebatın aldığı</td><td class="r"><b>693</b></td></tr><tr><td>Sefer ve vardiya</td><td class="r"><b>6</b>, <b>24</b></td></tr><tr><td>Savaş</td><td class="r"><b>3</b> kazandın, <b>1</b> kaçtın</td></tr><tr><td>Hayatta kalan</td><td class="r"><b>37</b> / 48</td></tr><tr><td>En yüksek baskı</td><td class="r c-log"><b>14</b> Ödül</td></tr><tr><td>Süre</td><td class="r"><b>92</b> dakika</td></tr></table></div>
+<div class="pan" style="left:816px;top:400px;width:432px;height:150px"><h2>Yeni seçenekler açıldı</h2><table class="sm" style="margin-top:6px"><tr><td>${ic('seal','s')}</td><td>Topçu yamağının geçmişi</td></tr><tr><td>${ic('gun','s')}</td><td>Rampa ve gözdağı kartları, 12 kart</td></tr></table><p class="xs mut" style="margin-top:4px">Seyir defteri 1 ▸ 4 sayfa. Açılanlar güç vermez, yeni yol verir.</p></div>
+<div class="abs col" style="left:816px;top:566px;width:432px;gap:8px">${go('again','Yeni tura başla')}<div class="row"><button class="mini grow" data-id="same">Aynı tohumla oyna</button><button class="mini grow" data-id="log">Kaptanın defterini aç</button></div></div>
+${hints('Anı aç','',1)}`}},
+
+/* 14 */{id:'ayarlar',nav:'Ayarlar',q:'Oyunu bana nasıl uydururum?',scene:['table',1],
+exact:'Her ayarın etkisi sağdaki örnekte hemen görünür.',est:'Yok.',hide:'Yok.',act:'Ayarı değiştir. Onay istemez, anında kaydedilir.',keys:'Yukarı ve aşağı ayar, sol ve sağ değer. Bölüm değiştirme: Q ve E yerine burada sekmeler.',
+html:()=>{const seg=(id,vals,cur)=>`<span class="row" style="gap:4px">${vals.map(v=>`<button class="mini ${v[0]===cur?'sel':''}" data-id="${id}:${v[0]}">${v[1]}</button>`).join('')}</span>`;const P5=[[0,'0'],[25,'25'],[50,'50'],[75,'75'],[100,'100']],P3=[[0,'0'],[50,'50'],[100,'100']],YN=[[false,'Kapalı'],[true,'Açık']];const rows=[['Yazı boyutu',seg('size',[[100,'100'],[115,'115'],[135,'135'],[150,'150'],[175,'175'],[200,'200']],S.size)],['Sade yazı tipi',seg('plain',YN,S.plain)],['Geniş aralık',seg('x1',YN,false)],['Yazının akışı',seg('x2',[[0,'Anında'],[1,'Hızlı'],[2,'Yavaş']],0)],['Yüksek karşıtlık',seg('hc',[[false,'Kapalı'],['dark','Koyu'],['light','Açık']],S.hc)],['Renk takımı',seg('set',[['std','Standart'],['rg','Kırmızı-yeşil'],['by','Mavi-sarı']],S.set)],['Arka planı karart',seg('dim',P5,S.dim)],['Az hareket',seg('still',YN,S.still)],['Sarsıntı',seg('x3',P5,50)],['Parlama',seg('x4',P3,50)],['Yağmur ve duman yoğunluğu',seg('x5',P3,100)],['Onay biçimi',seg('x6',[[0,'Basılı tut'],[1,'İki kez bas']],0)],['Ses yazıları',seg('x7',[[0,'Kapalı'],[1,'Önemli'],[2,'Hepsi']],1)]];
+return `<div class="pan" style="left:32px;top:32px;width:212px;height:634px;padding:20px 14px"><h2 style="margin:0 0 12px 6px">Ayarlar</h2><div class="col" style="gap:5px">${['Oynanış','Erişilebilirlik','Görüntü','Ses','Tuşlar','Dil'].map((t,i)=>`<button class="opt ${i===1?'sel':''}" data-id="tab${i}" style="padding:10px 12px 10px 20px">${t}</button>`).join('')}</div></div>
+<div class="pan" style="left:260px;top:32px;width:616px;height:634px"><h2 style="margin-bottom:6px">Erişilebilirlik</h2>${rows.map(r=>`<div class="row" style="justify-content:space-between;height:43px;border-top:1px solid var(--storm)"><span>${r[0]}</span>${r[1]}</div>`).join('')}</div>
+<div class="pan" style="left:892px;top:32px;width:356px;height:634px;overflow:hidden"><h2>Örnek</h2><p class="sm mut">Yazı boyutu yüzde ${S.size}</p><div style="font-size:${16*S.size/100}px;line-height:1.4;margin-top:10px"><p style="font-family:var(--serif);line-height:1.4">“Bana verilen söz tutulmadı.”</p><p style="margin-top:.5em">Adalet <b class="c-mad">−1</b></p><p>Kaptanın Payı <b class="c-brass">27</b></p><p>Satış <b class="est">yaklaşık 260–370</b></p></div><p class="sm" style="position:absolute;left:20px;bottom:18px;right:20px;border-top:1px solid var(--storm);padding-top:10px">Ses yazısı örneği:<br><b>[Sancakta top sesi, uzak]</b></p></div>
+${hints('Değiştir','',1)}`}},
+
+/* 15 */{id:'buyuk',nav:'Büyük yazı',q:'Yüzde 200 yazıda aynı karar nasıl verilir?',scene:['table',2],
+exact:'Bölüşme ekranındaki bilginin tamamı.',est:'Yok.',hide:'Bölüşme ekranıyla aynı.',act:'Paraları dağıt.',keys:'LB ve RB (klavyede Tab) üç sayfayı gezer: Tutum, Paylar, Defter.',
+html:()=>{const d=divide();return `<header id="hud" style="height:72px;font-size:28px"><span style="font-family:var(--serif);font-size:30px;align-self:center">Bölüşme</span><span class="grow"></span><span class="row c-brass" style="font-size:28px">${ic('seal')}Payın ${ch(SH,SH+d.cap+d.hide)}</span></header>
+<div class="row abs" style="left:32px;top:86px;gap:8px">${['Tutum','Paylar','Defter'].map((t,i)=>`<button class="mini ${i===0?'sel':''}" data-id="big${i}" style="font-size:28px;padding:8px 26px">${t}</button>`).join('')}</div>
+<div class="abs col" style="left:32px;top:156px;width:700px;gap:10px">${[['even','Harfiyen böl'],['waive','Payından vazgeç'],['reward','Birini ödüllendir'],['hide','Sakla']].map(s=>`<button class="opt ${S.stance===s[0]?'sel':''}" data-id="s_${s[0]}" style="padding:18px 20px 18px 30px"><span style="font-size:32px;font-weight:600;line-height:1.2">${s[1]}</span></button>`).join('')}</div>
+<div class="pan" style="left:752px;top:156px;width:496px;height:346px;padding:20px 26px;font-size:28px;line-height:1.3">${{even:`Sana <b>${d.cap}</b>.<br><b class="c-foam">Adalet +1</b>`,waive:`Sana <b>${d.cap}</b>.<br>Mürettebata <b>+${d.extra}</b>.<br><b class="c-foam">Adalet +${S.crisis&&S.arg==='all'?3:2}</b>`,reward:`Sana <b>${d.cap}</b>.<br><b class="c-foam">Cole +2</b><br><b class="c-foam">Zanaatkârlar +1</b><br><b class="c-mad">Rooke −1</b>`,hide:`Sana <b>${d.cap}</b>, saklı <b>${d.hide}</b>.<br>Kese en çok 35 alır.<br>Rooke görür, bedel ister.<br><b class="c-mad">Çıkarsa Adalet −5</b>`}[S.stance]}</div>
+<div class="abs" style="left:752px;top:522px;width:496px"><button class="go" data-id="pay" data-hold="1" style="font-size:32px;padding:20px 26px"><span class="fill"></span><span>Paraları dağıt</span></button></div>
+<footer id="hints" style="height:58px;font-size:26px;gap:34px"><span><kbd style="font-size:24px">${K().ok}</kbd>Seç</span><span><kbd style="font-size:24px">Tab</kbd>Sayfa</span><span><kbd style="font-size:24px">${K().why}</kbd>Neden?</span></footer>`}},
+];
+const WHY={
+hull:['Gövde 22 / 30',[['−8','Sefer 2, vardiya 3: Kiralık Donanma Şalopası’nın iki bordası','herkes gördü'],['+3','Sefer 1’den sonra Nassau’da onarıldı','Rooke’un defteri']]],
+rig:['Arma 13 / 18',[['−4','Sefer 2: Zincirli Borda','herkes gördü'],['−1','Sefer 2, vardiya 4: sağanak','herkes gördü'],['+2','Sefer 1’den sonra Nassau’da onarıldı','Rooke’un defteri']]],
+crew:['Tayfa 41 / 48',[['−3','Sefer 2: üç yaralı, ikisi tedavide','herkes gördü'],['−2','Nassau: iki kişi gemiyi bıraktı','Mercer bildirdi']]],
+ready:['Hazırlık 7 / 10',[['+3','Nassau’ya varış: tayfa dinlendi','kural'],['−4','Sefer 2: savaş','herkes gördü']]],
+food:['Erzak 16 / 30',[['−8','Bu seferin iki vardiyası, 41 kişi için vardiya başına 4','kural'],['+4','Nassau’da 5 sekizliğe alındı','Rooke’un defteri']]],
+powder:['Barut 8 / 12',[['+1','Nassau’da 3 sekizliğe alındı','Rooke’un defteri'],['−3','Sefer 2: üç atış','Shaw bildirdi']]],
+prize:['Ganimet bütünlüğü 8 / 12',[['−2','Tur 2: Gülle Ateşi','sen oynadın'],['−2','Tur 1: Gülle Ateşi','sen oynadın']]],
+fair:['Adalet −2',[['−3','Hesap 2: yaralılar bekletildi','Rooke’un defteri'],['+1','Hesap 1: harfiyen bölüşüldü','herkes gördü']]],
+fort:['Talih +1',[['−1','Sefer 2: av göz göre göre bırakıldı','herkes gördü'],['+2','Sefer 1: ganimet alındı','herkes gördü']]],
+cour:['Cesaret −2',[['−1','Sefer 3: büyük avdan vazgeçildi','herkes gördü'],['−1','Sefer 2: av göz göre göre bırakıldı','herkes gördü'],['−1','Sefer 2: gemiyi kurtaran çekilme','herkes gördü'],['+1','Sefer 1: ganimet alındı','herkes gördü']]],
+seam:['Denizcilik +2',[['+2','Sefer 2: çekilme gemiyi kurtardı','herkes gördü'],['−1','Limana varış: değişmeyen sütun sıfıra bir adım gider','kural'],['+1','Tur başlarken','kural']]],
+cash:['Ortak kasa 64',[['−8','Nassau: 4 erzak ve 1 barut','Rooke’un defteri'],['−40','Hesap 2: borç 30, tazminat 10','Rooke’un defteri'],['+62','Hesap 1: ihtiyat, artan ve donatım','Rooke’un defteri'],['+50','Tur başlarken','kural']]],
+share:['Kaptanın Payı 27 / 100',[['+3','Sefer 2: topçularla yelken iddiası','herkes gördü'],['+24','Hesap 1: dört pay, pay başına 6','Rooke’un defteri']]],
+press:['Kraliyet Baskısı 9, Devriye',[['+2','İki liman varışı: zaman geçti','her varışta 1'],['+3','Sefer 1: tüccar gemisi alındı, korunan bayraklı','herkes gördü'],['+2','İki tanık serbest kaldı','Karolina kıyısı'],['+1','Gemi karina edildi, limanda uzun kaldın','herkes gördü'],['+1','Tur başlarken','kural']]]};
+VOT.forEach(v=>WHY['v_'+v.id]=[v.n+', '+v.w+' oy',v.v.map(l=>[l[1],l[0],'puanına eklenir'])]);
+BLOCKS.forEach(b=>WHY['b_'+b[0]]=[b[1]+', '+b[2]+' pay',[['×'+b[2],'“Eşit eller” Maddesindeki pay sayısı','bütün mürettebat bilir'],[''+divide('even').unit,'Pay başına düşen: '+divide('even').pool+' sekizlik, 37 pay','Rooke’un defteri']]]);
+const $=s=>document.querySelector(s),ui=$('#ui'),over=$('#over');let lastFocus=null,note=false;
+const scr=()=>SCR[S.cur];
+const RGSET={brass:'#F7F342',verdigris:'#92B89F',foam:'#C0F6F7',madder:'#F49F62',logwood:'#C5A9E7'},BYSET={brass:'#CCAE4E',verdigris:'#45D4C7',foam:'#C1EDEE',madder:'#FA938C',logwood:'#B5A5F0'};
+const SETS={std:{},rg:RGSET,by:BYSET};function css(){const st=$('#stage').style;for(const k of ['--brass','--verdigris','--foam','--madder','--logwood'])st.removeProperty(k);if(!S.hc)for(const k in SETS[S.set])st.setProperty('--'+k,SETS[S.set][k]);$('#world').style.filter=S.dim?`brightness(${1-S.dim/100})`:'';const r=$('#root');r.className=[S.hc==='light'?'hcl':S.hc?'hc':'',S.plain?'plain':'',S.still?'still':'',S.pad?'pad':''].join(' ')}
+function render(keep){const id=keep&&document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null;css();const s=scr();paint(...s.scene);ui.innerHTML=s.html();
+ document.querySelectorAll('#bar button[data-i]').forEach((b,i)=>b.classList.toggle('on',i===S.cur));
+ const f=(id&&ui.querySelector(`[data-id="${id}"]`))||ui.querySelector('[data-id="v_deck"]')||ui.querySelector('.opt.sel,.card,.tok')||ui.querySelector('.opt,.go');if(f&&keep!=='quiet')f.focus({preventScroll:true});if(note)openNote();
+ try{history.replaceState(null,'','#'+s.id)}catch(e){}}
+function openWhy(k){const w=WHY[k]||WHY.fair;lastFocus=document.activeElement;over.className='on';over.innerHTML=`<div class="veil"></div><div class="side" role="dialog" aria-label="Neden değişti"><p class="sm mut">Neden değişti?</p><h2 style="font-size:26px">${w[0]}</h2><div style="margin-top:14px">${w[1].map(l=>`<div class="wl"><span class="n ${l[0][0]==='+'?'c-foam':l[0][0]==='−'?'c-mad':''}">${l[0]}</span><span>${l[1]}<br><span class="sm mut">${l[2]}</span></span></div>`).join('')}</div><p class="sm mut" style="margin-top:18px">Bu liste oyunun kendi kaydından gelir. Karakterlerin yorumu burada yer almaz, onlar yanılabilir.</p><button class="mini" data-close style="margin-top:18px">Kapat</button></div>`;over.querySelector('[data-close]').focus()}
+function openNote(){note=true;const s=scr();lastFocus=document.activeElement;over.className='on';over.innerHTML=`<div class="side" role="dialog" aria-label="Ekran notu"><p class="sm mut">Ekran notu, ${s.nav}</p><h2 style="font-size:26px">${s.q}</h2><dl><dt>Kesin gösterilen</dt><dd>${s.exact}</dd><dt>Tahmini gösterilen</dt><dd>${s.est}</dd><dt>Gizli</dt><dd>${s.hide}</dd><dt>Ana eylem</dt><dd>${s.act}</dd><dt>Klavye ve kumanda</dt><dd>${s.keys}</dd></dl><button class="mini" data-close style="margin-top:18px">Kapat</button></div>`}
+function close(){over.className='';over.innerHTML='';note=false;if(lastFocus&&lastFocus.isConnected)lastFocus.focus();else{const f=ui.querySelector('.opt,.card,.tok,.go');f&&f.focus()}}
+function goTo(i){S.cur=(i+SCR.length)%SCR.length;S.voted=false;over.className='';over.innerHTML='';render()}
+const NEXT={koken:'liman',depart:'harita',sail:'vardiya',commit:'ganimet',pay:'sohbet',vote:null,ballot:'hesap',final:'ozet',again:'koken'};
+function act(id,el){if(!id||el.getAttribute('aria-disabled')==='true')return;
+ if(id.startsWith('k_')){const c=id.slice(2),i=S.queue.indexOf(c);if(i>=0){S.queue.splice(i,1)}else{const used=S.queue.reduce((n,q)=>n+CARDS.find(x=>x.id===q).c,0),cc=CARDS.find(x=>x.id===c).c;if(used+cc<=3)S.queue.push(c);else return toast('Komuta yetmiyor: '+cc+' gerekiyor, '+(3-used)+' kaldı')}return render(true)}
+ if(id.startsWith('s_')){S.stance=id.slice(2);return render(true)}if(id.startsWith('h_')){S.hold=+id.slice(2);return render(true)}if(/^w\d/.test(id)){S.way=+id.slice(1);return render(true)}if(id==='demand')return toast('Reddeder: Direnç 7, gereken 3');if(id.startsWith('a_')){S.arg=id.slice(2);return render(true)}if(id.startsWith('t_')){S.to=id.slice(2);return render(true)}
+ if(id.startsWith('sp_')){const v=id.slice(3);const i=S.speech.indexOf(v);i>=0?S.speech.splice(i,1):S.speech.length<2&&S.speech.push(v);return render(true)}if(id.startsWith('v_')){return openWhy(id)}if(id.startsWith('b_'))return openWhy(id);
+ if(/^rt\d/.test(id)){S.route=+id.slice(2);return render(true)}if(/^p\d/.test(id)){S.port=+id.slice(1);return render(true)}
+ if(id.includes(':')){const [k,v]=id.split(':');if(k in S){S[k]=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;render(true)}else{el.parentNode.querySelectorAll('.mini').forEach(b=>b.classList.toggle('sel',b===el))}return}
+ if(id==='ok_vote'){close();return result()}if(id==='ok_ballot')return goTo(11);if(id==='ok_final')return goTo(12);if(id==='ok_pay')return goTo(7);if(id==='ok_concede')return goTo(8);if(CONF[id]&&(id!=='pay'||S.stance==='hide'))return openConf(id);if(id==='depart')return goTo(2);if(id==='sail')return goTo(3);if(id==='commit')return goTo(5);if(id==='pay')return goTo(7);if(id==='ballot')return goTo(11);if(id==='final')return goTo(12);if(id==='again')return goTo(0);
+ if(el.classList.contains('opt')){el.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===el))}}
+function result(){const f=fc(),dr={deck:1,baptiste:-1};let c=f.c,r=f.r,lines=VOT.filter(v=>side(v)===1).map(v=>{const d=dr[v.id]||0,t=score(v)+d,ok=t>=0;ok?c+=v.w:r+=v.w;return `<div class="wl"><span class="n">${d>0?'+1':d<0?'−1':'0'}</span><span><b>${v.n}</b>, ${v.w} oy: ${ok?'senin yanına geçti':'Shaw’ın yanına geçti'}</span></div>`}).join('');const win=r<16;lastFocus=document.activeElement;over.className='on';over.innerHTML=`<div class="veil"></div><div class="side" role="dialog" aria-label="Oylama sonucu"><p class="sm mut">Oylama bitti</p><h1 style="font-size:32px">${win?'Hâlâ kaptansın':'Kaptanlıktan indirildin'}</h1><p class="say" style="margin-top:8px">${c} oy sende, ${r} oy Shaw’da. ${win?'Dertler yerinde duruyor; güverte sadece bugün için sustu.':'Shaw dümenin başına geçti. Tur burada biter.'}</p><div style="margin-top:16px"><h3>Kararsızların son adımı</h3>${lines||'<p class="sm">Kararsız kalmadı.</p>'}</div><button class="mini" data-close style="margin-top:18px">Güverteye dön</button></div>`;over.querySelector('[data-close]').focus()}
+const CONF={vote:()=>['Oylama başlasın mı?',[`${fc().m?`Kararsız <b>${fc().m}</b> oy son adımını atar.`:'Kararsız oy kalmadı.'} Sonuç değiştirilemez.`,'<b>16</b> oy karşına geçerse kaptanlığın ve tur biter.','Kalsan bile dertler silinmez.'],'Oylamayı başlat'],
+ballot:()=>['“Derin sandık” oylansın mı?',[`Geçerse ihtiyat yüzde ${ch(10,25)}, kaptana düşen pay ${ch(4,3)} olur.`,'Bu bölüm 3 vardiya boyunca yeniden oylanamaz.','Açık hesap varsa eski metinle kapanır.'],'Oylat'],
+final:()=>['Hesap kapansın mı?',['Tur son sefere kilitlenir. Başka sefer planlanamaz.','“Başka Bir Ad” için payından <b>8</b> sekizlik gider.','Rooke yaklaşır, Mercer uzaklaşır.'],'Hesabı kapat'],
+pay:()=>{const e=divide('even'),h=divide('hide'),t=d=>BLOCKS.slice(0,8).reduce((n,b)=>n+d.a[b[0]],0);return ['Bu kese saklansın mı?',[`<b>${h.hide}</b> sekizlik deftere girmez. Mürettebat toplam <b>${t(e)-t(h)}</b> sekizlik eksik alır.`,'Rooke kanıtı görür. Güveni −2, susması için 2 gerekir: ilk denetimde 9 sekizlik ister.','Ortaya çıkarsa Adalet <b>−5</b> ve Mercer’in şiddeti 4 olan derdi.'],'Sakla ve dağıt']},
+concede:()=>['Bayrak insin mi?',['Gemi kurtulur, savaş biter. Taşıdığın bütün ganimet ve yük gider, barutun yarısı da. Kumpanya <b>20</b> sekizlik borçlanır.','Cesaret <b>−3</b>, Talih <b>−2</b>.','Bu turda ikinci kez indirirsen resmî meydan okuma gelir.'],'Bayrağı indir']};
+function openConf(id){const c=CONF[id]();lastFocus=document.activeElement;over.className='on';over.innerHTML=`<div class="veil"></div><div class="pan" role="dialog" aria-label="${c[0]}" style="left:320px;top:190px;width:640px;padding:26px 30px;border-left:6px solid var(--light)"><h1>${c[0]}</h1><div style="margin:12px 0 18px">${c[1].map(l=>`<p class="body" style="padding:8px 0;border-top:1px solid var(--storm)">${l}</p>`).join('')}</div><div class="row" style="gap:12px"><button class="mini" data-close style="height:48px;padding:0 22px;font-size:16px">Vazgeç</button><div class="grow">${go('ok_'+id,c[2],1)}</div></div></div>`;over.querySelector('[data-close]').focus()}
+function toast(t){const d=document.createElement('div');d.className='pan';d.setAttribute('role','status');d.style.cssText='left:50%;transform:translateX(-50%);top:396px;padding:10px 24px;font-weight:600;border-left:6px solid var(--madder);z-index:9';d.textContent=t;ui.appendChild(d);setTimeout(()=>{const off=()=>{d.remove();removeEventListener('keydown',off,true);removeEventListener('pointerdown',off,true)};addEventListener('keydown',off,true);addEventListener('pointerdown',off,true)},0)}
+let hold=null;function startHold(el){if(hold)return;el.classList.add('holding');hold={el,t:setTimeout(()=>{const e=hold.el;endHold();act(e.dataset.id,e)},S.still?500:700)}}
+function endHold(){if(!hold)return;clearTimeout(hold.t);hold.el.classList.remove('holding');hold=null}
+function move(dx,dy){const root=over.classList.contains('on')&&over.querySelector('[data-close]')?over:ui;const L=[...root.querySelectorAll('button')],a=document.activeElement;if(!L.includes(a))return L[0]&&L[0].focus();const A=a.getBoundingClientRect(),ax=A.left+A.width/2,ay=A.top+A.height/2;let b=null,bs=1e9;
+ L.forEach(e=>{if(e===a)return;const R=e.getBoundingClientRect(),x=R.left+R.width/2,y=R.top+R.height/2;const main=dx?(dx>0?R.left-A.right:A.left-R.right):(dy>0?R.top-A.bottom:A.top-R.bottom);const c=dx?(x-ax)*dx:(y-ay)*dy;if(c<=2||main<-Math.min(dx?A.width:A.height,dx?R.width:R.height)*.5)return;
+  const off=dx?Math.max(0,Math.max(A.top-R.bottom,R.top-A.bottom)):Math.max(0,Math.max(A.left-R.right,R.left-A.right));const mis=dx?Math.abs(y-ay):Math.abs(x-ax);const s=Math.max(0,main)+off*4+mis*.25;if(s<bs){bs=s;b=e}});if(b)b.focus({preventScroll:true})}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(),a=document.activeElement;if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const D={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];if(D){e.preventDefault();return move(...D)}
+ if(k==='escape')return over.classList.contains('on')?close():null;if(k==='q'||k==='pageup')return goTo(S.cur-1);if(k==='e'||k==='pagedown')return goTo(S.cur+1);
+ if(k==='n')return note?close():openNote();if(k==='h'){S.flip=!S.flip;return render(true)}if(k==='g'){S.pad=!S.pad;return render(true)}if(k==='w'){if(over.classList.contains('on'))return close();return openWhy(a.dataset&&a.dataset.why||{oylama:'v_'+(S.fv||'deck'),bolusme:'fair',savas:'rig'}[scr().id]||'fair')}
+ if(k==='r'&&scr().id==='savas')return goTo(5);if((k==='enter'||k===' ')&&a.dataset&&a.dataset.hold){e.preventDefault();if(!e.repeat)startHold(a)}});
+addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')endHold()});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-hold]');if(b)startHold(b)});['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,endHold));
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close!==undefined)return close();if(b.dataset.i!==undefined)return goTo(+b.dataset.i);if(b.dataset.note!==undefined)return note?close():openNote();if(b.dataset.hold)return;if(b.dataset.id)return act(b.dataset.id,b);if(b.dataset.why)openWhy(b.dataset.why)});
+document.addEventListener('focusin',e=>{const b=e.target;if(!b.dataset)return;const id=b.dataset.id||'';if(id.startsWith('v_')&&S.fv!==id.slice(2)){S.fv=id.slice(2);render(true)}});
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/760);$('#root').style.transform=`translate(${Math.max(0,(innerWidth-1280*k)/2)}px,${Math.max(0,(innerHeight-760*k)/2)}px) scale(${k})`}
+addEventListener('resize',fit);
+$('#bar').innerHTML=SCR.map((s,i)=>`<button data-i="${i}">${s.nav}</button>`).join('')+'<span class="grow"></span><button data-note style="color:var(--light)">N: ekran notu</button>';
+fit();const h=location.hash.slice(1).split('?');const at=SCR.findIndex(s=>s.id===h[0]);S.cur=at<0?0:at;
+(h[1]||'').split('&').forEach(p=>{const [k,v]=p.split('=');if(k in S)S[k]=k==='queue'||k==='speech'?v.split(','):v==='true'?true:isNaN(+v)?v:+v});
+render();if((h[1]||'').includes('conf='))openConf(h[1].match(/conf=(\w+)/)[1]);if((h[1]||'').includes('note=1'))openNote();if((h[1]||'').includes('why='))openWhy(h[1].match(/why=(\w+)/)[1]);
+</script>
+</body>
+</html>

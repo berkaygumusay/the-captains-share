@@ -4,6 +4,8 @@
 **Status:** Authoritative M0 Week 2 design-prototype contract
 **Rules vocabulary:** `prototypes/economy/ledger-rules.json`, `rules_version: 1`
 
+> **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Prices, targets, share blocks, division stances, concealment and ledger version 2 live in `prototypes/foundation/economy.json`, explained in `docs/foundation/04-ekonomi-siyaset-baski.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+
 ## 1. Scope and authority
 
 This contract closes the prototype path required by the master plan:

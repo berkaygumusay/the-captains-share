@@ -1,5 +1,7 @@
 # Crew Politics Contract
 
+> **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Facts, trust, grievances, vote thresholds and the challenge cadence live in `prototypes/foundation/politics.json`, explained in `docs/foundation/04-ekonomi-siyaset-baski.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+
 ## Authority and boundary
 
 Crew politics is a deterministic prototype projection over ordered combat events, economy-emitted facts, and local politics facts. Ordered occurrences, never projection summaries, are authoritative. The politics layer may emit consequences only through `CrewPolitics` at port; it has no backend, Godot, LLM, or combat authority. It consumes the four legitimacy pillars, named crew and cohorts, pending `CrewPolitics`, and the product two-loss contract.

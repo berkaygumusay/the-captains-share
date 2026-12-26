@@ -160,6 +160,15 @@ OPEN_ACCOUNT_RULE = "keeps the Articles snapshot it locked"
 # Contract 5.3: the crew looks at Fairness after the division, so the sale and the division have a waiting state of their own.
 PORT_ACCOUNT_STATE = "PortAccountPending"
 PORT_ACCOUNT_COMMANDS = ["SellCargo", "ChooseDivisionStance", "FinishPortSales"]
+# The line of 07 that lists what PortActionPending accepts, and what it may never list again.
+PORT_COMMAND_LINE = "- **Liman komutları:**"
+CLOSED_AFTER_CREW_PROPOSAL = ("SellCargo", "ChooseDivisionStance")
+# Contract 9.1: what opens an account, what stays in it, what happens to goods left over, what never opens one.
+ACCOUNT_RULE_WORDS = ("prize", "cargo", "wage", "snapshot", "unsold", "event")
+# Contract 9.1 and the economy contract: the order at the account table before the reserve.
+PAYMENT_ORDER_WORDS = ("fees", "debt", "claim")
+# Contract 6.2: the fact that carries each price of the captain's word.
+POSITION_FACTS = {"support_own_loss": "fact.backed_a_smaller_share", "support_own_gain": "fact.backed_a_larger_share"}
 PORT_ORDER_BEFORE_ACTIONS = ("sell cargo", "division stance", "crew scene", "article proposal", "captain actions")
 BRIBE_SOURCES = [
     {"source": "port_action.bribe_official", "paid_by": "UsePortService payer", "is_bribe": True},
@@ -1005,12 +1014,16 @@ def _validate_vote_tuning(rules: Dict[str, Any], errors: List[str]) -> None:
     effects = rules.get("position_effects")
     if (
         not isinstance(effects, dict)
-        or set(effects) != {"rule_class", "applied_at", "support_own_loss", "oppose_crew_proposal"}
+        or set(effects) != {"rule_class", "applied_at", *POSITION_FACTS, "oppose_crew_proposal"}
         or effects["applied_at"] != POSITION_PRICE_APPLIED_AT
-        or not isinstance(effects["support_own_loss"], dict)
-        or set(effects["support_own_loss"]) != {"when", "pillar", "delta"}
-        or effects["support_own_loss"]["pillar"] != "fairness"
-        or not _integer(effects["support_own_loss"]["delta"], -5, 5)
+        or any(
+            not isinstance(effects[name], dict)
+            or set(effects[name]) != {"when", "pillar", "delta"}
+            or effects[name]["pillar"] != "fairness"
+            or not _integer(effects[name]["delta"], low, high)
+            # Drawing less may never cost Fairness, drawing more may never earn it.
+            for name, low, high in (("support_own_loss", 0, 5), ("support_own_gain", -5, 0))
+        )
         or not isinstance(effects["oppose_crew_proposal"], dict)
         or set(effects["oppose_crew_proposal"]) != {"when", "trust", "delta"}
         or effects["oppose_crew_proposal"]["trust"] != "proposer"
@@ -5118,6 +5131,13 @@ def _find_entry(value: Any, identity: str) -> Dict[str, Any]:
     return {}
 
 
+def _position_prices(path: Path) -> Dict[str, Any]:
+    """The Fairness prices of the captain's word in article-rules.json, or nothing when the file is absent or broken."""
+    rules, errors = load_json(path) if path.is_file() else (None, [])
+    effects = rules.get("position_effects") if isinstance(rules, dict) and not errors else None
+    return {name: effects[name].get("delta") for name in POSITION_FACTS if isinstance(effects, dict) and isinstance(effects.get(name), dict)}
+
+
 def verify_neighbour_files(root: Path) -> List[str]:
     """Contract rules that other files must carry out. Each file is read only when it exists.
 
@@ -5160,6 +5180,15 @@ def verify_neighbour_files(root: Path) -> List[str]:
                     gap(commands.name, f"state {PORT_ACCOUNT_STATE} does not accept {name}")
         if "`ChooseDivisionStance`" in accepts.get("PortActionPending", ""):
             gap(commands.name, "state PortActionPending still accepts ChooseDivisionStance, after the crew Article proposal")
+        lists = [line for line in commands.read_text(encoding="utf-8").splitlines() if line.startswith(PORT_COMMAND_LINE)]
+        if not lists:
+            gap(commands.name, f"no line starts with {PORT_COMMAND_LINE}, so nobody can see what PortActionPending accepts")
+        for line in lists:
+            # The first sentence is the list. The sentences behind it may name what is not in it.
+            listed = line[len(PORT_COMMAND_LINE):].split(".")[0]
+            for name in CLOSED_AFTER_CREW_PROPOSAL:
+                if f"`{name}`" in listed:
+                    gap(commands.name, f"the port commands list {name}, which would reopen the account after the crew Article proposal")
         if any("`InvokeArticle`" in row for row in rows):
             gap(commands.name, "InvokeArticle is still a command, but no Article defines anything to invoke")
 
@@ -5182,6 +5211,16 @@ def verify_neighbour_files(root: Path) -> List[str]:
         for name, words in (("dead_or_departed_named_crew", "next account"), ("incapacitated_named_crew", "keeps the share")):
             if words not in str(shares.get(name) if isinstance(shares, dict) else None):
                 gap("economy.json", f"share_blocks.{name} must say: {words}")
+        # Contract 9.1: income without a prize opens an account too, and goods left after a division open the next one.
+        rule = str(shares.get("account_rule") if isinstance(shares, dict) else "").lower()
+        missing = [word for word in ACCOUNT_RULE_WORDS if word not in rule]
+        if missing:
+            gap("economy.json", f"share_blocks.account_rule must say what opens an account; it does not name: {', '.join(missing)}")
+        extension = loaded["economy"].get("ledger_extension") if isinstance(loaded["economy"], dict) else None
+        order = str(extension.get("payment_order") if isinstance(extension, dict) else "").lower()
+        places = [order.find(word) for word in PAYMENT_ORDER_WORDS]
+        if -1 in places or places != sorted(places):
+            gap("economy.json", "ledger_extension.payment_order must be: fees, matured debts, injury or wound claims")
     if "run" in loaded:
         settlement = loaded["run"].get("settlement") if isinstance(loaded["run"], dict) else None
         text = str(_find_entry(settlement, "divide").get("text"))
@@ -5223,6 +5262,11 @@ def verify_neighbour_files(root: Path) -> List[str]:
             gap("politics.json", "vote.named_ineligible must bar the same named crew as an Article ballot: dead and incapacitated")
         if _find_entry(loaded["politics"], BRIBE_FACT).get("visibility") != "witnesses_only":
             gap("politics.json", f"{BRIBE_FACT} must be witnesses_only like the breach it leads to")
+        prices = _position_prices(Path(root) / "prototypes" / "articles" / "article-rules.json")
+        for name, fact_id in POSITION_FACTS.items():
+            pillars = _find_entry(loaded["politics"], fact_id).get("pillars")
+            if not isinstance(pillars, dict) or set(pillars) != {"fairness"} or pillars["fairness"] != prices.get(name, pillars["fairness"]):
+                gap("politics.json", f"{fact_id} must carry the Fairness of position_effects.{name} and nothing else")
         promise = _find_entry(loaded["politics"], "back_an_amendment")
         if promise.get("kept_by_event") != {"event": "ArticleBallotResolved", "captain_position": "support"} or promise.get("kept_by_action"):
             gap("politics.json", "back_an_amendment must be kept by a resolved Article ballot in which the captain's position was support")

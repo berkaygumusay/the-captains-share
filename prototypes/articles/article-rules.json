@@ -63,6 +63,7 @@
     "rule_class": "[T]",
     "applied_at": "after the ballot is counted; a refused ballot costs nothing",
     "support_own_loss": {"when": "the ballot passes and the captain draws fewer share units than before", "pillar": "fairness", "delta": 1},
+    "support_own_gain": {"when": "the ballot passes and the captain draws more share units than before", "pillar": "fairness", "delta": -2},
     "oppose_crew_proposal": {"when": "the captain opposes a proposal brought by a named crew member", "trust": "proposer", "delta": -1}
   },
   "crew_proposals": {

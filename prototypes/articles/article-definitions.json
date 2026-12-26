@@ -1,6 +1,13 @@
 {
   "schema_version": 1,
   "known_capabilities": ["eligible_officer_concurrence"],
+  "category_names": {
+    "prize_and_common_stock": {"tr": "Ganimet ve ortak kasa", "en": "Prizes and the common chest"},
+    "welfare_and_compensation": {"tr": "Yaralı ve bakım", "en": "The wounded and their care"},
+    "offices_and_votes": {"tr": "Görev ve oylama", "en": "Offices and votes"},
+    "command_and_ship": {"tr": "Komuta ve gemi", "en": "Command and the ship"},
+    "conduct_and_discipline": {"tr": "Davranış ve ceza", "en": "Conduct and punishment"}
+  },
   "baseline_definition_ids": [
     "article.prize.equal_hands.v1",
     "article.welfare.fixed_claims.v1",
@@ -9,18 +16,12 @@
     "article.discipline.no_concealed_prize.v1"
   ],
   "amendment_successors": [
-    {
-      "from_definition_id": "article.prize.equal_hands.v1",
-      "to_definition_id": "article.prize.deep_chest.v1"
-    },
-    {
-      "from_definition_id": "article.welfare.fixed_claims.v1",
-      "to_definition_id": "article.welfare.generous_claims.v1"
-    },
-    {
-      "from_definition_id": "article.governance.whole_company.v1",
-      "to_definition_id": "article.governance.entrenched.v1"
-    }
+    {"from_definition_id": "article.prize.equal_hands.v1", "to_definition_id": "article.prize.deep_chest.v1"},
+    {"from_definition_id": "article.prize.deep_chest.v1", "to_definition_id": "article.prize.equal_hands.v1"},
+    {"from_definition_id": "article.welfare.fixed_claims.v1", "to_definition_id": "article.welfare.generous_claims.v1"},
+    {"from_definition_id": "article.welfare.generous_claims.v1", "to_definition_id": "article.welfare.fixed_claims.v1"},
+    {"from_definition_id": "article.governance.whole_company.v1", "to_definition_id": "article.governance.entrenched.v1"},
+    {"from_definition_id": "article.governance.entrenched.v1", "to_definition_id": "article.governance.whole_company.v1"}
   ],
   "definitions": [
     {
@@ -30,19 +31,34 @@
       "lineage_id": "article.lineage.prize_distribution",
       "category": "prize_and_common_stock",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Eşit eller", "en": "Equal Hands"},
+        "text": {
+          "tr": "Her hesabın onda biri ihtiyata ayrılır, kalanı yazılı paylara bölünür ve kaptan dört paydan fazlasını isteyemez.",
+          "en": "A tenth of every account is kept back, the rest goes out by the written shares, and the captain may ask for four and no more."
+        },
+        "effect": {"tr": "İhtiyat %10. Kaptana 4 pay düşer.", "en": "Reserve 10%. The captain draws 4 shares."}
+      },
+      "voter_leanings": {
+        "crew.mercer": 1,
+        "crew.shaw": 0,
+        "crew.baptiste": 1,
+        "crew.cole": 0,
+        "crew.rooke": 0,
+        "cohort.deckhands": 1,
+        "cohort.gunners": 0,
+        "cohort.artisans": 0
+      },
       "hooks": [
         {
           "kind": "economy.reserve_rule",
           "payload": {
             "reserve_basis_points": 1000,
-            "role_share_units": {
-              "ordinary": 2,
-              "captain": 4,
-              "quartermaster": 4,
-              "other_officer": 3
-            }
+            "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
           }
         }
       ]
@@ -54,19 +70,73 @@
       "lineage_id": "article.lineage.prize_distribution",
       "category": "prize_and_common_stock",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Derin sandık", "en": "The Deep Chest"},
+        "text": {
+          "tr": "Kötü günde kimse avuç açmasın diye her hesabın dörtte biri ihtiyatta kalır, kaptan da üç payla yetinir.",
+          "en": "A quarter of every account stays in the chest against a bad season, and the captain makes do with three shares."
+        },
+        "effect": {"tr": "İhtiyat %25. Kaptana 3 pay düşer.", "en": "Reserve 25%. The captain draws 3 shares."}
+      },
+      "voter_leanings": {
+        "crew.mercer": 2,
+        "crew.shaw": -1,
+        "crew.baptiste": 2,
+        "crew.cole": 0,
+        "crew.rooke": 0,
+        "cohort.deckhands": 2,
+        "cohort.gunners": -1,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "economy.reserve_rule",
           "payload": {
             "reserve_basis_points": 2500,
-            "role_share_units": {
-              "ordinary": 2,
-              "captain": 3,
-              "quartermaster": 3,
-              "other_officer": 3
-            }
+            "role_share_units": {"captain": 3, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.prize.captains_risk.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.captains_risk",
+      "category": "prize_and_common_stock",
+      "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Kaptanın riski", "en": "The Captain's Risk"},
+        "text": {
+          "tr": "Emri tek başına veren, hesabını da tek başına veren kaptan altı pay alır.",
+          "en": "Whoever gives the order alone, and answers for it alone, draws six shares."
+        },
+        "effect": {"tr": "İhtiyat %5. Kaptana 6 pay düşer.", "en": "Reserve 5%. The captain draws 6 shares."}
+      },
+      "voter_leanings": {
+        "crew.mercer": -2,
+        "crew.shaw": 1,
+        "crew.baptiste": -1,
+        "crew.cole": -1,
+        "crew.rooke": 1,
+        "cohort.deckhands": -1,
+        "cohort.gunners": 1,
+        "cohort.artisans": -1
+      },
+      "hooks": [
+        {
+          "kind": "economy.reserve_rule",
+          "payload": {
+            "reserve_basis_points": 500,
+            "role_share_units": {"captain": 6, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
           }
         }
       ]
@@ -78,15 +148,35 @@
       "lineage_id": "article.lineage.welfare_claims",
       "category": "welfare_and_compensation",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Sabit yaralı payı", "en": "Fixed Injury Money"},
+        "text": {
+          "tr": "Yaralananın hakkı bölüşmeden önce ödenir ve kimse yarasının fiyatı için pazarlık etmez.",
+          "en": "The wounded are paid before the shares go out, and no one has to haggle over a wound."
+        },
+        "effect": {
+          "tr": "Tedavi 5, iş göremez 15, kalıcı kayıp 30 sekizlik.",
+          "en": "Treatment 5, unfit for work 15, lasting loss 30 pieces of eight."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 1,
+        "crew.shaw": 0,
+        "crew.baptiste": 1,
+        "crew.cole": 1,
+        "crew.rooke": 1,
+        "cohort.deckhands": 1,
+        "cohort.gunners": 1,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "economy.injury_compensation_rule",
-          "payload": {
-            "eligible_injuries": ["treatment", "incapacitation", "permanent_loss"],
-            "compensation_units": [5, 15, 30]
-          }
+          "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
         }
       ]
     },
@@ -97,15 +187,35 @@
       "lineage_id": "article.lineage.welfare_claims",
       "category": "welfare_and_compensation",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Cömert yaralı payı", "en": "Generous Injury Money"},
+        "text": {
+          "tr": "Bu gemide kolunu bırakan, karada ekmeğini dilenmez.",
+          "en": "No one who leaves an arm aboard this ship will beg for bread ashore."
+        },
+        "effect": {
+          "tr": "Tedavi 8, iş göremez 20, kalıcı kayıp 40 sekizlik.",
+          "en": "Treatment 8, unfit for work 20, lasting loss 40 pieces of eight."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 2,
+        "crew.shaw": 0,
+        "crew.baptiste": 2,
+        "crew.cole": 1,
+        "crew.rooke": -1,
+        "cohort.deckhands": 2,
+        "cohort.gunners": 2,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "economy.injury_compensation_rule",
-          "payload": {
-            "eligible_injuries": ["treatment", "incapacitation", "permanent_loss"],
-            "compensation_units": [8, 20, 40]
-          }
+          "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [8, 20, 40]}
         }
       ]
     },
@@ -116,8 +226,28 @@
       "lineage_id": "article.lineage.company_governance",
       "category": "offices_and_votes",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Bütün kumpanya oy verir", "en": "The Whole Company Votes"},
+        "text": {
+          "tr": "Bir Madde ancak evet diyenler hayır diyenleri geçerse değişir, eşitlikte eski söz kalır.",
+          "en": "An Article changes only when the yes votes outnumber the no votes, and on a tie the old words stand."
+        },
+        "effect": {"tr": "Madde değişikliği için evet, hayırdan fazla olmalı.", "en": "Changing an Article needs more yes than no."}
+      },
+      "voter_leanings": {
+        "crew.mercer": 1,
+        "crew.shaw": 0,
+        "crew.baptiste": 1,
+        "crew.cole": 0,
+        "crew.rooke": 0,
+        "cohort.deckhands": 1,
+        "cohort.gunners": 0,
+        "cohort.artisans": 0
+      },
       "hooks": [
         {
           "kind": "politics.electorate_rule",
@@ -137,8 +267,31 @@
       "lineage_id": "article.lineage.company_governance",
       "category": "offices_and_votes",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Üçte iki sözü", "en": "Two in Three"},
+        "text": {
+          "tr": "Masada imzalanan söz, kumpanyanın üçte ikisi istemedikçe bozulmaz.",
+          "en": "What was signed at the table stands until two in three of the company say otherwise."
+        },
+        "effect": {
+          "tr": "Madde değişikliği için oyların en az üçte ikisi evet olmalı.",
+          "en": "Changing an Article needs at least two thirds of the votes."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 1,
+        "crew.shaw": -1,
+        "crew.baptiste": 0,
+        "crew.cole": 1,
+        "crew.rooke": 2,
+        "cohort.deckhands": 0,
+        "cohort.gunners": -1,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "politics.electorate_rule",
@@ -158,8 +311,31 @@
       "lineage_id": "article.lineage.captain_command",
       "category": "command_and_ship",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Tehlikede söz kaptanın", "en": "The Captain's Word"},
+        "text": {
+          "tr": "Kimi kovalayacağımızı, ne zaman saldıracağımızı ve tehlikede ne yapacağımızı kaptan söyler.",
+          "en": "The captain says whom we chase, when we attack, and what we do when the ship is in danger."
+        },
+        "effect": {
+          "tr": "Saldırmak, kovalamak ve gemi değiştirmek için kimsenin onayı gerekmez.",
+          "en": "You need no one's agreement to attack, give chase or change ships."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 0,
+        "crew.shaw": 1,
+        "crew.baptiste": 0,
+        "crew.cole": 0,
+        "crew.rooke": 0,
+        "cohort.deckhands": 0,
+        "cohort.gunners": 1,
+        "cohort.artisans": 0
+      },
       "hooks": [
         {
           "kind": "command.flagship_change_rule",
@@ -179,8 +355,31 @@
       "lineage_id": "article.lineage.council_command",
       "category": "command_and_ship",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Önce danışılır", "en": "Council Before Action"},
+        "text": {
+          "tr": "Tehlike kapıya dayanmadıkça kaptan, zabitlerden biri razı olmadan saldırı emri vermez.",
+          "en": "Unless danger is already upon us, the captain gives no order to attack until one of the officers agrees."
+        },
+        "effect": {
+          "tr": "Tehlike yokken gemiye saldırmak, gemi kovalamak ve gemi değiştirmek için sana güveni 0 veya üstü bir zabitin onayı gerekir.",
+          "en": "With no danger at hand, attacking a ship, giving chase or changing ships needs one officer whose trust in you is 0 or higher."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 2,
+        "crew.shaw": -1,
+        "crew.baptiste": 2,
+        "crew.cole": 1,
+        "crew.rooke": 1,
+        "cohort.deckhands": 1,
+        "cohort.gunners": -1,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "command.flagship_change_rule",
@@ -200,8 +399,31 @@
       "lineage_id": "article.lineage.prize_honesty",
       "category": "conduct_and_discipline",
       "historical_posture": "fictional_composite",
+      "enforcement": "breachable",
+      "violation_action": "conceal_prize",
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Ganimet saklanmaz", "en": "No Prize Concealed"},
+        "text": {
+          "tr": "Ganimetten tek bir sekizlik saklayan, kim olursa olsun, bütün kumpanyadan çalmış sayılır.",
+          "en": "Anyone who hides a single piece of eight from a prize, whatever their rank, has stolen from the whole company."
+        },
+        "effect": {
+          "tr": "Saklama ortaya çıkarsa ayrıca 3 şiddetinde ihlal yazılır ve sözün 6 vardiya Madde oylarında sayılmaz.",
+          "en": "If concealment comes out, it is also a breach, severity 3, and your word won't count in Article votes for 6 Watches."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 2,
+        "crew.shaw": 1,
+        "crew.baptiste": 1,
+        "crew.cole": 1,
+        "crew.rooke": 0,
+        "cohort.deckhands": 2,
+        "cohort.gunners": 1,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "conduct.discipline_rule",
@@ -222,8 +444,31 @@
       "lineage_id": "article.lineage.measured_discipline",
       "category": "conduct_and_discipline",
       "historical_posture": "fictional_composite",
+      "enforcement": "hard_guard",
+      "violation_action": null,
       "capabilities_provided": [],
       "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Ölçülü ceza", "en": "Measured Punishment"},
+        "text": {
+          "tr": "Geri dönüşü olmayan hiçbir ceza, serdümenin onayı alınmadan verilmez.",
+          "en": "No punishment that cannot be undone is carried out without the quartermaster's consent."
+        },
+        "effect": {
+          "tr": "Serdümen onaylamadıkça geri dönüşü olmayan ceza seçenekleri kapalı kalır.",
+          "en": "Punishments that cannot be undone stay closed to you unless the quartermaster consents."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 1,
+        "crew.shaw": -1,
+        "crew.baptiste": 2,
+        "crew.cole": 0,
+        "crew.rooke": 0,
+        "cohort.deckhands": 1,
+        "cohort.gunners": 0,
+        "cohort.artisans": 1
+      },
       "hooks": [
         {
           "kind": "conduct.discipline_rule",
@@ -233,6 +478,51 @@
             "severity": null,
             "visibility_rule": null,
             "restitution_demand": null
+          }
+        }
+      ]
+    },
+    {
+      "schema_version": 1,
+      "id": "article.discipline.chest_buys_no_favour.v1",
+      "definition_version": 1,
+      "lineage_id": "article.lineage.chest_honesty",
+      "category": "conduct_and_discipline",
+      "historical_posture": "fictional_composite",
+      "enforcement": "breachable",
+      "violation_action": "bribe_from_chest",
+      "capabilities_provided": [],
+      "capabilities_required": [],
+      "display": {
+        "name": {"tr": "Sandıktan rüşvet çıkmaz", "en": "The Chest Buys No Favours"},
+        "text": {
+          "tr": "Üç kilitli sandık herkesindir, bir memurun avucuna ondan tek sekizlik konmaz.",
+          "en": "The chest with three locks belongs to everyone, and not one piece of eight from it goes into an official's palm."
+        },
+        "effect": {
+          "tr": "Kasadan ödenen rüşvet 2 şiddetinde ihlaldir, sözün 6 vardiya Madde oylarında sayılmaz. Kendi payından ödemek serbesttir.",
+          "en": "A bribe from the chest is a breach, severity 2: your word won't count in Article votes for 6 Watches. Your own share is allowed."
+        }
+      },
+      "voter_leanings": {
+        "crew.mercer": 1,
+        "crew.shaw": 0,
+        "crew.baptiste": 1,
+        "crew.cole": 1,
+        "crew.rooke": 1,
+        "cohort.deckhands": 1,
+        "cohort.gunners": 0,
+        "cohort.artisans": 1
+      },
+      "hooks": [
+        {
+          "kind": "conduct.discipline_rule",
+          "payload": {
+            "action_id": "bribe_from_chest",
+            "enforcement": "breachable",
+            "severity": 2,
+            "visibility_rule": "witnesses_only",
+            "restitution_demand": "typed_no_obligation"
           }
         }
       ]

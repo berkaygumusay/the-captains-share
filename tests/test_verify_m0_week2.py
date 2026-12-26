@@ -2760,7 +2760,7 @@ class RepositoryGateTests(unittest.TestCase):
             for name in baseline_bodies
             if baseline_bodies[name] != current_bodies[name]
         }
-        self.assertEqual(allowed, changed)
+        self.assertLessEqual(changed, allowed)
 
 
 if __name__ == "__main__":

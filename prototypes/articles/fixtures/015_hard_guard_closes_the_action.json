@@ -1,0 +1,1298 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "fixture.article_integration.015",
+  "purpose": "Council Before Action closes an attack and a chase, also the chase that a false flag starts, while no officer who can answer agrees. Talking to a wary ship, keeping clear and fighting a hunter stay open. One officer at trust 0 is enough. Measured Punishment asks Mercer alone. A closed action changes nothing.",
+  "cases": [
+    {
+      "id": "case.article_integration.015.nobody_agrees",
+      "before": {
+        "article_snapshots": {
+          "article_snapshot.015.nobody_agrees.002": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 2,
+            "article_set_revision_id": "article_set_revision.015.nobody_agrees.002",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.015.nobody_agrees.council",
+            "ordered_article_instance_ids": [
+              "article_instance.015.nobody_agrees.baseline.1",
+              "article_instance.015.nobody_agrees.baseline.2",
+              "article_instance.015.nobody_agrees.baseline.3",
+              "article_instance.015.nobody_agrees.command.council",
+              "article_instance.015.nobody_agrees.baseline.5"
+            ],
+            "resolved_hooks": [
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "category": "prize_and_common_stock",
+                "hook_kind": "economy.reserve_rule",
+                "hook_index": 0,
+                "payload": {
+                  "reserve_basis_points": 1000,
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "category": "welfare_and_compensation",
+                "hook_kind": "economy.injury_compensation_rule",
+                "hook_index": 0,
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "category": "offices_and_votes",
+                "hook_kind": "politics.electorate_rule",
+                "hook_index": 0,
+                "payload": {
+                  "electorate_rule": "eligible_named_and_cohort_members",
+                  "adoption_majority_rule": "strict_yes",
+                  "challenge_majority_rule": "strict_challenger",
+                  "adoption_margin": null
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "category": "command_and_ship",
+                "hook_kind": "command.flagship_change_rule",
+                "hook_index": 0,
+                "payload": {
+                  "immediate_danger_authority": "captain",
+                  "ordinary_attack_authority": "eligible_officer_concurrence",
+                  "pursuit_authority": "eligible_officer_concurrence",
+                  "flagship_change_authority": "eligible_officer_concurrence"
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "category": "conduct_and_discipline",
+                "hook_kind": "conduct.discipline_rule",
+                "hook_index": 0,
+                "payload": {
+                  "action_id": "conceal_prize",
+                  "enforcement": "breachable",
+                  "severity": 3,
+                  "visibility_rule": "public",
+                  "restitution_demand": "typed_no_obligation"
+                }
+              }
+            ],
+            "term_sources": [
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.flagship_change_authority",
+                "semantic_term_id": "command.flagship_change_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.immediate_danger_authority",
+                "semantic_term_id": "command.immediate_danger_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.ordinary_attack_authority",
+                "semantic_term_id": "command.ordinary_attack_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.pursuit_authority",
+                "semantic_term_id": "command.pursuit_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.conduct.discipline_enforcement",
+                "semantic_term_id": "conduct.discipline_enforcement",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.claimant_role_share_units",
+                "semantic_term_id": "economy.claimant_role_share_units",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.injury_compensation_units",
+                "semantic_term_id": "economy.injury_compensation_units",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.injury_eligible_injuries",
+                "semantic_term_id": "economy.injury_eligible_injuries",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.reserve_basis_points",
+                "semantic_term_id": "economy.reserve_basis_points",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.adoption_electorate_rule",
+                "semantic_term_id": "politics.adoption_electorate_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.adoption_majority_rule",
+                "semantic_term_id": "politics.adoption_majority_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.challenge_electorate_rule",
+                "semantic_term_id": "politics.challenge_electorate_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.challenge_majority_rule",
+                "semantic_term_id": "politics.challenge_majority_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              }
+            ]
+          }
+        },
+        "crew_status": {
+          "crew.baptiste": "wounded",
+          "crew.cole": "dead",
+          "crew.mercer": "healthy",
+          "crew.rooke": "incapacitated",
+          "crew.shaw": "healthy"
+        },
+        "crew_trust": {"crew.baptiste": -1, "crew.cole": 3, "crew.mercer": -1, "crew.rooke": 4, "crew.shaw": -2},
+        "watch": 6,
+        "event_sequence": 10,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.015.nobody_agrees.engage_wary",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.nobody_agrees.engage_wary",
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "engage", "contact_stance": "wary", "article_action": null},
+            "expected_action_id": "ordinary_attack",
+            "expected_agreeing_officers": []
+          },
+          "expected_acceptance": false,
+          "expected_diagnostics": [
+            "[ARTICLE_HARD_GUARD] fixture=fixture.article_integration.015 transaction=action_transaction.015.nobody_agrees.engage_wary detail=action=ordinary_attack reason=officer_refuses"
+          ],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.nobody_agrees.pursue_quarry",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.nobody_agrees.pursue_quarry",
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "pursue", "contact_stance": "quarry", "article_action": null},
+            "expected_action_id": "pursuit",
+            "expected_agreeing_officers": []
+          },
+          "expected_acceptance": false,
+          "expected_diagnostics": [
+            "[ARTICLE_HARD_GUARD] fixture=fixture.article_integration.015 transaction=action_transaction.015.nobody_agrees.pursue_quarry detail=action=pursuit reason=officer_refuses"
+          ],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.nobody_agrees.signal_quarry",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.nobody_agrees.signal_quarry",
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "signal", "contact_stance": "quarry", "article_action": null},
+            "expected_action_id": "pursuit",
+            "expected_agreeing_officers": []
+          },
+          "expected_acceptance": false,
+          "expected_diagnostics": [
+            "[ARTICLE_HARD_GUARD] fixture=fixture.article_integration.015 transaction=action_transaction.015.nobody_agrees.signal_quarry detail=action=pursuit reason=officer_refuses"
+          ],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.nobody_agrees.signal_wary",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.nobody_agrees.signal_wary",
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "signal", "contact_stance": "wary", "article_action": null},
+            "expected_action_id": null,
+            "expected_agreeing_officers": []
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.nobody_agrees.avoid_quarry",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.nobody_agrees.avoid_quarry",
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "avoid", "contact_stance": "quarry", "article_action": null},
+            "expected_action_id": null,
+            "expected_agreeing_officers": []
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.nobody_agrees.engage_hunter",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.nobody_agrees.engage_hunter",
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "engage", "contact_stance": "hunter", "article_action": null},
+            "expected_action_id": "ordinary_attack",
+            "expected_agreeing_officers": []
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": []
+        }
+      ],
+      "expected_events": [],
+      "expected_after": {
+        "article_snapshots": {
+          "article_snapshot.015.nobody_agrees.002": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.015.nobody_agrees.002",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 2,
+            "article_set_revision_id": "article_set_revision.015.nobody_agrees.002",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.015.nobody_agrees.council",
+            "ordered_article_instance_ids": [
+              "article_instance.015.nobody_agrees.baseline.1",
+              "article_instance.015.nobody_agrees.baseline.2",
+              "article_instance.015.nobody_agrees.baseline.3",
+              "article_instance.015.nobody_agrees.command.council",
+              "article_instance.015.nobody_agrees.baseline.5"
+            ],
+            "resolved_hooks": [
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "category": "prize_and_common_stock",
+                "hook_kind": "economy.reserve_rule",
+                "hook_index": 0,
+                "payload": {
+                  "reserve_basis_points": 1000,
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "category": "welfare_and_compensation",
+                "hook_kind": "economy.injury_compensation_rule",
+                "hook_index": 0,
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "category": "offices_and_votes",
+                "hook_kind": "politics.electorate_rule",
+                "hook_index": 0,
+                "payload": {
+                  "electorate_rule": "eligible_named_and_cohort_members",
+                  "adoption_majority_rule": "strict_yes",
+                  "challenge_majority_rule": "strict_challenger",
+                  "adoption_margin": null
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "category": "command_and_ship",
+                "hook_kind": "command.flagship_change_rule",
+                "hook_index": 0,
+                "payload": {
+                  "immediate_danger_authority": "captain",
+                  "ordinary_attack_authority": "eligible_officer_concurrence",
+                  "pursuit_authority": "eligible_officer_concurrence",
+                  "flagship_change_authority": "eligible_officer_concurrence"
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "category": "conduct_and_discipline",
+                "hook_kind": "conduct.discipline_rule",
+                "hook_index": 0,
+                "payload": {
+                  "action_id": "conceal_prize",
+                  "enforcement": "breachable",
+                  "severity": 3,
+                  "visibility_rule": "public",
+                  "restitution_demand": "typed_no_obligation"
+                }
+              }
+            ],
+            "term_sources": [
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.flagship_change_authority",
+                "semantic_term_id": "command.flagship_change_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.immediate_danger_authority",
+                "semantic_term_id": "command.immediate_danger_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.ordinary_attack_authority",
+                "semantic_term_id": "command.ordinary_attack_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.command.pursuit_authority",
+                "semantic_term_id": "command.pursuit_authority",
+                "article_instance_id": "article_instance.015.nobody_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.conduct.discipline_enforcement",
+                "semantic_term_id": "conduct.discipline_enforcement",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.claimant_role_share_units",
+                "semantic_term_id": "economy.claimant_role_share_units",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.injury_compensation_units",
+                "semantic_term_id": "economy.injury_compensation_units",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.injury_eligible_injuries",
+                "semantic_term_id": "economy.injury_eligible_injuries",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.economy.reserve_basis_points",
+                "semantic_term_id": "economy.reserve_basis_points",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.adoption_electorate_rule",
+                "semantic_term_id": "politics.adoption_electorate_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.adoption_majority_rule",
+                "semantic_term_id": "politics.adoption_majority_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.challenge_electorate_rule",
+                "semantic_term_id": "politics.challenge_electorate_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.nobody_agrees.002.politics.challenge_majority_rule",
+                "semantic_term_id": "politics.challenge_majority_rule",
+                "article_instance_id": "article_instance.015.nobody_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              }
+            ]
+          }
+        },
+        "crew_status": {
+          "crew.baptiste": "wounded",
+          "crew.cole": "dead",
+          "crew.mercer": "healthy",
+          "crew.rooke": "incapacitated",
+          "crew.shaw": "healthy"
+        },
+        "crew_trust": {"crew.baptiste": -1, "crew.cole": 3, "crew.mercer": -1, "crew.rooke": 4, "crew.shaw": -2},
+        "watch": 6,
+        "event_sequence": 10,
+        "rng_cursor": 0
+      },
+      "expected_projections": [],
+      "run_loss": false,
+      "loss_reason": null
+    },
+    {
+      "id": "case.article_integration.015.one_agrees",
+      "before": {
+        "article_snapshots": {
+          "article_snapshot.015.one_agrees.002": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.015.one_agrees.002",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 2,
+            "article_set_revision_id": "article_set_revision.015.one_agrees.002",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.015.one_agrees.council",
+            "ordered_article_instance_ids": [
+              "article_instance.015.one_agrees.baseline.1",
+              "article_instance.015.one_agrees.baseline.2",
+              "article_instance.015.one_agrees.baseline.3",
+              "article_instance.015.one_agrees.command.council",
+              "article_instance.015.one_agrees.baseline.5"
+            ],
+            "resolved_hooks": [
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "category": "prize_and_common_stock",
+                "hook_kind": "economy.reserve_rule",
+                "hook_index": 0,
+                "payload": {
+                  "reserve_basis_points": 1000,
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "category": "welfare_and_compensation",
+                "hook_kind": "economy.injury_compensation_rule",
+                "hook_index": 0,
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "category": "offices_and_votes",
+                "hook_kind": "politics.electorate_rule",
+                "hook_index": 0,
+                "payload": {
+                  "electorate_rule": "eligible_named_and_cohort_members",
+                  "adoption_majority_rule": "strict_yes",
+                  "challenge_majority_rule": "strict_challenger",
+                  "adoption_margin": null
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "category": "command_and_ship",
+                "hook_kind": "command.flagship_change_rule",
+                "hook_index": 0,
+                "payload": {
+                  "immediate_danger_authority": "captain",
+                  "ordinary_attack_authority": "eligible_officer_concurrence",
+                  "pursuit_authority": "eligible_officer_concurrence",
+                  "flagship_change_authority": "eligible_officer_concurrence"
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "category": "conduct_and_discipline",
+                "hook_kind": "conduct.discipline_rule",
+                "hook_index": 0,
+                "payload": {
+                  "action_id": "conceal_prize",
+                  "enforcement": "breachable",
+                  "severity": 3,
+                  "visibility_rule": "public",
+                  "restitution_demand": "typed_no_obligation"
+                }
+              }
+            ],
+            "term_sources": [
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.flagship_change_authority",
+                "semantic_term_id": "command.flagship_change_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.immediate_danger_authority",
+                "semantic_term_id": "command.immediate_danger_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.ordinary_attack_authority",
+                "semantic_term_id": "command.ordinary_attack_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.pursuit_authority",
+                "semantic_term_id": "command.pursuit_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.conduct.discipline_enforcement",
+                "semantic_term_id": "conduct.discipline_enforcement",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.claimant_role_share_units",
+                "semantic_term_id": "economy.claimant_role_share_units",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.injury_compensation_units",
+                "semantic_term_id": "economy.injury_compensation_units",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.injury_eligible_injuries",
+                "semantic_term_id": "economy.injury_eligible_injuries",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.reserve_basis_points",
+                "semantic_term_id": "economy.reserve_basis_points",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.adoption_electorate_rule",
+                "semantic_term_id": "politics.adoption_electorate_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.adoption_majority_rule",
+                "semantic_term_id": "politics.adoption_majority_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.challenge_electorate_rule",
+                "semantic_term_id": "politics.challenge_electorate_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.challenge_majority_rule",
+                "semantic_term_id": "politics.challenge_majority_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              }
+            ]
+          }
+        },
+        "crew_status": {
+          "crew.baptiste": "wounded",
+          "crew.cole": "dead",
+          "crew.mercer": "healthy",
+          "crew.rooke": "incapacitated",
+          "crew.shaw": "healthy"
+        },
+        "crew_trust": {"crew.baptiste": -1, "crew.cole": 3, "crew.mercer": -1, "crew.rooke": 4, "crew.shaw": 0},
+        "watch": 6,
+        "event_sequence": 10,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.015.one_agrees.signal_quarry",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.one_agrees.signal_quarry",
+            "snapshot_id": "article_snapshot.015.one_agrees.002",
+            "request": {"game_command": "ChooseContactOrder", "order": "signal", "contact_stance": "quarry", "article_action": null},
+            "expected_action_id": "pursuit",
+            "expected_agreeing_officers": ["crew.shaw"]
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.one_agrees.change_ships",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.one_agrees.change_ships",
+            "snapshot_id": "article_snapshot.015.one_agrees.002",
+            "request": {"game_command": "ReplaceFlagship", "order": null, "contact_stance": null, "article_action": null},
+            "expected_action_id": "flagship_change",
+            "expected_agreeing_officers": ["crew.shaw"]
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": []
+        }
+      ],
+      "expected_events": [],
+      "expected_after": {
+        "article_snapshots": {
+          "article_snapshot.015.one_agrees.002": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.015.one_agrees.002",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 2,
+            "article_set_revision_id": "article_set_revision.015.one_agrees.002",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.015.one_agrees.council",
+            "ordered_article_instance_ids": [
+              "article_instance.015.one_agrees.baseline.1",
+              "article_instance.015.one_agrees.baseline.2",
+              "article_instance.015.one_agrees.baseline.3",
+              "article_instance.015.one_agrees.command.council",
+              "article_instance.015.one_agrees.baseline.5"
+            ],
+            "resolved_hooks": [
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "category": "prize_and_common_stock",
+                "hook_kind": "economy.reserve_rule",
+                "hook_index": 0,
+                "payload": {
+                  "reserve_basis_points": 1000,
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "category": "welfare_and_compensation",
+                "hook_kind": "economy.injury_compensation_rule",
+                "hook_index": 0,
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "category": "offices_and_votes",
+                "hook_kind": "politics.electorate_rule",
+                "hook_index": 0,
+                "payload": {
+                  "electorate_rule": "eligible_named_and_cohort_members",
+                  "adoption_majority_rule": "strict_yes",
+                  "challenge_majority_rule": "strict_challenger",
+                  "adoption_margin": null
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "category": "command_and_ship",
+                "hook_kind": "command.flagship_change_rule",
+                "hook_index": 0,
+                "payload": {
+                  "immediate_danger_authority": "captain",
+                  "ordinary_attack_authority": "eligible_officer_concurrence",
+                  "pursuit_authority": "eligible_officer_concurrence",
+                  "flagship_change_authority": "eligible_officer_concurrence"
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.one_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "category": "conduct_and_discipline",
+                "hook_kind": "conduct.discipline_rule",
+                "hook_index": 0,
+                "payload": {
+                  "action_id": "conceal_prize",
+                  "enforcement": "breachable",
+                  "severity": 3,
+                  "visibility_rule": "public",
+                  "restitution_demand": "typed_no_obligation"
+                }
+              }
+            ],
+            "term_sources": [
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.flagship_change_authority",
+                "semantic_term_id": "command.flagship_change_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.immediate_danger_authority",
+                "semantic_term_id": "command.immediate_danger_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.ordinary_attack_authority",
+                "semantic_term_id": "command.ordinary_attack_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.command.pursuit_authority",
+                "semantic_term_id": "command.pursuit_authority",
+                "article_instance_id": "article_instance.015.one_agrees.command.council",
+                "article_definition_id": "article.command.council_before_action.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.conduct.discipline_enforcement",
+                "semantic_term_id": "conduct.discipline_enforcement",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.5",
+                "article_definition_id": "article.discipline.no_concealed_prize.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.claimant_role_share_units",
+                "semantic_term_id": "economy.claimant_role_share_units",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.injury_compensation_units",
+                "semantic_term_id": "economy.injury_compensation_units",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.injury_eligible_injuries",
+                "semantic_term_id": "economy.injury_eligible_injuries",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.economy.reserve_basis_points",
+                "semantic_term_id": "economy.reserve_basis_points",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.adoption_electorate_rule",
+                "semantic_term_id": "politics.adoption_electorate_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.adoption_majority_rule",
+                "semantic_term_id": "politics.adoption_majority_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.challenge_electorate_rule",
+                "semantic_term_id": "politics.challenge_electorate_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.one_agrees.002.politics.challenge_majority_rule",
+                "semantic_term_id": "politics.challenge_majority_rule",
+                "article_instance_id": "article_instance.015.one_agrees.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              }
+            ]
+          }
+        },
+        "crew_status": {
+          "crew.baptiste": "wounded",
+          "crew.cole": "dead",
+          "crew.mercer": "healthy",
+          "crew.rooke": "incapacitated",
+          "crew.shaw": "healthy"
+        },
+        "crew_trust": {"crew.baptiste": -1, "crew.cole": 3, "crew.mercer": -1, "crew.rooke": 4, "crew.shaw": 0},
+        "watch": 6,
+        "event_sequence": 10,
+        "rng_cursor": 0
+      },
+      "expected_projections": [],
+      "run_loss": false,
+      "loss_reason": null
+    },
+    {
+      "id": "case.article_integration.015.quartermaster_refuses",
+      "before": {
+        "article_snapshots": {
+          "article_snapshot.015.quartermaster_refuses.002": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.015.quartermaster_refuses.002",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 2,
+            "article_set_revision_id": "article_set_revision.015.quartermaster_refuses.002",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.015.quartermaster_refuses.measured_punishment",
+            "ordered_article_instance_ids": [
+              "article_instance.015.quartermaster_refuses.baseline.1",
+              "article_instance.015.quartermaster_refuses.baseline.2",
+              "article_instance.015.quartermaster_refuses.baseline.3",
+              "article_instance.015.quartermaster_refuses.baseline.4",
+              "article_instance.015.quartermaster_refuses.discipline.measured_punishment"
+            ],
+            "resolved_hooks": [
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "category": "prize_and_common_stock",
+                "hook_kind": "economy.reserve_rule",
+                "hook_index": 0,
+                "payload": {
+                  "reserve_basis_points": 1000,
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "category": "welfare_and_compensation",
+                "hook_kind": "economy.injury_compensation_rule",
+                "hook_index": 0,
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "category": "offices_and_votes",
+                "hook_kind": "politics.electorate_rule",
+                "hook_index": 0,
+                "payload": {
+                  "electorate_rule": "eligible_named_and_cohort_members",
+                  "adoption_majority_rule": "strict_yes",
+                  "challenge_majority_rule": "strict_challenger",
+                  "adoption_margin": null
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "category": "command_and_ship",
+                "hook_kind": "command.flagship_change_rule",
+                "hook_index": 0,
+                "payload": {
+                  "immediate_danger_authority": "captain",
+                  "ordinary_attack_authority": "captain",
+                  "pursuit_authority": "captain",
+                  "flagship_change_authority": "captain"
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.discipline.measured_punishment",
+                "article_definition_id": "article.discipline.measured_punishment.v1",
+                "category": "conduct_and_discipline",
+                "hook_kind": "conduct.discipline_rule",
+                "hook_index": 0,
+                "payload": {
+                  "action_id": "irreversible_punishment_without_quartermaster_concurrence",
+                  "enforcement": "hard_guard",
+                  "severity": null,
+                  "visibility_rule": null,
+                  "restitution_demand": null
+                }
+              }
+            ],
+            "term_sources": [
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.flagship_change_authority",
+                "semantic_term_id": "command.flagship_change_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.immediate_danger_authority",
+                "semantic_term_id": "command.immediate_danger_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.ordinary_attack_authority",
+                "semantic_term_id": "command.ordinary_attack_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.pursuit_authority",
+                "semantic_term_id": "command.pursuit_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.conduct.discipline_enforcement",
+                "semantic_term_id": "conduct.discipline_enforcement",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.discipline.measured_punishment",
+                "article_definition_id": "article.discipline.measured_punishment.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.claimant_role_share_units",
+                "semantic_term_id": "economy.claimant_role_share_units",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.injury_compensation_units",
+                "semantic_term_id": "economy.injury_compensation_units",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.injury_eligible_injuries",
+                "semantic_term_id": "economy.injury_eligible_injuries",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.reserve_basis_points",
+                "semantic_term_id": "economy.reserve_basis_points",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.adoption_electorate_rule",
+                "semantic_term_id": "politics.adoption_electorate_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.adoption_majority_rule",
+                "semantic_term_id": "politics.adoption_majority_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.challenge_electorate_rule",
+                "semantic_term_id": "politics.challenge_electorate_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.challenge_majority_rule",
+                "semantic_term_id": "politics.challenge_majority_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              }
+            ]
+          }
+        },
+        "crew_status": {
+          "crew.baptiste": "healthy",
+          "crew.cole": "healthy",
+          "crew.mercer": "healthy",
+          "crew.rooke": "healthy",
+          "crew.shaw": "healthy"
+        },
+        "crew_trust": {"crew.baptiste": 5, "crew.cole": 5, "crew.mercer": -1, "crew.rooke": 5, "crew.shaw": 5},
+        "watch": 6,
+        "event_sequence": 10,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.015.quartermaster_refuses.tagged_punishment",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.quartermaster_refuses.tagged_punishment",
+            "snapshot_id": "article_snapshot.015.quartermaster_refuses.002",
+            "request": {
+              "game_command": "ChooseEventOption",
+              "order": null,
+              "contact_stance": null,
+              "article_action": "irreversible_punishment_without_quartermaster_concurrence"
+            },
+            "expected_action_id": "irreversible_punishment_without_quartermaster_concurrence",
+            "expected_agreeing_officers": ["crew.shaw", "crew.baptiste", "crew.cole", "crew.rooke"]
+          },
+          "expected_acceptance": false,
+          "expected_diagnostics": [
+            "[ARTICLE_HARD_GUARD] fixture=fixture.article_integration.015 transaction=action_transaction.015.quartermaster_refuses.tagged_punishment detail=action=irreversible_punishment_without_quartermaster_concurrence reason=quartermaster_refuses"
+          ],
+          "expected_event_ids": []
+        },
+        {
+          "id": "submitted_input.015.quartermaster_refuses.untagged_option",
+          "command": "attempt_article_action",
+          "payload": {
+            "transaction_id": "action_transaction.015.quartermaster_refuses.untagged_option",
+            "snapshot_id": "article_snapshot.015.quartermaster_refuses.002",
+            "request": {"game_command": "ChooseEventOption", "order": null, "contact_stance": null, "article_action": null},
+            "expected_action_id": null,
+            "expected_agreeing_officers": ["crew.shaw", "crew.baptiste", "crew.cole", "crew.rooke"]
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": []
+        }
+      ],
+      "expected_events": [],
+      "expected_after": {
+        "article_snapshots": {
+          "article_snapshot.015.quartermaster_refuses.002": {
+            "schema_version": 1,
+            "snapshot_id": "article_snapshot.015.quartermaster_refuses.002",
+            "article_set_id": "article_set.player_company",
+            "article_set_revision": 2,
+            "article_set_revision_id": "article_set_revision.015.quartermaster_refuses.002",
+            "captured_watch": 4,
+            "source_transaction_id": "article_transaction.015.quartermaster_refuses.measured_punishment",
+            "ordered_article_instance_ids": [
+              "article_instance.015.quartermaster_refuses.baseline.1",
+              "article_instance.015.quartermaster_refuses.baseline.2",
+              "article_instance.015.quartermaster_refuses.baseline.3",
+              "article_instance.015.quartermaster_refuses.baseline.4",
+              "article_instance.015.quartermaster_refuses.discipline.measured_punishment"
+            ],
+            "resolved_hooks": [
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "category": "prize_and_common_stock",
+                "hook_kind": "economy.reserve_rule",
+                "hook_index": 0,
+                "payload": {
+                  "reserve_basis_points": 1000,
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "category": "welfare_and_compensation",
+                "hook_kind": "economy.injury_compensation_rule",
+                "hook_index": 0,
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "category": "offices_and_votes",
+                "hook_kind": "politics.electorate_rule",
+                "hook_index": 0,
+                "payload": {
+                  "electorate_rule": "eligible_named_and_cohort_members",
+                  "adoption_majority_rule": "strict_yes",
+                  "challenge_majority_rule": "strict_challenger",
+                  "adoption_margin": null
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "category": "command_and_ship",
+                "hook_kind": "command.flagship_change_rule",
+                "hook_index": 0,
+                "payload": {
+                  "immediate_danger_authority": "captain",
+                  "ordinary_attack_authority": "captain",
+                  "pursuit_authority": "captain",
+                  "flagship_change_authority": "captain"
+                }
+              },
+              {
+                "article_instance_id": "article_instance.015.quartermaster_refuses.discipline.measured_punishment",
+                "article_definition_id": "article.discipline.measured_punishment.v1",
+                "category": "conduct_and_discipline",
+                "hook_kind": "conduct.discipline_rule",
+                "hook_index": 0,
+                "payload": {
+                  "action_id": "irreversible_punishment_without_quartermaster_concurrence",
+                  "enforcement": "hard_guard",
+                  "severity": null,
+                  "visibility_rule": null,
+                  "restitution_demand": null
+                }
+              }
+            ],
+            "term_sources": [
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.flagship_change_authority",
+                "semantic_term_id": "command.flagship_change_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.immediate_danger_authority",
+                "semantic_term_id": "command.immediate_danger_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.ordinary_attack_authority",
+                "semantic_term_id": "command.ordinary_attack_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.command.pursuit_authority",
+                "semantic_term_id": "command.pursuit_authority",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.4",
+                "article_definition_id": "article.command.captains_danger.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.conduct.discipline_enforcement",
+                "semantic_term_id": "conduct.discipline_enforcement",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.discipline.measured_punishment",
+                "article_definition_id": "article.discipline.measured_punishment.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.claimant_role_share_units",
+                "semantic_term_id": "economy.claimant_role_share_units",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.injury_compensation_units",
+                "semantic_term_id": "economy.injury_compensation_units",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.injury_eligible_injuries",
+                "semantic_term_id": "economy.injury_eligible_injuries",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.2",
+                "article_definition_id": "article.welfare.fixed_claims.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.economy.reserve_basis_points",
+                "semantic_term_id": "economy.reserve_basis_points",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.1",
+                "article_definition_id": "article.prize.equal_hands.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.adoption_electorate_rule",
+                "semantic_term_id": "politics.adoption_electorate_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.adoption_majority_rule",
+                "semantic_term_id": "politics.adoption_majority_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.challenge_electorate_rule",
+                "semantic_term_id": "politics.challenge_electorate_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              },
+              {
+                "term_source_id": "term_source.015.quartermaster_refuses.002.politics.challenge_majority_rule",
+                "semantic_term_id": "politics.challenge_majority_rule",
+                "article_instance_id": "article_instance.015.quartermaster_refuses.baseline.3",
+                "article_definition_id": "article.governance.whole_company.v1",
+                "hook_index": 0
+              }
+            ]
+          }
+        },
+        "crew_status": {
+          "crew.baptiste": "healthy",
+          "crew.cole": "healthy",
+          "crew.mercer": "healthy",
+          "crew.rooke": "healthy",
+          "crew.shaw": "healthy"
+        },
+        "crew_trust": {"crew.baptiste": 5, "crew.cole": 5, "crew.mercer": -1, "crew.rooke": 5, "crew.shaw": 5},
+        "watch": 6,
+        "event_sequence": 10,
+        "rng_cursor": 0
+      },
+      "expected_projections": [],
+      "run_loss": false,
+      "loss_reason": null
+    }
+  ]
+}

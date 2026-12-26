@@ -2,65 +2,49 @@
   "schema_version": 1,
   "rules_version": 1,
   "id": "fixture.article_integration.010",
-  "purpose": "Compile baseline governance into rule-only formal-vote terms while a separate pre-lock roster conserves named and cohort electorate membership.",
+  "purpose": "The founding governance Article compiles into rule-only challenge terms. The voter roster stays separate and conserves 33 vote blocks.",
   "cases": [
     {
       "id": "case.article_integration.010.politics_projection",
       "before": {
         "article_snapshots": {
-          "article_snapshot.player_company.001": {
+          "article_snapshot.010.001": {
             "schema_version": 1,
-            "snapshot_id": "article_snapshot.player_company.001",
+            "snapshot_id": "article_snapshot.010.001",
             "article_set_id": "article_set.player_company",
             "article_set_revision": 1,
-            "article_set_revision_id": "article_set_revision.player_company.001",
-            "captured_watch": 4,
-            "source_transaction_id": "article_transaction.bootstrap",
+            "article_set_revision_id": "article_set_revision.010.001",
+            "captured_watch": 0,
+            "source_transaction_id": "article_transaction.010.founding",
             "ordered_article_instance_ids": [
-              "article_instance.009.baseline.1",
-              "article_instance.009.baseline.2",
-              "article_instance.009.baseline.3",
-              "article_instance.009.baseline.4",
-              "article_instance.009.baseline.5"
+              "article_instance.010.baseline.1",
+              "article_instance.010.baseline.2",
+              "article_instance.010.baseline.3",
+              "article_instance.010.baseline.4",
+              "article_instance.010.baseline.5"
             ],
             "resolved_hooks": [
               {
-                "article_instance_id": "article_instance.009.baseline.1",
+                "article_instance_id": "article_instance.010.baseline.1",
                 "article_definition_id": "article.prize.equal_hands.v1",
                 "category": "prize_and_common_stock",
                 "hook_kind": "economy.reserve_rule",
                 "hook_index": 0,
                 "payload": {
                   "reserve_basis_points": 1000,
-                  "role_share_units": {
-                    "ordinary": 2,
-                    "captain": 4,
-                    "quartermaster": 4,
-                    "other_officer": 3
-                  }
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
                 }
               },
               {
-                "article_instance_id": "article_instance.009.baseline.2",
+                "article_instance_id": "article_instance.010.baseline.2",
                 "article_definition_id": "article.welfare.fixed_claims.v1",
                 "category": "welfare_and_compensation",
                 "hook_kind": "economy.injury_compensation_rule",
                 "hook_index": 0,
-                "payload": {
-                  "eligible_injuries": [
-                    "treatment",
-                    "incapacitation",
-                    "permanent_loss"
-                  ],
-                  "compensation_units": [
-                    5,
-                    15,
-                    30
-                  ]
-                }
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
               },
               {
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "category": "offices_and_votes",
                 "hook_kind": "politics.electorate_rule",
@@ -73,7 +57,7 @@
                 }
               },
               {
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "category": "command_and_ship",
                 "hook_kind": "command.flagship_change_rule",
@@ -86,7 +70,7 @@
                 }
               },
               {
-                "article_instance_id": "article_instance.009.baseline.5",
+                "article_instance_id": "article_instance.010.baseline.5",
                 "article_definition_id": "article.discipline.no_concealed_prize.v1",
                 "category": "conduct_and_discipline",
                 "hook_kind": "conduct.discipline_rule",
@@ -102,93 +86,93 @@
             ],
             "term_sources": [
               {
-                "term_source_id": "term_source.009.command.flagship",
+                "term_source_id": "term_source.010.001.command.flagship_change_authority",
                 "semantic_term_id": "command.flagship_change_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.command.danger",
+                "term_source_id": "term_source.010.001.command.immediate_danger_authority",
                 "semantic_term_id": "command.immediate_danger_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.command.attack",
+                "term_source_id": "term_source.010.001.command.ordinary_attack_authority",
                 "semantic_term_id": "command.ordinary_attack_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.command.pursuit",
+                "term_source_id": "term_source.010.001.command.pursuit_authority",
                 "semantic_term_id": "command.pursuit_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.conduct.enforcement",
+                "term_source_id": "term_source.010.001.conduct.discipline_enforcement",
                 "semantic_term_id": "conduct.discipline_enforcement",
-                "article_instance_id": "article_instance.009.baseline.5",
+                "article_instance_id": "article_instance.010.baseline.5",
                 "article_definition_id": "article.discipline.no_concealed_prize.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.roles",
+                "term_source_id": "term_source.010.001.economy.claimant_role_share_units",
                 "semantic_term_id": "economy.claimant_role_share_units",
-                "article_instance_id": "article_instance.009.baseline.1",
+                "article_instance_id": "article_instance.010.baseline.1",
                 "article_definition_id": "article.prize.equal_hands.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.injury.units",
+                "term_source_id": "term_source.010.001.economy.injury_compensation_units",
                 "semantic_term_id": "economy.injury_compensation_units",
-                "article_instance_id": "article_instance.009.baseline.2",
+                "article_instance_id": "article_instance.010.baseline.2",
                 "article_definition_id": "article.welfare.fixed_claims.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.injury.eligible",
+                "term_source_id": "term_source.010.001.economy.injury_eligible_injuries",
                 "semantic_term_id": "economy.injury_eligible_injuries",
-                "article_instance_id": "article_instance.009.baseline.2",
+                "article_instance_id": "article_instance.010.baseline.2",
                 "article_definition_id": "article.welfare.fixed_claims.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.reserve",
+                "term_source_id": "term_source.010.001.economy.reserve_basis_points",
                 "semantic_term_id": "economy.reserve_basis_points",
-                "article_instance_id": "article_instance.009.baseline.1",
+                "article_instance_id": "article_instance.010.baseline.1",
                 "article_definition_id": "article.prize.equal_hands.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.adoption.electorate",
+                "term_source_id": "term_source.010.001.politics.adoption_electorate_rule",
                 "semantic_term_id": "politics.adoption_electorate_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.adoption.majority",
+                "term_source_id": "term_source.010.001.politics.adoption_majority_rule",
                 "semantic_term_id": "politics.adoption_majority_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.challenge.electorate",
+                "term_source_id": "term_source.010.001.politics.challenge_electorate_rule",
                 "semantic_term_id": "politics.challenge_electorate_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.challenge.majority",
+                "term_source_id": "term_source.010.001.politics.challenge_majority_rule",
                 "semantic_term_id": "politics.challenge_majority_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               }
@@ -197,94 +181,69 @@
         },
         "pre_lock_roster": {
           "id": "formal_electorate.010.pre_lock",
-        "article_terms_snapshot_id": "politics_projection.010",
+          "article_terms_snapshot_id": "politics_projection.010",
           "named_voters": [
-            {
-              "id": "crew.baptiste",
-              "status": "active",
-              "article_eligible": true,
-              "weight": 1
-            },
-            {
-              "id": "crew.mercer",
-              "status": "active",
-              "article_eligible": true,
-              "weight": 1
-            },
-            {
-              "id": "crew.shaw",
-              "status": "active",
-              "article_eligible": true,
-              "weight": 1
-            }
+            {"id": "crew.mercer", "status": "active", "article_eligible": true, "weight": 3},
+            {"id": "crew.baptiste", "status": "active", "article_eligible": true, "weight": 2},
+            {"id": "crew.cole", "status": "active", "article_eligible": true, "weight": 2},
+            {"id": "crew.rooke", "status": "active", "article_eligible": true, "weight": 2},
+            {"id": "crew.shaw", "status": "active", "article_eligible": true, "weight": 2}
           ],
           "cohorts": [
             {
               "id": "cohort.deckhands",
               "members": [
-                {
-                  "id": "crew.deckhand.001",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.002",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.003",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.004",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.005",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                }
+                {"id": "block.deckhands.01", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.02", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.03", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.04", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.05", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.06", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.07", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.08", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.09", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.10", "status": "active", "article_eligible": true, "weight": 1}
               ]
             },
             {
-              "id": "cohort.specialists",
+              "id": "cohort.gunners",
               "members": [
-                {
-                  "id": "crew.specialist.001",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.specialist.002",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                }
+                {"id": "block.gunners.01", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.02", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.03", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.04", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.05", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.06", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.07", "status": "active", "article_eligible": true, "weight": 1}
+              ]
+            },
+            {
+              "id": "cohort.artisans",
+              "members": [
+                {"id": "block.artisans.01", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.02", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.03", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.04", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.05", "status": "active", "article_eligible": true, "weight": 1}
               ]
             }
           ],
           "excluded_members": [],
-          "eligible_weight": 10,
+          "eligible_weight": 33,
           "membership_proof": [
-            "crew.baptiste",
             "crew.mercer",
+            "crew.baptiste",
+            "crew.cole",
+            "crew.rooke",
             "crew.shaw",
             "cohort.deckhands",
-            "cohort.specialists"
+            "cohort.gunners",
+            "cohort.artisans"
           ]
         },
         "article_adoption_vote_resolver": "separate_deterministic_yes_no",
         "watch": 4,
-        "event_sequence": 0,
+        "event_sequence": 6,
         "rng_cursor": 0
       },
       "submitted_inputs": [
@@ -293,15 +252,15 @@
           "command": "project_formal_vote_terms",
           "payload": {
             "transaction_id": "projection_transaction.010.politics",
-            "snapshot_id": "article_snapshot.player_company.001",
+            "snapshot_id": "article_snapshot.010.001",
             "context": {
               "schema_version": 1,
               "legacy_projection_id": "politics_projection.010",
               "boundary_occurrence_id": "challenge_activation_occurrence.010",
               "challenge_id": "challenge.010",
-              "captured_watch": 4,
-              "article_snapshot_id": "article_snapshot.player_company.001",
-              "article_set_revision_id": "article_set_revision.player_company.001"
+              "captured_watch": 0,
+              "article_snapshot_id": "article_snapshot.010.001",
+              "article_set_revision_id": "article_set_revision.010.001"
             },
             "expected_projection": {
               "id": "politics_projection.010",
@@ -317,59 +276,43 @@
       "expected_events": [],
       "expected_after": {
         "article_snapshots": {
-          "article_snapshot.player_company.001": {
+          "article_snapshot.010.001": {
             "schema_version": 1,
-            "snapshot_id": "article_snapshot.player_company.001",
+            "snapshot_id": "article_snapshot.010.001",
             "article_set_id": "article_set.player_company",
             "article_set_revision": 1,
-            "article_set_revision_id": "article_set_revision.player_company.001",
-            "captured_watch": 4,
-            "source_transaction_id": "article_transaction.bootstrap",
+            "article_set_revision_id": "article_set_revision.010.001",
+            "captured_watch": 0,
+            "source_transaction_id": "article_transaction.010.founding",
             "ordered_article_instance_ids": [
-              "article_instance.009.baseline.1",
-              "article_instance.009.baseline.2",
-              "article_instance.009.baseline.3",
-              "article_instance.009.baseline.4",
-              "article_instance.009.baseline.5"
+              "article_instance.010.baseline.1",
+              "article_instance.010.baseline.2",
+              "article_instance.010.baseline.3",
+              "article_instance.010.baseline.4",
+              "article_instance.010.baseline.5"
             ],
             "resolved_hooks": [
               {
-                "article_instance_id": "article_instance.009.baseline.1",
+                "article_instance_id": "article_instance.010.baseline.1",
                 "article_definition_id": "article.prize.equal_hands.v1",
                 "category": "prize_and_common_stock",
                 "hook_kind": "economy.reserve_rule",
                 "hook_index": 0,
                 "payload": {
                   "reserve_basis_points": 1000,
-                  "role_share_units": {
-                    "ordinary": 2,
-                    "captain": 4,
-                    "quartermaster": 4,
-                    "other_officer": 3
-                  }
+                  "role_share_units": {"captain": 4, "quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5}
                 }
               },
               {
-                "article_instance_id": "article_instance.009.baseline.2",
+                "article_instance_id": "article_instance.010.baseline.2",
                 "article_definition_id": "article.welfare.fixed_claims.v1",
                 "category": "welfare_and_compensation",
                 "hook_kind": "economy.injury_compensation_rule",
                 "hook_index": 0,
-                "payload": {
-                  "eligible_injuries": [
-                    "treatment",
-                    "incapacitation",
-                    "permanent_loss"
-                  ],
-                  "compensation_units": [
-                    5,
-                    15,
-                    30
-                  ]
-                }
+                "payload": {"eligible_injuries": ["treatment", "incapacitation", "permanent_loss"], "compensation_units": [5, 15, 30]}
               },
               {
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "category": "offices_and_votes",
                 "hook_kind": "politics.electorate_rule",
@@ -382,7 +325,7 @@
                 }
               },
               {
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "category": "command_and_ship",
                 "hook_kind": "command.flagship_change_rule",
@@ -395,7 +338,7 @@
                 }
               },
               {
-                "article_instance_id": "article_instance.009.baseline.5",
+                "article_instance_id": "article_instance.010.baseline.5",
                 "article_definition_id": "article.discipline.no_concealed_prize.v1",
                 "category": "conduct_and_discipline",
                 "hook_kind": "conduct.discipline_rule",
@@ -411,93 +354,93 @@
             ],
             "term_sources": [
               {
-                "term_source_id": "term_source.009.command.flagship",
+                "term_source_id": "term_source.010.001.command.flagship_change_authority",
                 "semantic_term_id": "command.flagship_change_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.command.danger",
+                "term_source_id": "term_source.010.001.command.immediate_danger_authority",
                 "semantic_term_id": "command.immediate_danger_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.command.attack",
+                "term_source_id": "term_source.010.001.command.ordinary_attack_authority",
                 "semantic_term_id": "command.ordinary_attack_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.command.pursuit",
+                "term_source_id": "term_source.010.001.command.pursuit_authority",
                 "semantic_term_id": "command.pursuit_authority",
-                "article_instance_id": "article_instance.009.baseline.4",
+                "article_instance_id": "article_instance.010.baseline.4",
                 "article_definition_id": "article.command.captains_danger.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.conduct.enforcement",
+                "term_source_id": "term_source.010.001.conduct.discipline_enforcement",
                 "semantic_term_id": "conduct.discipline_enforcement",
-                "article_instance_id": "article_instance.009.baseline.5",
+                "article_instance_id": "article_instance.010.baseline.5",
                 "article_definition_id": "article.discipline.no_concealed_prize.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.roles",
+                "term_source_id": "term_source.010.001.economy.claimant_role_share_units",
                 "semantic_term_id": "economy.claimant_role_share_units",
-                "article_instance_id": "article_instance.009.baseline.1",
+                "article_instance_id": "article_instance.010.baseline.1",
                 "article_definition_id": "article.prize.equal_hands.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.injury.units",
+                "term_source_id": "term_source.010.001.economy.injury_compensation_units",
                 "semantic_term_id": "economy.injury_compensation_units",
-                "article_instance_id": "article_instance.009.baseline.2",
+                "article_instance_id": "article_instance.010.baseline.2",
                 "article_definition_id": "article.welfare.fixed_claims.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.injury.eligible",
+                "term_source_id": "term_source.010.001.economy.injury_eligible_injuries",
                 "semantic_term_id": "economy.injury_eligible_injuries",
-                "article_instance_id": "article_instance.009.baseline.2",
+                "article_instance_id": "article_instance.010.baseline.2",
                 "article_definition_id": "article.welfare.fixed_claims.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.economy.reserve",
+                "term_source_id": "term_source.010.001.economy.reserve_basis_points",
                 "semantic_term_id": "economy.reserve_basis_points",
-                "article_instance_id": "article_instance.009.baseline.1",
+                "article_instance_id": "article_instance.010.baseline.1",
                 "article_definition_id": "article.prize.equal_hands.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.adoption.electorate",
+                "term_source_id": "term_source.010.001.politics.adoption_electorate_rule",
                 "semantic_term_id": "politics.adoption_electorate_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.adoption.majority",
+                "term_source_id": "term_source.010.001.politics.adoption_majority_rule",
                 "semantic_term_id": "politics.adoption_majority_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.challenge.electorate",
+                "term_source_id": "term_source.010.001.politics.challenge_electorate_rule",
                 "semantic_term_id": "politics.challenge_electorate_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               },
               {
-                "term_source_id": "term_source.009.politics.challenge.majority",
+                "term_source_id": "term_source.010.001.politics.challenge_majority_rule",
                 "semantic_term_id": "politics.challenge_majority_rule",
-                "article_instance_id": "article_instance.009.baseline.3",
+                "article_instance_id": "article_instance.010.baseline.3",
                 "article_definition_id": "article.governance.whole_company.v1",
                 "hook_index": 0
               }
@@ -506,102 +449,73 @@
         },
         "pre_lock_roster": {
           "id": "formal_electorate.010.pre_lock",
-        "article_terms_snapshot_id": "politics_projection.010",
+          "article_terms_snapshot_id": "politics_projection.010",
           "named_voters": [
-            {
-              "id": "crew.baptiste",
-              "status": "active",
-              "article_eligible": true,
-              "weight": 1
-            },
-            {
-              "id": "crew.mercer",
-              "status": "active",
-              "article_eligible": true,
-              "weight": 1
-            },
-            {
-              "id": "crew.shaw",
-              "status": "active",
-              "article_eligible": true,
-              "weight": 1
-            }
+            {"id": "crew.mercer", "status": "active", "article_eligible": true, "weight": 3},
+            {"id": "crew.baptiste", "status": "active", "article_eligible": true, "weight": 2},
+            {"id": "crew.cole", "status": "active", "article_eligible": true, "weight": 2},
+            {"id": "crew.rooke", "status": "active", "article_eligible": true, "weight": 2},
+            {"id": "crew.shaw", "status": "active", "article_eligible": true, "weight": 2}
           ],
           "cohorts": [
             {
               "id": "cohort.deckhands",
               "members": [
-                {
-                  "id": "crew.deckhand.001",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.002",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.003",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.004",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.deckhand.005",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                }
+                {"id": "block.deckhands.01", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.02", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.03", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.04", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.05", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.06", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.07", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.08", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.09", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.deckhands.10", "status": "active", "article_eligible": true, "weight": 1}
               ]
             },
             {
-              "id": "cohort.specialists",
+              "id": "cohort.gunners",
               "members": [
-                {
-                  "id": "crew.specialist.001",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                },
-                {
-                  "id": "crew.specialist.002",
-                  "status": "active",
-                  "article_eligible": true,
-                  "weight": 1
-                }
+                {"id": "block.gunners.01", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.02", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.03", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.04", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.05", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.06", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.gunners.07", "status": "active", "article_eligible": true, "weight": 1}
+              ]
+            },
+            {
+              "id": "cohort.artisans",
+              "members": [
+                {"id": "block.artisans.01", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.02", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.03", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.04", "status": "active", "article_eligible": true, "weight": 1},
+                {"id": "block.artisans.05", "status": "active", "article_eligible": true, "weight": 1}
               ]
             }
           ],
           "excluded_members": [],
-          "eligible_weight": 10,
+          "eligible_weight": 33,
           "membership_proof": [
-            "crew.baptiste",
             "crew.mercer",
+            "crew.baptiste",
+            "crew.cole",
+            "crew.rooke",
             "crew.shaw",
             "cohort.deckhands",
-            "cohort.specialists"
+            "cohort.gunners",
+            "cohort.artisans"
           ]
         },
         "article_adoption_vote_resolver": "separate_deterministic_yes_no",
         "watch": 4,
-        "event_sequence": 0,
+        "event_sequence": 6,
         "rng_cursor": 0
       },
       "expected_projections": [
-        {
-          "namespace": "politics",
-          "projection_id": "politics_projection.010",
-          "article_snapshot_id": "article_snapshot.player_company.001"
-        }
+        {"namespace": "politics", "projection_id": "politics_projection.010", "article_snapshot_id": "article_snapshot.010.001"}
       ],
       "run_loss": false,
       "loss_reason": null

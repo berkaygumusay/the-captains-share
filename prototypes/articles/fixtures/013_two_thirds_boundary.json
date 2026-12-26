@@ -1,0 +1,604 @@
+{
+  "schema_version": 1,
+  "rules_version": 1,
+  "id": "fixture.article_adoption.013",
+  "purpose": "Two in Three is in force, so 21 yes of 33 falls short although it is a clear majority, and 22 of 33 is exactly two thirds and passes. The two crews differ only in Mercer and Rooke.",
+  "cases": [
+    {
+      "id": "case.article_adoption.013.short_by_one",
+      "before": {
+        "article_set": {
+          "schema_version": 1,
+          "article_set_id": "article_set.player_company",
+          "revision": 3,
+          "revision_id": "article_set_revision.013.short_by_one.003",
+          "instances": [
+            {
+              "article_instance_id": "article_instance.013.short_by_one.baseline.1",
+              "article_definition_id": "article.prize.equal_hands.v1",
+              "definition_version": 1,
+              "category": "prize_and_common_stock",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.baseline.2",
+              "article_definition_id": "article.welfare.fixed_claims.v1",
+              "definition_version": 1,
+              "category": "welfare_and_compensation",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.governance.entrenched",
+              "article_definition_id": "article.governance.entrenched.v1",
+              "definition_version": 1,
+              "category": "offices_and_votes",
+              "adopted_watch": 8,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.entrenched"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.command.council",
+              "article_definition_id": "article.command.council_before_action.v1",
+              "definition_version": 1,
+              "category": "command_and_ship",
+              "adopted_watch": 4,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.council"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.baseline.5",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "definition_version": 1,
+              "category": "conduct_and_discipline",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.founding"
+            }
+          ],
+          "category_cooldowns": {
+            "prize_and_common_stock": null,
+            "welfare_and_compensation": null,
+            "offices_and_votes": 11,
+            "command_and_ship": 7,
+            "conduct_and_discipline": null
+          },
+          "last_resolved_port_call_id": "port_call.tortuga.013.short_by_one"
+        },
+        "watch": 12,
+        "surface": "port_crew_politics",
+        "port_call_id": "port_call.nassau.013.short_by_one",
+        "article_proposal": {
+          "proposal_id": "article_proposal.013.short_by_one",
+          "proposer_id": "captain.player",
+          "stage": "ballot_ready",
+          "change_kind": "amendment",
+          "proposed_definition_id": "article.prize.deep_chest.v1",
+          "replaced_article_instance_id": null,
+          "captain_position": "support"
+        },
+        "ballot_basis": {
+          "crew_aboard": 48,
+          "voter_trust": {
+            "crew.mercer": -2,
+            "crew.shaw": 0,
+            "crew.baptiste": 1,
+            "crew.cole": 2,
+            "crew.rooke": 2,
+            "cohort.deckhands": 1,
+            "cohort.gunners": 0,
+            "cohort.artisans": 1
+          },
+          "last_captain_breach_watch": null
+        },
+        "challenge_stage": null,
+        "pending_work": [],
+        "event_sequence": 15,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.013.short_by_one",
+          "command": "resolve_article_ballot",
+          "payload": {
+            "transaction_id": "article_transaction.013.short_by_one",
+            "proposal_id": "article_proposal.013.short_by_one",
+            "vote_id": "article_vote.013.short_by_one",
+            "revision_id": "article_set_revision.013.short_by_one.004",
+            "expected_revision": 3,
+            "change_kind": "amendment",
+            "proposed_definition_id": "article.prize.deep_chest.v1",
+            "article_instance_id": "article_instance.013.short_by_one.prize.deep_chest",
+            "watch": 12,
+            "surface": "port_crew_politics",
+            "port_call_id": "port_call.nassau.013.short_by_one",
+            "electorate": {
+              "id": "article_electorate.013.short_by_one",
+              "article_terms_snapshot_id": "article_set_revision.013.short_by_one.003",
+              "named_voters": [
+                {"id": "crew.mercer", "status": "active", "article_eligible": true, "weight": 3},
+                {"id": "crew.baptiste", "status": "active", "article_eligible": true, "weight": 2},
+                {"id": "crew.cole", "status": "active", "article_eligible": true, "weight": 2},
+                {"id": "crew.rooke", "status": "active", "article_eligible": true, "weight": 2},
+                {"id": "crew.shaw", "status": "active", "article_eligible": true, "weight": 2}
+              ],
+              "cohorts": [
+                {
+                  "id": "cohort.deckhands",
+                  "members": [
+                    {"id": "block.deckhands.01", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.02", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.03", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.04", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.05", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.06", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.07", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.08", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.09", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.10", "status": "active", "article_eligible": true, "weight": 1}
+                  ]
+                },
+                {
+                  "id": "cohort.gunners",
+                  "members": [
+                    {"id": "block.gunners.01", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.02", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.03", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.04", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.05", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.06", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.07", "status": "active", "article_eligible": true, "weight": 1}
+                  ]
+                },
+                {
+                  "id": "cohort.artisans",
+                  "members": [
+                    {"id": "block.artisans.01", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.02", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.03", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.04", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.05", "status": "active", "article_eligible": true, "weight": 1}
+                  ]
+                }
+              ],
+              "excluded_members": [],
+              "eligible_weight": 33,
+              "membership_proof": [
+                "crew.mercer",
+                "crew.baptiste",
+                "crew.cole",
+                "crew.rooke",
+                "crew.shaw",
+                "cohort.deckhands",
+                "cohort.gunners",
+                "cohort.artisans"
+              ]
+            },
+            "ballots": [
+              {"id": "article_ballot.013.short_by_one.mercer", "voter_id": "crew.mercer", "choice": "no"},
+              {"id": "article_ballot.013.short_by_one.baptiste", "voter_id": "crew.baptiste", "choice": "yes"},
+              {"id": "article_ballot.013.short_by_one.cole", "voter_id": "crew.cole", "choice": "yes"},
+              {"id": "article_ballot.013.short_by_one.rooke", "voter_id": "crew.rooke", "choice": "yes"},
+              {"id": "article_ballot.013.short_by_one.shaw", "voter_id": "crew.shaw", "choice": "no"},
+              {"id": "article_ballot.013.short_by_one.deckhands", "voter_id": "cohort.deckhands", "choice": "yes"},
+              {"id": "article_ballot.013.short_by_one.gunners", "voter_id": "cohort.gunners", "choice": "no"},
+              {"id": "article_ballot.013.short_by_one.artisans", "voter_id": "cohort.artisans", "choice": "yes"}
+            ],
+            "event_ids": ["article_event.013.short_by_one.1"]
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": ["article_event.013.short_by_one.1"]
+        }
+      ],
+      "expected_events": [
+        {
+          "event_id": "article_event.013.short_by_one.1",
+          "sequence": 16,
+          "watch": 12,
+          "revision_id": "article_set_revision.013.short_by_one.004",
+          "article_instance_id": null,
+          "kind": "ArticleBallotResolved",
+          "transaction_id": "article_transaction.013.short_by_one",
+          "proposal_id": "article_proposal.013.short_by_one",
+          "vote_id": "article_vote.013.short_by_one",
+          "proposed_definition_id": "article.prize.deep_chest.v1",
+          "captain_position": "support",
+          "eligible_weight": 33,
+          "yes_weight": 21,
+          "no_weight": 12,
+          "majority_rule": "two_thirds_yes",
+          "outcome": "failed"
+        }
+      ],
+      "expected_after": {
+        "article_set": {
+          "schema_version": 1,
+          "article_set_id": "article_set.player_company",
+          "revision": 4,
+          "revision_id": "article_set_revision.013.short_by_one.004",
+          "instances": [
+            {
+              "article_instance_id": "article_instance.013.short_by_one.baseline.1",
+              "article_definition_id": "article.prize.equal_hands.v1",
+              "definition_version": 1,
+              "category": "prize_and_common_stock",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.baseline.2",
+              "article_definition_id": "article.welfare.fixed_claims.v1",
+              "definition_version": 1,
+              "category": "welfare_and_compensation",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.governance.entrenched",
+              "article_definition_id": "article.governance.entrenched.v1",
+              "definition_version": 1,
+              "category": "offices_and_votes",
+              "adopted_watch": 8,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.entrenched"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.command.council",
+              "article_definition_id": "article.command.council_before_action.v1",
+              "definition_version": 1,
+              "category": "command_and_ship",
+              "adopted_watch": 4,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.council"
+            },
+            {
+              "article_instance_id": "article_instance.013.short_by_one.baseline.5",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "definition_version": 1,
+              "category": "conduct_and_discipline",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.short_by_one.founding"
+            }
+          ],
+          "category_cooldowns": {
+            "prize_and_common_stock": 15,
+            "welfare_and_compensation": null,
+            "offices_and_votes": 11,
+            "command_and_ship": 7,
+            "conduct_and_discipline": null
+          },
+          "last_resolved_port_call_id": "port_call.nassau.013.short_by_one"
+        },
+        "watch": 12,
+        "surface": "port_crew_politics",
+        "port_call_id": "port_call.nassau.013.short_by_one",
+        "article_proposal": null,
+        "ballot_basis": {
+          "crew_aboard": 48,
+          "voter_trust": {
+            "crew.mercer": -2,
+            "crew.shaw": 0,
+            "crew.baptiste": 1,
+            "crew.cole": 2,
+            "crew.rooke": 2,
+            "cohort.deckhands": 1,
+            "cohort.gunners": 0,
+            "cohort.artisans": 1
+          },
+          "last_captain_breach_watch": null
+        },
+        "challenge_stage": null,
+        "pending_work": [],
+        "event_sequence": 16,
+        "rng_cursor": 0
+      },
+      "expected_projections": [],
+      "run_loss": false,
+      "loss_reason": null
+    },
+    {
+      "id": "case.article_adoption.013.exact",
+      "before": {
+        "article_set": {
+          "schema_version": 1,
+          "article_set_id": "article_set.player_company",
+          "revision": 3,
+          "revision_id": "article_set_revision.013.exact.003",
+          "instances": [
+            {
+              "article_instance_id": "article_instance.013.exact.baseline.1",
+              "article_definition_id": "article.prize.equal_hands.v1",
+              "definition_version": 1,
+              "category": "prize_and_common_stock",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.exact.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.baseline.2",
+              "article_definition_id": "article.welfare.fixed_claims.v1",
+              "definition_version": 1,
+              "category": "welfare_and_compensation",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.exact.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.governance.entrenched",
+              "article_definition_id": "article.governance.entrenched.v1",
+              "definition_version": 1,
+              "category": "offices_and_votes",
+              "adopted_watch": 8,
+              "adoption_transaction_id": "article_transaction.013.exact.entrenched"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.command.council",
+              "article_definition_id": "article.command.council_before_action.v1",
+              "definition_version": 1,
+              "category": "command_and_ship",
+              "adopted_watch": 4,
+              "adoption_transaction_id": "article_transaction.013.exact.council"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.baseline.5",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "definition_version": 1,
+              "category": "conduct_and_discipline",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.exact.founding"
+            }
+          ],
+          "category_cooldowns": {
+            "prize_and_common_stock": null,
+            "welfare_and_compensation": null,
+            "offices_and_votes": 11,
+            "command_and_ship": 7,
+            "conduct_and_discipline": null
+          },
+          "last_resolved_port_call_id": "port_call.tortuga.013.exact"
+        },
+        "watch": 12,
+        "surface": "port_crew_politics",
+        "port_call_id": "port_call.nassau.013.exact",
+        "article_proposal": {
+          "proposal_id": "article_proposal.013.exact",
+          "proposer_id": "captain.player",
+          "stage": "ballot_ready",
+          "change_kind": "amendment",
+          "proposed_definition_id": "article.prize.deep_chest.v1",
+          "replaced_article_instance_id": null,
+          "captain_position": "support"
+        },
+        "ballot_basis": {
+          "crew_aboard": 48,
+          "voter_trust": {
+            "crew.mercer": 1,
+            "crew.shaw": 0,
+            "crew.baptiste": 1,
+            "crew.cole": 2,
+            "crew.rooke": 1,
+            "cohort.deckhands": 1,
+            "cohort.gunners": 0,
+            "cohort.artisans": 1
+          },
+          "last_captain_breach_watch": null
+        },
+        "challenge_stage": null,
+        "pending_work": [],
+        "event_sequence": 15,
+        "rng_cursor": 0
+      },
+      "submitted_inputs": [
+        {
+          "id": "submitted_input.013.exact",
+          "command": "resolve_article_ballot",
+          "payload": {
+            "transaction_id": "article_transaction.013.exact",
+            "proposal_id": "article_proposal.013.exact",
+            "vote_id": "article_vote.013.exact",
+            "revision_id": "article_set_revision.013.exact.004",
+            "expected_revision": 3,
+            "change_kind": "amendment",
+            "proposed_definition_id": "article.prize.deep_chest.v1",
+            "article_instance_id": "article_instance.013.exact.prize.deep_chest",
+            "watch": 12,
+            "surface": "port_crew_politics",
+            "port_call_id": "port_call.nassau.013.exact",
+            "electorate": {
+              "id": "article_electorate.013.exact",
+              "article_terms_snapshot_id": "article_set_revision.013.exact.003",
+              "named_voters": [
+                {"id": "crew.mercer", "status": "active", "article_eligible": true, "weight": 3},
+                {"id": "crew.baptiste", "status": "active", "article_eligible": true, "weight": 2},
+                {"id": "crew.cole", "status": "active", "article_eligible": true, "weight": 2},
+                {"id": "crew.rooke", "status": "active", "article_eligible": true, "weight": 2},
+                {"id": "crew.shaw", "status": "active", "article_eligible": true, "weight": 2}
+              ],
+              "cohorts": [
+                {
+                  "id": "cohort.deckhands",
+                  "members": [
+                    {"id": "block.deckhands.01", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.02", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.03", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.04", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.05", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.06", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.07", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.08", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.09", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.deckhands.10", "status": "active", "article_eligible": true, "weight": 1}
+                  ]
+                },
+                {
+                  "id": "cohort.gunners",
+                  "members": [
+                    {"id": "block.gunners.01", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.02", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.03", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.04", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.05", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.06", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.gunners.07", "status": "active", "article_eligible": true, "weight": 1}
+                  ]
+                },
+                {
+                  "id": "cohort.artisans",
+                  "members": [
+                    {"id": "block.artisans.01", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.02", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.03", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.04", "status": "active", "article_eligible": true, "weight": 1},
+                    {"id": "block.artisans.05", "status": "active", "article_eligible": true, "weight": 1}
+                  ]
+                }
+              ],
+              "excluded_members": [],
+              "eligible_weight": 33,
+              "membership_proof": [
+                "crew.mercer",
+                "crew.baptiste",
+                "crew.cole",
+                "crew.rooke",
+                "crew.shaw",
+                "cohort.deckhands",
+                "cohort.gunners",
+                "cohort.artisans"
+              ]
+            },
+            "ballots": [
+              {"id": "article_ballot.013.exact.mercer", "voter_id": "crew.mercer", "choice": "yes"},
+              {"id": "article_ballot.013.exact.baptiste", "voter_id": "crew.baptiste", "choice": "yes"},
+              {"id": "article_ballot.013.exact.cole", "voter_id": "crew.cole", "choice": "yes"},
+              {"id": "article_ballot.013.exact.rooke", "voter_id": "crew.rooke", "choice": "no"},
+              {"id": "article_ballot.013.exact.shaw", "voter_id": "crew.shaw", "choice": "no"},
+              {"id": "article_ballot.013.exact.deckhands", "voter_id": "cohort.deckhands", "choice": "yes"},
+              {"id": "article_ballot.013.exact.gunners", "voter_id": "cohort.gunners", "choice": "no"},
+              {"id": "article_ballot.013.exact.artisans", "voter_id": "cohort.artisans", "choice": "yes"}
+            ],
+            "event_ids": ["article_event.013.exact.1", "article_event.013.exact.2", "article_event.013.exact.3"]
+          },
+          "expected_acceptance": true,
+          "expected_diagnostics": [],
+          "expected_event_ids": ["article_event.013.exact.1", "article_event.013.exact.2", "article_event.013.exact.3"]
+        }
+      ],
+      "expected_events": [
+        {
+          "event_id": "article_event.013.exact.1",
+          "sequence": 16,
+          "watch": 12,
+          "revision_id": "article_set_revision.013.exact.004",
+          "article_instance_id": "article_instance.013.exact.prize.deep_chest",
+          "kind": "ArticleBallotResolved",
+          "transaction_id": "article_transaction.013.exact",
+          "proposal_id": "article_proposal.013.exact",
+          "vote_id": "article_vote.013.exact",
+          "proposed_definition_id": "article.prize.deep_chest.v1",
+          "captain_position": "support",
+          "eligible_weight": 33,
+          "yes_weight": 22,
+          "no_weight": 11,
+          "majority_rule": "two_thirds_yes",
+          "outcome": "passed"
+        },
+        {
+          "event_id": "article_event.013.exact.2",
+          "sequence": 17,
+          "watch": 12,
+          "revision_id": "article_set_revision.013.exact.004",
+          "article_instance_id": "article_instance.013.exact.prize.deep_chest",
+          "kind": "ArticleInstanceAdopted",
+          "transaction_id": "article_transaction.013.exact"
+        },
+        {
+          "event_id": "article_event.013.exact.3",
+          "sequence": 18,
+          "watch": 12,
+          "revision_id": "article_set_revision.013.exact.004",
+          "article_instance_id": "article_instance.013.exact.prize.deep_chest",
+          "kind": "ArticleSetChanged",
+          "transaction_id": "article_transaction.013.exact"
+        }
+      ],
+      "expected_after": {
+        "article_set": {
+          "schema_version": 1,
+          "article_set_id": "article_set.player_company",
+          "revision": 4,
+          "revision_id": "article_set_revision.013.exact.004",
+          "instances": [
+            {
+              "article_instance_id": "article_instance.013.exact.prize.deep_chest",
+              "article_definition_id": "article.prize.deep_chest.v1",
+              "definition_version": 1,
+              "category": "prize_and_common_stock",
+              "adopted_watch": 12,
+              "adoption_transaction_id": "article_transaction.013.exact"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.baseline.2",
+              "article_definition_id": "article.welfare.fixed_claims.v1",
+              "definition_version": 1,
+              "category": "welfare_and_compensation",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.exact.founding"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.governance.entrenched",
+              "article_definition_id": "article.governance.entrenched.v1",
+              "definition_version": 1,
+              "category": "offices_and_votes",
+              "adopted_watch": 8,
+              "adoption_transaction_id": "article_transaction.013.exact.entrenched"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.command.council",
+              "article_definition_id": "article.command.council_before_action.v1",
+              "definition_version": 1,
+              "category": "command_and_ship",
+              "adopted_watch": 4,
+              "adoption_transaction_id": "article_transaction.013.exact.council"
+            },
+            {
+              "article_instance_id": "article_instance.013.exact.baseline.5",
+              "article_definition_id": "article.discipline.no_concealed_prize.v1",
+              "definition_version": 1,
+              "category": "conduct_and_discipline",
+              "adopted_watch": 0,
+              "adoption_transaction_id": "article_transaction.013.exact.founding"
+            }
+          ],
+          "category_cooldowns": {
+            "prize_and_common_stock": 15,
+            "welfare_and_compensation": null,
+            "offices_and_votes": 11,
+            "command_and_ship": 7,
+            "conduct_and_discipline": null
+          },
+          "last_resolved_port_call_id": "port_call.nassau.013.exact"
+        },
+        "watch": 12,
+        "surface": "port_crew_politics",
+        "port_call_id": "port_call.nassau.013.exact",
+        "article_proposal": null,
+        "ballot_basis": {
+          "crew_aboard": 48,
+          "voter_trust": {
+            "crew.mercer": 1,
+            "crew.shaw": 0,
+            "crew.baptiste": 1,
+            "crew.cole": 2,
+            "crew.rooke": 1,
+            "cohort.deckhands": 1,
+            "cohort.gunners": 0,
+            "cohort.artisans": 1
+          },
+          "last_captain_breach_watch": null
+        },
+        "challenge_stage": null,
+        "pending_work": [],
+        "event_sequence": 18,
+        "rng_cursor": 0
+      },
+      "expected_projections": [],
+      "run_loss": false,
+      "loss_reason": null
+    }
+  ]
+}

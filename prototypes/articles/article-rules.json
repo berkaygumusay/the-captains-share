@@ -1,23 +1,10 @@
 {
   "schema_version": 1,
   "rules_version": 1,
-  "categories": [
-    "prize_and_common_stock",
-    "welfare_and_compensation",
-    "offices_and_votes",
-    "command_and_ship",
-    "conduct_and_discipline"
-  ],
+  "catalog_files": {"definitions": "article-definitions.json", "conflict_matrix": "conflict-matrix.json"},
+  "categories": ["prize_and_common_stock", "welfare_and_compensation", "offices_and_votes", "command_and_ship", "conduct_and_discipline"],
   "proposal_lifecycle": {
-    "phases": [
-      "eligible",
-      "drafted",
-      "debated",
-      "ballot_ready",
-      "passed",
-      "failed",
-      "withdrawn"
-    ],
+    "phases": ["eligible", "drafted", "debated", "ballot_ready", "passed", "failed", "withdrawn"],
     "transitions": [
       ["eligible", "drafted"],
       ["drafted", "debated"],
@@ -25,21 +12,74 @@
       ["debated", "ballot_ready"],
       ["debated", "withdrawn"],
       ["ballot_ready", "passed"],
-      ["ballot_ready", "failed"]
+      ["ballot_ready", "failed"],
+      ["ballot_ready", "withdrawn"]
     ]
   },
+  "article_proposal_schema": {
+    "state_key": "article_proposal",
+    "required": ["proposal_id", "proposer_id", "stage", "change_kind", "proposed_definition_id", "replaced_article_instance_id", "captain_position"],
+    "unresolved_stages": ["drafted", "debated", "ballot_ready"],
+    "maximum_unresolved": 1,
+    "complete_set_validated_at": ["draft", "ballot"],
+    "lapses_at": "port_departure"
+  },
   "surfaces": ["origin", "port_crew_politics"],
+  "boundary_surfaces": ["origin", "port_crew_politics", "at_sea"],
   "change_kinds": ["adoption", "amendment", "replacement"],
-  "stances": ["support", "oppose", "propose_amendment"],
+  "stances": ["support", "oppose", "withdraw"],
   "ballots": ["yes", "no"],
   "majority_rules": ["strict_yes", "two_thirds_yes"],
+  "majority_formulas": {
+    "strict_yes": {"side": "yes_weight", "side_multiplier": 2, "comparison": "greater_than", "eligible_multiplier": 1},
+    "two_thirds_yes": {"side": "yes_weight", "side_multiplier": 3, "comparison": "greater_than_or_equal", "eligible_multiplier": 2},
+    "strict_challenger": {"side": "challenger_weight", "side_multiplier": 2, "comparison": "greater_than", "eligible_multiplier": 1}
+  },
+  "adoption_threshold_source": {
+    "article_ballot": "adoption_majority_rule of the offices_and_votes Article in the revision named by the electorate",
+    "captaincy_challenge": "majority_rule of the leased politics projection",
+    "adoption_margin": null
+  },
+  "ballot_derivation": {
+    "rule_class": "[T]",
+    "score": "voter_leanings[proposed] - voter_leanings[current] + position_sign * trust_step",
+    "leaning_range": {"minimum": -2, "maximum": 2},
+    "trust_step_by_absolute_trust": {"0": 0, "1": 0, "2": 1, "3": 1, "4": 2, "5": 2},
+    "trust_step_sign": "the step takes the sign of the trust value, so distrust gives a negative step",
+    "position_sign": {"support": 1, "oppose": -1},
+    "yes_at_least": 1,
+    "own_breach_silence_watches": 6,
+    "own_breach_watch": "watch of the captain's latest ArticleViolationRecorded",
+    "own_breach_silenced_while": "watch < own_breach_watch + own_breach_silence_watches",
+    "cohort_weight": {
+      "formula": "max(1, ceil(vote_blocks * crew_aboard / divisor))",
+      "divisor": 48,
+      "divisor_note": "the base value of ship_limits.crew in economy.json; equipment and a change of flagship never move it"
+    },
+    "weights_source": "prototypes/foundation/politics.json",
+    "random": null
+  },
+  "position_effects": {
+    "rule_class": "[T]",
+    "applied_at": "after the ballot is counted; a refused ballot costs nothing",
+    "support_own_loss": {"when": "the ballot passes and the captain draws fewer share units than before", "pillar": "fairness", "delta": 1},
+    "oppose_crew_proposal": {"when": "the captain opposes a proposal brought by a named crew member", "trust": "proposer", "delta": -1}
+  },
+  "crew_proposals": {
+    "rule_class": "[T]",
+    "checked_at": "once per port call, after the guaranteed crew scene and Rooke's silence check behind it have ended, and before the captain's port actions open",
+    "first_port_call": 4,
+    "port_call_count": "the stay in the first port before the first voyage is port call 1; the origin is not a port call",
+    "maximum_per_run": 2,
+    "run_count": "ArticleProposed events of this run whose proposer_id is a named crew member",
+    "fairness_at_most": -2,
+    "proposer_order": ["crew.mercer", "crew.baptiste", "crew.cole", "crew.shaw", "crew.rooke"],
+    "proposer_leaning_gain_at_least": 1,
+    "must_pass_forecast_without_captain": true
+  },
   "cooldown_completed_watches": 3,
-  "blocker_stages": [
-    "challenge_pending",
-    "active",
-    "deferred_for_combat",
-    "electorate_locked"
-  ],
+  "maximum_ballots_per_port_call": 1,
+  "blocker_stages": ["challenge_pending", "active", "deferred_for_combat", "electorate_locked"],
   "integer_bounds": {
     "signed_64": {"minimum": -9223372036854775808, "maximum": 9223372036854775807},
     "weight": {"minimum": 1, "maximum": 64},
@@ -49,60 +89,348 @@
     "severity": {"minimum": 1, "maximum": 5},
     "watch_and_revision": {"minimum": 0, "maximum": 9223372036854775807}
   },
+  "share_policy": {
+    "unit": "one share unit is one share block of prototypes/foundation/economy.json",
+    "fixed_role_units": {"quartermaster": 3, "officer": 2, "deckhands": 10, "gunners": 7, "artisans": 5},
+    "captain_units": {"minimum": 3, "maximum": 6},
+    "reserve_basis_points": {"minimum": 500, "maximum": 2500}
+  },
+  "claimant_roles": [
+    {"claimant_id": "captain.player", "role": "captain", "destination_account_id": "captain.personal_share"},
+    {"claimant_id": "cohort.artisans", "role": "artisans", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "cohort.deckhands", "role": "deckhands", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "cohort.gunners", "role": "gunners", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "crew.baptiste", "role": "officer", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "crew.cole", "role": "officer", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "crew.mercer", "role": "quartermaster", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "crew.rooke", "role": "officer", "destination_account_id": "crew.distributed_shares"},
+    {"claimant_id": "crew.shaw", "role": "officer", "destination_account_id": "crew.distributed_shares"}
+  ],
+  "electorate_identities": {
+    "named_voters": ["crew.baptiste", "crew.cole", "crew.mercer", "crew.rooke", "crew.shaw"],
+    "cohorts": ["cohort.artisans", "cohort.deckhands", "cohort.gunners"],
+    "excluded_reasons": ["dead", "missing", "incapacitated", "ineligible"],
+    "captain_votes": false
+  },
   "hooks": [
-    {"id": "economy.reserve_rule", "owner_category": "prize_and_common_stock"},
-    {"id": "economy.injury_compensation_rule", "owner_category": "welfare_and_compensation"},
-    {"id": "politics.electorate_rule", "owner_category": "offices_and_votes"},
-    {"id": "command.flagship_change_rule", "owner_category": "command_and_ship"},
-    {"id": "conduct.discipline_rule", "owner_category": "conduct_and_discipline"}
+    {"id": "economy.reserve_rule", "owner_category": "prize_and_common_stock", "payload_fields": ["reserve_basis_points", "role_share_units"]},
+    {
+      "id": "economy.injury_compensation_rule",
+      "owner_category": "welfare_and_compensation",
+      "payload_fields": ["eligible_injuries", "compensation_units"]
+    },
+    {
+      "id": "politics.electorate_rule",
+      "owner_category": "offices_and_votes",
+      "payload_fields": ["electorate_rule", "adoption_majority_rule", "challenge_majority_rule", "adoption_margin"]
+    },
+    {
+      "id": "command.flagship_change_rule",
+      "owner_category": "command_and_ship",
+      "payload_fields": ["immediate_danger_authority", "ordinary_attack_authority", "pursuit_authority", "flagship_change_authority"]
+    },
+    {
+      "id": "conduct.discipline_rule",
+      "owner_category": "conduct_and_discipline",
+      "payload_fields": ["action_id", "enforcement", "severity", "visibility_rule", "restitution_demand"]
+    }
   ],
   "enforcement_modes": ["hard_guard", "breachable"],
+  "visibility_rules": ["public", "witnesses_only", "record_only", "private"],
+  "officer_concurrence": {
+    "rule_class": "[T]",
+    "eligible_officers": ["crew.mercer", "crew.shaw", "crew.baptiste", "crew.cole", "crew.rooke"],
+    "excluded_status": ["dead", "missing", "departed", "incapacitated"],
+    "agrees_when_trust_at_least": 0,
+    "immediate_danger": "the contact stance is hunter, or a chase or battle has already begun",
+    "no_eligible_officer": "captain_decides",
+    "quartermaster_punishment_consent": "crew.mercer, same trust rule; if he cannot answer the option stays closed"
+  },
+  "article_actions": [
+    {
+      "action_id": "ordinary_attack",
+      "hook_kind": "command.flagship_change_rule",
+      "detected_by": "ChooseContactOrder order=engage",
+      "witnesses": null,
+      "evidence": null
+    },
+    {
+      "action_id": "pursuit",
+      "hook_kind": "command.flagship_change_rule",
+      "detected_by": "ChooseContactOrder order=pursue, or order=signal while the contact stance is quarry",
+      "witnesses": null,
+      "evidence": null
+    },
+    {
+      "action_id": "flagship_change",
+      "hook_kind": "command.flagship_change_rule",
+      "detected_by": "ReplaceFlagship",
+      "witnesses": null,
+      "evidence": null
+    },
+    {
+      "action_id": "conceal_prize",
+      "hook_kind": "conduct.discipline_rule",
+      "detected_by": "fact.concealment_exposed",
+      "witnesses": {"pick": "first_available", "candidates": ["crew.rooke", "crew.mercer"]},
+      "evidence": "every fact.prize_concealed record that this exposure brings out; when there is none, no breach is written"
+    },
+    {
+      "action_id": "bribe_from_chest",
+      "hook_kind": "conduct.discipline_rule",
+      "detected_by": "fact.bribe_from_chest",
+      "witnesses": {"pick": "all_available", "candidates": ["crew.mercer", "crew.rooke"]},
+      "evidence": "the ledger transaction that took the bribe out of company.cash"
+    },
+    {
+      "action_id": "irreversible_punishment_without_quartermaster_concurrence",
+      "hook_kind": "conduct.discipline_rule",
+      "detected_by": "content option whose article_action is this ID",
+      "witnesses": null,
+      "evidence": null
+    }
+  ],
+  "bribe_sources": [
+    {"source": "port_action.bribe_official", "paid_by": "UsePortService payer", "is_bribe": true},
+    {"source": "ChooseContactOrder order=buy_off", "paid_by": "ChooseContactOrder payer", "is_bribe": true},
+    {"source": "recovery.arrested pay_the_magistrate", "paid_by": "company", "is_bribe": true},
+    {"source": "content option that carries fact.bribe_from_chest", "paid_by": "company", "is_bribe": true},
+    {"source": "port_action.silence_witness", "paid_by": "UsePortService payer", "is_bribe": false}
+  ],
+  "content_option_tag": {
+    "field": "article_action",
+    "where": ["events", "crew_scenes"],
+    "required": false,
+    "mandatory_on": "every option that carries out a punishment that cannot be undone, such as hanging, marooning or maiming",
+    "allowed_values": ["irreversible_punishment_without_quartermaster_concurrence"],
+    "untagged_always_open_option_required": true,
+    "article_offered_when_tagged_options_at_least": 1
+  },
   "article_event_schema": {
-    "required": [
-      "event_id",
-      "sequence",
-      "watch",
-      "revision_id",
-      "article_instance_id",
-      "kind",
-      "transaction_id"
-    ]
+    "required": ["event_id", "sequence", "watch", "revision_id", "article_instance_id", "kind", "transaction_id"],
+    "kinds": [
+      "ArticleSetFounded",
+      "ArticleProposed",
+      "ArticleProposalWithdrawn",
+      "ArticleBallotResolved",
+      "ArticleInstanceAdopted",
+      "ArticleSetChanged",
+      "ArticleViolationRecorded"
+    ],
+    "ballot_required": [
+      "proposal_id",
+      "vote_id",
+      "proposed_definition_id",
+      "captain_position",
+      "eligible_weight",
+      "yes_weight",
+      "no_weight",
+      "majority_rule",
+      "outcome"
+    ],
+    "proposed_required": ["proposal_id", "proposer_id", "change_kind", "proposed_definition_id"],
+    "withdrawn_required": ["proposal_id", "reason"],
+    "withdrawal_reasons": ["captain_withdrew", "port_departure", "ballot_refused"],
+    "violation_required": ["fact_instance_id"]
   },
   "violation_fact_schema": {
     "event": "ArticleViolationRecorded",
+    "record": "PoliticalFactInstanceV2",
     "required": [
-      "fact_instance_id",
-      "article_instance_id",
-      "definition_id",
-      "action_id",
+      "schema_version",
+      "id",
+      "semantic_fact_id",
+      "source_system",
+      "source_event_id",
+      "source_sequence",
+      "watch",
       "actor_id",
       "subject_id",
-      "watch",
       "severity",
+      "interpretation",
       "visibility_rule",
-      "causation_id"
+      "witness_ids",
+      "causation_id",
+      "article_definition_id",
+      "article_instance_id",
+      "article_set_revision_id",
+      "hook_kind",
+      "action_id",
+      "evidence_ids",
+      "restitution_demand"
+    ],
+    "fixed_values": {
+      "schema_version": 2,
+      "semantic_fact_id": "ArticleViolationRecorded",
+      "source_system": "articles",
+      "source_sequence": null,
+      "actor_id": "captain.player"
+    },
+    "witness_unavailable_status": ["dead", "missing", "departed"],
+    "receipt_observers": ["witness_ids", "captain.player"],
+    "receipt_required": [
+      "id",
+      "fact_instance_id",
+      "observer_id",
+      "channel",
+      "delivery_watch",
+      "source_id",
+      "source_receipt_id",
+      "player_visible",
+      "fidelity",
+      "claim",
+      "canonical_evidence"
     ]
   },
   "article_set_snapshot_schema": {
     "name": "ArticleSetSnapshotV1",
-    "required": ["snapshot_id", "revision_id", "ordered_articles"],
-    "article_required": ["article_instance_id", "definition_id", "category"],
+    "required": [
+      "schema_version",
+      "snapshot_id",
+      "article_set_id",
+      "article_set_revision",
+      "article_set_revision_id",
+      "captured_watch",
+      "source_transaction_id",
+      "ordered_article_instance_ids",
+      "resolved_hooks",
+      "term_sources"
+    ],
+    "resolved_hook_required": ["article_instance_id", "article_definition_id", "category", "hook_kind", "hook_index", "payload"],
+    "term_source_required": ["term_source_id", "semantic_term_id", "article_instance_id", "article_definition_id", "hook_index"],
+    "semantic_terms": [
+      {
+        "semantic_term_id": "command.flagship_change_authority",
+        "hook_kind": "command.flagship_change_rule",
+        "payload_fields": ["flagship_change_authority"]
+      },
+      {
+        "semantic_term_id": "command.immediate_danger_authority",
+        "hook_kind": "command.flagship_change_rule",
+        "payload_fields": ["immediate_danger_authority"]
+      },
+      {
+        "semantic_term_id": "command.ordinary_attack_authority",
+        "hook_kind": "command.flagship_change_rule",
+        "payload_fields": ["ordinary_attack_authority"]
+      },
+      {"semantic_term_id": "command.pursuit_authority", "hook_kind": "command.flagship_change_rule", "payload_fields": ["pursuit_authority"]},
+      {
+        "semantic_term_id": "conduct.discipline_enforcement",
+        "hook_kind": "conduct.discipline_rule",
+        "payload_fields": ["action_id", "enforcement", "severity", "visibility_rule", "restitution_demand"]
+      },
+      {"semantic_term_id": "economy.claimant_role_share_units", "hook_kind": "economy.reserve_rule", "payload_fields": ["role_share_units"]},
+      {
+        "semantic_term_id": "economy.injury_compensation_units",
+        "hook_kind": "economy.injury_compensation_rule",
+        "payload_fields": ["compensation_units"]
+      },
+      {
+        "semantic_term_id": "economy.injury_eligible_injuries",
+        "hook_kind": "economy.injury_compensation_rule",
+        "payload_fields": ["eligible_injuries"]
+      },
+      {"semantic_term_id": "economy.reserve_basis_points", "hook_kind": "economy.reserve_rule", "payload_fields": ["reserve_basis_points"]},
+      {"semantic_term_id": "politics.adoption_electorate_rule", "hook_kind": "politics.electorate_rule", "payload_fields": ["electorate_rule"]},
+      {"semantic_term_id": "politics.adoption_majority_rule", "hook_kind": "politics.electorate_rule", "payload_fields": ["adoption_majority_rule"]},
+      {"semantic_term_id": "politics.challenge_electorate_rule", "hook_kind": "politics.electorate_rule", "payload_fields": ["electorate_rule"]},
+      {"semantic_term_id": "politics.challenge_majority_rule", "hook_kind": "politics.electorate_rule", "payload_fields": ["challenge_majority_rule"]}
+    ],
+    "payload_fields_without_term": ["adoption_margin"],
     "reference_binding": "exact_structural_equality",
     "hash_algorithm": null
   },
   "economy_projection_schema": {
-    "required": [
-      "snapshot_id",
-      "source_article_id",
-      "reserve_rule",
-      "claimants",
-      "vote_override"
-    ],
+    "required": ["snapshot_id", "source_article_id", "reserve_rule", "claimants", "vote_override"],
+    "reserve_rule_kind": "percentage_floor",
+    "reserve_formula": "floor(company.cash immediately before mandatory_reserve * basis_points / 10000)",
     "vote_override": null
   },
-  "politics_projection_schema": {
-    "required": ["id", "electorate_rule", "majority_rule"]
+  "injury_projection_schema": {
+    "required": ["id", "currency", "amount_by_grade"],
+    "grades": ["treatment", "incapacitation", "permanent_loss"],
+    "currency": "piece_of_eight",
+    "boundary": "combat aftermath, or the event effect that causes the injury",
+    "locked_as": "original_amount of the injury_claim obligation"
   },
+  "politics_projection_schema": {"required": ["id", "electorate_rule", "majority_rule"]},
+  "player_messages": [
+    {
+      "id": "article.message.set_conflict",
+      "code": "ARTICLE_SET_CONFLICT",
+      "reason": null,
+      "variables": ["article", "reason"],
+      "text": {"tr": "Bu Madde “{article}” ile yan yana duramaz. {reason}", "en": "This Article cannot stand beside “{article}”. {reason}"}
+    },
+    {
+      "id": "article.message.cooldown",
+      "code": "ARTICLE_ADOPTION_COOLDOWN",
+      "reason": null,
+      "variables": ["watches"],
+      "text": {
+        "tr": "Bu bölüm yeni oylandı. Yeniden açılmasına kalan vardiya: {watches}.",
+        "en": "This part was voted on lately. Watches until it opens again: {watches}."
+      }
+    },
+    {
+      "id": "article.message.port_limit",
+      "code": "ARTICLE_ADOPTION_PORT_LIMIT",
+      "reason": null,
+      "variables": [],
+      "text": {
+        "tr": "Bu limanda bir Madde oylandı. Yenisi öbür limanı bekler.",
+        "en": "An Article has already gone to the vote in this port. The next one waits for the next port."
+      }
+    },
+    {
+      "id": "article.message.challenge_open",
+      "code": "ARTICLE_ADOPTION_BLOCKED",
+      "reason": "challenge_open",
+      "variables": [],
+      "text": {"tr": "Kaptanlık oylanmadan Maddelere dokunulmaz.", "en": "No one touches the Articles until the captaincy is settled."}
+    },
+    {
+      "id": "article.message.proposal_open",
+      "code": "ARTICLE_ADOPTION_BLOCKED",
+      "reason": "proposal_open",
+      "variables": [],
+      "text": {
+        "tr": "Masada zaten bir teklif var. Önce ona karar verilsin.",
+        "en": "There is a proposal on the table already. Settle that one first."
+      }
+    },
+    {
+      "id": "article.message.officer_refuses",
+      "code": "ARTICLE_HARD_GUARD",
+      "reason": "officer_refuses",
+      "variables": [],
+      "text": {
+        "tr": "Zabitlerin hiçbiri buna razı değil. “Önce danışılır” yürürlükte.",
+        "en": "None of the officers will agree to this. “Council Before Action” is in force."
+      }
+    },
+    {
+      "id": "article.message.quartermaster_refuses",
+      "code": "ARTICLE_HARD_GUARD",
+      "reason": "quartermaster_refuses",
+      "variables": [],
+      "text": {
+        "tr": "Bunun için serdümenin onayı gerek, sende o onay yok. “Ölçülü ceza” yürürlükte.",
+        "en": "This needs the quartermaster's consent, and you don't have it. “Measured Punishment” is in force."
+      }
+    },
+    {
+      "id": "article.message.word_lost",
+      "code": null,
+      "reason": null,
+      "variables": ["watches"],
+      "text": {
+        "tr": "Bir Maddeyi çiğnedin. Madde oylarında sözünün yeniden sayılmasına kalan vardiya: {watches}.",
+        "en": "You broke an Article. Watches until your word counts again in Article votes: {watches}."
+      }
+    }
+  ],
   "diagnostic_precedence": [
     "JSON_INVALID",
     "ARTICLE_RULES_TYPE_INVALID",
@@ -117,251 +445,45 @@
     "ARTICLE_SCHEMA_INVALID",
     "ARTICLE_ID_DUPLICATE",
     "ARTICLE_CATALOG_INVALID",
-    "ARTICLE_MATRIX_INVALID"
+    "ARTICLE_MATRIX_INVALID",
+    "ARTICLE_TEXT_INVALID",
+    "ARTICLE_ECONOMY_MISMATCH",
+    "ARTICLE_CONFLICT_MATRIX_INVALID",
+    "ARTICLE_SET_INVALID",
+    "ARTICLE_SET_INCOMPLETE",
+    "ARTICLE_HOOK_COLLISION",
+    "ARTICLE_CAPABILITY_UNSATISFIED",
+    "ARTICLE_ADOPTION_INPUT_INVALID",
+    "ARTICLE_ADOPTION_ID_INVALID",
+    "ARTICLE_ADOPTION_SET_INVALID",
+    "ARTICLE_ADOPTION_BLOCKED",
+    "ARTICLE_ADOPTION_PORT_LIMIT",
+    "ARTICLE_ADOPTION_TARGET_INVALID",
+    "ARTICLE_ADOPTION_LINEAGE_INVALID",
+    "ARTICLE_PROPOSAL_MISMATCH",
+    "ARTICLE_POSITION_INVALID",
+    "ARTICLE_ADOPTION_COOLDOWN",
+    "ARTICLE_SET_CONFLICT",
+    "ARTICLE_ADOPTION_ELECTORATE_INVALID",
+    "ARTICLE_SNAPSHOT_INVALID",
+    "ARTICLE_TERM_SOURCE_INVALID",
+    "ARTICLE_PROJECTION_CONTEXT_INVALID",
+    "ARTICLE_PROJECTION_ID_INVALID",
+    "ARTICLE_PROJECTION_BINDING_INVALID",
+    "ARTICLE_PROJECTION_SOURCE_INVALID",
+    "ARTICLE_PROJECTION_ROSTER_INVALID",
+    "ARTICLE_PROJECTION_MISMATCH",
+    "ARTICLE_ELECTORATE_INVALID",
+    "ARTICLE_VIOLATION_INVALID",
+    "ARTICLE_VIOLATION_ID_INVALID",
+    "ARTICLE_VIOLATION_MISMATCH",
+    "ARTICLE_RECEIPT_INVALID",
+    "ARTICLE_ACTION_INVALID",
+    "ARTICLE_HARD_GUARD",
+    "ARTICLE_INTEGRATION_INVALID",
+    "ARTICLE_FIXTURE_INVALID",
+    "ARTICLE_REPOSITORY_ARTIFACT_MISSING",
+    "ARTICLE_REPOSITORY_COUNT_INVALID"
   ],
-  "definitions": [
-    {
-      "id": "article.prize.common_tenth",
-      "category": "prize_and_common_stock",
-      "lineage_id": "article.lineage.common_stock",
-      "title": "A Tenth Kept for the Company",
-      "bootstrap": true,
-      "hook_id": "economy.reserve_rule",
-      "hook_value": {"kind": "basis_points", "basis_points": 1000},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.prize.common_sixth",
-      "category": "prize_and_common_stock",
-      "lineage_id": "article.lineage.common_stock",
-      "title": "A Sixth Kept for the Company",
-      "bootstrap": false,
-      "hook_id": "economy.reserve_rule",
-      "hook_value": {"kind": "basis_points", "basis_points": 1667},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.welfare.injury_fixed",
-      "category": "welfare_and_compensation",
-      "lineage_id": "article.lineage.injury_compensation",
-      "title": "Fixed Compensation for Injury",
-      "bootstrap": true,
-      "hook_id": "economy.injury_compensation_rule",
-      "hook_value": {"kind": "severity_table", "severity_units": [1, 2, 3, 4, 5]},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.welfare.injury_enhanced",
-      "category": "welfare_and_compensation",
-      "lineage_id": "article.lineage.injury_compensation",
-      "title": "Enhanced Compensation for Injury",
-      "bootstrap": false,
-      "hook_id": "economy.injury_compensation_rule",
-      "hook_value": {"kind": "severity_table", "severity_units": [2, 3, 4, 5, 6]},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.offices.strict_yes",
-      "category": "offices_and_votes",
-      "lineage_id": "article.lineage.company_vote",
-      "title": "A Strict Majority of the Company",
-      "bootstrap": true,
-      "hook_id": "politics.electorate_rule",
-      "hook_value": {"electorate_rule": "eligible_named_and_cohort_members", "majority_rule": "strict_yes"},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.offices.two_thirds",
-      "category": "offices_and_votes",
-      "lineage_id": "article.lineage.company_vote",
-      "title": "Two Thirds for Constitutional Change",
-      "bootstrap": false,
-      "hook_id": "politics.electorate_rule",
-      "hook_value": {"electorate_rule": "eligible_named_and_cohort_members", "majority_rule": "two_thirds_yes"},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.command.company_flagship_vote",
-      "category": "command_and_ship",
-      "lineage_id": "article.lineage.flagship_change",
-      "title": "Company Consent to Change the Flagship",
-      "bootstrap": true,
-      "hook_id": "command.flagship_change_rule",
-      "hook_value": {"kind": "company_vote", "surface": "port_crew_politics"},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.command.port_only_refit",
-      "category": "command_and_ship",
-      "lineage_id": "article.lineage.flagship_change",
-      "title": "Flagship Changes Only in Port",
-      "bootstrap": false,
-      "hook_id": "command.flagship_change_rule",
-      "hook_value": {"kind": "company_vote", "surface": "port_crew_politics", "port_only": true},
-      "enforcement": "hard_guard",
-      "violation_action": null,
-      "visibility_rule": null
-    },
-    {
-      "id": "article.conduct.no_private_violence",
-      "category": "conduct_and_discipline",
-      "lineage_id": "article.lineage.company_discipline",
-      "title": "No Private Violence Within the Company",
-      "bootstrap": true,
-      "hook_id": "conduct.discipline_rule",
-      "hook_value": {"prohibition": "private_violence_against_company_member"},
-      "enforcement": "breachable",
-      "violation_action": "commit_private_violence_against_company_member",
-      "visibility_rule": "witnesses_and_company_record"
-    },
-    {
-      "id": "article.conduct.secure_arms_night",
-      "category": "conduct_and_discipline",
-      "lineage_id": "article.lineage.company_discipline",
-      "title": "Secure Arms Below at Night",
-      "bootstrap": false,
-      "hook_id": "conduct.discipline_rule",
-      "hook_value": {"prohibition": "carry_unsecured_arms_below_at_night"},
-      "enforcement": "breachable",
-      "violation_action": "carry_unsecured_arms_below_at_night",
-      "visibility_rule": "witnesses_and_company_record"
-    }
-  ],
-  "conflict_matrix": {
-    "article.prize.common_tenth": {
-      "article.prize.common_tenth": "self",
-      "article.prize.common_sixth": "incompatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.prize.common_sixth": {
-      "article.prize.common_tenth": "incompatible",
-      "article.prize.common_sixth": "self",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.welfare.injury_fixed": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "self",
-      "article.welfare.injury_enhanced": "incompatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.welfare.injury_enhanced": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "incompatible",
-      "article.welfare.injury_enhanced": "self",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.offices.strict_yes": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "self",
-      "article.offices.two_thirds": "incompatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.offices.two_thirds": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "incompatible",
-      "article.offices.two_thirds": "self",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.command.company_flagship_vote": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "self",
-      "article.command.port_only_refit": "incompatible",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.command.port_only_refit": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "incompatible",
-      "article.command.port_only_refit": "self",
-      "article.conduct.no_private_violence": "compatible",
-      "article.conduct.secure_arms_night": "compatible"
-    },
-    "article.conduct.no_private_violence": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "self",
-      "article.conduct.secure_arms_night": "incompatible"
-    },
-    "article.conduct.secure_arms_night": {
-      "article.prize.common_tenth": "compatible",
-      "article.prize.common_sixth": "compatible",
-      "article.welfare.injury_fixed": "compatible",
-      "article.welfare.injury_enhanced": "compatible",
-      "article.offices.strict_yes": "compatible",
-      "article.offices.two_thirds": "compatible",
-      "article.command.company_flagship_vote": "compatible",
-      "article.command.port_only_refit": "compatible",
-      "article.conduct.no_private_violence": "incompatible",
-      "article.conduct.secure_arms_night": "self"
-    }
-  },
   "rng": null
 }

@@ -257,7 +257,7 @@
             }
           },
           "result": {
-            "tr": "Gece dümenci iskelede kırılan dalgaları duydu, yekeyi sonuna kadar bastı. Gün ağarınca arkanızda alçak bir kara vardı. Haritanda orası hâlâ boş.",
+            "tr": "Gece dümenci iskele tarafında kırılan dalgaları duydu, yekeyi sonuna kadar bastı. Gün ağarınca arkanızda alçak bir kara vardı. Haritanda orası hâlâ boş.",
             "en": "In the night the helmsman heard surf to port and put the tiller hard over. At daybreak there was a low shore astern. Your chart still has nothing there."
           }
         }
@@ -924,7 +924,6 @@
           "article_action": "irreversible_punishment_without_quartermaster_concurrence",
           "effects": [
             {"op": "resource", "target": "ship.crew", "delta": -1},
-            {"op": "pressure", "delta": -1},
             {"op": "trust", "who": "cohort.gunners", "delta": 1},
             {"op": "trust", "who": "cohort.deckhands", "delta": -2},
             {"op": "pillar", "pillar": "fairness", "delta": -1},
@@ -957,6 +956,7 @@
         "scene": "quay",
         "props": ["water_cask", "chart", "sea_coat"]
       },
+      "bust": { "who": "harrow", "expression": "ashore" },
       "title": {"tr": "Temiz Bir Ceket", "en": "A Clean Coat"},
       "body": {
         "tr": "Su almaya yanaştığınız iskelenin ucunda Josiah Harrow oturuyor. Ceketi temiz, koltuğunun altında kraliyetin harita çantası. Ona maaş veren gemi burnun arkasında demirli ve burada olduğunuzu bilmiyor. “Son günüme ne yazdın, {captain_name}?” diyor. “‘İndirildi’ mi? ‘Bıraktı’ yap. Ben de gemiye ağır ağır yürüyeyim.”",
@@ -1270,8 +1270,8 @@
       },
       "title": {"tr": "Altı Makbuz", "en": "Six Receipts"},
       "body": {
-        "tr": "Abel Pell'in sol kolu dirseğinde bitiyor; yekeyi koltuğunun altında tutuyor. Kayığını yanaştırıp muşambadan altı makbuz çıkardı. Yılda iki sekizlik, hepsinde Josiah Harrow'un imzası. “Bu yılınki gelmedi” diyor. “Dokuz kişiyiz. Ötekiler sormaya çekindi.” Sandıktan çıkan dokuz adın ikincisi onunki.",
-        "en": "Abel Pell's left arm stops at the elbow. He steers with the tiller in his armpit. Out of oilcloth come six receipts, two pieces of eight a year, each signed Josiah Harrow. “This year's never came,” he says. “There are nine of us. The rest were ashamed to ask.” His is the second name on the sheet from the chest."
+        "tr": "Abel Pell'in sol kolu dirseğinde bitiyor; yekeyi koltuğunun altında tutuyor. Kayığını yanaştırıp muşambadan altı makbuz çıkardı. Yılda iki sekizlik, hepsi Josiah Harrow'un el yazısı, altında Pell'in işareti. “Bu yılınki gelmedi” diyor. “Dokuz kişiyiz. Ötekiler sormaya çekindi.” Sandıktan çıkan dokuz adın ikincisi onunki.",
+        "en": "Abel Pell's left arm stops at the elbow. He steers with the tiller in his armpit. Out of oilcloth come six receipts, two pieces of eight a year, in Harrow's hand, with Pell's mark. “This year's never came,” he says. “Nine of us, and the rest were ashamed to ask.” His name is second on the sheet from the chest."
       },
       "options": [
         {
@@ -1458,7 +1458,7 @@
         },
         {
           "id": "cross_it",
-          "label": {"tr": "Tasını al, çizgiyi geç, sıraya gir.", "en": "Take your bowl, step over the line and get in the queue."},
+          "label": {"tr": "Tasını al, çizgiyi geç, sıraya gir.", "en": "Take your bowl, step over the line and take your turn."},
           "requires": [],
           "effects": [
             {"op": "pillar", "pillar": "courage", "delta": 1},
@@ -1588,6 +1588,7 @@
         "scene": "hold",
         "props": ["pump", "hammock", "lantern"]
       },
+      "bust": { "who": "harrow", "expression": "ashore" },
       "title": {"tr": "Kapağın Altındaki Ses", "en": "A Voice Under the Hatch"},
       "body": {
         "tr": "Harrow ambarda, tulumba kuyusunun yanında yatıyor. Gece yarısı kapağın altından sesi geldi: “Dul bu hafta iki yüz kol fazla istedi, {captain_name}. Söylediler mi sana?” Söylememişlerdi. Yukarıda tartışılıyor: ilk limanda inecek mi, kalacak mı? “Tayfa bir karar istiyor” diyor {speaker}, kapağın üstünde ayakta.",

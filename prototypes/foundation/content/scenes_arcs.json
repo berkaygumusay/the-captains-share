@@ -59,6 +59,7 @@
         {"who": "captain.player", "text": {"tr": "Harrow ne demişti?", "en": "What did Harrow say?"}},
         {
           "who": "crew.mercer",
+          "expression": "waiting",
           "text": {
             "tr": "“Rakam karaya tayfadan önce iner” dedi. Doğru. Ama sayıyı bilmeyen tayfa kendi sayısını uyduruyor, o da hep büyük çıkıyor.",
             "en": "That figures get ashore before the men do. True enough. But hands who aren't told a number make one up, and it's always bigger."
@@ -178,6 +179,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "ashamed",
           "text": {
             "tr": "Dul eşi. Bu gemiye yazıldığım gün Shaw sordu, tanır mıydın diye. “Büyük gemiydi” dedim.",
             "en": "His widow. The day I signed on, Shaw asked me if I'd known him. I said she was a big ship."
@@ -185,6 +187,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "waiting",
           "text": {
             "tr": "Sorarsanız gerisini söylerim, Kaptan. Sormazsanız kesenin ağırlığı değişmez.",
             "en": "Ask, Captain, and I'll tell you the rest. If you don't, the purse weighs the same."
@@ -266,6 +269,7 @@
         {"who": "captain.player", "text": {"tr": "Tepedeki yer kimin?", "en": "Who is the gap for?"}},
         {
           "who": "crew.mercer",
+          "expression": "ashamed",
           "text": {
             "tr": "Benim. 1713'te de tepede bir boşluk vardı. Ben oraya Will Tarrant'ın adını yazdırdım.",
             "en": "Me. There was a gap in 1713 too. I gave them Will Tarrant's name to put in it."
@@ -273,6 +277,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "waiting",
           "text": {
             "tr": "Sağ altta da yer var. Oraya kim yazmış, kimse bakmaz.",
             "en": "There's room lower down, on the right. Nobody looks to see who signs there."
@@ -389,6 +394,7 @@
         {"who": "captain.player", "text": {"tr": "Öldü mü?", "en": "Did he die?"}},
         {
           "who": "crew.shaw",
+          "expression": "mishearing",
           "text": {
             "tr": "Böldü mü? Will hiçbir şeyi bölmezdi, hepsini alırdı!",
             "en": "Did he lie? With that in his hand, always!"
@@ -396,6 +402,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "angry",
           "text": {
             "tr": "Bir dilekçe çıkmış, biri subaya onun adını vermiş. Kırbaçtan öldü. Kim verdi, bilmiyorum. Bulunca ne yapacağımı biliyorum.",
             "en": "There was a petition. Somebody gave them his name, and they flogged him to death. I don't know who. I do know what I'll do."
@@ -490,6 +497,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "mishearing",
           "text": {
             "tr": "Bir daha söylesene, {captain_name}. Bu sefer yüzünü bana dön.",
             "en": "Say it again, {captain_name}. Turn this way when you say it."
@@ -583,6 +591,15 @@
       "lines": [
         {
           "who": "crew.shaw",
+          "expression": "tired",
+          "text": {
+            "tr": "Will'i ele veren bir fısıltıydı, {captain_name}. Ben artık fısıltı duymuyorum.",
+            "en": "It was a whisper that gave them Will, {captain_name}. I can't hear a whisper any more."
+          }
+        },
+        {
+          "who": "crew.shaw",
+          "expression": "tired",
           "text": {
             "tr": "Sol kulak gitti. Sağdaki ıslak barut gibi, bir tutuşuyor bir tutuşmuyor. Bir oylama daha duyarım. Ondan sonrası zar.",
             "en": "The left ear's gone. The right one's like damp powder, it catches or it doesn't. I can hear one more vote. After that it's dice."
@@ -591,6 +608,7 @@
         {"who": "captain.player", "text": {"tr": "Ne istiyorsun?", "en": "What do you want?"}},
         {
           "who": "crew.shaw",
+          "expression": "at_the_gun",
           "text": {
             "tr": "Yanında bir yer. Emri sen söyle, ben elimle tekrar edeyim. Açıkça olsun, adı da konsun.",
             "en": "A place beside you. You give the order, I give it again with my hands. Done openly, and with a name to it."
@@ -598,6 +616,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "at_the_gun",
           "text": {
             "tr": "Yoksa direğin dibine çıkar, kaptanlığı isterim. Bunu önce sen duy, {captain_name}. Yüzüne söylüyorum.",
             "en": "Or I stand at the mast and ask them for the ship. You're hearing it first, {captain_name}, and to your face."
@@ -638,6 +657,7 @@
           "requires": [],
           "effects": [
             {"op": "flag", "id": "flag.arc_shaw_rival", "value": true},
+            {"op": "grievance", "definition": "grievance.unfit_captain", "owner": "crew.shaw", "severity": 3},
             {"op": "trust", "who": "crew.shaw", "delta": -1},
             {"op": "trust", "who": "cohort.gunners", "delta": -1},
             {"op": "pillar", "pillar": "courage", "delta": 1},
@@ -662,15 +682,16 @@
       "art": {"scene": "surgeon_corner", "props": ["ledger", "surgeon_tools", "candle"]},
       "title": {"tr": "İki Sütun", "en": "Two Columns"},
       "setting": {
-        "tr": "Meşin defterin açık sayfasında iki başlık var. Harrow'un altında on yedi ad. Öteki başlık senin adın. Baptiste onun altına boş satırlar çizmiş, cetvelle.",
-        "en": "The leather book is open at two headings. Under Harrow's there are seventeen names. The other heading is your own, and Baptiste has ruled empty lines beneath it with a straight edge."
+        "tr": "Meşin defterin açık sayfasında iki başlık var. Harrow'un altında on yedi ad. Öteki başlık senin adın. Baptiste onun altına cetvelle satırlar çizmiş, sayfanın dibine kadar.",
+        "en": "The leather book is open at two headings. Under Harrow's are seventeen names. The other is your own. Baptiste has ruled lines beneath it with a straight edge, down to the foot of the page."
       },
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "at_work",
           "text": {
-            "tr": "Sonuncusu Henry Lyle. Rampa yapıldığını onu masama yatırdıklarında öğrendim. Kendisine iyileşeceksin dedim.",
-            "en": "The last is Henry Lyle. I learned of the boarding when they laid him on my table. I told him he would get well."
+            "tr": "Harrow'un sütununda son ad Henry Lyle. Rampa yapıldığını onu masama yatırdıklarında öğrendim. Kendisine iyileşeceksin dedim.",
+            "en": "Harrow's last is Henry Lyle. I learned of the boarding when they laid him on my table. I told him he would get well."
           }
         },
         {"who": "captain.player", "text": {"tr": "Benden istediğin ne?", "en": "What is it you want?"}},
@@ -697,7 +718,7 @@
               "id": "promise.baptiste_hours_warning",
               "to": "crew.baptiste",
               "due_watches": 12,
-              "text": {"tr": "Baptiste'e rampadan bir saat önce haber ver.", "en": "Warn Baptiste an hour before any boarding."}
+              "text": {"tr": "Baptiste'e haber ver: sıradaki dövüşte 12 kişiden az kaybet.", "en": "Warn Baptiste in time: lose fewer than 12 hands in the next fight."}
             },
             {"op": "resource", "target": "ship.readiness", "delta": -1}
           ],
@@ -765,6 +786,7 @@
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "dry_smile",
           "text": {
             "tr": "Filigranı arıyor, Kaptan. Doğru yere bakıyor.",
             "en": "He is looking for the watermark, Captain. He is looking in the right place."
@@ -773,6 +795,7 @@
         {"who": "captain.player", "text": {"tr": "Bulursa?", "en": "And if he finds it?"}},
         {
           "who": "crew.baptiste",
+          "expression": "offering_paper",
           "text": {
             "tr": "Kâğıt sahte. Ben değilim. Üzerinde yazan her şey doğru. Aslı 1708'de yandı.",
             "en": "The paper is false. I am not. Every word on it is true. The real one burned in 1708."
@@ -780,6 +803,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "cold_anger",
           "text": {
             "tr": "Beni alıkoyarsa akşama kadar tutmaz. Bir alıcı çıkana kadar tutar.",
             "en": "If he keeps me, it will not be until evening. It will be until somebody makes him an offer."
@@ -858,6 +882,7 @@
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "dry_smile",
           "text": {
             "tr": "Ablam Petit-Goâve'de bir ev bulmuş. Çatısı sağlammış. Bunu iki kere yazdığına göre akıyor.",
             "en": "My sister has found a house in Petit-Goâve. She writes that the roof is sound. She writes it twice, so it leaks."
@@ -980,13 +1005,15 @@
         {"who": "captain.player", "text": {"tr": "Nesi var?", "en": "What's wrong with her?"}},
         {
           "who": "crew.cole",
+          "expression": "evasive",
           "text": {
-            "tr": "Bir şeyi yok, sıcakta tahta şişer, soğukta çeker, üstüne lodos yedi, katran da Harrow'un ucuz katranı, mevsim işte, her teknede olur.",
+            "tr": "Bir şeyi yok, sıcakta tahta şişer, soğukta çeker, üstüne o kadar rüzgâr yedi, katran da Harrow'un ucuz katranı, mevsim işte, her teknede olur.",
             "en": "Nothing, warm water swells her, cold shrinks her, and then all that wind, and Harrow bought cheap tar, it's the season, every ship does it."
           }
         },
         {
           "who": "crew.cole",
+          "expression": "evasive",
           "text": {
             "tr": "İki gün yeter. Orada durma, bu tarafa gel.",
             "en": "Two days would do it. Not there. Stand over here."
@@ -1008,7 +1035,7 @@
             {"op": "pillar", "pillar": "fortune", "delta": -1}
           ],
           "reply": {
-            "tr": "Adanın arkasında iki gün yattınız. Ateşli bir adam ayağa kalktı, tulumba saatte bire indi. Cole'a ne yaptığını sordular. Anlatmaya lodostan başladı.",
+            "tr": "Adanın arkasında iki gün yattınız. Sıtmadan yatan bir adam ayağa kalktı, tulumba saatte bire indi. Cole'a ne yaptığını sordular. Anlatmaya rüzgârdan başladı.",
             "en": "For two days she lay at anchor. A man with fever got up, and the pump was needed only once an hour. They asked Cole what he had done. He began with the wind."
           }
         },
@@ -1074,6 +1101,7 @@
       "lines": [
         {
           "who": "crew.cole",
+          "expression": "grief",
           "text": {
             "tr": "Penhallow'lar kuru meşeye pahalı dedi. Ek yaş ağaçtan. Ben yaptım. “Sağlamdır” diye imzaladım.",
             "en": "Penhallow's thought dry oak too dear. The scarf's green wood. I cut it. I signed for it as sound."
@@ -1082,6 +1110,7 @@
         {"who": "captain.player", "text": {"tr": "Kim biliyor?", "en": "Who else knows?"}},
         {
           "who": "crew.cole",
+          "expression": "grief",
           "text": {
             "tr": "Harrow biliyordu. Kız da biliyor. Dul dediğiniz bu işte.",
             "en": "Harrow did. So does she. This is your Widow."
@@ -1181,6 +1210,7 @@
         },
         {
           "who": "crew.cole",
+          "expression": "grief",
           "text": {"tr": "Kız küs değil. Ben onun yerinde olsam olurdum.", "en": "She bears no grudge. I would, in her place."}
         }
       ],
@@ -1252,6 +1282,7 @@
         {"who": "captain.player", "text": {"tr": "Burası kuru.", "en": "It's dry in here."}},
         {
           "who": "crew.rooke",
+          "expression": "amused",
           "text": {
             "tr": "Şimdilik. İkisi de doğrudur. Karşılaştırmak bir saatinizi alır, sonunda da bana bir şey sormanız gerekir.",
             "en": "At present. Both are correct. Comparing them would cost you an hour, and at the end of it you would have to ask me something."
@@ -1333,6 +1364,7 @@
         {"who": "captain.player", "text": {"tr": "Tarihi seçim gecesi.", "en": "It's dated the night I was elected."}},
         {
           "who": "crew.rooke",
+          "expression": "caught",
           "text": {
             "tr": "Beni bu gemiye Ev koydu. Her limandan bir mektup ister. Bunu göndermedim. Yırtmadım da.",
             "en": "The House put me in this ship. It likes a letter from every port. I haven't sent that one. I haven't torn it up, either."
@@ -1341,9 +1373,10 @@
         {"who": "captain.player", "text": {"tr": "Neden?", "en": "Why not?"}},
         {
           "who": "crew.rooke",
+          "expression": "ashamed",
           "text": {
-            "tr": "O cevap mektuptan pahalı, Kaptan. Babam on dört sterlin borç için hapiste öldü. Ev bana yılda kırk veriyor.",
-            "en": "That answer costs more than the letter, Captain. My father died in the Fleet over fourteen pounds. The House pays me forty a year."
+            "tr": "O cevap mektuptan pahalı, Kaptan. Babam ödeyemediği bir borç için hapiste öldü. Ev bana üç ayda bir para veriyor.",
+            "en": "That answer costs more than the letter, Captain. My father died in the Fleet, for debt. The House pays me every quarter."
           }
         }
       ],
@@ -1425,6 +1458,7 @@
         {"who": "captain.player", "text": {"tr": "Ev kaç veriyor?", "en": "What will the House pay?"}},
         {
           "who": "crew.rooke",
+          "expression": "excited",
           "text": {
             "tr": "Üç yüz sekizlik. Bir masa alır, üstüne ad yazdırır. Bunu bana ilk soran sizsiniz.",
             "en": "Three hundred. It would buy a desk, with a name on it. You're the first person to ask me."
@@ -1432,9 +1466,10 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "caught",
           "text": {
-            "tr": "Birini yakacağım. Hangisi, Kaptan? Sizin sayfanız ikisinde de var.",
-            "en": "I mean to burn one of them. Which, Captain? Your page is noted in both."
+            "tr": "İkisi aynı gemide durmaz. Ne yapayım, Kaptan? Sizin sayfanız ikisinde de var.",
+            "en": "The two of them can't stay in one ship. What is to be done, Captain? Your page is noted in both."
           }
         }
       ],

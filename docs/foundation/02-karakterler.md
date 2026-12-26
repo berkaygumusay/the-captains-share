@@ -7,6 +7,8 @@
 
 Bu belge kişilerin kim olduğunu söyler. Güvenin başlangıç değeri, oy ağırlığı ve sütun etkileri `prototypes/foundation/politics.json` dosyasındadır. Burada sayı tekrarlanmaz.
 
+Her kişinin sonundaki “Çizer için” satırında sayılan ifadelerin kimlikleri `characters.json` `visual.expressions[].id` alanındadır; varlık listesindeki durum adlarıyla aynıdır. Sahnede hangi yüzün görüneceğini konuşma satırının `expression` alanı söyler, yazılmamışsa listenin ilki görünür. Vurgu renkleri `ui-tokens.json` `world_ramps` içinden seçilmiştir.
+
 Karakterler oyuncuya sırlarıyla tanıtılmaz. Sırlar yalnız yaylarda ve çarpışmalarda açılır.
 
 ## 1. Tek bakışta
@@ -114,7 +116,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Erzak azalırken | Üç günlük ekmek var. Dört gün dersem yalan olur, iki dersem kavga çıkar. | There's bread for three days. If I say four I'm lying. If I say two there'll be a fight. |
 | Sırrını söylerken | Dilekçeyi ben yazdım. Başkasının adını verdim. Şimdi siz de biliyorsunuz. | I wrote it. I gave them somebody else's name. Now you know too. |
 
-**Çizer için.** Uzun, ince, hafif öne eğik. Omuzları bir direk gibi düz. Solmuş mavi denizci ceketi, kısa kesilmiş gri saç, boynunda porsun düdüğü. Düdüğü hiç çalmaz. Düğümlü çetele ipi. Her düğüm bir kişinin payı. Vurgu rengi `#4F6D7A`. İfadeler: sayarken, bekleyen, hayal kırıklığı, dudak ince, utanç, göz yerde, nadir gülümseme. Kaçınılacak: Bilge dede tipi. Kırk yedi yaşında, hâlâ güçlü.
+**Çizer için.** Uzun, ince, hafif öne eğik. Omuzları bir direk gibi düz. Solmuş mavi denizci ceketi, kısa kesilmiş gri saç, boynunda porsun düdüğü. Düdüğü hiç çalmaz. Düğümlü çetele ipi. Her düğüm bir kişinin payı. Vurgu rengi `#476377`. İfadeler: sayarken, bekleyen, hayal kırıklığı, dudak ince, utanç, göz yerde, nadir gülümseme. Kaçınılacak: Bilge dede tipi. Kırk yedi yaşında, hâlâ güçlü.
 
 ### Yayı: Çember İmza
 
@@ -133,7 +135,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 
 Ölürse: Mercer öldü. Eşyasının arasında Anne Tarrant'a yazılmış dokuz mektup vardı. Hiçbiri gönderilmemişti.
 
-Öne çıkmadıysa kısa sonu: güven yüksekse “Mercer seni iskeleye kadar yürüdü. Sayacak bir şey aradı, bulamadı.” Orta ise “Mercer payını aldı, saydı, başıyla selam verdi.” Düşükse “Mercer payını iki kere saydı. İkincisinde sana bakarak.”
+Öne çıkmadıysa kısa sonu: güven yüksekse “Mercer seninle iskeleye kadar yürüdü. Sayacak bir şey aradı, bulamadı.” Orta ise “Mercer payını aldı, saydı, başıyla selam verdi.” Düşükse “Mercer payını iki kere saydı. İkincisinde sana bakarak.”
 
 ## 4. Gideon Shaw, baş topçu
 
@@ -187,7 +189,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Duymadığı bir sorudan sonra | Güzel. Neyse sorduğun, cevabı evet. | Fine by me. Whatever you asked, the answer's yes. |
 | Sırrı öğrenildiğinde | Çanı duyuyorum. Rüzgârı duyuyorum. Senin sesini duymuyorum, {captain_name}. Üç aydır dudağına bakıyorum. | I can hear the bell. I can hear the wind. I can't hear you, {captain_name}. I've been watching your mouth for three months. |
 
-**Çizer için.** Geniş omuz, geriye atılmış baş, sağ yanını sana döner. Kolları kesilmiş kırmızı yelek, barut lekeli beyaz gömlek, belinde kısa fitil çubuğu. Sol yanağında barut benekleri. Elinde hep bir şey çevirir: zar, tapa, bozuk para. Vurgu rengi `#A63D2F`. İfadeler: sırıtan, duymayan, gülümseyerek bakan, öfke, çene önde, top başında tam dikkat, yalnızken yorgun. Kaçınılacak: Aptal kabadayı. Zekidir, planlıdır, sevilir.
+**Çizer için.** Geniş omuz, geriye atılmış baş, sağ yanını sana döner. Kolları kesilmiş kırmızı yelek, barut lekeli beyaz gömlek, belinde kısa fitil çubuğu. Sol yanağında barut benekleri. Elinde hep bir şey çevirir: zar, tapa, bozuk para. Vurgu rengi `#B54A3D`. İfadeler: sırıtan, duymayan, gülümseyerek bakan, öfke, çene önde, top başında tam dikkat, yalnızken yorgun. Kaçınılacak: Aptal kabadayı. Zekidir, planlıdır, sevilir.
 
 ### Yayı: Sağ Taraf
 
@@ -203,6 +205,8 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 |---|---|---|---|
 | **İki Ses**<br>`flag.arc_shaw_stands` | 3. adımda ilk yol ve Shaw'un güveni en az 1, Cesaret en az 0 | Shaw sağırlığını topçularına kendisi söyler. Topların başında emirler artık el işaretiyle verilir ve gemi bir daha yanlış ateş açmaz. | Shaw Petit-Goâve rıhtımında genç topçulara işaret öğretiyor. Yaşlılar onu düzeltiyor. |
 | **Karşı Aday**<br>`flag.arc_shaw_rival` | Öteki her durum | Shaw bunu saklamaz. Direğin dibinde durur ve kaptanlığı istediğini söyler. Sebebini soran olmaz, o da söylemez. | Shaw bir kış daha denizde kaldı. Sonra bir sabah çanı duymadı. Bunu kimseye söylemedi, vardiyasına yetişti. |
+
+“Cerrahın Susuşu”nda sağırlığı herkesin önünde ortaya çıktıysa iki sonucun da ikinci hâli okunur (`text_if_shaw_deafness_known`): topçular zaten görmüştür.
 
 Ölürse: Shaw öldü. Topçular o gün hiç bağırmadı. Her emir elle verildi.
 
@@ -260,7 +264,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Kâğıdı sorulduğunda | Kâğıt sahte. Ben değilim. | The paper is false. I am not. |
 | Boşa giden bir dövüşten sonra | Dört kişi. Hepsine iyileşeceksin dedim. Şimdi siz bana ne diyeceksiniz? | Four of them. I told each one he would get well. What are you going to tell me? |
 
-**Çizer için.** Dik duruş, dar omuz, uzun parmaklar. Ellerini önünde temiz tutar. Koyu tenli, şakakları kırlaşmış bir adam. Kahverengi önlük altında iyi dikilmiş siyah yelek. Burna takılan sapsız yuvarlak gözlük, köprüsü telle onarılmış. Küçük, meşin kaplı defter: liste. Vurgu rengi `#C08A2E`. İfadeler: dinleyen, kuru gülümseme, ameliyatta, yüzü boş, soğuk öfke, kâğıdı uzatırken. Kaçınılacak: Egzotik büyücü ya da mağdur figürü. O gemideki en iyi eğitimli kişidir ve bunu bilir.
+**Çizer için.** Dik duruş, dar omuz, uzun parmaklar. Ellerini önünde temiz tutar. Koyu tenli, şakakları kırlaşmış bir adam. Kahverengi önlük altında iyi dikilmiş siyah yelek. Burna takılan sapsız yuvarlak gözlük, köprüsü telle onarılmış. Küçük, meşin kaplı defter: liste. Vurgu rengi `#A07A2C`. İfadeler: dinleyen, kuru gülümseme, ameliyatta, yüzü boş, soğuk öfke, kâğıdı uzatırken. Kaçınılacak: Egzotik büyücü ya da mağdur figürü. O gemideki en iyi eğitimli kişidir ve bunu bilir.
 
 ### Yayı: On İki Yatak
 
@@ -268,7 +272,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 
 | Adım | En erken | Sahne | Ne olur | Kaptanın seçimi |
 |---|---|---|---|---|
-| 1 | 1. sefer | `scene.baptiste_list` | Baptiste listeyi gösterir. Harrow'un sütununda on yedi ad var. Senin sütunun boş. Tek isteği var: rampadan önce haber verilsin. | Söz ver, elinden geleni yapacağını söyle, ya da sütunu kapatmasını emret. |
+| 1 | 1. sefer | `scene.baptiste_list` | Baptiste listeyi gösterir. Harrow'un sütununda on yedi ad var. Yanında senin sütunun duruyor. Tek isteği var: rampadan önce haber verilsin. | Söz ver, elinden geleni yapacağını söyle, ya da sütunu kapatmasını emret. |
 | 2 | 2. sefer | `scene.baptiste_paper` | Port Royal'da ya da Charles Town'da bir memur Baptiste'in kâğıdını ışığa tutar. Petit-Goâve'de oynanmaz; orada özgür doğdu ve herkes onu tanır. Rooke bir adım öne çıkar ve durur; bir şey biliyordur. | Kendi adını kefil yaz, memuru parayla oyala, ya da Rooke'tan daha iyi bir kâğıt iste. |
 | 3 | 4. sefer | `scene.baptiste_door` | Marguerite mektup yazmıştır: Petit-Goâve'de satılık bir ev var, on iki yatak alır. Baptiste para istemez. Fiyatı söyler ve susar. | Ortak kasadan pay ayırmayı öner, kendi payından ver, ya da şimdi olmaz de. |
 
@@ -311,7 +315,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 
 | Kime | Nasıl bakar |
 |---|---|
-| Sen | Dört yıldır rotayı sen çiziyordun. Gemiyi hiç oturtmadın. Bu onun için bir referanstır. |
+| Sen | Dört yıldır rotayı sen çiziyordun, yolu hiç şaşırmadın. Bu onun için bir referanstır. |
 | Mercer | Mercer sayıyı sorar, Cole sayıyı söyler. Yalnız tulumba sayısında duraklar. |
 | Shaw | Her top ateşinde ayağının altındaki tahtayı dinler. Shaw'a kızgın değil. Ondan korkuyor. |
 | Baptiste | Baptiste onu karada muayene etmek ister. Cole gülümser ve gemide kalır. |
@@ -333,7 +337,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Sızıntı sorulduğunda, yalan söylerken | Dul mu? Her geminin bir dulu olur, tahta terler, mevsimdendir, kuzey rüzgârı da çekti, merak etme sen. | The Widow? Every ship has one. Timber sweats, it's the season, and we've had all that north wind on her. Nothing to trouble you. |
 | İtiraf ederken | Ek yaş ağaçtan. Ben yaptım. Sağlam diye imzaladım. | The scarf's green wood. I cut it. I signed for it. |
 
-**Çizer için.** Kısa, kambur, büyük elli. Hep bir yere dokunuyor. Talaş rengi önlük, kulağının arkasında kurşun kalem, sol başparmağında tırnak yok. Çıplak ayak. Tahta tokmak. Vurmak için değil, dinlemek için. Vurgu rengi `#8A6A44`. İfadeler: kulağı tahtada, dinleyen, çocuksu sevinç, kaçamak, fazla konuşan, karaya bakan, donuk, yas. Kaçınılacak: Bunak ihtiyar. Elli beş yaşında, keskin ve becerikli.
+**Çizer için.** Kısa, kambur, büyük elli. Hep bir yere dokunuyor. Talaş rengi önlük, kulağının arkasında kurşun kalem, sol başparmağında tırnak yok. Çıplak ayak. Tahta tokmak. Vurmak için değil, dinlemek için. Vurgu rengi `#7C563A`. İfadeler: kulağı tahtada, dinleyen, çocuksu sevinç, kaçamak, fazla konuşan, karaya bakan, donuk, yas. Kaçınılacak: Bunak ihtiyar. Elli beş yaşında, keskin ve becerikli.
 
 ### Yayı: Dul
 
@@ -349,6 +353,8 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 |---|---|---|---|
 | **Tulumbasız Gece**<br>`flag.arc_cole_mended` | 3. adımda ilk yol ve Cole'un güveni en az 0, kasa en az 24 | Eski ek sökülür. Cole çürük parçayı atmaz, kendi sandığına koyar. O gece tulumba susar ve kimse uyuyamaz, çünkü sese alışmışlardır. | Cole artık karada uyuyor. Yatağını kendi yaptı, o çürük eki de başucuna koydu. |
 | **Cıvatalar**<br>`flag.arc_cole_unmended` | Öteki her durum | Cole cıvataları çakar ve tayfaya artık gerçeği söyler: “Bizi taşır. Ne kadar, bilmiyorum.” Bilmiyorum dediğini ilk kez duyarlar. | Cole tulumbanın kolunu söküp yanında götürdü. Geminin sağlam olmadığını artık soran herkese söylüyor. |
+
+Çürük eki 2. adımda tayfaya gösterdiysen “Cıvatalar” sonucunun ikinci hâli okunur (`text_if_scarf_shown`), çünkü gerçeği o gün öğrenmişlerdir.
 
 Ölürse: Cole öldü. Tokmağını ırgatın başına astılar. O gün gemi her gıcırdadığında dönüp tokmağa baktılar.
 
@@ -406,7 +412,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Harrow sorulduğunda | İyi bir kaptandı. Son on sayfaya kadar. | A good captain. Up to the last ten pages. |
 | Sessizliği bozulurken | İki yüz on iki senet yazdım. İçinde şeker olmayanları hatırlıyorum. | I copied two hundred and twelve bills of sale. I remember the ones that weren't sugar. |
 
-**Çizer için.** İnce, yan duran, çantasını gövdesiyle koruyan genç bir adam. Gemiye fazla iyi bir gri ceket, dirsekleri parlamış. Sağ manşeti mürekkepli. Ayakkabıları her zaman temiz. Kilitli yassı evrak çantası. İçinde iki defter. Vurgu rengi `#5B5470`. İfadeler: hesaplayan, ince alay, yakalanmış, donuk, gerçek heyecan, büyük bir rakamda, utanç. Kaçınılacak: Sinsi kötü adam. Kimsenin fark etmediği yalnız bir genç.
+**Çizer için.** İnce, yan duran, çantasını gövdesiyle koruyan genç bir adam. Gemiye fazla iyi bir gri ceket, dirsekleri parlamış. Sağ manşeti mürekkepli. Ayakkabıları her zaman temiz. Kilitli yassı evrak çantası. İçinde iki defter. Vurgu rengi `#47525A`. İfadeler: hesaplayan, ince alay, yakalanmış, donuk, gerçek heyecan, büyük bir rakamda, utanç. Kaçınılacak: Sinsi kötü adam. Kimsenin fark etmediği yalnız bir genç.
 
 ### Yayı: İki Defter
 
@@ -416,7 +422,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 |---|---|---|---|---|
 | 1 | 1. sefer | `scene.rooke_neat_copy` | Rooke'un masasında aynı sayfanın iki kopyası var. “Rutubet” der. Kamara kurudur. | Kopyayı iste, kopyanın sende durmasını öner, ya da görmemiş gibi yap. |
 | 2 | 2. sefer | `scene.rooke_unsent_letter` | Penhallow Evi'ne yazılmış, mühürlenmemiş mektup bulunur. İçinde geminin yeri, kasanın toplamı ve senin adın var. | Yak, geri ver ve kararı ona bırak, ya da Eve yanlış bir mektup yazdır. |
-| 3 | 4. sefer | `scene.rooke_ash_or_ink` | Rooke iki defteri masaya koyar. Biri Evin, biri tayfanın. İkisinde de 41. sayfanın notu var. Birini yakacak. Hangisi olduğunu sana soruyor. | Tayfanın önünde ikisini de okut, senin sayfanla birlikte. Ya da ikisini de sessizce yaktır. |
+| 3 | 4. sefer | `scene.rooke_ash_or_ink` | Rooke iki defteri masaya koyar. Biri Evin, biri tayfanın. İkisinde de 41. sayfanın notu var. İkisi aynı gemide kalamaz. Ne yapacağını sana soruyor. | Tayfanın önünde ikisini de okut, senin sayfanla birlikte. Ya da ikisini de sessizce yaktır. |
 
 | Sonuç | Koşul | Ne olur | Son ekrandaki satırı |
 |---|---|---|---|
@@ -468,7 +474,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Constancy anıldığında | Dokuz adam. Birinin adı Pell. Çocuğu var. Konuyu değiştirelim. | Nine men. One of them is called Pell. He has a child. Let's talk about something else. |
 | Vedada | İyi kaptansın. Ben de iyiydim. | You're a good captain. So was I. |
 
-**Çizer için.** Dik, geniş, elleri arkada. Kamaradan çıkınca küçülür. Bakımlı lacivert ceket, bir düğmesi eksik. Ellerinde yüzük izi, yüzük yok. Aşınmış pirinç bir kumpas. Kaptan bunu miras alır. Vurgu rengi `#2E3A4F`. İfadeler: sakin otorite, yakalanmış, gurur, yorgun kabul. Kaçınılacak: Kükreyen zalim. Oyuncu onu biraz sevmelidir.
+**Çizer için.** Dik, geniş, elleri arkada. Kamaradan çıkınca küçülür. Köken sahnelerinde bakımlı lacivert ceket, bir düğmesi eksik. Lacivert ceketi yalnızca o giyer ve yalnızca köken sahnelerinde. Düştüğü andan sonra ceket kamarada asılıdır; kimse giymez, indirmez. Harrow dönüşünde düz gri bir ceketle görünür. Ellerinde yüzük izi, yüzük yok. Aşınmış pirinç bir kumpas. Kaptan bunu miras alır. Vurgu rengi `#1B2A50`. İfadeler: sakin otorite, yakalanmış, gurur, yorgun kabul; dönüşü için beşinci olarak karada, sakin, düz gri ceketle. Kaçınılacak: Kükreyen zalim. Oyuncu onu biraz sevmelidir.
 
 Harrow'un güven sayısı yoktur. Dört işi ve dönüşü [Dünya ve hikâye, bölüm 7.2 ve 7.3](01-dunya-ve-hikaye.md) içindedir.
 
@@ -503,7 +509,23 @@ Oyuncu seçer: ad, İngilizce metin için zamir, portre, geçmiş (`background.*
 | Geri çekilmek | Yelken açın. Bu gemiyi bugün gömmüyorum. | Make sail. I'm not burying this ship today. |
 | 41. sayfayı söylemek | O gün bir mektup geldi. Gördüm. Yazmadım. | A letter came that day. I saw it, and I left it out. |
 
-**Çizer için.** Altı hazır gövde, ortak omuz çizgisi. Koltuğunun altında seyir defteri. Kendi sade ceketi. Harrow'un lacivert ceketi kamarada asılı kalır ve hiç giyilmez. Harrow'un kumpası, 41. sayfası köşesinden kıvrılmış defter. Vurgu rengi `#D8C9A3`. Kaçınılacak: Kahraman pozu. Portre dinleyen bir insanın yüzüdür.
+**Çizer için.** Altı hazır gövde, ortak omuz çizgisi. Koltuğunun altında seyir defteri. Kendi sade ceketi. Harrow'un lacivert ceketi kamarada asılı kalır ve hiç giyilmez. Harrow'un kumpası, 41. sayfası köşesinden kıvrılmış defter. Vurgu rengi `#CFC6AE`. Kaçınılacak: Kahraman pozu. Portre dinleyen bir insanın yüzüdür.
+
+**Altı gövde.** Oyuncu portre olarak bunlardan birini seçer. İlk dilimde ilk ikisi çizilir. Altısının da ceketi sade, omuz çizgisi aynı, yüzü dinleyen bir insanın yüzüdür.
+
+| Kimlik | Çizilen kişi | Yaş | Ten rampası | Saç | Yapı | Tek ayrıntı |
+|---|---|---:|---|---|---|---|
+| `body_a` | kadın | 34 | `skin_brown` | siyah, sıkı örgü, ensede toplu | ince, geniş omuzlu | sol kaşında eski bir yara izi |
+| `body_b` | erkek | 41 | `skin_weathered` | kısa, kırlaşmış | tıknaz, boynu kalın | eskiden kırılmış burun |
+| `body_c` | erkek | 29 | `skin_deep` | çok kısa, siyah | uzun, ince | boynunda düğümlü keten mendil |
+| `body_d` | kadın | 45 | `skin_weathered` | kızıl, şakakları ağarmış, gevşek topuz | sağlam yapılı, kısa boylu | burnunda ve yanaklarında çil |
+| `body_e` | erkek | 37 | `skin_olive` | siyah, dalgalı; kısa sakal | orta boylu, geniş göğüslü | çenesinde sakalı bölen ince bir iz |
+| `body_f` | kadın | 27 | `skin_deep` | ince örgüler, bir bezle geriye bağlı | orta boylu, dik duruşlu | sağ yanağında bir ben |
+
+- Ten ayrı bir seçim değildir; her gövdenin teni sabittir.
+- Ad, zamir ve gövde birbirinden bağımsız seçilir. Hiçbiri bir sayıyı, bir kartı ya da kimsenin sözünü değiştirmez.
+- Yara izi, çil ve kırık burun kişiyi tanıtır, geçmişini anlatmaz. Göz bandı, küpe ve kanca çizilmez.
+- Altı gövde öneridir; sahibin onayını bekler.
 
 ## 10. Çarpışmalar
 
@@ -526,7 +548,7 @@ Her turda iki kişi öne çıkar ve o ikisi bir kere çarpışır. On olası çi
 
 - **Kıvılcım:** Shaw, Mercer'ın sandığında Anne Tarrant'a yazılmış bir mektup görür.
 - **İki taraf:** Mercer söylemeye hazır değildir. Shaw topçularıyla kapıdadır.
-- **Geri alınamayan:** Gerçek söylenirse Shaw'un güveni sana kayar, Mercer serdümenliği bir seferliğine bırakır. Saklarsan Shaw bir gün öğrenir ve ikinize birden kızar.
+- **Geri alınamayan:** Gerçek söylenirse Shaw'un güveni sana kayar, Mercer'ınki azalır. Saklarsan Shaw bir gün öğrenir ve ikinize birden kızar.
 
 ### Kâğıt ve El Yazısı
 
@@ -591,7 +613,7 @@ Her turda iki kişi öne çıkar ve o ikisi bir kere çarpışır. On olası çi
 
 - **Kıvılcım:** Rooke, Shaw'a zengin bir geminin evrakını gösterir. Yanında bir kraliyet gemisi olduğunu sana söyler, ona söylemez.
 - **İki taraf:** Bu bir kavga değil, tehlikeli bir ittifaktır. İkisi birden evet derse gemi oraya gider.
-- **Geri alınamayan:** Shaw'a refakati söylersen Rooke bir daha sana önce gelmez. Söylemezsen ve gidersen, dönüşte kimin bildiği sorulur.
+- **Geri alınamayan:** Shaw'a refakati söylersen Rooke bir daha sana önce gelmez. Söylemezsen bunu yalnız ikiniz bilirsiniz.
 
 ### Kimin Gemisi
 
@@ -604,14 +626,14 @@ Her turda iki kişi öne çıkar ve o ikisi bir kere çarpışır. On olası çi
 ## 11. Yaylar nasıl ilerler
 
 1. Birinci öne çıkan kişiyi başlangıç şablonu belirler: `flag.arc_lead_<ad>`.
-2. İkincisi 2. seferi bitiren limanda seçilir: güveni başlangıç değerinden en çok uzaklaşan yaşayan kişi. Eşitlikte sıra Mercer, Shaw, Baptiste, Cole, Rooke.
-3. Bir adım bitince sonraki adım `schedule` etkisiyle sıraya konur. Sıradaki iş atlanamaz.
+2. İkincisi 2. seferi bitiren limanda seçilir: güveni başlangıç değerinden en çok uzaklaşan yaşayan kişi. Eşitlikte sıra Mercer, Shaw, Baptiste, Cole, Rooke. Bir önceki turda öne çıkan kişi ancak başka kimsenin güveni en az 1 değişmediyse seçilir.
+3. Bir adım bitince sonraki adım `schedule` etkisiyle sıraya konur. Sıradaki iş atlanamaz. Baptiste öne çıkıyorsa ve ikinci adımı bekliyorsa sefer önerilerinden en az biri Port Royal'da ya da Charles Town'da biter; bu adım yalnız orada oynanır (`voyage.json` `route_generation`).
 4. İki öne çıkan kişinin üçüncü adımı, aralarındaki çarpışma oynanana ya da düşene kadar bekler; sırası gelmiş olsa bile. İyi yolun koşulları seçimden önce ekranda görünür. Koşul tutmuyorsa seçenek kilitli ve sebebi yazılı durur; hikâye bayrağına ya da birinin görev başında olmasına bağlı seçenek ise hiç görünmez.
 5. İyi yol seçilmezse ya da koşul yoksa ikinci sonuç yaşanır. İkinci sonuç ceza değildir, başka bir hayattır.
 6. Yayın sonuç metni (`characters.json` `outcomes[].text`) üçüncü adımın cevabından hemen sonra okunur.
 7. Konuşan ya da sahnede bulunması gereken kişi ölü veya ağır yaralıysa sahne oynanmaz. Orada olmayan kişiye yazılmış güven etkisi hiçbir şey yapmaz. Bir kişinin nasıl yaralandığı ve öldüğü `politics.json` `named_crew_state` içindedir.
 8. Bayrak gemisi değişirse Cole'un oynanmamış adımları oynanmaz; kısa kapanışı okunur. Yayı başlamış ama bitmemişken gemi değiştirilemez.
-9. İki sonuç da siyasi sayıları kendi başına değiştirmez. Etkiler sahnenin seçeneklerindedir ve bir seçimde en çok 2 puandır.
+9. İki sonuç da siyasi sayıları kendi başına değiştirmez. Etkiler sahnenin seçeneklerindedir ve bir seçimde en çok 2 puandır. Shaw'un isteğini reddeden seçenek ayrıca “Yeni kaptan isteği” derdini açar (`grievance.unfit_captain`, şiddet 3); sözünü ettiği oylama bu dertten doğar.
 
 **Bedeli olan iki yay.** Baptiste'in evi için kasadan 20 sekizlik ya da kendi payından 12 sekizlik istenir. Cole'un omurgası için kasadan 24 sekizlik, yani karina ve yenileme bedeli istenir. İkisi aynı turda öne çıkarsa “Kızak mı, Kapı mı” çarpışması yalnız birine izin verir. Bu rakamlar ilk tahmindir, simülasyondan geçmedi.
 

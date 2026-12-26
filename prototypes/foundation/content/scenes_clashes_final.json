@@ -125,6 +125,7 @@
       "lines": [
         {
           "who": "crew.shaw",
+          "expression": "angry",
           "text": {
             "tr": "“Anne Tarrant, Bristol.” Will'in karısı bu, {captain_name}! Gemiye geldiği gün sordum bu adama. “Büyük gemiydi” dedi.",
             "en": "“Anne Tarrant, Bristol.” That's Will's wife, {captain_name}! The day this man joined us I asked him about Will. “She was a big ship,” he said."
@@ -132,6 +133,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "ashamed",
           "text": {
             "tr": "Dokuz mektup var. Hiçbirini göndermedim.",
             "en": "There are nine of them. I never sent one."
@@ -139,6 +141,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "angry",
           "text": {
             "tr": "Karısına dokuz mektup, bana tek laf yok! Aç da dinleyelim. Yüksek sesle oku, herkes duysun.",
             "en": "Nine for her and not a word to me! Open it, then. Read it good and loud, so we can all hear."
@@ -146,6 +149,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "ashamed",
           "text": {
             "tr": "Şimdi değil Kaptan. Topçuların önünde hiç değil.",
             "en": "Not now, Captain. Not with the gunners standing there."
@@ -194,8 +198,8 @@
             }
           ],
           "reply": {
-            "tr": "“Adını ben verdim” dedi Mercer. Shaw mektubu masana koydu, topçularını alıp çıktı. Mercer sandığın anahtarını boynundan çıkardı. Bir sefer boyunca serdümenlik etmeyecek.",
-            "en": "“I gave them his name,” said Mercer. Shaw put the letter on your table and took his gunners out. Mercer lifted the key of the chest off his neck. He won't be quartermaster this voyage."
+            "tr": "“Adını ben verdim” dedi Mercer. Shaw mektubu masana koydu, topçularını alıp çıktı. Mercer sandığın anahtarını boynundan çıkardı. “Bu gece sandığı başkası beklesin” dedi.",
+            "en": "“I gave them his name,” said Mercer. Shaw put the letter on your table and took his gunners out. Mercer lifted the key off his neck. “Let somebody else sleep by the chest tonight.”"
           }
         },
         {
@@ -324,6 +328,7 @@
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "cold_anger",
           "text": {
             "tr": "“Phibba, on dokuz yaşında, eli dikişe yatkın.” Cuma günü doğmuş demek ki. Adı Afua'dır, Kaptan. Bunu yazan sormamış.",
             "en": "“Phibba, nineteen, a good needlewoman.” She was born on a Friday, Captain. Her name was Afua. Whoever wrote this did not ask."
@@ -331,6 +336,7 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "caught",
           "text": {
             "tr": "“G”nin kuyruğuna bakıyorsunuz. Evet, tanıdığınız bir el. Ben de kâğıttan anlarım Baptiste. Bir bakış yeter.",
             "en": "You are looking at the tail on the g. Yes, you know the hand. I can read a paper too, Baptiste. One look does it."
@@ -338,6 +344,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "cold_anger",
           "text": {
             "tr": "O bakışınızı biliyorum. Her limanda aklıma geliyor.",
             "en": "I remember the look. It comes back to me in every port."
@@ -345,6 +352,7 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "ashamed",
           "text": {
             "tr": "Bu cins senedi bir daha yazmam. Başka bir kâğıt yazabilirim, kimsenin ışığa tutmayacağı bir kâğıt. İstenirse.",
             "en": "I will not write one of those again. I could write another sort, that nobody would hold up to the light. If I were asked."
@@ -516,13 +524,15 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "angry",
           "text": {
-            "tr": "Neden diye sordum, yine meşeyi anlattı! Sen sor, sana da anlatsın.",
-            "en": "I asked him why, and I got the oak again! You try. You'll get the oak as well."
+            "tr": "Neden diye sordum, bana geminin dibini anlattı! O dip ben bu gemiye bineli beri yüzüyor.",
+            "en": "I asked him why and got the bottom of the ship! That bottom's been afloat as long as I've been aboard."
           }
         },
         {
           "who": "crew.cole",
+          "expression": "evasive",
           "text": {
             "tr": "Altılık tepince yük kirişten aşağı iner. En dibe kadar… Dipte ne varsa dörtlüğe göre kesildi.",
             "en": "When a six kicks, it goes down through the beams. All the way down… What's at the bottom was cut for fours."
@@ -726,6 +736,7 @@
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "cold_anger",
           "text": {
             "tr": "Adımızı üç kere söyledik, Kaptan. Üçüncüsünde ben bağırdım. Gülle, Jonas Hale'in küreğini elinden aldı.",
             "en": "There were six of us, Captain, and we gave our names three times. The third time I shouted. The ball took Jonas Hale's oar."
@@ -733,6 +744,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "angry",
           "text": {
             "tr": "Karanlıkta sesini çıkarmayan sandal düşmandır, {captain_name}! Duysam ateş eder miydim?",
             "en": "A boat that comes up in the dark and says nothing is an enemy, {captain_name}! Would I fire if I'd heard a word?"
@@ -740,6 +752,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "at_work",
           "text": {
             "tr": "Listemde altı satır ayırdım, sizin sütununuzda. Geceleri topların başında başka biri dursun. Sebebini sormayın, söyleyemem.",
             "en": "I have set aside six lines in your column. After dark, let somebody else stand by the guns. I cannot tell you why."
@@ -747,6 +760,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "angry",
           "text": {
             "tr": "Toplarımı kime veriyormuş? Söylesin, ama bağırarak!",
             "en": "Who's he giving my guns to? Let him say it, and say it loud!"
@@ -923,6 +937,7 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "amused",
           "text": {
             "tr": "Defterde yanlış rakam yok. On birin kimin olduğunu biliyorum. Söylemek on birden pahalıya gelir, o kadarını belirteyim.",
             "en": "No figure in that ledger is false. I know whose eleven it is. Saying so would cost more than eleven. I only mention it."
@@ -930,6 +945,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "disappointed",
           "text": {
             "tr": "Sandık söylesin öyleyse.",
             "en": "Then let the chest say it."
@@ -982,8 +998,8 @@
           "id": "bring_out_your_purse",
           "intent": "concede",
           "label": {
-            "tr": "“Saymayın. Bende bir kese var, getiriyorum.”",
-            "en": "“Don't count. There's a purse in my cabin. I'll fetch it.”"
+            "tr": "“Saymayın. Bende bir kese var, göstereceğim.”",
+            "en": "“Don't count. There's a purse in my cabin. I'll show you.”"
           },
           "requires": [
             {
@@ -1015,8 +1031,8 @@
             }
           ],
           "reply": {
-            "tr": "Keseyi ırgat başına koydun. Hangi günden kaldığını sormadılar, Rooke söyledi. Mercer çetelede o günü buldu ve düğümünü söküp yeniden attı.",
-            "en": "You set the purse on the capstan. Nobody asked what day it dated from. Rooke told them. Mercer found that day on his tally, undid the knot and tied it over again."
+            "tr": "Keseyi ırgat başında açtın. Hangi günden kaldığını sormadılar, Rooke söyledi. Mercer çetelede o günü buldu. “Ne kadarının geri geleceği ayrıca konuşulur” dedi.",
+            "en": "You opened the purse at the capstan. Nobody asked what day it dated from. Rooke told them. Mercer found that day on his tally. “How much comes back is still to be settled,” he said."
           }
         },
         {
@@ -1142,6 +1158,7 @@
       "lines": [
         {
           "who": "crew.cole",
+          "expression": "evasive",
           "text": {
             "tr": "Önce onunki yapılsın. Kız bekler. Bir kış daha… bekler.",
             "en": "Let his go first. She can wait. She'll see out… another winter."
@@ -1163,6 +1180,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "dry_smile",
           "text": {
             "tr": "Evet Kaptan. Umarım ikimize de inanmıyorsunuzdur.",
             "en": "Yes, Captain. I hope you don't believe either of us."
@@ -1331,6 +1349,7 @@
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "cold_anger",
           "text": {
             "tr": "Burada kol için bir bedel var, bacak için de. Stott'un elleri yerinde duruyor, onun için adı bu sayfada yok.",
             "en": "This page has a sum for an arm and a sum for a leg. Stott has kept his hands, so he is not on it."
@@ -1345,6 +1364,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "cold_anger",
           "text": {
             "tr": "Bir kural kaç gecede yazılır? Stott'un on üçüncü gecesi bu akşam başlıyor.",
             "en": "How many nights does it take to write a rule? His thirteenth begins this evening."
@@ -1511,6 +1531,7 @@
       "lines": [
         {
           "who": "crew.cole",
+          "expression": "evasive",
           "text": {
             "tr": "Ambarda bir fıçı sızdı, kum torbaları da su tutar, altına biraz yosun yapıştı, tembelleşti kız, iki kişi daha olsa rahat eder, bir şeyi yok.",
             "en": "A cask leaked below, and ballast holds the wet, and there's weed on her, she's only lazy, two more hands would ease her, it's nothing."
@@ -1525,6 +1546,7 @@
         },
         {
           "who": "crew.cole",
+          "expression": "grief",
           "text": {
             "tr": "Su.",
             "en": "The water."
@@ -1532,6 +1554,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "waiting",
           "text": {
             "tr": "Sebebi söylenmeyen nöbet yazılmaz Kaptan. Biliyorsanız siz söyleyin.",
             "en": "A watch doesn't go down without a reason, Captain. If you've got it, you'd better give it."
@@ -1767,6 +1790,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "mishearing",
           "text": {
             "tr": "Ne dedi? Evet dediyse ben de varım.",
             "en": "What did he say? If it was yes, I'm for it."
@@ -1854,8 +1878,8 @@
             }
           ],
           "reply": {
-            "tr": "Shaw kapıyı çarpıp çıktı, yukarıdan alkış geldi. “Bunu iki kişi biliyoruz” dedi Rooke. “Dönüşte sorarlarsa ikimize soracaklar.”",
-            "en": "Shaw banged out through the door, and there was cheering overhead. “That makes two of us who know,” said Rooke. “If they ask afterwards, it is you and I they will be asking.”"
+            "tr": "Shaw kapıyı çarpıp çıktı, yukarıdan alkış geldi. “Bunu iki kişi biliyoruz” dedi Rooke. “Deftere geçirmedim.”",
+            "en": "Shaw banged out through the door, and there was cheering overhead. “That makes two of us who know,” said Rooke. “I have not entered it.”"
           }
         },
         {
@@ -1955,6 +1979,7 @@
       "lines": [
         {
           "who": "crew.cole",
+          "expression": "grief",
           "text": {
             "tr": "Yarısıymış. Kızın yarısı yüzmez.",
             "en": "Half, is it? Half of her won't float."
@@ -1969,6 +1994,7 @@
         },
         {
           "who": "crew.cole",
+          "expression": "grief",
           "text": {
             "tr": "Bana ver onu. O sözü ben yazdım altına.",
             "en": "Give it here. It was me put that word on it."
@@ -2135,6 +2161,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "waiting",
           "text": {
             "tr": "Görülen ne varsa okunur. Ekleyeceğiniz bir şey varsa bu gece ekleyin.",
             "en": "Whatever was seen gets read. If there's anything you want added, tonight's the night for it."
@@ -2312,6 +2339,7 @@
       "lines": [
         {
           "who": "crew.shaw",
+          "expression": "tired",
           "text": {
             "tr": "Karada böyle bağıramam, {captain_name}, şimdi sorayım. O gün oyu ben alsaydım bugün nerede olurduk?",
             "en": "I can't shout like this ashore, {captain_name}, so I'll ask you now. Suppose I'd got the votes that day. Where would we be?"
@@ -2319,6 +2347,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "tired",
           "text": {
             "tr": "Yavaş söyle. Bu gece acelem yok.",
             "en": "Take it slowly. I'm in no hurry tonight."
@@ -2441,6 +2470,11 @@
               "value": true
             },
             {
+              "state": "flag.arc_mercer_told",
+              "operator": "not_equals",
+              "value": true
+            },
+            {
               "state": "alive.crew.mercer",
               "operator": "equals",
               "value": true
@@ -2506,6 +2540,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "dry_smile",
           "text": {
             "tr": "Okumak istemezseniz anlarım. Onu da not ederim.",
             "en": "If you would rather not, I shall understand. I shall also make a note of it."
@@ -2724,6 +2759,7 @@
       "lines": [
         {
           "who": "crew.cole",
+          "expression": "looking_at_land",
           "text": {
             "tr": "Bu gece açıkta beklesin. Gün ışığında sokalım onu. Karanlıkta taşa giderse kulağım yetişmez.",
             "en": "Let her lie off tonight. We'll take her in by daylight. If she finds a rock in the dark I'll hear it too late."
@@ -2731,6 +2767,7 @@
         },
         {
           "who": "crew.cole",
+          "expression": "looking_at_land",
           "text": {
             "tr": "Bir kere olsun… acelesiz girsin. Senden başka bir şey istemem.",
             "en": "I'd like her to go in slow, just… the once. I'll not ask you for anything else."
@@ -2934,6 +2971,7 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "amused",
           "text": {
             "tr": "Bir kopya isteyen çıkarsa önce size haber veririm. Büyük ihtimalle.",
             "en": "Should anybody want a copy, I'd let you know first. In all likelihood."

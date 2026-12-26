@@ -59,6 +59,7 @@
       "lines": [
         {
           "who": "crew.mercer",
+          "expression": "ashamed",
           "text": {
             "tr": "On bir yıl çaldım. Aynı düdük adamı yemeğe de çağırır, kırbaca da.",
             "en": "Eleven years I blew it. The same pipe calls a man to his dinner and to the lash."
@@ -73,6 +74,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "waiting",
           "text": {
             "tr": "Düşer. Altı kişi o sesi başka gemilerde duydu, Kaptan. Duyunca çekerler. Ama önce bir dururlar.",
             "en": "We will. Six of the hands have heard that pipe in other ships, Captain. They'll haul to it. But first they'll stop."
@@ -200,6 +202,7 @@
         },
         {
           "who": "crew.mercer",
+          "expression": "rare_smile",
           "text": {
             "tr": "Yiyenler biliyor. Ötekiler üç gencin neden şişmanladığını merak ediyor.",
             "en": "The ones who eat it know. The rest are wondering why three lads are getting fat."
@@ -391,6 +394,7 @@
         },
         {
           "who": "crew.shaw",
+          "expression": "mishearing",
           "text": {
             "tr": "Ben bir şey duymadım, mışıl mışıl uyudum. Adı Amiral. Topçular sabahı ondan öğreniyor.",
             "en": "I never heard a thing. Slept like a shot in a locker. His name's the Admiral, and my gunners tell the morning by him."
@@ -556,6 +560,7 @@
       "lines": [
         {
           "who": "crew.shaw",
+          "expression": "at_the_gun",
           "text": {
             "tr": "Gemide dövüşülmez, kavga karada biter. Eski usul, karışmam. Ama ikisi de en iyi nişancım, {captain_name}.",
             "en": "Nobody fights aboard. You finish it ashore. That's the old way and I'll not meddle. But those are my two best shots, {captain_name}."
@@ -711,6 +716,7 @@
       "lines": [
         {
           "who": "crew.baptiste",
+          "expression": "at_work",
           "text": {
             "tr": "Owen'ın gözünde saç teli kadar bir demir parçası var. Çıkarabilirim, su bardakta durduğu sürece.",
             "en": "Owen has a splinter of iron in his eye, fine as a hair. I can take it out if the water stays in the glass."
@@ -888,6 +894,7 @@
         },
         {
           "who": "crew.baptiste",
+          "expression": "dry_smile",
           "text": {
             "tr": "Kolu kimsenin adamı değil. İki saat isterim, Kaptan. Hangi gemiden geldiğimi sorarsa söylemem.",
             "en": "His arm is nobody's man. I want two hours, Captain. If he asks what ship I come from, I shan't tell him."
@@ -1062,6 +1069,7 @@
         },
         {
           "who": "crew.cole",
+          "expression": "delight",
           "text": {
             "tr": "Ötekine vuruyorum işte.",
             "en": "I'm knocking on it."
@@ -1213,6 +1221,7 @@
       "lines": [
         {
           "who": "crew.cole",
+          "expression": "delight",
           "text": {
             "tr": "Satan adam kuru diyor. Hepsi der. Sen vur ve dinle. İyi tahta... nasıl desem, cevap verir.",
             "en": "The man says it's seasoned. They all say so. You knock, and you listen. Good timber... well, it answers."
@@ -1227,6 +1236,7 @@
         },
         {
           "who": "crew.cole",
+          "expression": "looking_at_land",
           "text": {
             "tr": "Birinin kızla kalması lazım.",
             "en": "Somebody had best stay with her."
@@ -1372,6 +1382,7 @@
       "lines": [
         {
           "who": "crew.rooke",
+          "expression": "amused",
           "text": {
             "tr": "Gemide herkes direğe bir kere çıkarmış, çıkmayan bir şişe borçlanırmış. Bunu bana ayakkabılarım bildirdi.",
             "en": "It appears that everyone aboard climbs the mast once, or else owes a bottle. I was informed of this by my shoes."
@@ -1393,6 +1404,7 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "ashamed",
           "text": {
             "tr": "Babamınkiler gardiyana kalmıştı. Bunu niye söyledim, bilmiyorum. Siz de unutun, mümkünse.",
             "en": "The gaoler had my father's. I don't know why I mention it. Do forget it, if that can be arranged."
@@ -1532,6 +1544,7 @@
       "lines": [
         {
           "who": "crew.rooke",
+          "expression": "amused",
           "text": {
             "tr": "On iki sekizliğe veriyorlar, çünkü kimse tek eldiven takmaz. Sağ tekler başka bir sandıkta.",
             "en": "They're asking twelve for it, since nobody wears one glove. The right hands are in another crate."

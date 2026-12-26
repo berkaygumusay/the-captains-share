@@ -8,9 +8,11 @@
     "facts": "Every trust deed names an existing fact in politics.json. The size of the change is defined there.",
     "arc_flags": "Finishing step 1 or 2 of an arc sets flag.arc_<name>_1 or flag.arc_<name>_2. An unset flag is false.",
     "outcome_rule": "The first outcome needs the player's choice at step 3 and its requirements. The requirements are shown before the choice. In every other case the second outcome applies.",
-    "text_variants": "A field named text_if_<case> or if_lost_if_<case> replaces the field without the suffix when its case holds. Cases: page_41_told and tarrant_truth_out are the flags of that name; <name>_absent means that person is dead or incapacitated. Test the case against the state before the chosen option's effects. If two cases hold, the field written first wins.",
+    "expressions": "visual.expressions[].id is the asset state of the same name in docs/foundation/ilk-dilim-varlik-listesi.csv and the closed list for expression on a crew scene line and in an origin bust. The first of the list is the default face. The first four of Harrow wear the navy coat and appear only in the origin; ashore is his face for every scene after his fall.",
+    "text_variants": "A field named text_if_<case> or if_lost_if_<case> replaces the field without the suffix when its case holds. Cases: page_41_told, tarrant_truth_out, scarf_shown and shaw_deafness_known are the flags of that name; <name>_absent means that person is dead or incapacitated. Test the case against the state before the chosen option's effects. If two cases hold, the field written first wins.",
+    "handlers": "harrow.four_deeds[].handler marks a deed that the game itself records under set_when. flag.echo_silence has none, because content writes it with a flag effect.",
     "closed_by_clash": "When a clash option sets the flag of an arc's second outcome, only the clash reply is shown. The outcome text is not shown then; the ending_line of that outcome is.",
-    "lead_rule": "Two arcs lead a run. The origin sets the first with flag.arc_lead_<name>. At the port call that closes voyage 2 the second is the living crew member, other than the first, whose trust has moved furthest from its politics.json starting value; ties go to Mercer, Shaw, Baptiste, Cole, Rooke. Leads play all three steps. The others play step 1 and otherwise appear in general crew scenes.",
+    "lead_rule": "Two arcs lead a run. The origin sets the first with flag.arc_lead_<name>. At the port call that closes voyage 2 the second is the living crew member, other than the first, whose trust has moved furthest from its politics.json starting value; ties go to Mercer, Shaw, Baptiste, Cole, Rooke. A person who led the previous run is chosen only if nobody else's trust has moved at least 1. Leads play all three steps. The others play step 1 and otherwise appear in general crew scenes.",
     "arc_scheduling": "Finishing a step of a leading arc schedules the next one with the shared op schedule, kind crew_scene. Scheduled scenes are due work, so the crew scene selector cannot skip them. Steps 1, 2 and 3 are the early, strain and turn arcs of voyage.json.",
     "arc_closing": "At SettleAccounts a leading arc whose step 2 is done plays step 3 as a port scene before the commitment. An arc that never reached step 2 uses the crew member's short ending.",
     "ending_rule": "See ports.json endings.crew_lines.",
@@ -245,25 +247,30 @@
           "tr": "Düğümlü çetele ipi. Her düğüm bir kişinin payı.",
           "en": "A knotted tally cord. Every knot is somebody's share."
         },
-        "accent_colour": "#4F6D7A",
+        "accent_colour": "#476377",
         "expressions": [
           {
+            "id": "counting",
             "tr": "sayarken",
             "en": "counting"
           },
           {
+            "id": "waiting",
             "tr": "bekleyen",
             "en": "waiting"
           },
           {
+            "id": "disappointed",
             "tr": "hayal kırıklığı, dudak ince",
             "en": "disappointed, thin-lipped"
           },
           {
+            "id": "ashamed",
             "tr": "utanç, göz yerde",
             "en": "ashamed, eyes down"
           },
           {
+            "id": "rare_smile",
             "tr": "nadir gülümseme",
             "en": "the rare smile"
           }
@@ -412,7 +419,7 @@
         },
         "short_endings": {
           "high": {
-            "tr": "Mercer seni iskeleye kadar yürüdü. Sayacak bir şey aradı, bulamadı.",
+            "tr": "Mercer seninle iskeleye kadar yürüdü. Sayacak bir şey aradı, bulamadı.",
             "en": "Mercer walked you to the landing. He looked for something to count and found nothing."
           },
           "middle": {
@@ -653,25 +660,30 @@
           "tr": "Sol yanağında barut benekleri. Elinde hep bir şey çevirir: zar, tapa, bozuk para.",
           "en": "Powder specks in his left cheek. He is always turning something over in his fingers: a die, a plug, a coin."
         },
-        "accent_colour": "#A63D2F",
+        "accent_colour": "#B54A3D",
         "expressions": [
           {
+            "id": "grinning",
             "tr": "sırıtan",
             "en": "grinning"
           },
           {
+            "id": "mishearing",
             "tr": "duymayan, gülümseyerek bakan",
             "en": "not hearing, and smiling to cover it"
           },
           {
+            "id": "angry",
             "tr": "öfke, çene önde",
             "en": "angry, jaw out"
           },
           {
+            "id": "at_the_gun",
             "tr": "top başında tam dikkat",
             "en": "at the gun, wholly attentive"
           },
           {
+            "id": "tired",
             "tr": "yalnızken yorgun",
             "en": "tired, when alone"
           }
@@ -783,6 +795,10 @@
               "tr": "Shaw sağırlığını topçularına kendisi söyler. Topların başında emirler artık el işaretiyle verilir ve gemi bir daha yanlış ateş açmaz.",
               "en": "Shaw tells his gunners himself. Orders at the guns are given by hand from then on, and no gun fires out of turn again."
             },
+            "text_if_shaw_deafness_known": {
+              "tr": "Topçular zaten görmüştü. Shaw yine de kendisi söyler. Topların başında emirler artık el işaretiyle verilir ve gemi bir daha yanlış ateş açmaz.",
+              "en": "The gunners had seen it already. Shaw tells them all the same. Orders at the guns are given by hand from then on, and no gun fires out of turn again."
+            },
             "ending_line": {
               "tr": "Shaw Petit-Goâve rıhtımında genç topçulara işaret öğretiyor. Yaşlılar onu düzeltiyor.",
               "en": "Shaw teaches the signs to young gunners on the quay at Petit-Goâve. The old ones correct him."
@@ -799,6 +815,10 @@
             "text": {
               "tr": "Shaw bunu saklamaz. Direğin dibinde durur ve kaptanlığı istediğini söyler. Sebebini soran olmaz, o da söylemez.",
               "en": "Shaw makes no secret of it. He stands at the mast and says he wants the captaincy. Nobody asks him the reason, and he doesn't give it."
+            },
+            "text_if_shaw_deafness_known": {
+              "tr": "Shaw bunu saklamaz. Direğin dibinde durur ve kaptanlığı istediğini söyler. Sebebini herkes bilir, kimse yüksek sesle söylemez.",
+              "en": "Shaw makes no secret of it. He stands at the mast and says he wants the captaincy. Everybody knows the reason. Nobody says it aloud."
             },
             "ending_line": {
               "tr": "Shaw bir kış daha denizde kaldı. Sonra bir sabah çanı duymadı. Bunu kimseye söylemedi, vardiyasına yetişti.",
@@ -1050,25 +1070,30 @@
           "tr": "Küçük, meşin kaplı defter: liste.",
           "en": "A small book bound in leather. This is the list."
         },
-        "accent_colour": "#C08A2E",
+        "accent_colour": "#A07A2C",
         "expressions": [
           {
+            "id": "listening",
             "tr": "dinleyen",
             "en": "listening"
           },
           {
+            "id": "dry_smile",
             "tr": "kuru gülümseme",
             "en": "a dry smile"
           },
           {
+            "id": "at_work",
             "tr": "ameliyatta, yüzü boş",
             "en": "at work, face empty"
           },
           {
+            "id": "cold_anger",
             "tr": "soğuk öfke",
             "en": "cold anger"
           },
           {
+            "id": "offering_paper",
             "tr": "kâğıdı uzatırken",
             "en": "holding out his paper"
           }
@@ -1099,8 +1124,8 @@
               }
             ],
             "premise": {
-              "tr": "Baptiste listeyi gösterir. Harrow'un sütununda on yedi ad var. Senin sütunun boş. Tek isteği var: rampadan önce haber verilsin.",
-              "en": "Baptiste shows you the list. Harrow's column has seventeen names. Yours is empty. He asks for one thing: to be told before any boarding."
+              "tr": "Baptiste listeyi gösterir. Harrow'un sütununda on yedi ad var. Yanında senin sütunun duruyor. Tek isteği var: rampadan önce haber verilsin.",
+              "en": "Baptiste shows you the list. Harrow's column has seventeen names. Yours stands beside it. He asks for one thing: to be told before any boarding."
             },
             "player_choice": {
               "tr": "Söz ver, elinden geleni yapacağını söyle, ya da sütunu kapatmasını emret.",
@@ -1340,8 +1365,8 @@
       },
       "relations": {
         "captain.player": {
-          "tr": "Dört yıldır rotayı sen çiziyordun. Gemiyi hiç oturtmadın. Bu onun için bir referanstır.",
-          "en": "You laid the courses for four years and never put her aground. As far as he is concerned, that is a reference."
+          "tr": "Dört yıldır rotayı sen çiziyordun, yolu hiç şaşırmadın. Bu onun için bir referanstır.",
+          "en": "You laid the courses for four years and never lost the way. As far as he is concerned, that is a reference."
         },
         "crew.mercer": {
           "tr": "Mercer sayıyı sorar, Cole sayıyı söyler. Yalnız tulumba sayısında duraklar.",
@@ -1453,25 +1478,30 @@
           "tr": "Tahta tokmak. Vurmak için değil, dinlemek için.",
           "en": "A wooden mallet. He uses it for listening."
         },
-        "accent_colour": "#8A6A44",
+        "accent_colour": "#7C563A",
         "expressions": [
           {
+            "id": "listening",
             "tr": "kulağı tahtada, dinleyen",
             "en": "ear to the timber, listening"
           },
           {
+            "id": "delight",
             "tr": "çocuksu sevinç",
             "en": "a boy's delight"
           },
           {
+            "id": "evasive",
             "tr": "kaçamak, fazla konuşan",
             "en": "evasive, saying too much"
           },
           {
+            "id": "looking_at_land",
             "tr": "karaya bakan, donuk",
             "en": "looking at land, gone still"
           },
           {
+            "id": "grief",
             "tr": "yas",
             "en": "grief"
           }
@@ -1599,6 +1629,10 @@
             "text": {
               "tr": "Cole cıvataları çakar ve tayfaya artık gerçeği söyler: “Bizi taşır. Ne kadar, bilmiyorum.” Bilmiyorum dediğini ilk kez duyarlar.",
               "en": "Cole drives the bolts and tells the company the truth. “She'll carry us. How long, I don't know.” It is the first time they have heard him say he doesn't know."
+            },
+            "text_if_scarf_shown": {
+              "tr": "Cole cıvataları çakar. Bıçağı batıranlar başında bekler. “Bizi taşır” der. “Ne kadar, bilmiyorum.” Bilmiyorum dediğini ilk kez duyarlar.",
+              "en": "Cole drives the bolts while the men who tried the knife stand round him. “She'll carry us,” he says. “How long, I don't know.” It is the first time they have heard him say he doesn't know."
             },
             "ending_line": {
               "tr": "Cole tulumbanın kolunu söküp yanında götürdü. Geminin sağlam olmadığını artık soran herkese söylüyor.",
@@ -1850,25 +1884,30 @@
           "tr": "Kilitli yassı evrak çantası. İçinde iki defter.",
           "en": "A flat locked document case. There are two ledgers in it."
         },
-        "accent_colour": "#5B5470",
+        "accent_colour": "#47525A",
         "expressions": [
           {
+            "id": "calculating",
             "tr": "hesaplayan",
             "en": "calculating"
           },
           {
+            "id": "amused",
             "tr": "ince alay",
             "en": "faintly amused"
           },
           {
+            "id": "caught",
             "tr": "yakalanmış, donuk",
             "en": "caught, and very still"
           },
           {
+            "id": "excited",
             "tr": "gerçek heyecan, büyük bir rakamda",
             "en": "real excitement, at a large figure"
           },
           {
+            "id": "ashamed",
             "tr": "utanç",
             "en": "shame"
           }
@@ -1947,8 +1986,8 @@
               }
             ],
             "premise": {
-              "tr": "Rooke iki defteri masaya koyar. Biri Evin, biri tayfanın. İkisinde de 41. sayfanın notu var. Birini yakacak. Hangisi olduğunu sana soruyor.",
-              "en": "Rooke puts both ledgers on the table. One is for the House and one is for the crew. Page 41 is noted in both. He is going to burn one of them and he is asking you which."
+              "tr": "Rooke iki defteri masaya koyar. Biri Evin, biri tayfanın. İkisinde de 41. sayfanın notu var. İkisi aynı gemide kalamaz. Ne yapacağını sana soruyor.",
+              "en": "Rooke puts both ledgers on the table. One is for the House and one is for the crew. Page 41 is noted in both. They can't both stay aboard, and he is asking you what to do."
             },
             "player_choice": {
               "tr": "Tayfanın önünde ikisini de okut, senin sayfanla birlikte. Ya da ikisini de sessizce yaktır.",
@@ -2112,6 +2151,7 @@
       },
       {
         "flag": "flag.echo_short_count",
+        "handler": "echo.short_count",
         "text": {
           "tr": "Sayıyı eksik söyledi.",
           "en": "He gave a short count."
@@ -2123,6 +2163,7 @@
       },
       {
         "flag": "flag.echo_broken_word",
+        "handler": "echo.broken_word",
         "text": {
           "tr": "Sözünü tutmadı.",
           "en": "He broke his word."
@@ -2134,6 +2175,7 @@
       },
       {
         "flag": "flag.echo_spent_lives",
+        "handler": "echo.spent_lives",
         "text": {
           "tr": "Adam harcadı.",
           "en": "He spent men."
@@ -2226,30 +2268,39 @@
         "en": "Upright, broad, hands behind his back. Outside the cabin he looks smaller."
       },
       "costume": {
-        "tr": "Bakımlı lacivert ceket, bir düğmesi eksik. Ellerinde yüzük izi, yüzük yok.",
-        "en": "A well-kept navy coat with one button gone. The mark of a ring, and no ring."
+        "tr": "Köken sahnelerinde bakımlı lacivert ceket, bir düğmesi eksik. Düştükten sonra düz gri bir ceket; lacivert olan kamarada kalır. Ellerinde yüzük izi, yüzük yok.",
+        "en": "In the origin scenes, a well-kept navy coat with one button gone. After his fall, a plain grey one; the navy coat stays in the cabin. The mark of a ring, and no ring."
       },
       "prop": {
         "tr": "Aşınmış pirinç bir kumpas. Kaptan bunu miras alır.",
         "en": "A worn pair of brass dividers. The player inherits them."
       },
-      "accent_colour": "#2E3A4F",
+      "accent_colour": "#1B2A50",
       "expressions": [
         {
+          "id": "authority",
           "tr": "sakin otorite",
           "en": "calm authority"
         },
         {
+          "id": "caught",
           "tr": "yakalanmış",
           "en": "caught"
         },
         {
+          "id": "pride",
           "tr": "gurur",
           "en": "pride"
         },
         {
+          "id": "tired",
           "tr": "yorgun kabul",
           "en": "tired acceptance"
+        },
+        {
+          "id": "ashore",
+          "tr": "karada, sakin, düz gri ceketle",
+          "en": "ashore, at ease, in a plain grey coat"
         }
       ],
       "avoid": {
@@ -2327,6 +2378,7 @@
       "background",
       "ambition"
     ],
+    "ready_names": ["Ashby", "Brandt", "Corrigan", "Delacroix", "Eames", "Hallam", "Lisle", "Maddock", "Orme", "Pascoe", "Thorne", "Wyatt"],
     "relations_rule": {
       "tr": "Beş kişinin kaptana bakışı kendi kayıtlarındaki `captain.player` satırındadır. Kaptanın onlara bakışı yazılmaz; onu oyuncu bilir.",
       "en": "How the five see the captain is in the `captain.player` line of each record. How the captain sees them is never written. The player knows that."
@@ -2416,7 +2468,7 @@
         "tr": "Harrow'un kumpası, 41. sayfası köşesinden kıvrılmış defter.",
         "en": "Harrow's dividers, and a log with the corner of page 41 turned down."
       },
-      "accent_colour": "#D8C9A3",
+      "accent_colour": "#CFC6AE",
       "avoid": {
         "tr": "Kahraman pozu. Portre dinleyen bir insanın yüzüdür.",
         "en": "The heroic pose. The portrait is the face of someone listening."
@@ -2460,8 +2512,8 @@
         "en": "Mercer isn't ready to speak. Shaw is at the door, with his gunners behind him."
       },
       "cannot_be_undone": {
-        "tr": "Gerçek söylenirse Shaw'un güveni sana kayar, Mercer serdümenliği bir seferliğine bırakır. Saklarsan Shaw bir gün öğrenir ve ikinize birden kızar.",
-        "en": "If the truth is told, Shaw's trust moves towards you and Mercer lays down his office for one voyage. If you cover it, Shaw will find out some day and blame you both."
+        "tr": "Gerçek söylenirse Shaw'un güveni sana kayar, Mercer'ınki azalır. Saklarsan Shaw bir gün öğrenir ve ikinize birden kızar.",
+        "en": "If the truth is told, Shaw's trust moves towards you and Mercer's moves away. If you cover it, Shaw will find out some day and blame you both."
       }
     },
     {
@@ -2780,8 +2832,8 @@
         "en": "This is no quarrel. It is a dangerous alliance. If those two agree, the ship will go."
       },
       "cannot_be_undone": {
-        "tr": "Shaw'a refakati söylersen Rooke bir daha sana önce gelmez. Söylemezsen ve gidersen, dönüşte kimin bildiği sorulur.",
-        "en": "Tell Shaw about the escort and Rooke stops coming to you first. Say nothing and go, and afterwards they will ask who knew."
+        "tr": "Shaw'a refakati söylersen Rooke bir daha sana önce gelmez. Söylemezsen bunu yalnız ikiniz bilirsiniz.",
+        "en": "Tell Shaw about the escort and Rooke stops coming to you first. Say nothing, and it stays between the two of you."
       }
     },
     {

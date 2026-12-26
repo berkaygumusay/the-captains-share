@@ -16,9 +16,10 @@
     "once_per_run": "A line under division or moments is spoken once per run. When a person has no unused line for the situation, that person stays silent.",
     "conceal": "Nobody but Rooke knows about the purse. The lines of the others must stay innocent and must never hint to the player that somebody has noticed.",
     "concealed_lines": "rooke_silent after the division while his silence rule holds; rooke_names_price at the first failed check, on its own system screen with the two buttons of concealed_answers (economy.json concealment.warning); rooke_speaks when he exposes the purse; mercer_finds_it when the books have passed to Mercer.",
-    "pressure": "rises is read when the stage number goes up, once per stage and run; whisper is read at the founding port. falls is read when the stage goes down, for the stage reached. The stage name, line and numbers stay in pressure.json.",
-    "moments": "At most two lines per moment, the people whose trust moved most first. promise_kept and promise_broken are spoken only by the beneficiary. first_death has no fact: it fires when the run's count of dead goes from 0 to 1. A second surrender has no line; the challenge that follows speaks for it.",
-    "tutorial": "at and opens repeat voyage.json first_run.disclosure word for word. speaker null means the log. If Mercer is absent the note is shown without a speaker.",
+    "pressure": "rises is read when the stage number goes up, once per stage and run; whisper is read at the founding port. falls is read when the stage goes down, for the stage reached. late_voyage is read once per run, at the port call that closes voyage 5, if the Captain's Share is below the threshold; its two numbers are pressure.json farming_brake late_voyage_from and late_voyage_delta. The stage name, line and numbers stay in pressure.json.",
+    "settlement": "open_promise holds the two answers of AnswerOpenPromise, asked once for each promise still open when the account is closed (run.json settlement). The promise's own text stands above the buttons. {amount} is run.json settlement.promise_price, {to} the beneficiary.",
+    "moments": "At most two lines per moment, the people whose trust moved most first. promise_kept and promise_broken are spoken only by the beneficiary. first_death has no fact: it fires when the run's count of dead leaves 0 (economy.json injury_compensation.dead_rule). A second surrender has no line; the challenge that follows speaks for it.",
+    "tutorial": "at and opens repeat voyage.json first_run.disclosure word for word. speaker null means the log. If Mercer is absent the note is shown without a speaker. {threshold} in the goal is the Captain's Share threshold of the run.",
     "parameters": "{threshold} in fill_the_stores is grievance.empty_stores resolved_by.provisions_at_least. {value} in a vote line is the voter's vote_blocks. {watches} and {amount} come from the rule that fires the line.",
     "absent_speaker": "A person who is dead or incapacitated says nothing. Nothing replaces the line except where this file names a substitute.",
     "named_crew": "Log lines, no speaker. {name} is the one of the five who was hit; the rule is politics.json named_crew_state. injured is read in the aftermath, {watches} is the number of Watches the person stays off duty as things stand; the button of aftermath.tend_wounded shows what the order changes. recovered is read at the start of the first Watch back. dead is read in the aftermath, right after characters.json arc.if_lost (or its variant), which already says that the person has died.",
@@ -159,7 +160,7 @@
       "refuse": {
         "label": { "tr": "“Savaşta söylenen savaşta kalır.”", "en": "“What is said in a fight stays in the fight.”" },
         "reply": {
-          "crew.baptiste": { "tr": "“Bir dahaki sefere Fransızcasını başkası bağırsın” dedi. “Ben ikinci kere söylemem.”", "en": "“Then find another man to call it out in French,” he said. “I will not do it twice.”" }
+          "crew.baptiste": { "tr": "“Bir dahaki sefere o sözü başkası versin” dedi. “Ben ikinci kere tekrar etmem.”", "en": "“Then find another man to repeat your word,” he said. “I will not do it twice.”" }
         }
       }
     },
@@ -537,7 +538,7 @@
       },
       {
         "action": "give_your_word",
-        "say": { "tr": "{watches} vardiya içinde, {to}. Herkesin önünde söylüyorum.", "en": "Within {watches} Watches, {to}. I am saying it in front of everyone." },
+        "say": { "tr": "{watches} vardiya içinde, {to}: tayfa benden bir iyilik görecek. Herkesin önünde söylüyorum.", "en": "Within {watches} Watches, {to}, the hands will have some good of me. I say it in front of everyone." },
         "answer": { "tr": "“Duyduk!” dedi arkadan biri. Başka biri parmaklarıyla saymaya başlamıştı bile.", "en": "“We heard!” somebody called from the back. Another was already counting them off on his fingers." }
       },
       {
@@ -560,7 +561,7 @@
     },
     "votes": {
       "crew.mercer": {
-        "with": { "tr": "{value} oy ağırlığında yürünüyor, Kaptan, o da size doğru.", "en": "{value} votes' weight, Captain, and it's walking to you." },
+        "with": { "tr": "{value} oy, Kaptan. Adımlar size doğru.", "en": "{value} votes, Captain, and they're walking to you." },
         "against": { "tr": "Karşıya geçerken yüzünüze bakılır, Kaptan. Bakıyorum. Karşıyım.", "en": "A man ought to look at you while he crosses, Captain. I'm looking. I'm against." }
       },
       "crew.shaw": {
@@ -704,7 +705,7 @@
       {
         "stage": "notice",
         "speaker": "crew.rooke",
-        "text": { "tr": "Matbaadan çıkmışsınız, Kaptan. Kâğıt iyi, mürekkep ucuz. Demek ki çok sayıda ısmarlamışlar.", "en": "You are in print, Captain. Decent paper, cheap ink. That means they ordered a great many." }
+        "text": { "tr": "Sizi elle çoğaltmışlar, Kaptan. Üç ayrı el yazısı, üçü de aceleci. Demek ki çok sayıda ısmarlamışlar.", "en": "You have been copied out, Captain. Three different hands, all of them hurried. That means they ordered a great many." }
       },
       {
         "stage": "patrol",
@@ -743,7 +744,23 @@
         "speaker": "crew.rooke",
         "text": { "tr": "İlanınızın üstüne kiralık bir ev yapıştırmışlar. Bir köşeniz görünüyor, Kaptan, bakan olursa.", "en": "They have pasted a house to let over your notice. One corner of you still shows, Captain, if anybody looks." }
       }
-    ]
+    ],
+    "late_voyage": {
+      "speaker": "crew.mercer",
+      "text": { "tr": "Kâğıt dört seferlikti, Kaptan. Yedinciden başlayarak her kalkış Kraliyeti dokuz adım yaklaştırır.", "en": "The paper was for four voyages, Captain. From the seventh on, every sailing brings the Crown nine steps nearer." }
+    }
+  },
+  "settlement": {
+    "open_promise": {
+      "pay": {
+        "label": { "tr": "Bu sözü kendi payından öde: {amount} sekizlik.", "en": "Pay for this promise out of your own share: {amount} pieces of eight." },
+        "reply": { "tr": "{to} parayı saydı, sözünü bir kere daha yüksek sesle söyledi ve üstünü çizdi.", "en": "{to} counted the money, said your promise over once more, aloud, and struck it through." }
+      },
+      "refuse": {
+        "label": { "tr": "“O söz tutulmadı. Öyle yazılsın.”", "en": "“That promise wasn't kept. Let it be written so.”" },
+        "reply": { "tr": "{to} bir şey demedi. Sözün üstü çizilmedi, yanına o günün tarihi yazıldı.", "en": "{to} said nothing. The promise was not struck out. That day's date was written beside it." }
+      }
+    }
   },
   "moments": [
     {
@@ -870,6 +887,11 @@
       "at": "founding port",
       "notes": [
         {
+          "opens": "the goal",
+          "speaker": null,
+          "text": { "tr": "Kendi payın {threshold} sekizlik olunca eve dönebilirsin. Sandık kumpanyanın, senin değil.", "en": "Bring your own share to {threshold} and you may go home. The chest is the company's, not yours." }
+        },
+        {
           "opens": "provisions",
           "speaker": "crew.mercer",
           "text": { "tr": "Çuvalların yanındaki sayı ekmeğin kaç vardiya yeteceği, Kaptan. Sefer ondan uzunsa açılmayın.", "en": "The number by the sacks is Watches of bread, Captain. Don't sail if the voyage is longer." }
@@ -917,6 +939,16 @@
       ]
     },
     {
+      "at": "first battle with a sinking risk",
+      "notes": [
+        {
+          "opens": "surrender",
+          "speaker": null,
+          "text": { "tr": "Bayrağı indirebilirsin. Gemi kurtulur ama tayfa unutmaz; ikincisi oylama getirir.", "en": "You may strike your colours. The ship lives, but the crew remembers, and a second time brings a vote." }
+        }
+      ]
+    },
+    {
       "at": "voyage 1, Watch 3",
       "notes": [
         {
@@ -929,6 +961,11 @@
     {
       "at": "port call 2",
       "notes": [
+        {
+          "opens": "the two losses",
+          "speaker": null,
+          "text": { "tr": "İki yoldan kaybedersin: gemi savaşta batar ya da kumpanya seni oyla indirir.", "en": "You can lose in two ways: the ship sinks in a battle, or the company votes you out." }
+        },
         {
           "opens": "sale",
           "speaker": null,
@@ -1013,6 +1050,16 @@
           "opens": "Article proposals",
           "speaker": "crew.mercer",
           "text": { "tr": "Artık bir Maddenin değişmesi önerilebilir, Kaptan. Eskisiyle yenisi yan yana okunur, sonra oylanır.", "en": "An Article can be changed from now on, Captain. Old and new are read together, and then they vote." }
+        }
+      ]
+    },
+    {
+      "at": "first time SettleAccounts is legal",
+      "notes": [
+        {
+          "opens": "settle accounts",
+          "speaker": null,
+          "text": { "tr": "Son sefer ateş altında başlar. Gövdeden ne kadar gideceğini oku, hesabı kapatmadan önce onar.", "en": "The final voyage begins under fire. Read how much Hull it will cost, and repair before you close." }
         }
       ]
     }

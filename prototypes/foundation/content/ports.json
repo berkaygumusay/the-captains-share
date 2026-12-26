@@ -7,8 +7,11 @@
     "cargo_demand": "Classes and the words high, fair, low are those of economy.json cargo_demand.",
     "economy_profile": "One of the three profiles in economy.json regions.profiles.",
     "people_key": "Local key inside this file, not a global ID.",
+    "handlers": "handler stands in the object whose English rule sentences the code must carry out: memory_slots, crew_lines, sunk_in_combat and deposed_by_vote of endings. One handler covers every rule sentence of its object. Other English sentences of this file are notes.",
+    "people_visual": "Brief for the artist, in the shape of characters.json visual. Written for the three people whose portrait is in the first slice; expressions[].id is the asset state of the same name.",
     "calendar": "Dated news depends on run.voyage only. Voyages after 7 reuse entry 7.",
-    "pressure": "stage is the index 1 to 5 and stage_id the ID of prototypes/foundation/pressure.json. Stage texts depend on pressure.stage only and never mention a dated historical event."
+    "pressure": "stage is the index 1 to 5 and stage_id the ID of prototypes/foundation/pressure.json. Stage texts depend on pressure.stage only and never mention a dated historical event. world_sign and deck_line are shown in the pressure panel when the player opens the stage; the spoken line of the change is system_texts.json pressure.rises.",
+    "vote_reader": "endings.deposed_by_vote.text_if_mercer_absent is also used when crew.mercer is the challenger: a rival does not read out his own count."
   },
   "regions": [
     {
@@ -158,6 +161,37 @@
           "line": {
             "tr": "Gümüşün yalan söylemez. Getiren söyler. Koy kefeye.",
             "en": "Silver doesn't lie. The people who carry it do. Put it on the pan."
+          },
+          "visual": {
+            "silhouette": {
+              "tr": "Elli yaşlarında, geniş omuzlu, kısa boylu. İki ayağı üstünde sağlam durur, kolları dirseğe kadar açık.",
+              "en": "About fifty, short and broad in the shoulder, planted on both feet, forearms bare."
+            },
+            "costume": {
+              "tr": "Soluk yeşil elbise, üstünde yıpranmış deri önlük. Güneşte koyulaşmış zeytin rengi ten. Kır düşmüş saçı keten başlığın altında.",
+              "en": "A faded green gown under a worn leather apron. Olive skin, darkened by the sun. Greying hair under a linen cap."
+            },
+            "prop": {
+              "tr": "Elinde küçük bir el terazisi, belinde kendi ağırlıklarının kesesi.",
+              "en": "A small hand scale, and a pouch of her own weights at her waist."
+            },
+            "accent_colour": "#478B7A",
+            "expressions": [
+              {
+                "id": "neutral",
+                "tr": "tartının durmasını bekleyen",
+                "en": "waiting for the pan to settle"
+              },
+              {
+                "id": "doubtful",
+                "tr": "kaşı kalkık, inanmayan",
+                "en": "one eyebrow up, not believing you"
+              }
+            ],
+            "avoid": {
+              "tr": "Meyhaneci kadın tipi ya da cadı. O bir iş sahibidir, sözü kısa, eli temizdir.",
+              "en": "The tavern hostess, or the witch. She owns a business, wastes no words and keeps clean hands."
+            }
           }
         },
         {
@@ -174,6 +208,37 @@
           "line": {
             "tr": "İki ağzı var bu limanın. Birini herkes bilir. Ötekinin fiyatı değişir.",
             "en": "This harbour has two mouths. Everyone knows one of them. The price of the other varies."
+          },
+          "visual": {
+            "silhouette": {
+              "tr": "Kırk yaşlarında, uzun, kürek çekmekten omuzları açılmış. Ağırlığını tek ayağına verir, acelesi yoktur.",
+              "en": "About forty, tall, with an oarsman's shoulders. He stands with his weight on one foot and is in no hurry."
+            },
+            "costume": {
+              "tr": "Koyu tenli, kısa saçlı bir adam. Kolları sıvalı temiz keten gömlek, geniş kenarlı hasır şapka, yelken bezinden pantolon.",
+              "en": "A dark-skinned man with close-cropped hair. A clean linen shirt with the sleeves rolled, a broad straw hat, sailcloth trousers."
+            },
+            "prop": {
+              "tr": "Omzunda düğümlü iskandil ipi. Derinliği onunla ölçer, fiyatı kafasından söyler.",
+              "en": "A knotted lead-line over his shoulder. He takes the depth with it, and the price out of his head."
+            },
+            "accent_colour": "#34508A",
+            "expressions": [
+              {
+                "id": "neutral",
+                "tr": "suya bakan, sakin",
+                "en": "calm, looking at the water"
+              },
+              {
+                "id": "amused",
+                "tr": "gülmemek için bekleyen",
+                "en": "holding back a laugh"
+              }
+            ],
+            "avoid": {
+              "tr": "Güler yüzlü hizmetkâr ya da dekor figürü. Kendi kayığının sahibidir, fiyatı o koyar.",
+              "en": "The cheerful servant, or a figure in the background. He owns his boat and he sets the price."
+            }
           }
         },
         {
@@ -209,8 +274,8 @@
           "en": "Nell has moved the scale to the back room. She will still buy. She will not have seen you."
         },
         "5": {
-          "tr": "Liman ağzında iki kraliyet yelkeni bekliyor. Quao'nun öteki ağzı artık tek ağız.",
-          "en": "Two of the King's sail are waiting off the bar. Quao's other mouth is now the only one."
+          "tr": "Liman ağzında üç kraliyet yelkeni bekliyor. Quao'nun öteki ağzı artık tek ağız.",
+          "en": "Three of the King's sail are waiting off the bar. Quao's other mouth is now the only one."
         }
       },
       "calendar_variants": [
@@ -290,6 +355,37 @@
           "line": {
             "tr": "Denizde sahipsiz buldunuz, öyle mi? Güzel. Şuraya öyle yazın.",
             "en": "You found it adrift, did you? Good. Then write that down, just there."
+          },
+          "visual": {
+            "silhouette": {
+              "tr": "Altmış yaşlarında, dik ve dar. Ellerini önünde kavuşturur, başını hafif yana eğer.",
+              "en": "About sixty, upright and narrow, hands folded in front of her, head a little to one side."
+            },
+            "costume": {
+              "tr": "Boğazına kadar kapalı koyu gri elbise, kolalı beyaz yaka ve başlık. Güneşten çizgilenmiş açık ten.",
+              "en": "A dark grey gown closed to the throat, a starched white collar and cap. Fair skin lined by the sun."
+            },
+            "prop": {
+              "tr": "İnce bir alacak defteri, arasına kurşun kalem sıkıştırılmış.",
+              "en": "A thin account book with a pencil shut in it."
+            },
+            "accent_colour": "#6F7B81",
+            "expressions": [
+              {
+                "id": "neutral",
+                "tr": "kibar, dinleyen",
+                "en": "polite, and listening"
+              },
+              {
+                "id": "closed",
+                "tr": "dudakları kapalı, duymamış gibi",
+                "en": "lips closed, as if she had not heard"
+              }
+            ],
+            "avoid": {
+              "tr": "Karikatür sofu ya da sinsi ihtiyar. Kibardır, köyünü korur ve ne aldığını bilir.",
+              "en": "The comic puritan, or the sly old woman. She is courteous, she protects her village and she knows what she is buying."
+            }
           }
         },
         {
@@ -818,8 +914,8 @@
         "en": "Autumn 1718"
       },
       "news": {
-        "tr": "Beş Eylül geçti. Artık her adın yanında bir fiyat var.",
-        "en": "The fifth of September has gone by. There is a price beside every name now."
+        "tr": "Beş Eylül geçti. Kral süreyi uzatacak diyorlar, masadaki defter hâlâ açık. Ama artık her adın yanında bir fiyat var.",
+        "en": "The fifth of September has gone by. They say the King will give more time, and the book on the table is still open. But there is a price beside every name now."
       }
     }
   ],
@@ -852,8 +948,8 @@
         "en": "The Good Intent has been described in writing, and the copies sent round. Her length, her mast, even the cracked bell."
       },
       "deck_line": {
-        "tr": "Kapıda bizim gemi asılıydı. Resmi yok, ama Cole okuyunca başını salladı: ölçüler doğru.",
-        "en": "We were nailed to a door. No picture, but Cole read it through and nodded. They have her measurements right."
+        "tr": "Kapıda bizim gemi asılıydı, resimsiz. Marangoz yamağı birine okuttu, sonra başını salladı: ölçüler doğru.",
+        "en": "We were nailed to a door. No picture, but the carpenter's mate had it read to him and nodded. They have her measurements right."
       }
     },
     {
@@ -868,8 +964,8 @@
         "en": "HMS Warden has written orders, and you are in them. There is a man at sea whose task you are, and his name is Vail."
       },
       "deck_line": {
-        "tr": "Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Mercer kürekleri saydırdı.",
-        "en": "There was a sail on the horizon that turned when we turned. Nobody spoke. Mercer had the sweeps counted."
+        "tr": "Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Biri kürekleri saymaya başladı.",
+        "en": "There was a sail on the horizon that turned when we turned. Nobody spoke. Somebody began counting the sweeps."
       }
     },
     {
@@ -884,8 +980,8 @@
         "en": "A hundred pounds for the captain. Two hundred to any of the crew who hand the captain over."
       },
       "deck_line": {
-        "tr": "İlanı güvertede yüksek sesle okuduk. İkinci rakama gelince Rooke'un sesi değişmedi, ama herkes dinledi.",
-        "en": "We read the sheet out on deck. Rooke's voice didn't change when he reached the second figure. Everybody noticed that it didn't."
+        "tr": "İlanı güvertede yüksek sesle okuduk. İkinci rakama gelince okuyanın sesi değişmedi, ama herkes dinledi.",
+        "en": "We read the sheet out on deck. The reader's voice didn't change at the second figure. Everybody noticed that it didn't."
       }
     },
     {
@@ -1046,6 +1142,7 @@
     "memory_slots": [
       {
         "slot": "promise",
+        "handler": "memory.promise",
         "pick_first": [
           {
             "when": "any promise was broken; use the latest",
@@ -1063,6 +1160,7 @@
       },
       {
         "slot": "division",
+        "handler": "memory.division",
         "pick_first": [
           {
             "when": "stance conceal was used at least once",
@@ -1084,6 +1182,7 @@
       },
       {
         "slot": "harrow_echo",
+        "handler": "memory.harrow_echo",
         "pick_first": [
           {
             "when": "none of the four flag.echo_* flags is true",
@@ -1101,6 +1200,7 @@
       },
       {
         "slot": "crew_stance",
+        "handler": "memory.crew_stance",
         "pick_first": [
           {
             "when": "a formal vote was held and at least one named crew member voted against the captain",
@@ -1114,9 +1214,10 @@
       },
       {
         "slot": "the_dead",
+        "handler": "memory.the_dead",
         "pick_first": [
           {
-            "when": "the company lost at least one hand to death",
+            "when": "the run's count of dead is 1 or more (economy.json injury_compensation.dead_rule); {count} is that number",
             "line": "the_dead"
           },
           {
@@ -1127,6 +1228,7 @@
       }
     ],
     "crew_lines": {
+      "handler": "ending.crew_lines",
       "victory": "Each living named crew member shows the ending_line of the arc outcome reached, otherwise the short ending. A dead one shows if_lost.",
       "deposed_by_vote": "Each living named crew member shows the short ending. A dead one shows if_lost.",
       "sunk_in_combat": "No crew lines. The log does not say who was saved.",
@@ -1191,6 +1293,7 @@
       }
     },
     "sunk_in_combat": {
+      "handler": "ending.sunk_in_combat",
       "title": {
         "tr": "Battı",
         "en": "Lost at Sea"
@@ -1198,6 +1301,15 @@
       "text": {
         "tr": "Good Intent {place} açıklarında battı. {season}. Çanı en son duyuldu. Suyun altında bile bir kere çaldı, yalnızca bir kere ve yine çatlak.",
         "en": "The Good Intent went down off {place}. {season}. The bell was the last of her to be heard. It rang once under the water, only once, and still cracked."
+      },
+      "cause_rule": "Shown before decision_line. hull_at_start is the Hull on the first turn of the last battle, after any opening fire. opening_fire is the Hull that fire took (run.json final_voyage.opening_fire_rule). When it is 0, or there was none, cause_line_no_opening_fire is shown instead.",
+      "cause_line": {
+        "tr": "Son savaş başladığında Gövde {hull_at_start} kalmıştı. Açılış ateşi {opening_fire} götürmüştü. Gerisini {enemy_name} aldı.",
+        "en": "She had Hull {hull_at_start} left when the last fight began. The opening fire had taken {opening_fire}. The {enemy_name} took the rest."
+      },
+      "cause_line_no_opening_fire": {
+        "tr": "Son savaş başladığında Gövde {hull_at_start} idi. Hepsini {enemy_name} aldı.",
+        "en": "Her Hull stood at {hull_at_start} when the last fight began. The {enemy_name} took all of it."
       },
       "decision_line": {
         "tr": "Bayrağın ipi elinin altındaydı. {surrender_reason}",
@@ -1224,6 +1336,7 @@
       }
     },
     "deposed_by_vote": {
+      "handler": "ending.deposed_by_vote",
       "title": {
         "tr": "Oyla İndirildi",
         "en": "Voted Out"
@@ -1236,10 +1349,14 @@
         "tr": "Sayıyı yüksek sesle okudular: {votes_against} karşı, {votes_for} yanında. Kimse sevinmedi. Kamaradan eşyanı almana yardım ettiler. Kapıyı da senin için tuttular.",
         "en": "They read out the number: {votes_against} against you, {votes_for} with you. Nobody cheered. They helped you carry your things out of the cabin. They held the door for you."
       },
-      "heaviest_rule": "The named crew member with the most vote blocks among those against; ties go to the lowest score. The reason is the largest negative line of that ballot.",
+      "heaviest_rule": "The voter, person or cohort, with the most blocks among those against, never the challenger; ties go to the lowest score. The reason is the largest negative line of that ballot. leader_line follows decision_line only when the voter is a cohort, that largest line is trust, and the cohort's leader voted against the captain or was the challenger.",
       "decision_line": {
-        "tr": "En ağır oy {heaviest_voter} oyuydu. Sebebi: {heaviest_reason}",
-        "en": "The vote that weighed most was {heaviest_voter}'s. The reason: {heaviest_reason}"
+        "tr": "En ağır oyu veren: {heaviest_voter}. Sebebi: {heaviest_reason}",
+        "en": "The heaviest vote against you: {heaviest_voter}. The reason: {heaviest_reason}"
+      },
+      "leader_line": {
+        "tr": "{leader} ile birlikte gittiler.",
+        "en": "They followed {leader}."
       },
       "harrow_line_rule": "Test the flags in the written order and show the first that is true. flag.harrow_signed_on comes first because flag.harrow_aboard stays true after Harrow has signed the Articles.",
       "harrow_line": {
@@ -1252,12 +1369,12 @@
           "en": "There was an old fire-pit on the beach where they left you. It might have been Harrow's. You didn't ask."
         },
         "flag.harrow_aboard": {
-          "tr": "Harrow'u indirdiğiniz limanda indirdiler seni. Aynı basamaktan.",
-          "en": "They put you off at the port where you had put off Harrow. The same step."
+          "tr": "Harrow'u nasıl indirdiyseniz seni de öyle indirdiler: önce sandığı uzattılar, sonra elini tuttular.",
+          "en": "They did it the way it had been done for Harrow: first the sea-chest, then a hand to steady you."
         },
         "flag.harrow_lost": {
-          "tr": "Sandala binerken kimin aklından ne geçtiğini gördün. Harrow'un sandalıydı.",
-          "en": "You saw what they were all thinking as you got into the boat. It had been Harrow's."
+          "tr": "Sandala binerken kimin aklından ne geçtiğini gördün. Harrow'a verdiğiniz sandal geri gelmemişti.",
+          "en": "You saw what they were all thinking as you got into the boat. The one you gave Harrow had never come back."
         }
       },
       "log_line": {

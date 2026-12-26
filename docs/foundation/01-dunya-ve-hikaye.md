@@ -28,7 +28,7 @@ Oyun 1716–1718 arasında geçer. Çerçeve gerçektir, insanlar kurgudur.
 | 1715 filosu | İspanyol hazine filosu 1715 Temmuz sonunda Florida açıklarında fırtınada battı. Jamaikalı gemiler batıklara gitti. | Good Intent de gitti. |
 | Berat | Jamaika valisi 1715 sonunda altı aylık “korsan avlama” beratları verdi. 24 ve 25 Nisan 1716 tarihli iki ilan bu gemileri geri çağırdı ve batıklarda çalışmayı yasakladı. Vali aynı yıl görevden alındı. | Harrow geri çağrılma mektubunu 29 Nisan 1716'da alır, saklar ve tayfaya beratın uzatıldığını söyler. Mektup kurgudur. |
 | Nassau | 1716'da yerel yönetim çökmüştü. Mart 1717'de bir kaptan, Nassau'dan ayrılanların ağzından beş kumpanya ve toplam 360 kişi bildirdi. Evlerin çoğu kulübeydi. | Nassau “kimsenin olmayan kasaba”dır, eğlence parkı değildir. |
-| Af | İlan 5 Eylül 1717 tarihli. 5 Ocak 1718'den önceki suçları kapsar. Son teslim günü 5 Eylül 1718. | 4. seferin haberi. |
+| Af | İlan 5 Eylül 1717 tarihli. 5 Ocak 1718'den önceki suçları kapsar. Son teslim günü 5 Eylül 1718. İkinci bir ilan bu günü sonradan 1 Temmuz 1719'a uzattı. | 4. seferin haberi. Uzatma, 7. seferin haberinde söylenti olarak geçer; “Af Listesi” çıkışı bu yüzden 7. seferden sonra da açıktır. |
 | Ödül | Son tarihten sonra kaptan için 100 sterlin. Kaptanını teslim eden tayfaya 200 sterlin. | Ödül aşamasının ikinci rakamı. Oyunda tarih şartı aranmaz. |
 | Kraliyet gemisi | Şubat 1718'de Nassau'ya giren bir kraliyet gemisi af isteyen 209 ad yazdı. | 5. seferin haberi. Gemi ve subay adı değişti. |
 | Vali | Yeni vali 26 Temmuz 1718'de limana vardı, 27 Temmuz'da karaya çıktı (kendi mektubu, 31 Ekim 1718). | 6. seferin haberi. Vali adsızdır. |
@@ -63,7 +63,7 @@ Bu yüzden baskı metinleri tarihli bir olaydan söz etmez, takvim haberleri de 
 | 4 | 1717–18 kışı | Af ilanı geldi. 5 Eylül'e kadar teslim olan bağışlanacak. Herkes metni başkasına okutup kendisi için dinliyor. |
 | 5 | 1718 baharı | Nassau'ya bir kraliyet gemisi girdi ve ad yazdı. İki yüz kişi yazıldı, bir kısmı gemi daha limandayken yine denize açıldı. |
 | 6 | 1718 yazı | Nassau'ya vali çıktı. Yanında asker, bir ferman ve bir defter getirdi. |
-| 7 | 1718 güzü | Beş Eylül geçti. Artık her adın yanında bir fiyat var. |
+| 7 | 1718 güzü | Beş Eylül geçti. Kral süreyi uzatacak diyorlar, masadaki defter hâlâ açık. Ama artık her adın yanında bir fiyat var. |
 
 7. seferden sonrası 7. satırı kullanır. Hikâye 1716 Kasım'ında, Harrow'un düşüşüyle başlar. Bir sefer, limandaki günlerle birlikte üç dört aya denk gelir.
 
@@ -72,10 +72,12 @@ Bu yüzden baskı metinleri tarihli bir olaydan söz etmez, takvim haberleri de 
 | Aşama | Ad | Dünyada nasıl görünür | Güvertede nasıl konuşulur |
 |---|---|---|---|
 | 1 | Fısıltı | Adınız soruluyor, ama kimse yazmıyor. | Liman kâtibi geminin adını iki kere sordu. İkincisinde duymamış gibi yaptık. |
-| 2 | İlan | Good Intent'in tarifi yazılıp dağıtıldı. Boyu, direği, çatlak çanı bile var. | Kapıda bizim gemi asılıydı. Resmi yok, ama Cole okuyunca başını salladı: ölçüler doğru. |
-| 3 | Devriye | HMS Warden'a sizin için yazılı emir verildi. Artık denizde sizi arayan bir kişi var ve adı Vail. | Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Mercer kürekleri saydırdı. |
-| 4 | Ödül | Kaptana yüz sterlin. Kaptanını teslim eden tayfaya iki yüz. | İlanı güvertede yüksek sesle okuduk. İkinci rakama gelince Rooke'un sesi değişmedi, ama herkes dinledi. |
+| 2 | İlan | Good Intent'in tarifi yazılıp dağıtıldı. Boyu, direği, çatlak çanı bile var. | Kapıda bizim gemi asılıydı, resimsiz. Marangoz yamağı birine okuttu, sonra başını salladı: ölçüler doğru. |
+| 3 | Devriye | HMS Warden'a sizin için yazılı emir verildi. Artık denizde sizi arayan bir kişi var ve adı Vail. | Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Biri kürekleri saymaya başladı. |
+| 4 | Ödül | Kaptana yüz sterlin. Kaptanını teslim eden tayfaya iki yüz. | İlanı güvertede yüksek sesle okuduk. İkinci rakama gelince okuyanın sesi değişmedi, ama herkes dinledi. |
 | 5 | Abluka | Limanların ağzında gemiler bekliyor. Kovalamıyorlar. Susayacağınızı biliyorlar. | Üç limandan üçünde de ışık vardı ve hiçbiri ev ışığı değildi. |
+
+Bu iki sütun, oyuncu Baskı panelinde aşamayı açınca okunur. İçlerinde beş ana kişiden hiçbirinin adı geçmez, çünkü o kişi o gün ölmüş olabilir. Aşama değiştiği an söylenen söz ise `system_texts.json` `pressure.rises` içindedir. İlan her yerde elle yazılmış bir tariftir: basılmamıştır, üstünde resim yoktur.
 
 Sayılar, eşikler ve cezalar `pressure.json` dosyasındadır. Ödül aşaması siyasi olarak en ağır andır, çünkü ilanı okuyan herkes ikinci rakamı da okur.
 
@@ -111,7 +113,7 @@ Hizmet düzeyleri (0–3) ve yük talebi `ports.json` içindedir. Fiyatlar `econ
 | Samuel Quao | Liman kılavuzu, özgür bir kayıkçı | Limanın iki ağzını da çocuklarına bırakmak istiyor. | İki ağzı var bu limanın. Birini herkes bilir. Ötekinin fiyatı değişir. |
 | Lucas Tench | Penhallow Evi'nin Nassau vekili | Buradan borçları tahsil edip temiz bir şehre gitmek istiyor. | Harrow'un borcu Harrow'un değil. Teknenin borcu. Tekne de sizde. |
 
-Devriye aşamasında: Nell teraziyi arka odaya almış. Satış var, tanıklık yok. Abluka aşamasında: Liman ağzında iki kraliyet yelkeni bekliyor. Quao'nun öteki ağzı artık tek ağız. 6. seferden itibaren: Kalede yeni bir bayrak, iskelede bir masa, masada bir defter. Af isteyen adını yazdırıyor. Kuyruk uzun.
+Devriye aşamasında: Nell teraziyi arka odaya almış. Satış var, tanıklık yok. Abluka aşamasında: Liman ağzında üç kraliyet yelkeni bekliyor. Quao'nun öteki ağzı artık tek ağız. 6. seferden itibaren: Kalede yeni bir bayrak, iskelede bir masa, masada bir defter. Af isteyen adını yazdırıyor. Kuyruk uzun.
 
 #### Harbour Adası (`port.harbour_island`)
 
@@ -233,7 +235,7 @@ Açılıştaki 30 sekizlik borç (`creditor.nassau_merchant`) Harrow'un Penhallo
 | Irgat başı | Bölüşme orada yapılır. Tahtası paradan parlamıştır. |
 | Dul | Omurgadaki sızıntının adı. Tulumba sesi geminin nabzıdır. |
 | Ambardaki sekiz tıkaç | Halkaların söküldüğü delikler. Sorarsan Cole neyin yeri olduğunu söyler. |
-| Harrow'un lacivert ceketi | Kamarada asılı. Kimse giymez, kimse indirmez. |
+| Harrow'un lacivert ceketi | Yalnızca Harrow giyer, yalnızca köken sahnelerinde. Düştüğü andan sonra kamarada asılıdır; kimse giymez, kimse indirmez. |
 | 41. sayfa | 29 Nisan 1716: “Sandal geldi. Kayda değer bir şey yok.” Senin yazın. |
 
 **Gemi değişirse.** Kural `voyage.json` `flagship_change` içindedir: yalnızca ele geçen bir şalopa bayrak gemisi olabilir, turda en çok bir kez. O zaman çan, sandık, ceket ve defter taşınır. Yeni geminin kıçına Good Intent yazılır. Cole eski gemiden bir tahta alır. Metinler bu yüzden her durumda aynı adı kullanabilir.
@@ -277,7 +279,7 @@ Harrow oyunun aynasıdır. Dört şey yaptı. Oyun, sen de yaparsan sessizce iş
 | Sözünü tutmadı. | `flag.echo_broken_word` | `fact.promise_broken` ilk kez oluştuğunda. |
 | Adam harcadı. | `flag.echo_spent_lives` | `fact.wasted_lives` ilk kez oluştuğunda ya da başlangıçta adamlar geride bırakıldığında. |
 
-İlk işaretlenmede güvertede tek cümle duyulur. Örnek: “Harrow da önce kendi saymıştı.” Bu cümle, işaretten sonraki ilk gözlem vardiyasında öbür gözlemlerin önüne geçer. İkinci kez söylenmez.
+İlk işaretlenmede güvertede tek cümle duyulur. Örnek: “Harrow önce hep kendi sayardı.” Cümle bir Harrow anısıdır; kaptanın yaptığını birinin bildiği anlamına gelmez. Haber saklamak ve eksik saymak gizli işler olduğu için bu ikisinin cümlesinde “Harrow da” yazılmaz. Bu cümle, işaretten sonraki ilk gözlem vardiyasında öbür gözlemlerin önüne geçer. İkinci kez söylenmez.
 
 ### 7.3 Harrow'un dönüşü
 
@@ -298,7 +300,7 @@ Harrow'un dönüşü tur başına bir kere olur ve **kesindir**. Dönüş denizd
 | **Hesap** | Son olağan sefer ve hesap kapatma | Kime ne borçluyuz? | İki yayın üçüncü adımı, açık dertlerin son kez dinlenmesi |
 | **Son sefer** | Son | Bu kimin yolculuğuydu? | Çıkış yolu, güveni en düşük kişinin konuşması, son sayım |
 
-**İki öne çıkan kişi.** Birincisini başlangıç şablonu belirler. İkincisi 2. sefer bittiğinde seçilir: güveni başlangıca göre en çok değişen kişi, artı ya da eksi yönde. Yani oyuncu farkında olmadan kendisi seçer. Bu ikisi üç adımın üçünü oynar. Ötekiler ilk adımı oynar, ayrıca genel sahnelerde görünür.
+**İki öne çıkan kişi.** Birincisini başlangıç şablonu belirler. İkincisi 2. sefer bittiğinde seçilir: güveni başlangıca göre en çok değişen kişi, artı ya da eksi yönde. Bir önceki turda öne çıkan kişi ancak başka kimsenin güveni en az 1 değişmediyse seçilir. Yani oyuncu farkında olmadan kendisi seçer. Bu ikisi üç adımın üçünü oynar. Ötekiler ilk adımı oynar, ayrıca genel sahnelerde görünür.
 
 **Sahne hesabı.** Üç adım, üç adım, bir çarpışma ve öteki üç kişiye birer sahne: on eder. Omurganın tur başına on siyasi sahne hedefiyle aynıdır. Tek tek adımlar ve on çarpışma [Karakterler](02-karakterler.md) belgesindedir.
 
@@ -332,10 +334,10 @@ Bir kişinin son satırı, kaptanla aynı yere gittiği anlamına gelmez. Ayrıl
 Sonra çıkış metni, yaşayan herkesin son satırı ve 41. sayfa gelir. Söylediysen: “Doğrusunu yazdın, tarihiyle.” Söylemediysen: “Kalemi aldın, bıraktın. Satır orada duruyor.”
 
 **Batmak: Battı.** Good Intent Rüzgârüstü Geçidi açıklarında battı. 1717 baharı. Çanı en son duyuldu. Suyun altında bile bir kere çaldı, yalnızca bir kere ve yine çatlak.
-Ardından teslim olmama nedeni söylenir: bayrağı hiç indirmemiştin, bir kere indirmiştin ya da oylamayı kaybedeceğini biliyordun. Kimin kurtulduğu yazılmaz.
+Önce neden battığı söylenir: savaş başlarken Gövde kaçtı, açılış ateşi ne götürdü, kalanı kim aldı. Ardından teslim olmama nedeni gelir: bayrağı hiç indirmemiştin, bir kere indirmiştin ya da oylamayı kaybedeceğini biliyordun. Kimin kurtulduğu yazılmaz.
 
 **Oyla indirilmek: Oyla İndirildi.** Mercer sayıyı söyledi: 21 karşı, 12 yanında. Kimse sevinmedi. Kamaradan eşyanı almana yardım ettiler. Kapıyı da senin için tuttular.
-En ağır karşı oy ve sebebi gösterilir. Son satır yeni kaptanındır: “Kayda değer bir şey yok.”
+En ağır karşı oy ve sebebi gösterilir. Bu oy bir kişinin de bir grubun da olabilir, rakibinki olamaz; grup liderinin peşinden gittiyse o da yazar. Rakip Mercer ise sayıyı kendisi okumaz. Son satır yeni kaptanındır: “Kayda değer bir şey yok.”
 
 ### 8.3 Turun hatırladıkları
 
@@ -347,7 +349,7 @@ Her son beş yuvayı sırayla dener. Yuva yalnız gerçekten olmuş bir şeyden 
 | 2 | Bölüşme | Saklama. Yoksa payından vazgeçtiğin gün. Yoksa düzgün bölüşme. |
 | 3 | Harrow | Dört işten kaçını yaptığın. |
 | 4 | Oylama | Kimin nerede durduğu. Oylama olmadıysa atlanır. |
-| 5 | Ölenler | Sayı ve Baptiste'in listesi. |
+| 5 | Ölenler | Sayı ve Baptiste'in listesi. Kimin ölü sayıldığını `economy.json` `injury_compensation.dead_rule` söyler. |
 
 Üç son da en az üç dolu yuva gösterir. Böylece kaybeden oyuncu da kendi turunun özetini okur.
 
@@ -427,7 +429,7 @@ Bu bölüm bağlayıcıdır. Bir içerik buna uymuyorsa oyuna girmez.
 **Yayın kapısı**
 19. Bu konulara değinen her içerik `content_tags` alanında `slavery`, `colonial_violence`, `coercion` ya da `medical` etiketi taşır.
 20. Oyun açılışta kısa ve kapatılabilir bir içerik notu gösterir. Etiketli bölümler atlanmaz, çünkü hikâyenin parçasıdır.
-21. Etiketli metinlerin tamamını, Karayip ve Siyah Atlantik tarihi bilen en az bir dış okur M5'ten önce okur. Bu okuma yapılmadan o metinler yayımlanmaz. **Henüz böyle bir okuma yapılmadı.**
+21. Etiketli metinlerin tamamını, Karayip ve Siyah Atlantik tarihi bilen en az bir dış okur M5'ten önce okur. Bu okuma yapılmadan o metinler yayımlanmaz. `ports.json` ve `characters.json` etiket taşımaz; ikisi de dış okura bütünüyle verilir ve yayın kapısında etiketli sayılır. **Henüz böyle bir okuma yapılmadı.**
 
 ## 11. Sözlük
 
@@ -519,7 +521,7 @@ Aşağıdaki her ad bir kişiye ya da gemiye aittir. Yeni metin yazan kişi önc
 | Ad | Kim | Nerede geçiyor |
 |---|---|---|
 | Tobias Finch | Güverteci, bacağı kesildi | `characters.json`, `scenes_arcs.json` |
-| Henry Lyle | Rampada ölen, Baptiste'in listesinin son adı | `scenes_arcs.json` `scene.baptiste_list` |
+| Henry Lyle | Rampada ölen; Baptiste'in listesinde Harrow'un sütunundaki son ad | `scenes_arcs.json` `scene.baptiste_list` |
 | Ned Colley | Topçu, avucu yandı | `scenes_arcs.json` `scene.shaw_missed_order` |
 | Jonas Hale | Güverteci, gece sandalda küreğini gülle kırdı | `scenes_clashes_final.json` `scene.clash_surgeons_silence` |
 | Nathan Stott | Güverteci, elleri kapanmıyor | `scenes_clashes_final.json`, `epilogues_first.json` |
@@ -558,7 +560,7 @@ Aşağıdaki her ad bir kişiye ya da gemiye aittir. Yeni metin yazan kişi önc
 | Baltasar Ruiz | Batıkta babasını arayan İspanyol teğmen | `events_coast_crown.json` `event.list_of_the_drowned` |
 | Étienne Royer | Gemi haberi satan Fransız defterci | `events_coast_crown.json` `event.three_sealed_papers` |
 | Efua | Haritada olmayan adacıkta yaşayanların sözcüsü | `events_coast_crown.json` `event.blank_on_the_chart` |
-| Afua | 1710 satış kâğıdında başka adla yazılan genç kadın | `scenes_clashes_final.json` `scene.clash_paper_and_hand` |
+| Afua | Rooke'un 1711–1715 arasında temize çektiği bir satış senedinde başka adla yazılan genç kadın | `scenes_clashes_final.json` `scene.clash_paper_and_hand` |
 | Will Tarrant, eşi Anne Tarrant | Shaw'un dostu; Mercer'ın adını verdiği denizci. Anne Bristol'da | `characters.json`, `scenes_arcs.json`, `scenes_clashes_final.json` |
 | Marian | Cole'un 1692'de ölen eşi | `characters.json` |
 

@@ -788,6 +788,7 @@
               { "op": "resource", "target": "ship.crew", "delta": -1 },
               { "op": "trust", "who": "crew.baptiste", "delta": -2 }
             ],
+            "deaths": 1,
             "result": {
               "tr": "Beşinci sabah sandalın ipi suya dimdik iniyordu. Ucu sürtünmekten kopmuştu. Baptiste ipi topladı, masana koydu ve kapıyı açık bırakıp çıktı.",
               "en": "The fifth morning, the tow rope hung straight down into the water. It had chafed through. Baptiste coiled what was left, laid it on your table, and went out without shutting the door."
@@ -855,6 +856,7 @@
             { "op": "resource", "target": "ship.crew", "delta": -2 },
             { "op": "resource", "target": "ship.readiness", "delta": 1 }
           ],
+          "deaths": 2,
           "result": {
             "tr": "Sonraki kıyı bataklıktı. İki kişiyi yelken bezine diktiler. {speaker} bıçağını pervazdan çekip aldı.",
             "en": "The next shore was a swamp. Two of them were sewn into sailcloth. {speaker} came and pulled his knife out of the door frame."

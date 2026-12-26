@@ -15,6 +15,7 @@
         "tr": "Kırmızı İngiliz bayrağı, ters çekilmiş",
         "en": "English red ensign, hoisted upside down"
       },
+      "flag_art": ["red_ensign_reversed"],
       "first_sight": {
         "tr": "Sizi kahvaltıdan önce gördü ve hemen kaçtı, ama acemice. Bir yelkeni doluyor, öteki çırpınıyor. Hafiflemek için denize tavuk kümesi atıyorlar.",
         "en": "She saw you before breakfast and ran at once, badly. One sail fills while the next one shakes. To lighten her they are throwing hen coops over the side."
@@ -83,6 +84,7 @@
         "tr": "Yıkana yıkana solmuş bir İngiliz bayrağı",
         "en": "An English flag, washed nearly white"
       },
+      "flag_art": ["red_ensign_1707"],
       "first_sight": {
         "tr": "Alçak bir kıyı gemisi, sığlığın tam kenarından gidiyor. Dümendeki adam suya bakmıyor bile. Güvertesindeki yığından sedir kokusu geliyor.",
         "en": "A coaster is working along the very edge of the shoal, and the man at her tiller isn't even looking at the water. The heap on her deck smells of cedar."
@@ -95,8 +97,8 @@
       "outcomes": {
         "taken": {
           "text": {
-            "tr": "Padavralar tebeşirle numaralanmıştı, 1'den 1.400'e kadar. Dümendeki adam kaça geldiklerini söyledi: kırk ev, üç yıl. Geri istemedi.",
-            "en": "The shingles were numbered in chalk, from one to fourteen hundred. The man at the tiller told you what they had cost: forty houses, three years. He didn't ask for them back."
+            "tr": "Padavralar tebeşirle numaralanmıştı, 1'den 1.400'e kadar. Dümendeki adam kaça geldiklerini söyledi: kırk ev, üç yıl. Kimin çatısı olduğunu da ekledi.",
+            "en": "The shingles were numbered in chalk, from one to fourteen hundred. The man at the tiller told you what they had cost: forty houses, three years. He told you whose roof it was, too."
           },
           "effects": [{ "op": "pillar", "pillar": "fairness", "delta": -1 }]
         },
@@ -146,6 +148,7 @@
       "chain": null,
       "eligible": [],
       "flag_shown": { "tr": "Yepyeni bir İngiliz bayrağı", "en": "A brand new English ensign" },
+      "flag_art": ["red_ensign_1707"],
       "first_sight": {
         "tr": "On lombarı var, onu da açık, hepsinin ağzında bir namlu. Bu kadar topu olan bir gemi için çok acele ediyor.",
         "en": "Ten gunports, all of them open, a muzzle in every one. For a ship so well armed she is leaving in a great hurry."
@@ -215,6 +218,7 @@
         "tr": "Mavi üstüne beyaz haçlı Fransız bayrağı, katran lekeli",
         "en": "French flag, white cross on blue, tar-spotted"
       },
+      "flag_art": ["french_merchant_blue"],
       "first_sight": {
         "tr": "Önce katran kokusu geldi, sonra gemi göründü. Güvertesi baştan kıça varil. Bu kadar varil için suyun üstünde fazla yüksek duruyor.",
         "en": "You smelled her before you saw her. Tar barrels are lashed the whole length of her deck, and she floats too high for a ship carrying so many."
@@ -283,6 +287,7 @@
         "tr": "Kırmızı bayrak, altında konvoy flaması",
         "en": "Red ensign over a convoy pennant"
       },
+      "flag_art": ["red_ensign_1707", "navy_pennant"],
       "first_sight": {
         "tr": "Bir top attı, bekledi, bir top daha attı. Büyük, yükünden suya gömülmüş bir gemi. Ufka işaret veriyor, ufuktan cevap gelmiyor.",
         "en": "One gun. A long wait. Another gun. A big ship, deep with cargo, is signalling to the horizon, and the horizon isn't answering."
@@ -348,6 +353,7 @@
       "chain": null,
       "eligible": [],
       "flag_shown": { "tr": "Bayrak yok, direkte bir battaniye", "en": "No flag. A blanket on the halyard" },
+      "flag_art": [],
       "first_sight": {
         "tr": "Güvertesinde elliden çok adam var ve hiçbiri çalışmıyor. Sizi gördüler. İçlerinden biri ceketini giydi.",
         "en": "There are more than fifty men on her deck and not one of them is working. They have seen you. One of them puts on a coat."
@@ -421,6 +427,7 @@
       "chain": null,
       "eligible": [],
       "flag_shown": { "tr": "Burgonya haçı", "en": "The cross of Burgundy" },
+      "flag_art": ["spanish_burgundy"],
       "first_sight": {
         "tr": "Kıçı yaldızlı, bordası yüksek, başı suya gömük bir gemi. Sizi görünce dönmeye karar verdi. Dönüşü çeyrek saat sürdü.",
         "en": "High sides, a gilded stern, and down by the head. On seeing you she decided to turn round. It took her a quarter of an hour."
@@ -484,6 +491,7 @@
       "chain": null,
       "eligible": [],
       "flag_shown": { "tr": "Kraliyet flaması", "en": "The King's pennant" },
+      "flag_art": ["navy_pennant"],
       "first_sight": {
         "tr": "Lombarları siz bayrağını seçemeden açıldı. Ne selam topu attı ne uyarı. Sandallarını indirmiş, kıçından çekiyor.",
         "en": "Her gunports were open before you could make out her flag. She has fired no salute and no warning. Her boats are already in the water, towing astern."

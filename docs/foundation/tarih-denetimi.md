@@ -51,6 +51,7 @@ Günler eski takvimledir (Jülyen), çünkü İngiliz belgeleri onu kullanır. T
 | Mart 1717'de bir kaptan beş kumpanya ve 360 kişi saydı | 01 bölüm 2, takvim 2 | **kısmen** | M: Sayılar tutuyor: 80, 100, 80, 30, 70. Ama kaptan kendisi saymadı, Nassau'dan kaçanlardan duydu. [5 Temmuz 1717, no. 635](https://www.british-history.ac.uk/cal-state-papers/colonial/america-west-indies/vol29/pp336-344) | 01'deki "saydı" sözü. Oyun metni kalır |
 | Kaledeki topların güllesi yok | Nassau varış | **kısmen** | M: Yeni vali kaleyi yıkıntı buldu; denize bakan bir burcu Ekim sonunda çöktü. Gülle konusunda kaynak yok. [31 Ekim 1718, no. 737](https://www.british-history.ac.uk/cal-state-papers/colonial/america-west-indies/vol30/pp359-381) | Yok |
 | Af ilanı 5 Eylül 1717 tarihli. 5 Ocak 1718'den önceki suçları kapsar. Son gün 5 Eylül 1718 | 01 bölüm 2, takvim 4 | **doğru** | M: İlanın alıntılanan metni. [Acts of Grace](https://en.wikipedia.org/wiki/1717%E2%80%931718_Acts_of_Grace) | Yok |
+| Son gün sonradan uzatıldı; Eylül 1718'de bunun söylentisi dolaşır | Takvim 7, “Af Listesi” çıkışı | **doğru** (söylenti kurgu) | M: İkinci bir ilan 5 Eylül 1718'i 1 Temmuz 1719'a uzattı. Sayfa ikinci ilanın gününü vermiyor. [Acts of Grace](https://en.wikipedia.org/wiki/1717%E2%80%931718_Acts_of_Grace), ikincil kaynak. O güz Nassau'da bunun konuşulduğuna dair kaynak görmedik (G) | Takvim 7 metni. Tarihçi ikinci ilanın gününe bakar |
 | Haber Nassau'ya 1717–18 kışında ulaştı | Takvim 4 | **doğru** | M: Bermuda valisi ilanı **19 Aralık 1717**'de bir şalopayla yolladı. Yaklaşık 300 kişi sevinçle karşıladı. [3 Şubat 1718, no. 345](https://www.british-history.ac.uk/cal-state-papers/colonial/america-west-indies/vol30/pp168-186) | Yok |
 | Kaptan için 100, kaptanını teslim edene 200 sterlin | Ödül aşaması | **doğru** | M: İlan metni. Ödül 6 Eylül 1718'de başlar ve mahkûmiyet ister. Topçu, porsun ve marangoz için 40 sterlin vardı. | Yok. Tarih şartı bilinçli serbestlik |
 | Şubat 1718'de bir kraliyet gemisi 209 ad yazdı | Takvim 5 | **doğru** | M: Wilson s. 89–91 | Yok |
@@ -210,10 +211,13 @@ Hiçbiri henüz yapılmadı. İkisi de M5'ten önce biter; bu iki okuma olmadan 
 6. Fransız **tüccar** gemisinin bayrağı. Beyaz bayrak tüccara yasaktı, ama kolonilerde ne çekildiğini bilmiyoruz.
 7. Siyah cerrah için dönemden bir örnek.
 8. Hatteras ve Yamasee adlarının 1716'daki kullanımı.
+9. Affı uzatan ikinci ilanın günü ve haberin Bahama'ya ne zaman ulaştığı.
 
 ### 5.2 Hassasiyet okuru
 
 Karayip ve Siyah Atlantik tarihi bilen en az bir kişi. Yerli halklar için ayrıca o tarihi bilen bir kişi.
+
+Okura iki şey verilir: `content_tags` taşıyan metinlerin tamamı ve etiket taşıyamayan iki dosyanın, `ports.json` ile `characters.json` dosyalarının tamamı. Aşağıdaki liste nereye özellikle bakılacağını söyler.
 
 1. "Dalgıçların Payı" bütünüyle. Ned Grant'in gerçek hikâyesi (Dawson 2019) okura verilir.
 2. Good Intent'in 1710 seferi, ambardaki sekiz tıkaç ve Cole ile Shaw'un payı.

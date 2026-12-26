@@ -813,6 +813,7 @@
         },
         {
           "who": "crew.rooke",
+          "expression": "amused",
           "text": {
             "tr": "Philadelphia'ya, Patience adlı snovla. Yatak da onun değil. Kutuda bir kâğıt var; onu sizden önce okumak isterdim.",
             "en": "Philadelphia, in the snow Patience. The bed isn't his either. There is one paper in that box I should like to read before you do."
@@ -927,6 +928,7 @@
         { "who": "captain.player", "text": { "tr": "Bana iyi olduğunu söyledi.", "en": "He told me he was well." } },
         {
           "who": "crew.baptiste",
+          "expression": "at_work",
           "text": {
             "tr": "Kardeşine de öyle söylemiş. Dipte yanında kardeşi olacak.",
             "en": "He has told his brother so too. It is his brother who will be down there with him."
@@ -1009,6 +1011,7 @@
       "chain": "chain.tenchs_bed",
       "eligible": [],
       "flag_shown": { "tr": "Kırmızı İngiliz bayrağı", "en": "English red ensign" },
+      "flag_art": ["red_ensign_1707"],
       "first_sight": {
         "tr": "Tuz yüklü bir snov kuzeye gidiyor, bütün yelkenleri açık. Güverte kamarasının üstüne bir yatak bağlanmış.",
         "en": "A snow is standing north with every sail set, deep in the water. Somebody has lashed a bed to the roof of her deckhouse."
@@ -1076,6 +1079,7 @@
       "chain": "chain.fish_paper",
       "eligible": [],
       "flag_shown": { "tr": "Kraliyet flaması, saklamadan", "en": "The King's pennant, flying openly" },
+      "flag_art": ["navy_pennant"],
       "first_sight": {
         "tr": "Yelkenlerini faça etmiş bir şalopa, yolunuzun tam ortasında duruyor. Bir yere gitmiyor. İstralyasında çamaşır kuruyor.",
         "en": "A sloop is lying hove to in the middle of your road, going nowhere. There is washing on her forestay."

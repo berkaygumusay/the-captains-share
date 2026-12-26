@@ -5,9 +5,12 @@
   "notes": {
     "flow": "Pick one template by weight, play its decisions in order, apply on_complete, then play election at the founding port call in Nassau. Total 3 or 4 decisions.",
     "selection": "The template of the previous run has weight 0. A new profile's first run always uses event.origin_short_count.",
+    "handler": "origin.start",
+    "handlers": "origin.start carries out the two sentences flow and selection. The other sentences here are notes.",
     "opening_state": "Effects are applied on top of economy.json opening and politics.json starting values.",
     "facts": "Facts named here that politics.json does not define are memory only: they are recorded, shown in 'why?' and used by endings. They move no pillar by themselves.",
     "harrow": "Every path sets exactly one of flag.harrow_ashore, flag.harrow_aboard, flag.harrow_lost.",
+    "picture": "art names one scene and up to three props of voyage.json event_art. bust is the one face shown beside the text: who is an id of characters.json core_crew or the key harrow, expression an id of that person's visual.expressions. null means nobody's face is shown. In the origin the captain's cabin uses its state without the coat, because Harrow is wearing it.",
     "divers": "No path in event.origin_divers_share returns, sells or keeps the brothers. The player chooses how the ship refuses, never whether.",
     "content_tags": "slavery: shown in the optional content notice before a run and logged for sensitivity review."
   },
@@ -42,6 +45,8 @@
             "tr": "Masadaki Mektup",
             "en": "The Letter on the Table"
           },
+          "art": {"scene": "chart_table", "props": ["lantern", "letter"]},
+          "bust": {"who": "crew.rooke", "expression": "calculating"},
           "situation": {
             "tr": "Gece yarısı. Rooke lambayı masaya koyuyor, yanına da bir mektup. Mühür valinin, tarih nisan. “Beratımız yedi aydır geçersiz, uzatılmadı da” diyor. “O günden beri ne aldıysak korsanlık.” Mektubun geldiği güne defterde sen “kayda değer bir şey yok” yazmıştın.",
             "en": "Midnight. Rooke sets a lamp on your table, and beside it a letter. The seal is the governor's and the date is April. “Our commission was called back seven months ago, and it was never renewed,” he says. “Whatever we've taken since then is piracy.” On the day that letter came, you wrote in the log: nothing to report."
@@ -177,6 +182,8 @@
             "tr": "Harrow'un Cevabı",
             "en": "Harrow's Answer"
           },
+          "art": {"scene": "main_deck", "props": ["letter", "ledger"]},
+          "bust": {"who": "harrow", "expression": "authority"},
           "situation": {
             "tr": "Harrow kıç güvertede, sesi sakin. “Bir gemi daha. Payımızı yeni valiye götürürüz, yeni berat alırız. Bu hep böyle yapılır.” Haklı olabilir. Anahtarlar hâlâ onun kemerinde.",
             "en": "Harrow is on the quarterdeck and his voice is calm. “One more ship. We take the new governor his share and he writes us a new commission. That is how it is always done.” He may even be right. The keys are still on his belt."
@@ -186,7 +193,7 @@
               "id": "show_of_hands",
               "requires": [],
               "text": {
-                "tr": "Ellerle oylansın. Gitmek isteyen sandala.",
+                "tr": "El kaldırarak oylansın. Gitmek isteyen sandala.",
                 "en": "Put it to a show of hands. Anyone who wants to leave may take the boat."
               },
               "result": {
@@ -282,6 +289,8 @@
             "tr": "Harrow Nereye?",
             "en": "What Becomes of Harrow"
           },
+          "art": {"scene": "main_deck", "props": ["boat", "chest"]},
+          "bust": {"who": "harrow", "expression": "tired"},
           "situation": {
             "tr": "Tayfa sana bakıyor. Harrow da.",
             "en": "The crew are looking at you. So is Harrow."
@@ -355,7 +364,7 @@
       "on_complete": [
         {
           "op": "grievance",
-          "definition": "grievance.passed_over",
+          "definition": "grievance.empty_chest",
           "owner": "crew.shaw",
           "severity": 1
         }
@@ -391,6 +400,8 @@
             "tr": "Dört Kese",
             "en": "Four Purses"
           },
+          "art": {"scene": "capstan_head", "props": ["purse", "coin_pile", "tally_cord"]},
+          "bust": {"who": "crew.mercer", "expression": "counting"},
           "situation": {
             "tr": "Batık gümüşü ırgatın başında bölünüyor. Mercer'ın çetelesi yüz seksen diyor, Harrow'un kâğıdı yüz kırk. Sandığı sen taşımıştın. Herkes önce Mercer'a baktı, sonra Harrow'a, şimdi sana bakıyor.",
             "en": "The wreck silver is being shared out at the capstan. Mercer's tally says a hundred and eighty. Harrow's paper says a hundred and forty. You carried that chest. They looked at Mercer, then at Harrow, and now they are looking at you."
@@ -516,6 +527,8 @@
             "tr": "Kaç Kere Sayılır",
             "en": "How Many Times to Count"
           },
+          "art": {"scene": "capstan_head", "props": ["ledger", "purse", "chest"]},
+          "bust": {"who": "harrow", "expression": "pride"},
           "situation": {
             "tr": "Harrow sandalyesini itti. “Saymak kaptanlığa yetiyorsa buyurun, oturun.” Kimse gülmedi. Sandalye boş duruyor.",
             "en": "Harrow pushed his chair back. “If counting makes a captain, then sit down, somebody.” Nobody laughed. The chair is still empty."
@@ -593,8 +606,8 @@
               "id": "pledge_the_missing",
               "requires": [],
               "text": {
-                "tr": "Eksik payı ilk bölüşmeden önce sen tamamla. Söz ver.",
-                "en": "Promise to make up what is missing before the next share-out."
+                "tr": "Söz ver: ilk bölüşmede payının yarısı eksik keseye.",
+                "en": "Promise half your share at the first division, to fill the missing purse."
               },
               "result": {
                 "tr": "Mercer sözünü çetelesine düğüm yaptı. Çözülecek bir düğüm, dedi.",
@@ -607,8 +620,8 @@
                   "to": "crew.mercer",
                   "due_watches": 8,
                   "text": {
-                    "tr": "İlk bölüşmede eksik kesenin payını önce tayfaya öde.",
-                    "en": "At the first share-out, pay the hands for the missing purse before anything else."
+                    "tr": "İlk bölüşmede eksik kese için payının en az yarısından vazgeç.",
+                    "en": "At the first division, waive at least half your share for the missing purse."
                   }
                 },
                 {
@@ -636,6 +649,8 @@
             "tr": "Harrow Nereye?",
             "en": "What Becomes of Harrow"
           },
+          "art": {"scene": "captain_cabin", "props": ["chest", "tools"]},
+          "bust": null,
           "situation": {
             "tr": "Kamara boşaldı. Sandığın iki kilidine üçüncüsü takılıyor.",
             "en": "The cabin is empty. They are fitting a third lock to the chest."
@@ -746,6 +761,8 @@
             "tr": "Demir Halatı",
             "en": "The Cable"
           },
+          "art": {"scene": "wreck_ground", "props": ["boat", "chest"]},
+          "bust": {"who": "harrow", "expression": "authority"},
           "situation": {
             "tr": "Florida kıyısı, batıkların önü. Gümüş sandalla geldi, on bir adam daha kumda. Kumulların üstünde İspanyol askerleri göründü. Harrow “kesin” dedi ve demir halatı suya düştü. Dümen senin elinde.",
             "en": "The Florida shore, off the wrecks. The silver has come out in the boat and eleven men are still on the sand. Spanish soldiers have appeared on the dunes. “Cut,” says Harrow, and the cable drops into the water. The helm is in your hands."
@@ -891,6 +908,8 @@
             "tr": "Yoklama",
             "en": "The Roll"
           },
+          "art": {"scene": "main_deck", "props": ["ledger", "tally_cord"]},
+          "bust": {"who": "crew.mercer", "expression": "waiting"},
           "situation": {
             "tr": "Mercer adları okuyor. Cevap gelmeyince aynı sesle bir sonrakine geçiyor. Sonra başını kaldırdı: “Bunların payı ne olacak?”",
             "en": "Mercer is reading out the names. When there is no answer he goes on to the next in the same voice. Then he looks up. “What happens to their shares?”"
@@ -986,6 +1005,8 @@
             "tr": "Harrow Nereye?",
             "en": "What Becomes of Harrow"
           },
+          "art": {"scene": "main_deck", "props": ["boat"]},
+          "bust": {"who": "harrow", "expression": "tired"},
           "situation": {
             "tr": "Harrow artık emir vermiyor. Sandala bakıyor.",
             "en": "Harrow has stopped giving orders. He is looking at the boat."
@@ -1093,6 +1114,8 @@
             "tr": "Bu Rota Nereye?",
             "en": "Where Does This Course Go?"
           },
+          "art": {"scene": "surgeon_corner", "props": ["bandage", "chart", "letter"]},
+          "bust": {"who": "crew.baptiste", "expression": "at_work"},
           "situation": {
             "tr": "Gümüşün çoğunu iki kardeş çıkardı: Kwaku ve Kofi. Kira kâğıdında adları yanlış yazılı ve “Penhallow Evi'nin malı” deniyor. Harrow onlara iki tam pay ve istedikleri kıyıyı söz vermişti. Baptiste, Kofi'nin kanayan kulağını sararken sana soruyor: “Bu rota nereye, Port Royal'a mı?” Evet, oraya.",
             "en": "Two brothers brought up most of the silver. Their names are Kwaku and Kofi. The hire paper spells both names wrong and calls them the property of Penhallow House. Harrow had promised them two full shares and whatever shore they liked. Baptiste is binding Kofi's bleeding ear when he asks you: “This course. Is it for Port Royal?” It is."
@@ -1223,6 +1246,8 @@
             "tr": "Kâğıt Ne Diyor",
             "en": "What the Paper Says"
           },
+          "art": {"scene": "captain_cabin", "props": ["letter", "chest"]},
+          "bust": {"who": "harrow", "expression": "caught"},
           "situation": {
             "tr": "“Ben demiyorum” dedi Harrow. “Kâğıt diyor.” Kwaku iki adım ötede durmuş, dinliyor. Ne olursa olsun Port Royal'a gitmeyeceğini söyledi, sakin bir sesle. Nasıl gitmeyeceğinizi sen seçeceksin.",
             "en": "“I don't say so,” says Harrow. “The paper does.” Kwaku is standing two paces off, listening. He has already said, quite calmly, that they are not going to Port Royal. How the ship goes about it is up to you."
@@ -1333,6 +1358,8 @@
             "tr": "Harrow Nereye?",
             "en": "What Becomes of Harrow"
           },
+          "art": {"scene": "main_deck", "props": ["boat"]},
+          "bust": {"who": "harrow", "expression": "tired"},
           "situation": {
             "tr": "Kardeşler kendi seçtikleri kıyıda, paylarıyla indi. Nereye indiklerini deftere yazmadın; bu sefer sebebini herkes biliyordu. Sandal boş döndü. Harrow ona bakıyor.",
             "en": "The brothers have gone ashore where they chose, with their shares. You left the place out of the log. This time everybody knew why. The boat has come back empty, and Harrow is looking at it."
@@ -1411,7 +1438,7 @@
         },
         {
           "op": "grievance",
-          "definition": "grievance.passed_over",
+          "definition": "grievance.empty_chest",
           "owner": "crew.shaw",
           "severity": 1
         }
@@ -1447,6 +1474,8 @@
             "tr": "Ambarda Su",
             "en": "Water in the Hold"
           },
+          "art": {"scene": "hold", "props": ["pump", "lantern", "wet_plank"]},
+          "bust": {"who": "crew.cole", "expression": "listening"},
           "situation": {
             "tr": "Rüzgârüstü Geçidi, ikinci gece. Ambarda su bele kadar. Cole merdivenin başında: “Dul açıldı.” En yakın tersane Port Royal'da, Harrow'un alacaklıları da orada. “Rotayı koru” diyor Harrow. “Çeksinler.”",
             "en": "The Windward Passage, the second night of it. There is water to the waist in the hold. Cole is at the head of the ladder. “The Widow's open.” The nearest yard is at Port Royal, and so are the people Harrow owes. “Hold your course,” says Harrow. “Let them pump.”"
@@ -1587,6 +1616,8 @@
             "tr": "Kilitli Kamara",
             "en": "The Locked Cabin"
           },
+          "art": {"scene": "main_deck", "props": ["bread_sack", "wet_plank"]},
+          "bust": null,
           "situation": {
             "tr": "Sabah. Harrow sandığı içeri alıp kamarayı kilitledi. Kapının önünde kırk ıslak adam duruyor. İçeriden kumpasın masaya konduğu duyuluyor, tık, sonra yine tık.",
             "en": "Morning. Harrow has taken the chest into the cabin and locked the door. Forty wet men are standing outside it. From within you can hear a pair of dividers being set down on a table. Click. Then again, click."
@@ -1724,9 +1755,11 @@
       "tr": "Kim Konuşacak",
       "en": "Who Will Speak"
     },
+    "art": {"scene": "main_deck", "props": ["chest", "letter", "ledger"]},
+    "bust": {"who": "crew.mercer", "expression": "waiting"},
     "situation": {
-      "tr": "Nassau. Demir attınız ve sandığı güverteye çıkardınız. İçinden geri çağırma mektubu, dokuz ad yazılı bir kâğıt ve seyir defteri çıktı. Mercer seni önerdi, topçular Shaw'u. Oylamadan önce herkes bir şey söyler. Sıra sende.",
-      "en": "Nassau. You have anchored and brought the chest up on deck. In it are the letter of recall, a sheet with nine names on it, and the log. Mercer has put your name forward. The gunners have put forward Shaw's. Before the vote everybody gets to speak. It is your turn."
+      "tr": "Nassau. Demir attınız, sandığı güverteye çıkardınız. İçinden beratı geri çağıran bir mektup, dokuz ad yazılı bir kâğıt ve seyir defteri çıktı. Mektup 29 Nisan'da gelmiş. Defterin 41. sayfasında, o günün satırında senin yazın var: “Sandal geldi. Kayda değer bir şey yok.” Mercer seni önerdi, topçular Shaw'u. Oylamadan önce herkes konuşur. Sıra sende.",
+      "en": "Nassau. The chest is up on deck. In it: a letter calling the ship's commission back, a sheet of nine names, the log. The letter came on 29 April. For that day, page 41, you wrote: “A boat came off. Nothing to report.” Mercer has put your name forward, the gunners Shaw's. Everybody speaks before the vote. Your turn."
     },
     "options": [
       {
@@ -1772,8 +1805,8 @@
         "id": "promise_the_first_chase",
         "requires": [],
         "text": {
-          "tr": "Topçulara söz ver: ilk iyi avda ateş emri onların.",
-          "en": "Promise the gunners the first good chase."
+          "tr": "Topçulara söz ver: ilk olağan ya da büyük gemiyi biz alacağız.",
+          "en": "Promise the gunners the first fair target we meet."
         },
         "result": {
           "tr": "Shaw güldü ve kendi adaylığından üç oy eksildi. Saydı da.",
@@ -1784,7 +1817,7 @@
             "op": "promise",
             "id": "promise.first_chase",
             "to": "crew.shaw",
-            "due_watches": 10,
+            "due_watches": 12,
             "text": {
               "tr": "Olağan ya da daha büyük bir gemiyle dövüş ve kazan.",
               "en": "Fight a fair target or better, and beat her."
@@ -1801,8 +1834,8 @@
         "id": "let_the_course_speak",
         "requires": [],
         "text": {
-          "tr": "“Dört yıl rotayı ben çizdim. Oturttuğum oldu mu?”",
-          "en": "“I laid the course for four years. Did I ever put her aground?”"
+          "tr": "“Dört yıl rotayı ben çizdim. Yolu şaşırdığım oldu mu?”",
+          "en": "“I laid the course for four years. Did I ever lose the way?”"
         },
         "result": {
           "tr": "Cole güverteye iki kere vurdu. Güverteciler bunu cevap saydı.",

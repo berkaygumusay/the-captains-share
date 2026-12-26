@@ -30,6 +30,8 @@
 | Savaş sonrası emir | `04-ekonomi-siyaset-baski.md` 2.6 | `voyage.json` `aftermath_orders` |
 | Ganimet gemisine ne olur | `04-…` 2.7 | `economy.json` `prize_disposition` |
 | Beş kişiden birinin yaralanması ve ölümü | `04-…` 4.6 | `politics.json` `named_crew_state` |
+| Kart teklifi, talim, kart çıkarma, donanım | `05-…` 13 | `progression.json` `deck`, `training`, `equipment` |
+| Limanda hesap: ne açar, ne zaman bölünür, ödeme sırası | `04-…` 2.1 | `economy.json` `share_blocks` (`account_rule`, `divisible_rule`), `ledger_extension` (`payment_order`, `journal_rule`) |
 | İlerleme, zorluk, erişilebilirlik | `05-…`, `06-…` | `prototypes/foundation/progression.json`, `difficulty.json`, `accessibility.json` |
 | Metin ve karakterler | `01-…`, `02-…` | `prototypes/foundation/content/` (biçim: `SCHEMA.md`) |
 | Renk ve ölçü | `08-gorsel-ses-arayuz.md` | `prototypes/foundation/ui-tokens.json` |
@@ -102,7 +104,7 @@ Turda normalde bir, sekiz seferlik her dönemde en fazla iki resmî meydan okuma
 ## 6. Ekonomi
 
 ### 6.1 Ölçek
-Para birimi sekizlik (`piece_of_eight`). Pay kişi başı değil, **pay bloğu** üzerinden bölünür: güverteciler 10, topçular 7, zanaatkârlar 5, serdümen 3, diğer dört ana karakterin her biri 2, kaptan 4. Kaptan oranı temel Maddelerle yaklaşık %11, en cömert kaptan Maddesiyle en çok %16 olur.
+Para birimi sekizlik (`piece_of_eight`). Pay kişi başı değil, **pay bloğu** üzerinden bölünür: güverteciler 10, topçular 7, zanaatkârlar 5, serdümen 3, diğer dört ana karakterin her biri 2, kaptan 4. Kaptan oranı temel Maddelerle yaklaşık %11'dir (37 payın 4'ü). En cömert kaptan Maddesiyle %15,4 olur (39 payın 6'sı); Mercer öldüyse en çok %16,7'ye çıkar (36 payın 6'sı).
 
 ### 6.2 Kazanma eşiği
 Kaptanın payı eşiği **normal zorlukta yaklaşık 100 sekizlik**. Yetkin bir oyuncu 5. sefer civarında ulaşır. Kesin sayı simülasyonla belirlenir.
@@ -143,7 +145,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 - R5. Eşiği aştıktan sonra fazladan sefer yapmak kazanma ihtimalini düşürür.
 - R6. 10.000 turda kilitlenme veya üçüncü kayıp yok.
 - R7. Başarılı turların ortancası 6 sefer, aralığı 5–7.
-- R8 ve R9 sonradan denge çalışmasıyla eklendi; tanımlarının sahibi `run.json` içindeki `acceptance` bölümüdür.
+- R8 ve R9 sonradan denge çalışmasıyla eklendi; tanımlarının sahibi `run.json` içindeki `acceptance` bölümüdür. Oradaki R10 (6. sefere kadar meydan okuma uyarısı gören turların payı) ölçüt değildir, yalnızca raporlanır.
 
 ## 10. Ortak veri dili
 
@@ -153,7 +155,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 
 **Koşul:** `{"state": "...", "operator": "equals|not_equals|less_than|less_than_or_equal|greater_than|greater_than_or_equal", "value": ...}`
 
-**Durum yolları:** `ship.hull`, `ship.rigging`, `ship.crew`, `ship.readiness`, `ship.provisions`, `ship.powder`, `company.cash`, `company.reserve`, `company.debt`, `captain.share`, `pressure.value`, `pressure.stage`, `pillar.<fairness|fortune|courage|seamanship>`, `trust.<crew.*|cohort.*>`, `alive.<crew.*>`, `flag.<id>`, `run.voyage`, `run.watch`, `route.region`, `route.tag`. `pressure.stage` 1–5 arası tam sayıdır. `route.tag` bir kümedir: `equals` "etiket var" demektir. Bayraklar her yerde tam adıyla yazılır (`flag.buoy_robbed`).
+**Durum yolları:** `ship.hull`, `ship.rigging`, `ship.crew`, `ship.readiness`, `ship.provisions`, `ship.powder`, `company.cash`, `company.reserve`, `company.debt`, `captain.share`, `pressure.value`, `pressure.stage`, `pillar.<fairness|fortune|courage|seamanship>`, `trust.<crew.*|cohort.*>`, `alive.<crew.*>`, `flag.<id>`, `run.voyage`, `run.watch`, `route.region`, `route.tag`. `pressure.stage` 1–5 arası tam sayıdır. `route.tag` bir kümedir: `equals` "etiket var" demektir. `captain.share` yasal pay ile saklı kesenin toplamını okur; bedeli de ikisi birlikte öder, önce kese. Bayraklar her yerde tam adıyla yazılır (`flag.buoy_robbed`).
 
 **Etkiler:**
 
@@ -174,9 +176,13 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 | `injury` | `count`, `grade` (`treatment`, `incapacitation`, `permanent_loss`) |
 | `cargo` | `units`, `value` |
 
+Seçeneğin ve riskin `deaths` alanı (1–4) etki değildir: yalnızca turun ölü sayısını artırır (`SCHEMA.md` 3.7).
+
 **Kimlikler:** `crew.mercer`, `crew.shaw`, `crew.baptiste`, `crew.cole`, `crew.rooke`; `cohort.deckhands`, `cohort.gunners`, `cohort.artisans`; `event.<slug>`, `scene.<slug>`, `contact.<slug>`, `card.<slug>`, `enemy.<slug>`, `port.<slug>`, `region.<slug>`, `equipment.<slug>`, `background.<slug>`, `recovery.<slug>`, `chain.<slug>`, `observation.<slug>`, `epilogue.<slug>`, `fact.<slug>`, `grievance.<slug>`, `promise.<slug>`, `flag.<slug>`, `ambition.<slug>`, `command.<slug>`, `port_action.<slug>`, `aftermath.<slug>`. Hepsi küçük harf ve alt çizgi.
 
 **Madde kimliği** ayrı biçimdedir: `article.<bölüm>.<slug>.v<sürüm>`, örneğin `article.prize.deep_chest.v1`. Bölüm adı `prize`, `welfare`, `governance`, `command` ya da `discipline` olur. Tanımların sahibi `prototypes/articles/article-definitions.json` dosyasıdır; kod kimliğin yazılışından anlam çıkarmaz.
+
+**İşleyici kimliği** (`handler`), etkisi bu sözlüğe sığmayan ve cümleyle yazılmış bir kuralın koddaki adıdır. İçerik kimliği değildir; listesini `07` TK-07 anlatır. Bir `handler` durduğu nesnenin bütün kural cümlelerini kapsar; kökte tek başına duran cümlenin kimliği dosyanın `handlers` tablosundadır. Hiçbirinin kapsamında olmayan İngilizce cümle yalnızca açıklamadır.
 
 **Donanım ve geçmiş etkileri:** `progression.json` ayrıca `maximum`, `linked_card`, `combat_start`, `chase_start` ve `rule` etkilerini kullanır. Bunlar yalnızca o dosyada geçerlidir; içerik yazarları kullanamaz.
 

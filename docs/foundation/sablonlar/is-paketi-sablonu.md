@@ -113,16 +113,18 @@ Eski kural örneklerinin bir daha fark edilmeden değişmemesi. Sonraki bütün 
 
 - `tests/golden/m0/manifest.json`
 - `tools/reference/freeze_m0.py`
+- `.gitattributes`
 - `docs/production/m0-week-3-scorecard.md` (yoksa)
 
 ### Kabul ölçütleri
 
 | # | Ölçüt | Komut | Beklenen |
 |---:|---|---|---|
-| 1 | Manifest `prototypes/combat`, `economy`, `politics` ve `articles` altındaki her JSON dosyasının SHA-256 özetini içerir | `python3 tools/reference/freeze_m0.py --check` | 0 |
+| 1 | Manifest `prototypes/combat`, `prototypes/economy`, `prototypes/politics` ve `prototypes/articles/fixtures` altındaki her JSON dosyasının SHA-256 özetini içerir; `prototypes/articles` altındaki üç Madde tanım dosyası manifestte yoktur | `python3 tools/reference/freeze_m0.py --check` | 0 |
 | 2 | `--check` değişmemiş depoda 0, tek bayt değişince 1 döner | Bir dosyaya boşluk ekle, çalıştır, geri al | 1, sonra 0 |
 | 3 | Eski doğrulayıcılar 0 döner | `python3 tools/verify_m0_week2.py` ve `python3 tools/verify_m0_week3.py` | 0 ve 0 |
 | 4 | Testler geçer | `python3 -m unittest discover -s tests` | OK |
+| 5 | `git -c core.autocrlf=true` ile alınan kopyada `--check` yine 0 döner | Depoyu geçici bir klasöre böyle klonla, çalıştır | 0 |
 
 ### İzinler
 

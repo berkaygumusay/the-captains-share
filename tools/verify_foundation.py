@@ -9,10 +9,13 @@
 
 Exit code: 0 when there is no error, 1 when there is one.
 The rules come from docs/foundation/00-omurga.md section 10 and
-prototypes/foundation/content/SCHEMA.md. Standard library only, Python 3.9.
+prototypes/foundation/content/SCHEMA.md. The last step compares the data with the
+documents that repeat a part of it: names, tables and layers (check_documents).
+Standard library only, Python 3.9.
 """
 import argparse
 import collections
+import csv
 import difflib
 import hashlib
 import itertools
@@ -27,6 +30,9 @@ EXPECTED = ["economy.json", "politics.json", "pressure.json", "recovery.json", "
             "voyage.json", "progression.json", "difficulty.json", "accessibility.json",
             "combat/cards.json", "combat/enemies.json", "combat/conditions.json",
             "content/ports.json", "content/characters.json", SYSTEM_TEXTS]
+
+DOCUMENTS = {"tech": "docs/foundation/07-teknik-temel.md", "art": "docs/foundation/08-gorsel-ses-arayuz.md", "schema": BASE + "/content/SCHEMA.md",
+             "assets": "docs/foundation/ilk-dilim-varlik-listesi.csv", "packages": "docs/foundation/gelistirme-paketleri.csv"}
 
 # ------------------------------------------------------------------ vocabulary
 CREW = ["crew.mercer", "crew.shaw", "crew.baptiste", "crew.cole", "crew.rooke"]
@@ -73,11 +79,11 @@ LISTS = {"events": "event", "chains": "chain", "crew_scenes": "scene", "contacts
          "recovery_scenes": "recovery", "observations": "observation", "epilogues": "epilogue"}
 FIELDS = {  # required, optional
     "events": (["id", "family", "pool", "chain", "eligible", "participants", "art", "title", "body", "options"],
-               ["weight", "run_cap", "cooldown_watches", "voyages", "region_any", "tags_any", "ports_any", "relevance", "content_tags"]),
+               ["weight", "run_cap", "cooldown_watches", "voyages", "region_any", "tags_any", "ports_any", "relevance", "bust", "content_tags"]),
     "chains": (["id", "title", "key_people", "min_watches_to_finish", "steps", "if_broken"], ["last_opening_voyage"]),
     "crew_scenes": (["id", "type", "speaker", "place", "chain", "eligible", "art", "title", "setting", "lines", "options"],
                     ["others", "arc_step", "ports_any", "weight", "voyages", "content_tags"]),
-    "contacts": (["id", "pool", "tier", "enemy", "stance", "chain", "eligible", "flag_shown", "first_sight",
+    "contacts": (["id", "pool", "tier", "enemy", "stance", "chain", "eligible", "flag_shown", "flag_art", "first_sight",
                   "identified", "cargo_class", "outcomes"],
                  ["weight", "voyages", "region_any", "tags_any", "parley", "content_tags"]),
     "recovery_scenes": (["id", "state", "place", "eligible", "art", "title", "body", "exit_results"], ["weight", "content_tags"]),
@@ -109,6 +115,17 @@ NAMED_LINES = {"injured": ["name", "watches"], "recovered": ["name"], "dead": ["
 COMBAT_LINES = {"named_risk": ["name", "threshold"], "named_risk_again": ["name", "threshold"]}   # shown before the loss that hits a named person
 PRIZE_CHOICES = ["keep", "strip", "release", "scuttle"]                 # ChoosePrizeDisposition, 07-teknik-temel.md TK-04
 RANGES = ["chase", "gun", "alongside"]
+PROMISE_ANSWERS = ["pay", "refuse"]                                     # AnswerOpenPromise, run.json settlement.promise_rule
+FACE_CHARACTERS = 70                                                    # combat/cards.json face, 08-gorsel-ses-arayuz.md section 7.1
+READY_NAMES = 12                                                        # content/characters.json captain.ready_names
+LAYER_FIELDS = (["asset", "state", "anchor", "x", "y"], ["repeat", "when"])       # voyage.json event_art, section 7.3 there
+ANCHORS = ["top_left", "center", "top_center", "bottom_center", "waterline"]
+# 07-teknik-temel.md TK-07: an English sentence of these files is a rule and needs a handler, or it stands in a field that only explains.
+RULE_FILES = ["economy.json", "politics.json", "pressure.json", "recovery.json", "run.json", "voyage.json", "progression.json", "difficulty.json",
+              "combat/cards.json", "combat/enemies.json", "combat/conditions.json"]
+NOT_IN_THE_PACK = {"run.json": ["simulation", "acceptance"], "recovery.json": ["proof"], "voyage.json": ["text_time_budget"]}
+EXPLAINS = re.compile(r"^(authority|mechanics|explained_in|note|owner|principles|fixed|shape|chosen|same_number_as|.*_note|.*_owner)$")
+HANDLER_RE = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
 VARIANT_RE = re.compile(r"^([a-z_]+?)_if_([a-z0-9_]+)$")                 # text_if_<case>, if_lost_if_<case>
 CONTENT_TAGS = ["slavery", "colonial_violence", "coercion", "medical"]
 # docs/design/articles-contract.md section 8.1: the one Article action an option can carry, and a hint for writers who forgot it.
@@ -219,18 +236,39 @@ def in_lists(name, data, pointer):
     return authored(name, data) and pointer.split("/")[1:2] and pointer.split("/")[1] in LISTS
 
 
+def bare_sentences(node, key, holder, pointer, out):
+    """Pointers of the English sentences that no handler covers and that do not stand in a field that only explains."""
+    if isinstance(node, dict):
+        if "handler" not in node and not is_text(node):
+            for k, value in node.items():
+                bare_sentences(value, k, node, pointer + "/" + k, out)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            bare_sentences(value, key, holder, "%s/%d" % (pointer, i), out)
+    elif isinstance(node, str) and len(node.split()) >= 4 and not EXPLAINS.match(key) and not (key == "when" and "id" in holder):
+        out.append(pointer)
+
+
 def survey(name, data):
     """One pass over a file: empty texts, defined IDs, fractions, flags and whole-string IDs. Judging them comes later."""
-    found = {"empty": [], "defines": [], "fractions": [], "flags": set(), "flag_values": set(), "mentions": []}
+    found = {"empty": [], "defines": [], "fractions": [], "flags": set(), "flag_values": set(), "mentions": [], "handlers": [], "sentences": []}
     content, written = name.startswith("content/"), json.dumps(data)
     if not content and not re.search(r'"(tr|en|id)"|"[a-z]+\.[a-z]', written):
         return found                                                    # the battle table: numbers only
+    found["handlers"] = root_handlers(data)
+    if name in RULE_FILES and isinstance(data, dict):
+        root = data.get("handlers") if isinstance(data.get("handlers"), dict) else {}
+        for key, node in data.items():
+            if key not in NOT_IN_THE_PACK.get(name, []) and key not in root:
+                bare_sentences(node, key, data, "/" + key, found["sentences"])
     lists = authored(name, data)
     for pointer, node in walk(data):
         if is_text(node):
             for lang in ("tr", "en"):
                 if not isinstance(node.get(lang), str) or not node[lang].strip():
                     found["empty"].append(pointer + "/" + lang)
+        if isinstance(node, dict) and "handler" in node:
+            found["handlers"].append((pointer + "/handler", node["handler"]))
         if isinstance(node, dict) and isinstance(node.get("id"), str) and "op" not in node:
             prefix, depth = node["id"].split(".")[0], pointer.split("/")
             nested = lists and not (depth[1:2] and depth[1] in LISTS and len(depth) == 3)
@@ -563,14 +601,14 @@ class Validator:
         for name, data in sorted(self.f.items()):
             for i, node in enumerate((data.get("promise_rules") or []) if isinstance(data, dict) else []):
                 where = self.where(name, "/promise_rules/%d" % i)
-                if not self.fields(node, ["id"], ["kept_by_facts", "kept_when", "broken_by_facts", "note"], where):
+                if not self.fields(node, ["id"], ["kept_by_facts", "kept_when", "broken_by_facts", "note"] + (["kept_by_facts_first_run"] if name == "voyage.json" else []), where):
                     continue
                 self.known_id("promise", node["id"], at(where, "id"))
                 self.promise_rules[node["id"]] = where
                 if not node.get("kept_by_facts") and not node.get("kept_when"):
                     self.r.error("CNT-PROM-001", where, "sözün tutulma koşulu yok: %s" % node["id"])
                 self.conditions(node.get("kept_when", []), at(where, "kept_when"))
-                for key in ("kept_by_facts", "broken_by_facts"):
+                for key in ("kept_by_facts", "kept_by_facts_first_run", "broken_by_facts"):
                     for j, fact in enumerate(node.get(key, [])):
                         self.fact(fact, at(where, key, j), True)
 
@@ -690,17 +728,36 @@ class Validator:
             self.one_of(tag, CONTENT_TAGS, at(where, "content_tags", i), "içerik uyarısı")
         if item.get("chain") is not None:
             self.ref("chain", item["chain"], at(where, "chain"))
-        if "art" in item and self.fields(item["art"], ["scene", "props"], [], at(where, "art")):
+        if "art" in item:
+            self.picture(item["art"], at(where, "art"))
+        if "bust" in item:
+            self.bust(item["bust"], at(where, "bust"), ["harrow"])
+
+    def picture(self, art, where):
+        if self.fields(art, ["scene", "props"], [], where):
             stage = self.f.get("voyage.json", {}).get("event_art")
-            props = item["art"]["props"]
+            props = art["props"]
             if not isinstance(props, list):
-                self.r.error("CNT-TYPE-001", at(where, "art", "props"), "eşya listesi olmalı")
+                self.r.error("CNT-TYPE-001", at(where, "props"), "eşya listesi olmalı")
             elif stage:
-                self.one_of(item["art"]["scene"], [s["id"] for s in stage["scenes"]], at(where, "art", "scene"), "zemin sahnesi")
+                self.one_of(art["scene"], [s["id"] for s in stage["scenes"]], at(where, "scene"), "zemin sahnesi")
                 for i, prop in enumerate(props):
-                    self.one_of(prop, stage["props"], at(where, "art", "props", i), "eşya")
+                    self.one_of(prop, stage["props"], at(where, "props", i), "eşya")
                 if len(props) > stage["props_max"] or len(set(map(str, props))) != len(props):
-                    self.r.error("CNT-RANGE-001", at(where, "art", "props"), "en çok %d farklı eşya olur" % stage["props_max"])
+                    self.r.error("CNT-RANGE-001", at(where, "props"), "en çok %d farklı eşya olur" % stage["props_max"])
+
+    def faces(self, who):
+        """The IDs of a person's drawn faces: content/characters.json visual.expressions. The captain has one face and no list."""
+        cast = self.f.get("content/characters.json", {})
+        people = {c["id"]: c for c in cast.get("core_crew", [])}
+        people["harrow"] = cast.get("harrow", {})
+        return [e["id"] for e in people.get(who, {}).get("visual", {}).get("expressions", [])]
+
+    def bust(self, node, where, people):
+        if node is None and "harrow" not in people[:1] or not self.fields(node, ["who", "expression"], [], where):
+            return
+        if self.one_of(node["who"], people, at(where, "who"), "yüzü gösterilen") and "content/characters.json" in self.f:
+            self.one_of(node["expression"], self.faces(node["who"]), at(where, "expression"), "yüz ifadesi")
 
     def options(self, item, where, scene=False):
         options = item["options"]
@@ -712,7 +769,7 @@ class Validator:
         required = ["id", "label", "requires", "effects"] + (["intent", "reply"] if scene else ["result"])
         for i, option in enumerate(options):
             here = at(where, "options", i)
-            if not self.fields(option, required, ["needs_role", "risk", "ends_chain", "article_action"], here):
+            if not self.fields(option, required, ["needs_role", "risk", "ends_chain", "article_action", "deaths"], here):
                 continue
             if not isinstance(option["id"], str) or not SLUG_RE.match(option["id"]) or option["id"] in seen:
                 self.r.error("CNT-ID-002", at(here, "id"), "seçenek kimliği biçimsiz veya tekrar: %s" % option["id"])
@@ -738,7 +795,9 @@ class Validator:
                 self.text(option["result"], at(here, "result"), "result")
             if "ends_chain" in option and option["ends_chain"] is not True:
                 self.r.error("CNT-TYPE-001", at(here, "ends_chain"), "yalnızca true yazılır")
-            if "risk" in option and self.fields(option["risk"], ["percent", "effects", "result"], [], at(here, "risk")):
+            self.deaths(option, option["effects"], here)
+            if "risk" in option and self.fields(option["risk"], ["percent", "effects", "result"], ["deaths"], at(here, "risk")):
+                self.deaths(option["risk"], option["effects"] + option["risk"]["effects"], at(here, "risk"))
                 self.whole(option["risk"]["percent"], 10, 60, at(here, "risk", "percent"), "risk yüzdesi")
                 self.effects(option["risk"]["effects"], at(here, "risk", "effects"), option["requires"])
                 self.text(option["risk"]["result"], at(here, "risk", "result"), "result")
@@ -748,6 +807,13 @@ class Validator:
         self.visible(options, where, item.get("eligible", []), [item.get("speaker")] + item.get("others", []) + [p.get("who") for p in parts if p.get("if_absent") == "block"],
                      [p.get("role") for p in parts if p.get("if_absent") == "drop"])
         self.dominated(options, where)
+
+    def deaths(self, node, effects, where):
+        """SCHEMA.md 3.7: the field only raises the run's count of dead, so an effect of the same option must lower the Crew by as many."""
+        if "deaths" in node and self.whole(node["deaths"], 1, 4, at(where, "deaths"), "ölü sayısı"):
+            lost = -sum(e["delta"] for e in effects if isinstance(e, dict) and e.get("target") == "ship.crew" and is_int(e.get("delta")))
+            if lost < node["deaths"]:
+                self.r.error("CNT-OPT-008", at(where, "deaths"), "%d ölü yazıyor ama Tayfa yalnız %d azalıyor" % (node["deaths"], max(lost, 0)))
 
     def visible(self, options, where, eligible=(), present=(), roles=()):
         """SCHEMA.md 3.7: an option whose flag or alive condition fails is hidden. In every state at least two must stay in sight.
@@ -848,7 +914,9 @@ class Validator:
             self.r.error("CNT-RANGE-001", at(where, "lines"), "1 ile 5 arasında konuşma satırı olmalı")
             lines = []
         for i, line in enumerate(lines):
-            if self.fields(line, ["who", "text"], [], at(where, "lines", i)):
+            if self.fields(line, ["who", "text"], ["expression"], at(where, "lines", i)):
+                if "expression" in line and "content/characters.json" in self.f:
+                    self.one_of(line["expression"], self.faces(line["who"]), at(where, "lines", i, "expression"), "konuşanın yüz ifadesi")
                 self.one_of(line["who"], [item["speaker"], "captain.player"] + list(others), at(where, "lines", i, "who"), "konuşan")
                 self.text(line["text"], at(where, "lines", i, "text"), "line")
         self.options(item, where, scene=True)
@@ -859,6 +927,12 @@ class Validator:
         self.one_of(item["stance"], STANCES, at(where, "stance"), "duruş")
         for key, limit in (("flag_shown", "short"), ("first_sight", "setting"), ("identified", "setting")):
             self.text(item[key], at(where, key), limit)
+        flags, drawn = self.f.get("voyage.json", {}).get("event_art", {}).get("flags"), item["flag_art"]
+        if not isinstance(drawn, list) or len(drawn) > 2 or len(set(map(str, drawn))) != len(drawn):
+            self.r.error("CNT-RANGE-001", at(where, "flag_art"), "en çok iki farklı bayrak, bayrak yoksa boş liste olmalı")
+        elif flags:
+            for i, flag in enumerate(drawn):
+                self.one_of(flag, flags, at(where, "flag_art", i), "bayrak")
         classes = self.f.get("economy.json", {}).get("cargo_demand", {}).get("classes")
         if classes and item["cargo_class"] is not None:
             self.one_of(item["cargo_class"], classes, at(where, "cargo_class"), "yük sınıfı")
@@ -1049,8 +1123,9 @@ class Validator:
         for promise, where in sorted(self.promises.items()):
             if promise not in self.promise_rules and promise not in self.resolved:
                 self.r.error("CNT-PROM-001", where, "sözün nasıl tutulacağı yazılmamış: %s" % promise)
+        given = {o.get("promise") for o in self.politics.get("last_actions", {}).get("options", [])}
         for promise, where in sorted(self.promise_rules.items()):
-            if promise not in self.promises:
+            if promise not in self.promises and promise not in given:
                 self.r.error("CNT-PROM-002", where, "kuralı var ama bu sözü hiçbir seçenek vermiyor: %s" % promise)
         self.references()
         if isinstance(self.f.get("recovery.json"), dict):
@@ -1064,6 +1139,10 @@ class Validator:
             guard(self, "economy.json", self.prizes)
         if isinstance(self.f.get("politics.json"), dict):
             guard(self, "politics.json", self.named_crew)
+        for name, check in (("combat/cards.json", self.cards), ("run.json", self.settlement), ("content/origin.json", self.origin), ("content/characters.json", self.cast)):
+            if isinstance(self.f.get(name), dict):
+                guard(self, name, check)
+        self.handlers()
         if isinstance(self.f.get(SYSTEM_TEXTS), dict):
             self.system_texts()
 
@@ -1085,7 +1164,133 @@ class Validator:
                 elif prefix in waiting and node not in self.defined[prefix]:
                     self.r.warn("CNT-REF-003", where, "yazılmayı bekliyor: %s" % node)
 
+    # ---- rules written as sentences
+    def handlers(self):
+        """07-teknik-temel.md TK-07. One handler covers the object it stands in and what lies below. A sentence at the root of a file has its handler in the root table handlers."""
+        seen = {}
+        for name, data in sorted(self.f.items()):
+            for pointer, handler in self.surveys[name]["handlers"]:
+                where = self.where(name, pointer)
+                if not isinstance(handler, str) or not HANDLER_RE.match(handler):
+                    self.r.error("CNT-HANDLER-002", where, "işleyici kimliği biçimsiz: %s" % handler)
+                elif seen.setdefault(handler, where) != where:
+                    self.r.error("CNT-HANDLER-002", where, "bu işleyici başka bir yerde de yazılı: %s" % handler)
+        for name in RULE_FILES:
+            data = self.f.get(name)
+            if not isinstance(data, dict):
+                continue
+            root = data.get("handlers") if isinstance(data.get("handlers"), dict) else {}
+            for key in sorted(set(root) - set(data)):
+                self.r.error("CNT-HANDLER-002", self.where(name, "/handlers/" + key), "kökte böyle bir alan yok: %s" % key)
+            for pointer in self.surveys[name]["sentences"]:
+                self.r.error("CNT-HANDLER-001", self.where(name, pointer), "kural cümlesinin işleyicisi yok; kural değilse alanın adı _note ile bitmeli")
+
+    def sentence_at(self, name, *path):
+        node = self.f[name]
+        for key in path:
+            node = node.get(key) if isinstance(node, dict) else None
+        if not isinstance(node, str) or not node.strip():
+            self.r.error("CNT-JSON-004", self.where(name, "/" + "/".join(path)), "bu kural yazılmamış: %s" % path[-1])
+
+    def cards(self, data):
+        if "reward_rules" in data:
+            self.r.error("CNT-DUP-001", self.where("combat/cards.json", "/reward_rules"), "kart teklifinin tek sahibi progression.json deck ve training")
+        for i, card in enumerate(data["cards"]):
+            for path in ((), ("upgrade",)):
+                here = self.where("combat/cards.json", "/cards/%d" % i + "".join("/" + p for p in path))
+                node = card["upgrade"] if path else card
+                if "face" not in node:
+                    self.r.error("CNT-JSON-004", here, "eksik alan: face")
+                    continue
+                self.text(node["face"], at(here, "face"))
+                for lang, value in node["face"].items() if isinstance(node["face"], dict) else ():
+                    if len(str(value)) > FACE_CHARACTERS:
+                        self.r.error("CNT-LOC-005", at(here, "face", lang), "kart yüzü uzun: %d karakter, sınır %d" % (len(value), FACE_CHARACTERS))
+
+    def settlement(self, u):
+        """run.json settlement: the answers that come too late are real answers, and the way out without an open exit is a real exit."""
+        where = self.where("run.json", "/settlement")
+        self.whole(u["settlement"]["promise_price"], 1, 60, at(where, "promise_price"), "sözün bedeli")
+        known = {r["id"] for g in self.grievances.values() for r in g["resolutions"]}
+        kinds = {r["kind"] for g in self.grievances.values() for r in g["resolutions"]}
+        for i, row in enumerate(u["settlement"]["closed_answers"]):
+            here = at(where, "closed_answers", i)
+            self.text(row["reason"], at(here, "reason"), "line")
+            for j, key in enumerate(row.get("resolution_ids", [])):
+                if self.grievances and key not in known:
+                    self.r.error("CNT-REF-001", at(here, "resolution_ids", j), "böyle bir dilekçe cevabı yok: %s" % key)
+            if "kind" in row and self.grievances:
+                self.one_of(row["kind"], kinds, at(here, "kind"), "cevap türü")
+        spare = self.f.get("voyage.json", {}).get("final_voyage", {}).get("exit_fallback")
+        if spare:
+            self.one_of(spare["exit"], list(u["final_voyage"]["exits"]), self.where("voyage.json", "/final_voyage/exit_fallback/exit"), "çıkış")
+
+    def origin(self, o):
+        """The first pictures of the game: every origin decision and the election have a picture and say whose face is seen."""
+        where = self.where("content/origin.json")
+        places = [(d, at(where, "templates", i, "decisions", j)) for i, t in enumerate(o["templates"]) for j, d in enumerate(t["decisions"])]
+        for node, here in places + [(o["election"], at(where, "election"))]:
+            for key in ("art", "bust"):
+                if key not in node:
+                    self.r.error("CNT-JSON-004", here, "eksik alan: %s" % key)
+            if "art" in node:
+                self.picture(node["art"], at(here, "art"))
+            if node.get("bust") is not None:
+                self.bust(node["bust"], at(here, "bust"), CREW + ["harrow"])
+
+    def cast(self, c):
+        """content/characters.json and the port people: accent colours come from the world ramps, faces have IDs, the captain has names to pick from."""
+        ramps = self.f.get("ui-tokens.json", {}).get("world_ramps", {})
+        colours = {str(x).upper() for ramp in ramps.values() if isinstance(ramp, list) for x in ramp}
+        people = [(p, self.where("content/characters.json", "/core_crew/%d" % i)) for i, p in enumerate(c["core_crew"])]
+        people += [(c[key], self.where("content/characters.json", "/" + key)) for key in ("harrow", "captain")]
+        for i, port in enumerate(self.f.get("content/ports.json", {}).get("ports", [])):
+            people += [(p, self.where("content/ports.json", "/ports/%d/people/%d" % (i, j))) for j, p in enumerate(port["people"]) if "visual" in p]
+        for person, where in people:
+            accent, faces = person["visual"]["accent_colour"], [e["id"] for e in person["visual"].get("expressions", [])]
+            if colours and str(accent).upper() not in colours:
+                self.r.error("CNT-TYPE-005", at(where, "visual", "accent_colour"), "vurgu rengi dünya rampalarında yok: %s" % accent)
+            if len(set(faces)) != len(faces):
+                self.r.error("CNT-ID-002", at(where, "visual", "expressions"), "yüz ifadesi iki kez yazılmış")
+        names, where = c["captain"]["ready_names"], self.where("content/characters.json", "/captain/ready_names")
+        if len(names) != READY_NAMES:
+            self.r.error("CNT-RANGE-001", where, "%d hazır ad olmalı: %d" % (READY_NAMES, len(names)))
+        taken = {part for person, _ in people for part in str(person.get("name", "")).split()}
+        if len(set(names)) != len(names) or set(names) & taken:
+            self.r.error("CNT-ID-002", where, "hazır ad tekrar ediyor ya da oyundaki bir kişinin adı")
+
+    def layers(self, stage, where):
+        """voyage.json event_art: every scene is a whole stack of layers, each with a place."""
+        wide, high = stage["stage"]["canvas"]
+        left, top = (stage["stage"]["safe_area"][0] - wide) // 2, (stage["stage"]["safe_area"][1] - high) // 2
+        for i, scene in enumerate(stage["scenes"]):
+            here = at(where, "scenes", i)
+            for port in scene.get("back_by_port", {}):
+                self.ref("port", port, at(here, "back_by_port", port))
+            for region in scene.get("sea_by_region", {}):
+                self.ref("region", region, at(here, "sea_by_region", region))
+            if not scene.get("layers"):
+                self.r.error("CNT-JSON-004", here, "sahnenin katmanı yok")
+            for j, layer in enumerate(scene.get("layers", [])):
+                spot = at(here, "layers", j)
+                if not self.fields(layer, LAYER_FIELDS[0], LAYER_FIELDS[1], spot):
+                    continue
+                self.one_of(layer["anchor"], ANCHORS, at(spot, "anchor"), "dayanak")
+                self.one_of(layer.get("repeat", "x"), ["x", "xy"], at(spot, "repeat"), "yineleme")
+                if str(layer["state"]).startswith("by_"):
+                    self.one_of(layer["state"], stage["state_words"], at(spot, "state"), "durum sözü")
+                for x in layer["x"] if isinstance(layer["x"], list) and layer["x"] else [layer["x"]]:
+                    self.whole(x, left, left + wide, at(spot, "x"), "x")
+                self.whole(layer["y"], top - 8, top + high, at(spot, "y"), "y")       # a back layer may stand a few pixels higher than the canvas
+                self.conditions(layer.get("when", []), at(spot, "when"))
+        for key, group in stage["prop_places"].items():
+            for x in group["x"]:
+                self.whole(x, left, left + wide, at(where, "prop_places", key, "x"), "x")
+            for scene in group.get("scenes", []) + group.get("not_in", []):
+                self.one_of(scene, [s["id"] for s in stage["scenes"]], at(where, "prop_places", key), "zemin sahnesi")
+
     def recovery(self):
+        self.sentence_at("recovery.json", "port_moment")
         for i, state in enumerate(self.f.get("recovery.json", {}).get("states", [])):
             where = self.where("recovery.json", "/states/%d" % i)
             for place in state.get("places", []):
@@ -1105,6 +1310,8 @@ class Validator:
 
     def prizes(self, e):
         """economy.json prize_disposition: the four choices exist, are priced from real sources, and one is never closed."""
+        for path in (("share_blocks", "account_rule"), ("share_blocks", "divisible_rule"), ("ledger_extension", "payment_order"), ("ledger_extension", "journal_rule")):
+            self.sentence_at("economy.json", *path)
         node, where = e["prize_disposition"], self.where("economy.json", "/prize_disposition")
         self.covered([o["id"] for o in node["options"]], PRIZE_CHOICES, at(where, "options"), "ganimet kararı")
         self.covered(node["prize_crew_hands"], TIERS, at(where, "prize_crew_hands"), "ganimet mürettebatı")
@@ -1184,9 +1391,7 @@ class Validator:
             self.effects(c["effects"], at(here, "effects"), c["requires"])
         self.people_lines(v["captain_commands"]["commands"], w("/captain_commands/commands"))
         self.aftermath(v["aftermath_orders"], w("/aftermath_orders"))
-        for i, scene in enumerate(v["event_art"]["scenes"]):
-            for port in scene.get("back_by_port", {}):
-                self.ref("port", port, w("/event_art/scenes/%d/back_by_port/%s" % (i, port)))
+        self.layers(v["event_art"], w("/event_art"))
         self.observation_rules(v["observations"], w("/observations"))
         self.contact_rules(v["contact_flow"], w("/contact_flow"))
         self.harrow_return(v["event_selector"]["harrow_return"], w("/event_selector/harrow_return"))
@@ -1217,7 +1422,7 @@ class Validator:
         """voyage.json aftermath_orders: each order has words and changes something. Its IDs share a prefix with the rules of conditions.json."""
         for i, order in enumerate(node["orders"]):
             here = at(where, "orders", i)
-            if not self.fields(order, ["id", "name", "line", "requires", "effects", "system", "good_when"], ["line_person", "line_without"], here):
+            if not self.fields(order, ["id", "name", "line", "requires", "effects", "system", "good_when"], ["handler", "line_person", "line_without"], here):
                 continue
             self.known_id("aftermath", order["id"], at(here, "id"))
             self.text(order["name"], at(here, "name"), "label")
@@ -1280,6 +1485,13 @@ class Validator:
             size = sum(row[column] for row in deck["budget"]["rows"])
             if not deck["healthy"]["min"] <= size <= (deck["healthy"]["max"] if column != "high" else deck["hard_ceiling"]):
                 self.r.error("CNT-RANGE-001", w("/deck/budget"), "%s bütçe %d kartta bitiyor" % (column, size))
+        for i, source in enumerate(p["equipment"]["sources"]):
+            if "percent_by_tier" in source:
+                here = w("/equipment/sources/%d" % i)
+                self.covered(source["percent_by_tier"], TIERS, at(here, "percent_by_tier"), "kademe")
+                self.covered(source["item_tier_by_tier"], [t for t, n in source["percent_by_tier"].items() if n], at(here, "item_tier_by_tier"), "parçanın kademesi")
+                for j, choice in enumerate(source["dispositions"]):
+                    self.one_of(choice, PRIZE_CHOICES, at(here, "dispositions", j), "ganimet kararı")
         slots, vocabulary = [s["id"] for s in p["equipment"]["slots"]], p["equipment"]["effect_vocabulary"]
         pool = p["equipment"]["starter_pool"]
         if len(pool) != 8 or any(sum(e["slot"] == s for e in pool) != 2 for s in slots):
@@ -1349,7 +1561,7 @@ class Validator:
     # ---- system texts
     def system_texts(self):
         """Every grievance, answer, voter, stance, stage and first-run note has its words, and no line stands twice."""
-        parts = ["petitions", "cohort_petitions", "closed_by_deed", "challenge", "division", "pressure", "moments", "named_crew", "combat", "tutorial"]
+        parts = ["petitions", "cohort_petitions", "closed_by_deed", "challenge", "division", "pressure", "settlement", "moments", "named_crew", "combat", "tutorial"]
         data, where = self.f[SYSTEM_TEXTS], self.where(SYSTEM_TEXTS)
         self.fields(data, ["schema_version", "id", "authority", "notes"] + parts, [], where)
         for part in parts:
@@ -1472,8 +1684,11 @@ class Validator:
                 self.words(answer["reply"], at(answers, key, "reply"), "result", CONCEALED["rooke_names_price"])
 
     def texts_pressure(self, node, where):
-        if not self.fields(node, ["rises", "falls"], [], where):
+        if not self.fields(node, ["rises", "falls", "late_voyage"], [], where):
             return
+        if self.fields(node["late_voyage"], ["speaker", "text"], [], at(where, "late_voyage")):
+            self.one_of(node["late_voyage"]["speaker"], CREW, at(where, "late_voyage", "speaker"), "konuşan")
+            self.words(node["late_voyage"]["text"], at(where, "late_voyage", "text"), "line")
         stages = sorted(self.f["pressure.json"]["stages"], key=lambda s: s["index"])
         for key, needed in (("rises", stages), ("falls", stages[:-1])):    # nobody falls into the highest stage
             self.covered([x["stage"] for x in node[key]], [s["id"] for s in needed], at(where, key), "Baskı aşaması")
@@ -1481,6 +1696,17 @@ class Validator:
                 if self.fields(item, ["stage", "speaker", "text"], [], at(where, key, i)):
                     self.one_of(item["speaker"], CREW, at(where, key, i, "speaker"), "konuşan")
                     self.words(item["text"], at(where, key, i, "text"), "line")
+
+    def texts_settlement(self, node, where):
+        """The two buttons under a promise that is still open when the account is closed."""
+        if not self.fields(node, ["open_promise"], [], where):
+            return
+        self.covered(node["open_promise"], PROMISE_ANSWERS, at(where, "open_promise"), "söze cevap")
+        for key, answer in node["open_promise"].items():
+            here = at(where, "open_promise", key)
+            if self.fields(answer, ["label", "reply"], [], here):
+                self.words(answer["label"], at(here, "label"), "label", ["amount", "to"])
+                self.words(answer["reply"], at(here, "reply"), "result", ["amount", "to"])
 
     def texts_moments(self, items, where):
         self.covered([m["moment"] for m in items], MOMENTS, where, "an")
@@ -1522,7 +1748,7 @@ class Validator:
             for j, note in enumerate(item["notes"]):
                 if self.fields(note, ["opens", "speaker", "text"], [], at(here, "notes", j)):
                     self.one_of(note["speaker"], ["crew.mercer", None], at(here, "notes", j, "speaker"), "konuşan")
-                    self.words(note["text"], at(here, "notes", j, "text"), "hint")
+                    self.words(note["text"], at(here, "notes", j, "text"), "hint", ["threshold"] if note["opens"] == "the goal" else ())
 
     # ---- counts
     def count(self):
@@ -1548,6 +1774,166 @@ def guard(validator, name, check):
         check(validator.f[name])
     except BROKEN as exc:
         validator.r.error("CNT-JSON-004", validator.where(name), "beklenen yapı bozuk: %s %s" % (type(exc).__name__, exc))
+
+
+# ------------------------------------------------------------------ documents
+def handler_list(data):
+    """(pointer, handler ID) for every handler key and every row of a root table handlers."""
+    return root_handlers(data) + [(pointer + "/handler", node["handler"]) for pointer, node in walk(data) if isinstance(node, dict) and "handler" in node]
+
+
+def root_handlers(data):
+    root = data.get("handlers") if isinstance(data, dict) else None
+    return [("/handlers/" + key, value) for key, value in (root.items() if isinstance(root, dict) else ())]
+
+
+def rule_names(files):
+    """Handler IDs that have no handler key of their own: equipment and background effects of op rule, and the oaths."""
+    names = {o["id"] for o in files.get("difficulty.json", {}).get("oaths", {}).get("list", [])}
+    for _, node in walk(files.get("progression.json", {})):
+        if isinstance(node, dict) and node.get("op") == "rule" and isinstance(node.get("id"), str):
+            names.add(node["id"])
+    return names
+
+
+def load_documents(root):
+    return {key: (Path(root) / name).read_text(encoding="utf-8-sig") for key, name in DOCUMENTS.items() if (Path(root) / name).is_file()}
+
+
+def part(text, start, stop):
+    """The lines from the heading start up to the heading stop."""
+    begin = text.find(start)
+    end = text.find(stop, begin + 1)
+    return text[max(begin, 0):end if end > 0 else len(text)] if begin >= 0 else ""
+
+
+def table_rows(text):
+    return [[c.strip() for c in line.strip().strip("|").replace("\\|", "\0").split("|")] for line in text.splitlines()
+            if line.startswith("|") and not set(line) <= set("|-: ")]
+
+
+def ticked(text):
+    return re.findall(r"`([^`]+)`", text)
+
+
+CAMEL_RE = re.compile(r"\b(?:[A-Z][a-z]+){2,}\b")
+SCENE_GROUPS = {"Deniz": None, "Liman açığı": "harbour", "Rıhtım": "quay", "Güverte, odalar ve masalar": ""}
+SEA_SCENES = ["open_sea", "storm_sea", "shoal_water", "wreck_ground"]
+
+
+def layers_of_the_table(text):
+    """08-gorsel-ses-arayuz.md section 7.3: scene -> layers, in the shape of voyage.json event_art.scenes[].layers."""
+    out, group = collections.defaultdict(list), None
+    for line in text.splitlines():
+        title = re.match(r"\*([^*:]+)(:.*)?\*$", line)
+        if title:
+            group = title.group(1).strip() if title.group(1).strip() in SCENE_GROUPS else None
+        cells = table_rows(line)
+        if not cells or group is None or not re.match(r"^\d+$", cells[0][1 if SCENE_GROUPS[group] == "" else 0]):
+            continue
+        cells = cells[0]
+        if SCENE_GROUPS[group] is None:
+            scenes, cells = SEA_SCENES if cells[1] == "hepsi" else ticked(cells[1]), cells[2:]
+        elif SCENE_GROUPS[group] == "":
+            scenes, cells = ticked(cells[0]), cells[2:]
+        else:
+            scenes, cells = [SCENE_GROUPS[group]], cells[1:]
+        numbers = [[int(n) for n in re.findall(r"-?\d+", c.replace("−", "-"))] for c in cells[3:5]]
+        layer = {"asset": ticked(cells[0])[0].replace("env_sea_<bölge>", "env_sea_bahama").replace("port_<liman>_back", "port_harbour_back"), "state": ticked(cells[1])[0],
+                 "anchor": ticked(cells[2])[0], "x": numbers[0] if len(numbers[0]) > 1 else numbers[0][0], "y": numbers[1][0]}
+        if ticked(cells[5]):
+            layer["repeat"] = ticked(cells[5])[0]
+        words = ticked(cells[6])
+        if words[:1] == ["route.tag"]:
+            layer["when"] = [{"state": "route.tag", "operator": "equals", "value": words[1]}]
+        elif words:
+            limits = [int(n) for n in re.findall(r"\d+", cells[6])]
+            low = [{"state": words[0], "operator": "greater_than_or_equal", "value": limits[0]}] if "≤" not in cells[6] else []
+            high = [{"state": words[0], "operator": "less_than_or_equal", "value": limits[-1]}] if "≤" in cells[6] or len(limits) == 2 else []
+            layer["when"] = low + high
+        for scene in scenes:
+            out[scene].append(layer)
+    return out
+
+
+def check_documents(files, docs, report):
+    """What a document repeats from the data must be the same there. A document that is missing is not judged."""
+    tech, art, schema = docs.get("tech"), docs.get("art"), docs.get("schema")
+    here = {key: (name, "") for key, name in DOCUMENTS.items()}
+    data = lambda name, pointer="": (BASE + "/" + name, pointer)
+    if tech:
+        read = {name: list(walk(node)) for name, node in sorted(files.items()) if name.startswith("content/") or name in RULE_FILES}
+        used = {handler: data(name, pointer) for name in read for pointer, handler in handler_list(files[name])}
+        used.update({name: data("progression.json") for name in rule_names(files)})
+        listed = [(row[0], ticked(row[1])) for row in table_rows(part(tech, "| Paket | İşleyiciler |", "\n\n"))[1:]]
+        names = [n for _, row in listed for n in row]
+        for name in sorted(set(used) - set(names)):
+            report.error("CNT-HANDLER-001", used[name], "işleyici TK-07 kayıt listesinde yok: %s" % name)
+        for name in sorted({n for n in names if n not in used or names.count(n) > 1}):
+            report.error("CNT-HANDLER-002", here["tech"], "kayıt listesindeki işleyici veride yok ya da iki kez yazılmış: %s" % name)
+        if docs.get("packages"):
+            packages = {row["package_id"] for row in csv.DictReader(docs["packages"].splitlines())} | {"M4", "M5"}
+            for package in sorted({p for p, _ in listed} - packages):
+                report.error("CNT-REF-001", here["tech"], "kayıt listesinde bilinmeyen paket: %s" % package)
+        commands = {n for row in table_rows(part(tech, "### Komutların tam listesi", "**Eski komut adları.**"))[1:] for n in ticked(row[0])}
+        events = {n for row in table_rows(part(tech, "### Olayların tam listesi", "### Olay yükleri"))[1:] for n in ticked(row[1])}
+        decisions = {n for row in table_rows(part(tech, "**Bekleyen kararlar.**", "- **Liman komutları:**"))[1:] for n in ticked(row[1])}
+        outcomes = {o["command_name"] for o in files.get("voyage.json", {}).get("watch_outcomes", [])}
+        known = commands | events | decisions | outcomes
+        for name in read if commands and events else ():
+            for pointer, node in read[name]:
+                if isinstance(node, str) and pointer.split("/")[-1] not in ("tr", "en") and not (NOT_IN_THE_PACK.get(name) and pointer.split("/")[1] in NOT_IN_THE_PACK[name]):
+                    for word in sorted(set(CAMEL_RE.findall(node)) - known):
+                        report.error("CNT-REF-001", data(name, pointer), "07 TK-04'te böyle bir komut ya da olay yok: %s" % word)
+        for line in tech.splitlines():
+            if line.startswith("- **Liman komutları:**"):
+                for word in sorted({"SellCargo", "ChooseDivisionStance"} & set(ticked(line.split(".")[0]))):
+                    report.error("CNT-REF-002", here["tech"], "mürettebatın teklifinden sonra hesap yeniden açılmaz: %s liman komutu olamaz" % word)
+        if art:
+            sounds = part(art, "### 17.4", "## 18.")
+            for row in table_rows(sounds):
+                for word in sorted({w for w in CAMEL_RE.findall(row[1]) if "`" + w + "`" in row[1]} - known) if len(row) > 3 else ():
+                    report.error("CNT-REF-001", here["art"], "sesin beklediği olay 07'de yok: %s" % word)
+            shown = {n for row in table_rows(part(art, "| Bekleyen karar | Ekran |", "\n\n"))[1:] for n in ticked(row[0])}
+            for word in sorted(decisions - shown) + sorted(shown - decisions - {"EndedPhase"}):
+                report.error("CNT-REF-001", here["art"], "bekleyen kararın ekranı 07 ile uyuşmuyor: %s" % word)
+        for name, reasons in (("economy.json", files.get("economy.json", {})), ("run.json", files.get("run.json", {}).get("settlement", {}))):
+            for pointer, node in walk(reasons):
+                if isinstance(node, dict) and is_text(node.get("reason")) and not all("| %s |" % text in tech for text in node["reason"].values()):
+                    report.error("CNT-DUP-001", data(name, ("/settlement" if name == "run.json" else "") + pointer + "/reason"), "kapalı düğmenin nedeni 07 TK-04 tablosundakiyle aynı değil")
+    stage = files.get("voyage.json", {}).get("event_art")
+    if stage and art:
+        table = layers_of_the_table(part(art, "### 7.3", "## 8."))
+        for i, scene in enumerate(stage["scenes"]):
+            if scene.get("layers") != table.get(scene["id"]):
+                report.error("CNT-DUP-001", data("voyage.json", "/event_art/scenes/%d/layers" % i), "katmanlar 08 Bölüm 7.3 tablosundan farklı: %s" % scene["id"])
+    if stage and docs.get("assets"):
+        drawn = {row["asset_id"]: [s.split("*")[0] for s in row["states"].split(";")] for row in csv.DictReader(docs["assets"].splitlines())}
+        for i, scene in enumerate(stage["scenes"]):
+            spare = list(scene.get("back_by_port", {}).values()) + list(scene.get("sea_by_region", {}).values())
+            for asset in sorted({layer["asset"] for layer in scene["layers"]} | set(spare)):
+                if asset not in drawn:
+                    report.error("CNT-REF-001", data("voyage.json", "/event_art/scenes/%d" % i), "varlık listesinde böyle bir çizim yok: %s" % asset)
+            for j, layer in enumerate(scene["layers"]):
+                if layer["asset"] in drawn and not layer["state"].startswith("by_") and layer["state"] not in drawn[layer["asset"]]:
+                    report.error("CNT-REF-001", data("voyage.json", "/event_art/scenes/%d/layers/%d/state" % (i, j)), "çizimin böyle bir durumu yok: %s %s" % (layer["asset"], layer["state"]))
+        props = {s for name, states in drawn.items() if name.startswith("evt_prop_") for s in states}
+        for word in sorted(props ^ set(stage["props"])):
+            report.error("CNT-REF-001", data("voyage.json", "/event_art/props"), "eşya iki listede aynı değil: %s" % word)
+        for word in sorted(set(stage["flags"]) - set(drawn.get("ship_flag", []))):
+            report.error("CNT-REF-001", data("voyage.json", "/event_art/flags"), "bayrağın çizimi yok: %s" % word)
+    if schema:
+        fence = re.compile(r"```(?:text|json)\n(.*?)```", re.S)
+        words, blocks = {w for tick in ticked(fence.sub("", schema)) for w in re.findall(r"[A-Za-z0-9_]+", tick)}, "\n".join(fence.findall(schema))
+        words |= set(re.findall(r'"([A-Za-z0-9_]+)"', blocks))
+        for name in sorted(n for n in files if n.startswith("content/")):
+            for pointer, node in walk(files[name]):
+                holder = pointer.split("/")[-1]
+                if not isinstance(node, dict) or is_text(node) or holder == "exit_results":     # its keys are exit IDs of recovery.json
+                    continue
+                for key in node:
+                    if "." not in key and key not in ("tr", "en") and key not in words:
+                        report.error("CNT-JSON-003", data(name, pointer + "/" + key), "SCHEMA.md bu alanı anlatmıyor: %s" % key)
 
 
 # --------------------------------------------------------------------- pacing
@@ -1707,7 +2093,7 @@ def simulate_pacing(voyage, run, pressure, runs=2000, voyages=6, politics_percen
             stats["major_per_voyage"][majors] += 1
             stats["thin_voyages"] += majors < 2
             stats["bad_streaks"] += any(all(o in LIGHT for o in h[i:i + 3]) for i in range(len(h) - 2))
-        hunters = [0, 1, 1, 1, 2][player.below(5)]
+        hunters = [1, 1, 1, 1, 2][player.below(5)]      # run.json final_voyage.hunters_minimum; two in the blockade
         for slot in final_slots(voyage, 4, hunters):
             seen[slot if slot != "light" else LIGHT[events.below(2)]] += 1
             watches += 1
@@ -1754,7 +2140,13 @@ def verify_files(files, report=None, pacing=True):
 
 def verify(root):
     report = Report()
-    return verify_files(load_all(Path(root), report), report)
+    files = load_all(Path(root), report)
+    verify_files(files, report)
+    try:
+        check_documents(files, load_documents(root), report)
+    except BROKEN as exc:
+        report.error("CNT-JSON-004", (BASE, ""), "belgelerle karşılaştırma yarıda kaldı: %s %s" % (type(exc).__name__, exc))
+    return report
 
 
 def render(report, strict=False):

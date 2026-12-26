@@ -10,7 +10,7 @@
 - Kodu ve ilk taslakları yapay zekâ ajanları yazar. Eğlence, anlaşılırlık, sanat onayı, hassas metin, para ve yayın kararı sende kalır. İşin hızını bilgisayar değil, senin inceleme süren belirler.
 - İlk beş paket bugün başlayabilir. Üçü hiçbir kurulum istemez.
 - İnsanla ilk deneme kod yazılmadan yapılır: beş kişi, eldeki ekran taslaklarıyla. En büyük risk siyasetin anlaşılmamasıdır ve bunu öğrenmek ucuzdur.
-- 1.0 için dürüst tahmin **415–1.110 çalışma günüdür**. Tek kişi ve tam zamanla bu yaklaşık 2 ile 5 yıl arasıdır. İçerik sayılarını tabana indirmek bunun yalnızca %5–6'sını kurtarır. Asıl kaldıraç çizimdir.
+- 1.0 için dürüst tahmin **425–1.135 çalışma günüdür**. Tek kişi ve tam zamanla bu yaklaşık 2 ile 5,5 yıl arasıdır. İçerik sayılarını tabana indirmek bunun yalnızca %5–6'sını kurtarır. Asıl kaldıraç çizimdir.
 - **Depo herkese açık kalır; bu senin kararındır (26 Aralık 2026).** Hikâye, bütün metinler, veri, ekran taslakları ve karar kayıtları bugün de yarın da herkesçe okunur. Lisanslı ses, müzik ve katmanlı çizim kaynağı depoya hiç girmez; depo dışındaki özel klasörde durur. Oyun bu dosyalar olmadan da derlenir (Bölüm 7.1).
 - Aynı adlı bir bilim kurgu romanı var. Aynı adlı oyun bulunmadı. Ad çalışma adı olarak kalır; mağaza sayfasından önce avukat bakar.
 
@@ -30,18 +30,19 @@ Kayıtlardaki rol adları ayrı kişiler değildir. Her biri bir bakış açıs�
 | Technical Director | — | Ajan yapar, ikinci bir ajan inceler | Kod yapısı, araçlar, sürüm. Sürüm yükseltmeyi sahip onaylar |
 | UX Lead | Arayüz sorumlusu | Ajan yapar, **sahip** oynayarak onaylar | Ekran düzeni, ret metinleri |
 | QA reviewer | — | İşi yapmamış bir ajan + insan testçi | Paket geçti mi, kaldı mı |
-| — | Sanat yönetmeni | **Sahip**; çizim için serbest çizer gerekirse Bölüm 3.5 | Her görselin son onayı |
+| — | Sanat yönetmeni | **Sahip**; çizim için serbest çizer gerekirse Bölüm 3.5 | Her görselin son onayı, kendi çizdikleri dışında (kural 4) |
 | — | Anlatı sorumlusu | **Sahip**; hassas metinde dış okur | Her cümlenin son hâli |
 | — | Teknik sanat | Ajan | İçe aktarma, palet denetimi, manifest |
 | — | Besteci, ses tasarımcısı | **Dış kişi** | Yok; öneri getirir |
 | — | Tarih ve hassasiyet okuru | **Dış kişi** | Etiketli metinde "yayımlanamaz" diyebilir |
 | — | Avukat, mali müşavir | **Dış kişi** | Ad, sözleşme, veri koruma, vergi |
 
-**Üç kural.**
+**Dört kural.**
 
 1. Bir işi yapan oturum o işi onaylamaz. İnceleyen ajan işi yapan konuşmayı görmez; yalnızca paketi ve farkı görür.
 2. İki ajanın anlaşması insan onayı değildir. Kayıtta "ajan incelemesi" diye yazılır.
 3. `[P]` kuralını ve omurganın on kararını yalnızca sahip değiştirir. Ajan önerisini karar kaydına değil, teslim notuna yazar.
+4. Görseli sahip çizdiyse onaylayan başka bir insandır: portre ve dört hedef karede dış göz, öbürlerinde işi yapmamış bir çizer ya da dış göz, ayda bir toplu. O güne kadar görselin durumu `review` kalır.
 
 ### 1.2 Her zaman insan gözü isteyenler
 
@@ -50,7 +51,7 @@ Kayıtlardaki rol adları ayrı kişiler değildir. Her biri bir bakış açıs�
 | Eğlence ve anlaşılırlık | Bot bunu ölçemez | İnsan testçi, sonra sahip |
 | Bütün oyun metni, iki dilde | Derleyici yalnızca biçimi yakalar | Sahip |
 | `slavery`, `colonial_violence`, `coercion`, `medical` etiketli metin | `01-dunya-ve-hikaye.md` Bölüm 10 | Dış okur, M5'ten önce |
-| Her görselin son hâli; portre ve dört hedef karede ikinci bir göz | Yüz, el, tarih hatası, hak | Sahip + bir dış kişi |
+| Her görselin son hâli; portre ve dört hedef karede her durumda bir dış göz | Yüz, el, tarih hatası, hak | Çizen sahip değilse sahip; çizen sahipse başka bir insan (1.1, kural 4) |
 | Karışım ve müzik | Kulakla duyulur | Sahip |
 | Gerçek Windows bilgisayarda bir tur | CI'da ekran kartı ve insan yok | Sahip |
 | Para, hesap açma, sözleşme, silme, yayın, mağaza metni | Geri alınamaz | Sahip |
@@ -75,7 +76,7 @@ Durum iki yerde tutulmaz. **GitHub'daki PR durumun kendisidir**; ayrı bir pano 
 |---|---|
 | **Kod** | CSV'deki ölçütler çalıştırılıp gösterildi · üç platform yeşil · yeni ret kodunun iki dilde metni var · kayıt ve tekrar etkisi yazıldı · erişilebilirlik etkisi yazıldı · geçici dosya kalmadı |
 | **İçerik** | `verify_foundation.py` sıfır hata, uyarıların her biri okundu · iki dil ayrı ayrı okundu · en az iki seçenek savunulabilir · hassas etiket doğru · oyunda bir kez görüldü (M2'den sonra) · metni kimin yazdığı ve kimin düzelttiği PR'da yazıyor |
-| **Görsel** | Kaynak dosyada elle çizilmiş katman var · palet dışı piksel yok · 1280×800 ve 1920×1080'de ekranda görüldü · gri tonda okunuyor · tarih listesi işaretli · [kaynak kaydı](sablonlar/varlik-kaynak-kaydi.md) dolu · onaylayan, çizen kişi değil |
+| **Görsel** | Kaynak dosyada elle çizilmiş katman var · `tools/check_art.py` (M1-26) hata vermiyor: palet dışı ve yarı saydam piksel yok, boy ve ad doğru · 1280×800 ve 1920×1080'de ekranda görüldü (M3-03'ten önce taslak HTML'in ekran görüntüsü altında, `08` Bölüm 11.1) · gri tonda okunuyor · tarih listesi işaretli · [kaynak kaydı](sablonlar/varlik-kaynak-kaydi.md) dolu · onaylayan, çizen kişi değil |
 | **Ses** | Kaynak ve lisans kayıtlı · döngüde tık sesi yok · tavanı aşmıyor · kritik sesin yazısı ekranda · kulaklık ve hoparlörde dinlendi |
 
 "İyi görünüyor" ölçüt değildir. Kanıtı olmayan ölçüt geçmemiş sayılır.
@@ -92,17 +93,17 @@ Ana planın M0 kapısı bazı şeyleri **çalışırken görmek** ister. Kâğı
 |---|---|---|
 | Mac'te üretilen Windows paketi gerçek bir Windows'ta açılıyor | M1-04: CI'da ekransız, ödünç bilgisayarda bir kez ekranla | M0'ın bu maddesi açıktır |
 | Steam açık ve kapalıyken oyun açılıyor | M3-23 | M1 ve M2 Steam istemez |
-| 640×360 dünya ve net arayüz birlikte | M3-03 | Taslak HTML gösterir, motor göstermez |
+| 864×408 dünya tuvali (güvenli alanı 640×360) ve net arayüz birlikte | M3-03 | Taslak HTML gösterir, motor göstermez |
 | Dört hedef kare son kalitede | Çizim kolu, M3 ekranlarından önce | Yalnızca tarif ve istem taslağı var |
 
 ### 2.2 İlk beş paket
 
-Beşinin de `depends_on` alanı `none`. Sıra, öğrenilecek şeyin büyüklüğüne göre kuruldu.
+Beşinin de `depends_on` alanı `none`. Sıra, öğrenilecek şeyin büyüklüğüne göre kuruldu. **M1-26** (çizim denetimi betiği) de kimseyi beklemez; kod kolunun değil çizim kolunun ilk işidir ve ilk hedef kareden önce biter.
 
 | Sıra | Paket | Boy | Neden bu sırada | Kurulum |
 |---:|---|---|---|---|
 | 1 | **M1-05** M0 kanıtının dondurulması | S | Sonraki her şey bu örneklerle karşılaştırılır. Önce taş yerine konur | Yok |
-| 2 | **M1-04** Mac'ten Windows'a paket denemesi | M | "Hayır" çıkarsa planı en çok değiştiren soru budur. M0'ın eksik kanıtını da kapatır | Godot + .NET, sahip kurar |
+| 2 | **M1-04** Mac'ten Windows'a paket denemesi | M | "Hayır" çıkarsa planı en çok değiştiren soru budur. M0'ın eksik kanıtını da kapatır | İki Godot sürümü, dışa aktarma şablonları ve .NET; sahip kurar |
 | 3 | **M1-02** Determinizm başvuru değerleri | S | C# yazılmadan doğru cevap belli olur | Yok |
 | 4 | **M1-03** Komut, olay ve ret kodu kataloğu | M | Kod, ekran ve bot aynı sözlüğü kullanır | Yok |
 | 5 | **M1-01** Depo iskeleti | M | İlk oyun kodu budur; Bölüm 9'daki karar çıkmadan birleşmez | .NET, sahip kurar |
@@ -111,7 +112,7 @@ M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyala
 
 **Sahibin ilk hafta işleri.**
 
-1. .NET SDK 10.0.405 ve Godot'nun .NET sürümünü resmî sayfalarından kurmak.
+1. Resmî sayfalarından kurmak: .NET SDK 10.0.405, Godot 4.8 ve 4.7.2'nin .NET sürümleri ile ikisinin .NET dışa aktarma şablonları. İkinci sürüm yedektir; 4.8 denemede çökerse aynı gün denenir.
 2. `main` dalını korumaya almak.
 3. Deneme için bir Windows bilgisayar bulmak (ödünç olur).
 4. T0 denemesi için beş kişi çağırmak (Bölüm 8).
@@ -121,14 +122,14 @@ M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyala
 
 | Dönem | Kod kolu | Çizim ve ses kolu | Yazı kolu | İnsan kolu |
 |---|---|---|---|---|
-| M1 | İlk beş, sonra M1-06 ile M1-07. Ardından M1-08, M1-09, M1-12 yan yana | Dört hedef kare: önce deniz, sonra Baptiste | Yazılmış ilk partiyi insan okur: en az 25 olay, 10 sahne, 4 temas | T0 |
+| M1 | İlk beş, sonra M1-06 ile M1-07. Ardından M1-08, M1-09, M1-12 yan yana | Önce M1-26. Sonra dört hedef kare: önce deniz, sonra Baptiste | Yazılmış ilk partiyi insan okur: en az 25 olay, 10 sahne, 4 temas | T0 |
 | M2 | Dört dal birlikte açılır: savaş M2-01, defter M2-12, Maddeler M2-16, siyaset M2-18. Yanında M3-01, M3-02 ve altyapı | Jeton ve simgeler, gemiler, büstler, kart resimleri. İlk ses örnekleri | M4 sayılarına doğru | T1, T2 |
 | M3 | M3-08…M3-21 ekranları. M2-42 bitmeden başlamaz | Öncelik 1 satırların kalanı | Hataları düzeltme, yeni metin yok | T3, T4 |
 | M4 ve sonrası | M3 kapısından sonra yazılacak paketler | İkinci ve üçüncü bölge | Hedeflerin kalanı | T5, dış okurlar |
 
 Kollar ajanlar için yan yanadır, sahip için değildir. Üç kol da aynı kişinin incelemesini bekler; bu yüzden Bölüm 3'te günler **toplanır**.
 
-En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız yardım bile kodu 105–259 günden en çok 45–110 güne indirir.
+En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız yardım bile kodu 110–270 günden en çok 47–115 güne indirir.
 
 ### 2.4 Kapılar
 
@@ -166,9 +167,9 @@ Her kapıda oynanabilir bir yapım ve yazılı bir "neyi kestik" satırı bulunu
 
 | Aşama | Paket | İyi | Kötü |
 |---|---|---|---|
-| M1 | 9 S, 14 M, 2 L | 4,5 + 14 + 4 = **22,5** | 9 + 35 + 10 = **54** |
-| M2 | 1 S, 31 M, 11 L | 0,5 + 31 + 22 = **53,5** | 1 + 77,5 + 55 = **133,5** |
-| M3 | 4 S, 21 M, 3 L | 2 + 21 + 6 = **29** | 4 + 52,5 + 15 = **71,5** |
+| M1 | 10 S, 14 M, 2 L | 5 + 14 + 4 = **23** | 10 + 35 + 10 = **55** |
+| M2 | 1 S, 28 M, 14 L | 0,5 + 28 + 28 = **56,5** | 1 + 70 + 70 = **141** |
+| M3 | 4 S, 20 M, 4 L | 2 + 20 + 8 = **30** | 4 + 50 + 20 = **74** |
 
 M4 ve sonrasının paketi henüz yok. Benzetmeyle: M4 20–30, M5 15–25, M6 10–15, M7 8–12 paket. İyi hâlde paket başına 1, kötü hâlde 2,5 gün.
 
@@ -184,11 +185,11 @@ Satır sayısı `ilk-dilim-varlik-listesi.csv` dosyasından, birim süreler vars
 | Kütüphane sesi ve yazı tipi | 0,1–0,25 | 18 | 1,8–4,5 |
 | Kendi kaydımız olan ses | 0,15–0,4 | 13 | 2–5,2 |
 | Müzik: tarif, dinleme, düzeltme (besteleyen dış kişi) | 2–5 | 3 | 6–15 |
-| Motorun çizdiği tema ve on iki olay sahnesinin yerleşimi | 0,5–1 | 2 | 1–2 |
+| Motorun çizdikleri: tema, gece karartması, on iki olay sahnesinin yerleşimi | 0,5–1 | 3 | 1,5–3 |
 | Olay eşyası; listede 8 satır, 20 parça. Sayı parçadır | 0,15–0,4 | 20 | 3–8 |
-| **M3 toplamı** | | | **66–184** |
+| **M3 toplamı** | | | **67–185** |
 
-M4 için 30–84 gün: öncelik 2 satırlar (kalan 28 olay eşyası dâhil), üçüncü liman, ikinci bölge, 14 kart resmi, bir gövde. M5 ve M6 için 33–94 gün: üç liman, üçüncü bölge, 24 kart resmi, bir gövde, sekiz boya türü, dört kaptan, dört temas portresi, bitiş ekranları, kalan müzik.
+M4 için 32–90 gün: öncelik 2 satırlar (kalan 28 olay eşyası dâhil), üçüncü liman, ikinci bölge, 14 kart resmi, bir gövde. M5 ve M6 için 33–94 gün: üç liman, üçüncü bölge, 24 kart resmi, bir gövde, sekiz boya türü, dört kaptan, dört temas portresi, bitiş ekranları, kalan müzik.
 
 ### 3.4 Yazı
 
@@ -202,7 +203,7 @@ Taslağı ajan yazar. Süre, sahibin iki dilde okuyup düzeltmesi ve denemesidir
 | Mürettebat sahnesi | 42 | 40 | 0 |
 | Toparlanma sahnesi | 12 | 14 | 2 |
 | Gözlem | 24 | 30 | 6 |
-| Kapanış | 15 | 24 | 9 |
+| Kapanış | 21 | 24 | 3 |
 | Savaş kartı | 36 | 108 | 72 |
 | Düşman | 8 | 14 | 6 |
 | Ekipman | 8 | 32 | 24 |
@@ -234,16 +235,16 @@ Aşamalara dağılımı: M3 6–12, M4 11–26, M5 13–30, M6 9–21 gün. İns
 
 | Aşama | Kod | Çizim, ses | Yazı | İnsan testi ve dış okur | Mağaza | **Toplam gün** |
 |---|---:|---:|---:|---:|---:|---:|
-| M1 | 22,5–54 | M3'te sayıldı | M3'te sayıldı | 2–3 | — | **25–57** |
-| M2 | 53,5–133,5 | M3'te sayıldı | M3'te sayıldı | 4–6 | — | **58–140** |
-| M3 | 29–71,5 | 66–184 | 6–12 | 15–34 | — | **116–302** |
-| M4 | 20–75 | 30–84 | 11–26 | 17–39 | — | **78–224** |
+| M1 | 23–55 | M3'te sayıldı | M3'te sayıldı | 2–3 | — | **25–58** |
+| M2 | 56,5–141 | M3'te sayıldı | M3'te sayıldı | 4–6 | — | **61–147** |
+| M3 | 30–74 | 67–185 | 6–12 | 15–34 | — | **118–305** |
+| M4 | 20–75 | 32–90 | 11–26 | 17–39 | — | **80–230** |
 | M5 | 15–62,5 | 23–66 | 13–30 | 5–10 | — | **56–168** |
 | M6 | 10–37,5 | 10–28 | 14–34 | 3–6 | 23–55 | **60–160** |
 | M7 | 8–30 | — | — | 15–35 | — | **23–65** |
-| **1.0** | **158–464** | **129–362** | **44–101** | **61–133** | **23–55** | **≈415–1.110** |
+| **1.0** | **163–475** | **132–369** | **44–101** | **61–133** | **23–55** | **≈425–1.135** |
 
-**Takvim.** Haftada 4 üretim günüyle: 415 ÷ 4 ≈ 104 hafta, 1.110 ÷ 4 ≈ 278 hafta. Yani yaklaşık **2 ile 5,3 yıl**. Haftada 2 günle iki katı. M3 kapısına kadar 199–499 gün, yani 1–2,4 yıl.
+**Takvim.** Haftada 4 üretim günüyle: 425 ÷ 4 ≈ 106 hafta, 1.135 ÷ 4 ≈ 284 hafta. Yani yaklaşık **2 ile 5,5 yıl**. Haftada 2 günle iki katı. M3 kapısına kadar 204–510 gün, yani 1–2,5 yıl.
 
 **Belirsizliği ne yaratıyor.**
 
@@ -252,9 +253,9 @@ Aşamalara dağılımı: M3 6–12, M4 11–26, M5 13–30, M6 9–21 gün. İns
 3. M3 insan testinin sonucu. Siyaset anlaşılmazsa üç ekran yeniden yapılır.
 4. M4 sonrasının paketi yok; o satırlar benzetmedir.
 
-**Bu ekibe açıkça ağır gelen yer.** 1.0 listesi tek kişi için ağırdır. Ağırlığın adı "144 olay" değildir. En ağır iki parça kod (yaklaşık %40) ve çizimdir (yaklaşık %31). Yazının günü az görünür, ama riski gün değildir: 144 olayın birbirine benzememesi gerekir, bunu da yalnızca okuyan insan görür.
+**Bu ekibe açıkça ağır gelen yer.** 1.0 listesi tek kişi için ağırdır. Ağırlığın adı "144 olay" değildir. En ağır iki parça kod (yaklaşık %40) ve çizimdir (yaklaşık %32). Yazının günü az görünür, ama riski gün değildir: 144 olayın birbirine benzememesi gerekir, bunu da yalnızca okuyan insan görür.
 
-**Kaldıraç: çizer.** Çizimi serbest çalışan biri yapar, sahip yalnızca yönetirse (çizim gününün %15–20'si) toplam 305–825 güne iner. Karar şudur: dört hedef kare önce eldeki yöntemle denenir. Dört kare 12 sahip gününü aşarsa veya iki kez onaydan dönerse, M3'ün geri kalan çizimi ücretli bir çizere verilir. Çizer önce iki parçalık ücretli deneme yapar.
+**Kaldıraç: çizer.** Çizimi serbest çalışan biri yapar, sahip yalnızca yönetirse (çizim gününün %15–20'si) toplam 310–840 güne iner. Karar şudur: dört hedef kare önce eldeki yöntemle denenir. Dört kare 12 sahip gününü aşarsa veya iki kez onaydan dönerse, M3'ün geri kalan çizimi ücretli bir çizere verilir. Çizer önce iki parçalık ücretli deneme yapar.
 
 ### 3.6 Kısma sırası
 
@@ -415,7 +416,7 @@ Forma yazılacak taslak: *"Some artwork began as AI-generated drafts made before
 
 1. Başlıklar [serbest-calisan-anlasma-basliklari.md](sablonlar/serbest-calisan-anlasma-basliklari.md) dosyasındadır. O dosya sözleşme değildir.
 2. Türk hukukunda mali hak sözleşmesi yazılı olmalı ve haklar tek tek sayılmalıdır (5846, m. 52). Henüz yapılmamış eserin hakkı devredilemez, yalnızca taahhüt edilir (m. 48 ve 50). Bu yüzden **her teslimde ayrıca imzalı bir devir belgesi** alınır ([kanun metni](https://www.mevzuat.gov.tr/mevzuatmetin/1.3.5846.pdf)). Uygulamayı avukat kurar.
-3. Ücret aşamalıdır: ücretli deneme, taslak, teslim. Kaynak dosya gelmeden son ödeme yapılmaz.
+3. Ücret aşamalıdır: ücretli deneme, taslak, teslim. Kaynak dosya gelmeden son ödeme yapılmaz. Çizer dosyayı depoya koymaz, sahibin açtığı kapalı paylaşım klasörüne bırakır (`08` Bölüm 11.2).
 4. Çalışan yapay zekâ kullandıysa söyler. Söylemediği anlaşılırsa iş kabul edilmez.
 
 ---

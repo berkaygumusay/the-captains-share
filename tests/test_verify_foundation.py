@@ -87,6 +87,35 @@ class ArtTests(ContentCase):
         self.assertCode("CNT-RANGE-001")
 
 
+    def test_a_contact_names_the_flags_that_are_drawn(self):
+        self.contact["flag_art"] = ["red_ensign_1707", "navy_pennant"]
+        self.assertEqual(self.found(), [])
+        self.contact["flag_art"] = ["jolly_roger"]
+        self.assertCode("CNT-TYPE-005")
+        self.contact["flag_art"] = ["black", "black"]
+        self.assertCode("CNT-RANGE-001")
+        del self.contact["flag_art"]
+        self.assertCode("CNT-JSON-004")
+
+    def test_only_harrow_has_a_face_in_an_event(self):
+        self.answer["bust"] = {"who": "harrow", "expression": "ashore"}
+        self.assertEqual(self.found(), [])
+        self.answer["bust"]["expression"] = "smiling"
+        self.assertCode("CNT-TYPE-005")
+        self.answer["bust"] = {"who": "crew.shaw", "expression": "grin"}
+        self.assertCode("CNT-TYPE-005")
+
+    def test_a_line_may_name_a_face_of_its_speaker(self):
+        faces = {c["id"]: [e["id"] for e in c["visual"]["expressions"]] for c in self.system["content/characters.json"]["core_crew"]}
+        self.scene["lines"][0]["expression"] = faces["crew.mercer"][1]
+        self.assertEqual(self.found(), [])
+        self.scene["lines"][0]["expression"] = next(e for e in faces["crew.rooke"] if e not in faces["crew.mercer"])
+        self.assertCode("CNT-TYPE-005")
+        self.scene["lines"][0].pop("expression")
+        self.scene["lines"][1]["expression"] = faces["crew.mercer"][0]              # the captain has one face
+        self.assertCode("CNT-TYPE-005")
+
+
 class VisibilityTests(ContentCase):
     def test_trust_words_cover_every_value_once(self):
         row = next(r for r in self.system["difficulty.json"]["visibility"]["rows"] if r["value"] == "trust")
@@ -124,6 +153,23 @@ class OptionTests(ContentCase):
     def test_option_without_effect(self):
         self.answer["options"][2]["effects"] = []
         self.assertCode("CNT-OPT-004")
+
+    def test_deaths_are_one_to_four_and_the_crew_falls_with_them(self):
+        option = self.opener["options"][1]
+        option["effects"].append({"op": "resource", "target": "ship.crew", "delta": -2})
+        option["deaths"] = 2
+        self.assertEqual(self.found(), [])
+        option["deaths"] = 3
+        self.assertCode("CNT-OPT-008")
+        option["deaths"] = 5
+        self.assertCode("CNT-RANGE-001")
+
+    def test_deaths_of_a_risk_count_the_effects_of_both(self):
+        option = self.opener["options"][0]
+        option["risk"]["deaths"] = 1
+        self.assertCode("CNT-OPT-008")
+        option["risk"]["effects"].append({"op": "resource", "target": "ship.crew", "delta": -1})
+        self.assertEqual(self.found(), [])
 
     def test_article_action_marks_a_punishment_in_events_and_scenes(self):
         for item in (self.opener, self.scene):
@@ -575,6 +621,84 @@ class SystemFileTests(ContentCase):
         self.change("progression.json")["between_runs"]["articles_unwritten"] = 12
         self.assertIn("CNT-DUP-001", self.codes())
 
+    def test_card_offers_have_one_owner(self):
+        self.change("combat/cards.json")["reward_rules"] = {"cards_shown": 3}
+        self.assertIn("CNT-DUP-001", self.codes())
+
+    def test_the_rules_of_account_order_and_port_moment_are_written(self):
+        for name, path in (("economy.json", ("share_blocks", "account_rule")), ("economy.json", ("share_blocks", "divisible_rule")),
+                           ("economy.json", ("ledger_extension", "payment_order")), ("economy.json", ("ledger_extension", "journal_rule")),
+                           ("recovery.json", ("port_moment",))):
+            self.setUp()
+            node = self.change(name)
+            for key in path[:-1]:
+                node = node[key]
+            del node[path[-1]]
+            self.assertIn("CNT-JSON-004", self.codes(), path)
+
+    def test_every_card_has_a_short_face(self):
+        cards = self.change("combat/cards.json")["cards"]
+        self.assertNotIn("CNT-LOC-005", self.codes())
+        cards[0]["face"]["tr"] = "x" * 71
+        self.assertIn("CNT-LOC-005", self.codes())
+        cards[0]["face"]["tr"] = "x" * 70
+        del cards[1]["upgrade"]["face"]["en"]
+        self.assertIn("CNT-LOC-001", self.codes())
+        del cards[1]["upgrade"]["face"]
+        self.assertIn("CNT-JSON-004", self.codes())
+
+    def test_a_rule_sentence_needs_a_handler(self):
+        economy = self.change("economy.json")
+        economy["loans"].pop("handler")
+        self.assertIn("CNT-HANDLER-001", self.codes())
+
+    def test_a_handler_covers_what_lies_below_it_and_a_note_needs_none(self):
+        voyage = self.change("voyage.json")
+        voyage["chains"]["deep"] = {"list": ["This sentence is a rule of its own."]}
+        voyage["new_note"] = "A sentence that explains something to a reader."
+        self.assertNotIn("CNT-HANDLER-001", self.codes())
+        voyage["new_rule"] = "A sentence at the root that nobody carries out."
+        self.assertIn("CNT-HANDLER-001", self.codes())
+        voyage["handlers"]["new_rule"] = "chains.new_rule"
+        self.assertNotIn("CNT-HANDLER-001", self.codes())
+        voyage["handlers"]["gone_rule"] = "chains.gone_rule"
+        self.assertIn("CNT-HANDLER-002", self.codes())
+
+    def test_a_handler_has_one_place_and_a_plain_name(self):
+        voyage = self.change("voyage.json")
+        voyage["chains"]["handler"] = "contact_flow.run"
+        self.assertIn("CNT-HANDLER-002", self.codes())
+        voyage["chains"]["handler"] = "Chains Run"
+        self.assertIn("CNT-HANDLER-002", self.codes())
+
+    def test_a_scene_layer_is_whole(self):
+        for key, value, code in (("x", None, "CNT-TYPE-001"), ("y", 2.5, "CNT-TYPE-006"), ("anchor", "middle", "CNT-TYPE-005"), ("repeat", "y", "CNT-TYPE-005"),
+                                 ("state", "by_mood", "CNT-TYPE-005"), ("x", 900, "CNT-RANGE-001"),
+                                 ("when", [{"state": "sky.colour", "operator": "equals", "value": 1}], "CNT-TYPE-003")):
+            self.setUp()
+            layer = self.change("voyage.json")["event_art"]["scenes"][0]["layers"][0]
+            layer[key] = value
+            self.assertIn(code, self.codes(), key)
+        self.setUp()
+        scenes = self.change("voyage.json")["event_art"]["scenes"]
+        del scenes[1]["layers"][2]["y"]
+        self.assertIn("CNT-JSON-004", self.codes())
+        scenes[1]["layers"] = []
+        self.assertIn("CNT-JSON-004", self.codes())
+
+    def test_an_answer_that_is_too_late_is_a_real_answer(self):
+        closed = self.change("run.json")["settlement"]["closed_answers"]
+        closed[0]["resolution_ids"].append("sing_a_song")
+        self.assertIn("CNT-REF-001", self.codes())
+        closed[0]["resolution_ids"].pop()
+        closed[1]["reason"]["en"] = ""
+        self.assertIn("CNT-LOC-001", self.codes())
+
+    def test_the_odds_of_a_found_item_cover_every_tier(self):
+        prize = next(s for s in self.change("progression.json")["equipment"]["sources"] if s["id"] == "prize")
+        del prize["percent_by_tier"]["patrol"]
+        self.assertIn("CNT-SYS-001", self.codes())
+
     def test_a_harbour_picture_belongs_to_a_real_port(self):
         scene = next(s for s in self.change("voyage.json")["event_art"]["scenes"] if s["id"] == "harbour")
         scene["back_by_port"]["port.atlantis"] = "port_atlantis_back"
@@ -611,7 +735,7 @@ class StoryFileTests(unittest.TestCase):
         self.files = dict(self.loaded)
 
     def codes(self):
-        return [c for c in V.verify_files(self.files, pacing=False).codes("error") if c.split("-")[1] in ("REF", "JSON", "LOC", "FLAG", "SYS")]
+        return [c for c in V.verify_files(self.files, pacing=False).codes("error") if c.split("-")[1] in ("REF", "JSON", "LOC", "FLAG", "SYS", "TYPE", "ID", "RANGE")]
 
     def change(self, name):
         self.files[name] = copy.deepcopy(self.files[name])
@@ -628,6 +752,34 @@ class StoryFileTests(unittest.TestCase):
         del arc["farewell_if_cole_absent"]
         arc["if_lost_if_cole_absent"]["en"] = ""
         self.assertIn("CNT-LOC-001", self.codes())
+
+    def test_the_accent_is_a_colour_of_the_world(self):
+        self.assertEqual(self.codes(), [])
+        self.change("content/characters.json")["core_crew"][0]["visual"]["accent_colour"] = "#FF00FF"
+        self.assertIn("CNT-TYPE-005", self.codes())
+
+    def test_every_origin_decision_and_the_election_have_a_picture_and_a_face(self):
+        origin = self.change("content/origin.json")
+        del origin["templates"][0]["decisions"][0]["art"]
+        self.assertIn("CNT-JSON-004", self.codes())
+        self.setUp()
+        del self.change("content/origin.json")["election"]["bust"]
+        self.assertIn("CNT-JSON-004", self.codes())
+        self.setUp()
+        self.change("content/origin.json")["templates"][1]["decisions"][0]["bust"] = {"who": "crew.mercer", "expression": "ashore"}
+        self.assertIn("CNT-TYPE-005", self.codes())
+        self.setUp()
+        self.change("content/origin.json")["templates"][1]["decisions"][0]["bust"] = None           # nobody's face is there
+        self.assertEqual(self.codes(), [])
+
+    def test_the_captain_has_twelve_ready_names_of_his_own(self):
+        captain = self.change("content/characters.json")["captain"]
+        captain["ready_names"][3] = "Mercer"
+        self.assertIn("CNT-ID-002", self.codes())
+        captain["ready_names"][3] = captain["ready_names"][4]
+        self.assertIn("CNT-ID-002", self.codes())
+        captain["ready_names"].pop()
+        self.assertIn("CNT-RANGE-001", self.codes())
 
     def test_harrows_last_line_covers_every_fate_of_his(self):
         ending = self.change("content/ports.json")["endings"]["deposed_by_vote"]
@@ -764,6 +916,16 @@ class SystemTextTests(unittest.TestCase):
         self.texts["pressure"]["falls"].append({"stage": "blockade", "speaker": "crew.cole", "text": {"tr": "Düştü mü?", "en": "Did it fall?"}})
         self.assertCode("CNT-SYS-002")
 
+    def test_the_long_run_and_the_last_promises_have_words(self):
+        del self.texts["pressure"]["late_voyage"]
+        self.assertCode("CNT-JSON-004")
+        self.setUp()
+        del self.texts["settlement"]["open_promise"]["pay"]["reply"]
+        self.assertCode("CNT-JSON-004")
+        self.setUp()
+        self.texts["settlement"]["open_promise"]["refuse"]["label"] = {"tr": "{watches} vardiya", "en": "{watches} Watches"}
+        self.assertCode("CNT-LOC-003")
+
     def test_moments_need_their_speakers_and_real_facts(self):
         moments = {m["moment"]: m for m in self.texts["moments"]}
         del moments["promise_kept"]["lines"]["cohort.deckhands"]
@@ -810,6 +972,78 @@ class SystemTextTests(unittest.TestCase):
                 self.setUp()
                 self.texts[key] = value
                 self.report()
+
+
+class DocumentTests(unittest.TestCase):
+    """What stands in a document and in the data at once: names, tables and layers."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.files, cls.docs = V.load_all(ROOT, V.Report()), V.load_documents(ROOT)
+
+    def codes(self, files=None, **docs):
+        report = V.Report()
+        V.check_documents(dict(self.files, **(files or {})), dict(self.docs, **docs), report)
+        return report.codes()
+
+    def changed(self, name):
+        return {name: copy.deepcopy(self.files[name])}
+
+    def without(self, doc, text, new=""):
+        self.assertIn(text, self.docs[doc])
+        return {doc: self.docs[doc].replace(text, new)}
+
+    def test_the_documents_agree_with_the_data(self):
+        self.assertEqual(self.codes(), [])
+
+    def test_missing_documents_are_not_judged(self):
+        report = V.Report()
+        V.check_documents(self.files, {}, report)
+        self.assertEqual(report.codes(), [])
+
+    def test_every_handler_stands_once_in_the_register(self):
+        self.assertIn("CNT-HANDLER-001", self.codes(**self.without("tech", "`chains.run`", "`chains.walk`")))
+        self.assertIn("CNT-HANDLER-002", self.codes(**self.without("tech", "`loans.terms`", "`loans.terms`, `chains.run`")))
+        self.assertIn("CNT-REF-001", self.codes(**self.without("tech", "| M2-21 | `vote.count`", "| M2-99 | `vote.count`")))
+
+    def test_a_sound_waits_for_a_real_event(self):
+        self.assertIn("CNT-REF-001", self.codes(**self.without("art", "| `WatchStarted` |", "| `WatchBegan` |")))
+
+    def test_the_data_names_only_real_commands_and_events(self):
+        files = self.changed("run.json")
+        files["run.json"]["settlement"]["command"] = "CloseTheBooks"
+        self.assertIn("CNT-REF-001", self.codes(files))
+        files = self.changed("voyage.json")
+        files["voyage.json"]["chains"]["room_rule"] += " MakePromise comes later."
+        self.assertIn("CNT-REF-001", self.codes(files))
+
+    def test_nothing_is_sold_after_the_crew_proposal(self):
+        self.assertIn("CNT-REF-002", self.codes(**self.without("tech", "- **Liman komutları:** `RepairShip`", "- **Liman komutları:** `SellCargo`, `RepairShip`")))
+
+    def test_every_decision_has_a_screen(self):
+        self.assertIn("CNT-REF-001", self.codes(**self.without("art", "| `FinalExitPending` | Kapanış, çıkış adımı |\n")))
+
+    def test_every_key_of_the_story_files_has_a_row(self):
+        files = self.changed("content/ports.json")
+        files["content/ports.json"]["ports"][0]["smell"] = "tar"
+        self.assertIn("CNT-JSON-003", self.codes(files))
+
+    def test_the_scene_layers_are_those_of_the_table(self):
+        files = self.changed("voyage.json")
+        files["voyage.json"]["event_art"]["scenes"][0]["layers"][1]["x"] += 1
+        self.assertIn("CNT-DUP-001", self.codes(files))
+        files["voyage.json"]["event_art"]["scenes"][0]["layers"][1]["x"] -= 1
+        files["voyage.json"]["event_art"]["scenes"][9]["layers"].pop()
+        self.assertIn("CNT-DUP-001", self.codes(files))
+
+    def test_every_picture_of_a_layer_is_on_the_asset_list(self):
+        self.assertIn("CNT-REF-001", self.codes(assets=self.docs["assets"].replace("env_open_boat,", "env_dinghy,")))
+        self.assertIn("CNT-REF-001", self.codes(assets=self.docs["assets"].replace("empty;rowed*4", "empty;sailed*4")))
+
+    def test_a_reason_has_the_same_words_on_the_button_and_in_the_table(self):
+        files = self.changed("run.json")
+        files["run.json"]["settlement"]["closed_answers"][0]["reason"]["en"] = "Too late for that."
+        self.assertIn("CNT-DUP-001", self.codes(files))
 
 
 class SchedulerTests(unittest.TestCase):
@@ -997,6 +1231,25 @@ class RunSimulatorRuleTests(unittest.TestCase):
             run.voyage, run.bound_for, run.lots = 1, port, [[80, 10, 0, 6]]
             run.port()
             self.assertEqual(run.hands_away(), 6 if stays else 0, port)
+
+    def test_a_deed_that_needs_another_division_is_too_late_when_the_account_closes(self):
+        for closing, grows in ((False, 0), (True, 1)):
+            run = self.run_of()
+            run.griev, run.closing = [], closing
+            run.grieve("grievance.empty_chest")
+            grievance = run.griev[0]
+            before = grievance[2]
+            run.hear(grievance, True)
+            self.assertEqual(grievance[2] - before, grows, "closing: %s" % closing)
+
+    def test_deep_debt_is_asked_once_in_a_port_call(self):
+        run = self.run_of()
+        run.debts, run.powder, run.cash = [[120, 2]], 12, 400
+        run.collapses()
+        exits = sum(run.rec_uses.values())
+        run.debts = [[120, 2]]
+        run.collapses()
+        self.assertEqual((exits, sum(run.rec_uses.values())), (1, 1))
 
     def test_debt_stops_at_the_ceiling_and_at_nothing(self):
         run = self.run_of()

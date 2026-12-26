@@ -1,1 +1,8 @@
 beyin/gunluk.md merge=union
+
+# Every text file has LF line endings on every machine. Golden files and the SHA-256 manifest are compared byte for byte.
+* text=auto eol=lf
+tests/golden/** -text
+*.png binary
+*.ogg binary
+*.wav binary

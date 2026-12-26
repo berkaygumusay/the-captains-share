@@ -2,7 +2,7 @@
 
 **Durum:** M0 3. hafta, A hattı 5. iş. Maddelerin nasıl işlediğini bu belge belirler.
 **Üstündeki belge:** [Omurga](../foundation/00-omurga.md). Çelişki varsa omurga geçerlidir.
-**Yetki:** Bağımsız masa denetimi önceki dört sürümü reddetti. Buradaki yeni kararlar 26 Aralık 2026 devriyle alındı, kullanıcı tek tek onaylamadı.
+**Yetki:** Buradaki yeni kararlar 26 Aralık 2026 devriyle alındı, kullanıcı tek tek onaylamadı. Bağımsız masa denetiminin son kararı ve bulguları [denetim raporundadır](../playtests/m0-week-3-articles-audit.md).
 **Kural sınıfı:** `[P]` değişmez. `[T]` ayar sayısıdır, değişebilir.
 
 Maddeler, kumpanyanın kendi arasında imzaladığı beş kuraldır. Parayı, yaralı hakkını, oyları, komutayı ve davranışı bağlar. Bir turda her an tam beş Madde yürürlüktedir. Kaptan Madde değiştirmek isterse oy ister.
@@ -75,7 +75,7 @@ Kalın yazılanlar beş kurucu Maddedir. Bütün sayılar `[T]`.
 
 `capabilities_provided` ve `capabilities_required`, bir Maddenin başka bir Maddeden beklediği yeteneği yazar. On iki tanımda ikisi de boştur, çünkü hiçbiri ötekine muhtaç değildir. İleride dolarsa, karşılığı bulunmayan beşli reddedilir. `article-definitions.json` içindeki `known_capabilities`, kullanılabilecek yetenek adlarının kapalı listesidir. `conflict-matrix.json` içindeki `capability_requirements` aynı ilişkiyi tabloda tutmak için ayrılmıştır ve bugün boştur.
 
-**Hangisi oyunda sunulur.** On iki Madde de baştan, ilk turdan açıktır. Başlangıç havuzundaki 15 Maddenin on ikisi bunlardır; sonra yazılacak üçü de baştan açık olur. 1.0'ın kalan 12 Maddesini `progression.json` açar; onlar ancak o turun `StartRun.unlocked_ids` listesindeyse önerilebilir.
+**Hangisi oyunda sunulur.** On iki Madde de baştan, ilk turdan açıktır; başlangıç havuzu bunlardan oluşur. 1.0 hedefinin kalan 15 Maddesi henüz yazılmadı. Onları `progression.json` içindeki üç açılım beşer beşer açacak; açılan bir Madde ancak o turun `StartRun.unlocked_ids` listesindeyse önerilebilir. Yazılmamış Madde hiç sunulmaz.
 
 Tek ek koşul “Ölçülü ceza” içindir. Derlenmiş içerikte bu Maddenin kapatabileceği en az bir seçenek yoksa (bölüm 8.1) onu ne kaptan ne mürettebat önerebilir. Oyuncu işe yaramayan bir Maddeyi oylatmaz.
 
@@ -93,8 +93,9 @@ Pay birimi, ekonominin pay bloğudur. `role_share_units` içindeki 1, bir bloktu
 | `captain` | `captain.player` | 3–6, Maddeye göre |
 
 - `[P]` Mürettebatın 33 payını hiçbir Madde değiştirmez. Madde yalnızca kaptanın payını ve ihtiyatı değiştirir.
-- `[T]` Kaptan 3–6 pay, ihtiyat %5–25 arasındadır. En yüksek oran 6/39, yani %15,4'tür.
-- `[P]` Kaptan ve üç grup her bölüşmede hak sahibidir. Ölen ya da ayrılan karakter bir sonraki hesapta listeden çıkar, başkasının payı değişmez.
+- `[T]` Kaptan 3–6 pay, ihtiyat %5–25 arasındadır. Beş karakter de gemideyken en yüksek oran 6/39, yani %15,4'tür.
+- `[P]` Kaptan ve üç grup her bölüşmede hak sahibidir. Ölen ya da gemiden ayrılan karakter, ondan sonra açılan ilk **hesapta** listeden çıkar; başkasının payı değişmez. Açık hesap değişmez: o kişi listedeyse payı yine `crew.distributed_shares` hesabına yazılır.
+- Ağır yaralı (`incapacitated`) karakter gemidedir: her hesapta payını alır, ama oy veremez (bölüm 6.1).
 - Toplam pay sabit değildir. Beş karakter de gemideyse kaptan 4 payla 37'nin 4'ünü alır. Mercer giderse toplam 34 olur, kaptanın payı yine 4'tür. Bu yüzden Madde kartı yalnızca kaptanın payını yazar; o anki toplamı ve yüzdeyi ekran hesaplar.
 - Bu sayılar `prototypes/foundation/economy.json` ile aynıdır. Doğrulayıcı iki dosyayı karşılaştırır; ayrılırlarsa `ARTICLE_ECONOMY_MISMATCH` verir.
 
@@ -109,7 +110,7 @@ Pay birimi, ekonominin pay bloğudur. `role_share_units` içindeki 1, bir bloktu
 | `amendment` | Aynı soydan (`lineage_id`) bir Maddeye geçiş | Adı yazılmaz |
 | `replacement` | Başka soydan bir Maddeye geçiş | `replaced_article_instance_id` ile adı yazılır |
 
-`amendment` yalnızca `amendment_successors` listesindeki çiftlerle olur. `[P]` Her çiftin dönüşü de listededir: kumpanya oyla verdiğini oyla geri alabilir. Doğrulayıcı, 42 geçerli beşlinin her birinden diğer hepsine tek tek değişiklikle ulaşıldığını sınar.
+`amendment` yalnızca `article-definitions.json` içindeki `amendment_successors` çiftleriyle olur. `[P]` Her çiftin dönüşü de listededir: kumpanya oyla verdiğini oyla geri alabilir. Doğrulayıcı, 42 geçerli beşlinin her birinden diğer hepsine tek tek değişiklikle ulaşıldığını sınar.
 
 ## 5. Bir teklifin hayatı
 
@@ -131,7 +132,7 @@ Mürettebatın teklifini komut değil sistem açar (bölüm 5.3). O da aynı `Ar
 
 Durumda en çok bir açık teklif durur: `article_proposal`. Alanları `proposal_id`, `proposer_id`, `stage`, `change_kind`, `proposed_definition_id`, `replaced_article_instance_id`, `captain_position`. Teklif bitince alan `null` olur; sonuç olay kaydında kalır.
 
-Her Madde olayı yedi ortak alan taşır: `event_id`, `sequence`, `watch`, `revision_id`, `article_instance_id`, `kind`, `transaction_id`. Bazıları bunlara alan ekler:
+Her Madde olayı yedi ortak alan taşır: `event_id`, `sequence`, `watch`, `revision_id`, `article_instance_id`, `kind`, `transaction_id`. `revision_id` olaydan sonra yürürlükte olan revizyondur. `article_instance_id` kabul edilen örneği, ihlalde çiğnenen Maddeyi yazar; `ArticleSetFounded`, `ArticleProposed`, `ArticleProposalWithdrawn` ve kalan oylamada `null`dır. Bazıları bunlara alan ekler:
 
 | Olay | Eklediği alanlar |
 |---|---|
@@ -168,11 +169,12 @@ Olağan oyunda son iki çıkışa gerek kalmaz: masada teklif varken oyun yalnı
 
 Oy verenlerin listesi kayıtta durmaz, her oylamada o anki kişilerden ve tayfadan yeniden kurulur. Bu yüzden yanlış kurulmuş bir liste oyu durdurur ama teklifi düşürmez. Teklif masada kalır ve doğru listeyle oylanır.
 
-Geri çekilen ya da düşen teklif revizyonu ilerletmez, bekleme süresi başlatmaz ve o limanın oy hakkını harcamaz. Kaptan aynı uğrakta yeni bir teklif verebilir. Harcanan kaptan eylemi geri gelmez.
+Geri çekilen ya da düşen teklif revizyonu ilerletmez, bekleme süresi başlatmaz ve o limanın oy hakkını harcamaz. Kaptan aynı uğrakta yeni bir teklif verebilir. Harcanan kaptan işi geri gelmez.
 
 ### 5.2 Nerede ve ne sıklıkta
 
 - `[P]` Teklif ve oy yalnızca kökende (`origin`) ya da liman siyasetinde (`port_crew_politics`) olur. Denizde (`at_sea`) olmaz.
+- Kural ilk turda da açıktır. Öğretici yalnızca kaptanın öneri ekranını erteler (`voyage.json` `first_run`).
 - 1.0'da kökende teklif sunulmaz. Köken yalnızca beş kurucu Maddeyi kurar (`AdoptStartingArticles`), oylama limanda başlar. Kanıt dosyası 001'deki köken oyu yalnızca kuralı sınar. Kökende liman kimliği boş olduğu için “limanda bir oy” sınırı orada işlemez.
 - `[T]` Bir liman uğrağında en çok bir Madde oylanır (`maximum_ballots_per_port_call`). Sayılan şey teklif değil, sonuçlanan oylamadır.
 - `[T]` Oylanan bölüm, geçse de kalsa da üç vardiya kapanır. 6. vardiyada oylanan bölüm 8'de kapalı, 9'da açıktır.
@@ -183,7 +185,15 @@ Geri çekilen ya da düşen teklif revizyonu ilerletmez, bekleme süresi başlat
 
 Kaptanın adaleti düşünce mürettebat onu bağlamak ister.
 
-**Ne zaman bakılır.** Her liman uğrağında bir kez: garantili mürettebat sahnesi bittikten sonra, kaptan işleri açılmadan önce. Sütunların sönmesi, bölüşme tutumu, sahnenin etkileri ve Rooke'un hem varıştaki hem sahneden sonraki denetimi o ana kadar işlenmiştir. Koşul Adaletin o andaki değerine bakar. Aynı uğrakta ikinci kez bakılmaz; “Bir gün daha kal” da yeniden baktırmaz.
+**Ne zaman bakılır.** Her liman uğrağında bir kez. Limanın sırası `voyage.json` `port.order` içindedir:
+
+1. Varış: sütunlar söner, Rooke'un varış denetimi yapılır.
+2. Kaptan satar ve hesabı böler. Bölüşmenin Adalete etkisi işlenir.
+3. Garantili mürettebat sahnesi oynanır, ardından Rooke'un denetimi yapılır.
+4. **Mürettebatın teklifine bakılır.** Koşul Adaletin bu andaki değerini okur.
+5. Kaptan işleri açılır.
+
+Satış, bölüşme ya da sahne yoksa o adım atlanır, teklife yine bakılır. Aynı uğrakta ikinci kez bakılmaz; “Bir gün daha kal” da yeniden baktırmaz.
 
 Örnek: Adalet −2'dir ve son limandan beri değişmemiştir. Varışta söner ve −1 olur. Bölüşme ile sahne de değiştirmezse teklif gelmez.
 
@@ -196,8 +206,8 @@ Kaptanın adaleti düşünce mürettebat onu bağlamak ister.
 
 **Hangi teklif.**
 
-1. O an geçerli olan ve kaptan konuşmadan oylansa geçecek değişiklikler bulunur.
-2. Sırayla Mercer, Baptiste, Cole, Shaw, Rooke'a bakılır. Eğilim farkı en az 1 olan ilk kişi teklif eder. Ölü, kayıp, ayrılmış ya da iş göremez kişi atlanır.
+1. O an kaptanın da önerebileceği (bölüm 3'e göre açık, bekleme süresi dolmuş, çatışmayan) ve kaptan konuşmadan oylansa geçecek değişiklikler bulunur.
+2. Sırayla Mercer, Baptiste, Cole, Shaw, Rooke'a bakılır. Eğilim farkı en az 1 olan ilk kişi teklif eder. Görevde olmayan kişi (bölüm 6.1) atlanır.
 3. En büyük farkı yaratan değişikliği seçer. Eşitse dosyada önce gelen seçilir.
 4. Böyle bir değişiklik yoksa teklif gelmez ve sayaç artmaz.
 
@@ -213,7 +223,9 @@ Bu teklif o uğrağın oy hakkını kullanır. Kaptan destekler ya da karşı ç
 | Güverteciler 10, topçular 7, zanaatkârlar 5 | `ceil(blok × mevcut tayfa / 48)`, en az 1 |
 
 - Bölen her zaman 48'dir: `economy.json` `ship_limits.crew` alanındaki taban değer. Sahte Bölme gibi donanımlar ya da gemi değişikliği en yüksek Tayfayı oynatsa da bölen değişmez. Örnek: tayfa 41 iken topçular hep 6 oy eder.
-- Kaptan oy vermez. Ölü, kayıp, iş göremez ve uygun olmayan kişi oy veremez. Üç grup her oylamada listededir.
+- Kaptan oy vermez. Üç grup her oylamada listededir.
+- Bir ana karakter ancak görevdeyse oy verir. Ölen ve ağır yaralanan listeden çıkar; iyileşen, ilk oylamada geri gelir. Kaptanlık oylamasında da kural aynıdır (`politics.json` `named_ineligible`).
+- 1.0'da karakterin üç durumu vardır: görevde (`healthy`), ağır yaralı (`incapacitated`), ölü (`dead`). Nasıl yaralandığı ve öldüğü `politics.json` `named_crew_state` içindedir. Kanıt dosyaları görevdeki hafif yaralıyı (`wounded`), kaybolanı (`missing`) ve gemiden ayrılanı (`departed`) da tanır; 1.0'da hiçbir kural bu üçünü yazmaz.
 - `[P]` Beş karakterin her biri ya oy verenler ya da gerekçesiyle dışarıda kalanlar listesindedir. Kimse iki yerde sayılmaz. Gerekçe `dead`, `missing`, `incapacitated` ya da `ineligible` olur; gemiden ayrılan kişi `ineligible` yazılır.
 - `[P]` Her karakter bir oy, her grup tek bir toplu oy verir. Grubun ağırlığı üyelerinden yeniden toplanır. Bir oy bloğu bir üye kaydıdır (`block.deckhands.01`).
 - `[P]` Oy `yes` ya da `no`dur. Çekimser yoktur. Kişi ya da blok ağırlığı 1–64, toplam 1–256'dır.
@@ -331,7 +343,7 @@ Her tanım `enforcement` yazar.
 
 **Sahte bayrak da kovalamacadır.** Kaçan gemiye `signal` vermek kovalamacayı kendisi başlatır, bu yüzden `pursue` ile aynı onayı ister. Tetikteki (`wary`) gemiye işaret vermek konuşmadır, onay istemez. `avoid`, `shadow` ve `buy_off` hiçbir zaman onay istemez. Saldırı ve kovalamaca yalnızca temas emridir; olay, sahne ve toparlanma seçenekleri (örneğin bir bataryayı basmak) onay istemez. Doğrulayıcı `voyage.json` emirlerini okur: kovalamaca ya da savaş başlatan bir emir bu tabloda yoksa hata verir.
 
-**Zabit onayı `[T]`.** “Önce danışılır” yürürlükteyken onay verebilecek kişi, gemide ve ayakta olan beş karakterden biridir.
+**Zabit onayı `[T]`.** “Önce danışılır” yürürlükteyken onay verebilecek kişi, beş karakterden görevde olan biridir (bölüm 6.1).
 
 - Güveni 0 veya üstündeyse razı olur. Bir kişinin razı olması yeter.
 - Oyuncu kişi seçmez ve komut kişi taşımaz. İş açıksa ekranda razı olanların adı yazar.
@@ -359,13 +371,22 @@ Her tanım `enforcement` yazar.
 - Alan yalnızca olay (`events`) ve sahne (`crew_scenes`) seçeneğinde bulunur. Başka seçenekte yazılmaz. Geri dönüşü olmayan her cezada ise zorunludur.
 - Kabul ettiği tek değer `irreversible_punishment_without_quartermaster_concurrence` olur. Başka değer hatadır.
 - Denetçi bir cezayı metinden tanıyamaz. Eksik alanı bulmak, içeriği okuyan kişinin işidir.
-- “Ölçülü ceza” yürürlükteyse seçenek ancak Mercer razıysa açıktır. Aynı güven kuralı geçerlidir, başka bir zabitin onayı yetmez. Mercer razı değilse ya da cevap veremiyorsa seçenek kapalı görünür ve nedeni yazar. Başka bir davranış Maddesi yürürlükteyse alanın etkisi yoktur.
+- “Ölçülü ceza” yürürlükteyse seçenek ancak Mercer razıysa açıktır. Aynı güven kuralı geçerlidir, başka bir zabitin onayı yetmez. Mercer razı değilse ya da görevde değilse seçenek kapalı görünür ve nedeni yazar. Başka bir davranış Maddesi yürürlükteyse alanın etkisi yoktur.
 - `[P]` Aynı listede bu alanı taşımayan, koşulsuz (`requires: []`) ve hep görünen (`needs_role` yazmayan) en az bir seçenek daha bulunur. Kapanan ceza oyunu kilitlemez.
 - Kural `article-rules.json` `content_option_tag` içindedir, yazım biçimi `SCHEMA.md` 3.7'dedir. `verify_m0_week3.py` alanı taşıyan her seçeneği ayrıca denetler.
 
 ### 8.2 Saklama
 
-Ekonomideki `conceal` tutumu seçildiği anda ihlal yazılmaz: yalnızca Rooke'un gördüğü `fact.prize_concealed` doğar. Rooke konuşunca ya da son denetim yakalayınca `fact.concealment_exposed` yazılır. O anda “Ganimet saklanmaz” yürürlükteyse ek olarak bir `ArticleViolationRecorded` yazılır. Başka bir davranış Maddesi yürürlükteyse yazılmaz; olgu ve dert yine doğar. Farkı şudur: ihlal yazılan kaptanın sözü Madde oylarında bir süre sayılmaz (bölüm 6.2).
+Ekonomideki `conceal` tutumu seçildiği anda ihlal yazılmaz: yalnızca Rooke'un gördüğü `fact.prize_concealed` doğar. Saklama dört yoldan ortaya çıkar ve dördü de `fact.concealment_exposed` yazar:
+
+| Yol | Nerede |
+|---|---|
+| Suskunluk denetimi tutmaz ve Rooke konuşur. Rooke öldüyse defter Mercer'dadır ve ilk denetim her şeyi çıkarır | `economy.json` `concealment` |
+| Hesap kapatmanın son denetimi yakalar | `economy.json` `concealment.settlement_audit` |
+| Kaptan, kaptanlık oylamasından önce defteri açar | `politics.json` `last_actions` `open_the_books` |
+| Kaptan keseyi kendisi getirir | `scene.clash_open_book` `bring_out_your_purse` |
+
+Olguyu ne yazarsa yazsın kural aynıdır; kod yola değil olguya bakar. Olgu yazıldığı anda “Ganimet saklanmaz” yürürlükteyse ek olarak bir `ArticleViolationRecorded` yazılır. Başka bir davranış Maddesi yürürlükteyse yazılmaz; olgu ve dert yine doğar. Farkı şudur: ihlal yazılan kaptanın sözü Madde oylarında bir süre sayılmaz (bölüm 6.2).
 
 İhlalin kanıtı `fact.prize_concealed` kaydıdır. Ortaya çıkan işin böyle bir kaydı yoksa ihlal yazılmaz. Örnek: kökende alınan kese (`fact.purse_taken`) Maddeler imzalanmadan önceki bir iştir. Ortaya çıkması olguyu ve derdi doğurur, Madde ihlali doğurmaz. Daha önce ortaya çıkmış bir saklama da yeniden sayılmaz.
 
@@ -386,7 +407,7 @@ Kod alanları işe göre şöyle doldurur:
 - `id` bu ihlalin kimliğidir. `source_event_id` ihlale yol açan olayı gösterir, ihlal olayının kendisini değil.
 - Görünürlük sözlüğü `public`, `witnesses_only`, `record_only`, `private`tır. Bugünkü iki Madde son ikisini kullanmaz.
 
-**Tanık.** `[P]` Tanıklık göreve değil kişiye bağlıdır. Ölen, kaybolan ya da gemiden ayrılan kişi (`dead`, `missing`, `departed`) tanık olamaz. Ağır yaralı kişi olur: gemidedir, defter ya da anahtar hâlâ ondadır. Uygun kimse yoksa `witness_ids` boş kalır, ihlal yine yazılır.
+**Tanık.** `[P]` Tanıklık göreve değil kişiye bağlıdır. Ölen, kaybolan ya da gemiden ayrılan kişi (`dead`, `missing`, `departed`) tanık olamaz. Ağır yaralı (`incapacitated`) kişi olur: gemidedir, defter ya da anahtar hâlâ ondadır. Uygun kimse yoksa `witness_ids` boş kalır, ihlal yine yazılır.
 
 **Alındı.** Alındı (receipt), ihlali ilk elden bilenin elindeki kanıttır.
 
@@ -430,18 +451,20 @@ Son terim davranış kuralının beş alanını birlikte taşır; eylem, şiddet
 
 | Projeksiyon | Ne zaman alınır | Alanları | Ne zamana kadar |
 |---|---|---|---|
-| Ekonomi | Ganimet hesabı açılınca | `snapshot_id`, `source_article_id`, `reserve_rule`, `claimants`, `vote_override` | Bölüşmeye kadar |
+| Ekonomi | Ganimet alınıp hesabı açılınca | `snapshot_id`, `source_article_id`, `reserve_rule`, `claimants`, `vote_override` | Bölüşmeye kadar |
 | Yaralı hakkı | Savaş sonrası ya da yaralayan olayda | `id`, `currency`, `amount_by_grade` | Alacak ödenene kadar |
 | Siyaset | Meydan okuma etkinleşince | `id`, `electorate_rule`, `majority_rule` | Oylama bitene kadar |
 
 - `[P]` Ekonominin beş, siyasetin üç alanı 2. haftanın biçimidir, genişletilmez. `vote_override` hep `null`dır. `source_article_id` anlamsız bir uyum kimliğidir.
 - `[P]` Sonradan geçen Madde açık hesabı, doğmuş alacağı ve süren meydan okumayı değiştirmez. Bölüşme ve meydan okumanın her adımı terimleri kilitli görüntüden yeniden hesaplar; fark varsa reddeder.
 - Bugün iki görev Maddesinin kaptanlık kuralı aynıdır. Kilidin doğru görüntüyü okuduğu oy sonucundan anlaşılmaz; sınama kilitteki `article_snapshot_id` değerine bakar.
+- Kilit kaydı `article_snapshot_id`, `article_set_revision`, `context` ve `projection` taşır. Hesabın kaydında ayrıca `divided` (bölündü mü), meydan okumanınkinde `pre_lock_roster` (oy verenler), `eligible_weight`, `stage` ve `outcome` durur. `outcome` oylama bitene kadar `null`dır, sonra `captain_retained` ya da `deposed_by_vote` olur.
+- Meydan okumada kilitlenen terimlerdir, kişiler değil. `pre_lock_roster` etkinleşme anının listesidir; oylama yapılırken liste ve `eligible_weight` o anki kişilerden ve tayfadan yeniden kurulup kayda yazılır. Oylamayı erteleyen savaşta ölen ya da ağır yaralanan bu yüzden oy veremez.
 - `claimants` hak sahibi kimliğine göre harf sırasındadır. Ekonomi dosyasındaki liste kimlerin hak sahibi olduğunu söyler, sırayı değil.
 
 **İhtiyat.** `reserve_rule` türü `percentage_floor`dur: `floor(company.cash × basis_points / 10000)`. `company.cash`, masraf, vadeli borç ve tazminat ödendikten sonra, ihtiyat adımından hemen önceki tutardır.
 
-**Yaralı hakkının yolu.** Ekonomi, savaşın yaralı listesini çıkarır (`economy.json` `casualty_sequence`). Her tedavi, iş göremez ve kalıcı kayıp için bir `injury_claim` borcu açar. `original_amount` alanına `amount_by_grade` içindeki tutarı yazar. Kilit budur: borç açıldıktan sonra Madde değişse de tutar değişmez. Ödeme sırası ve ihtiyattan önce gelmesi defterin kuralıdır, Madde bunu değiştiremez.
+**Yaralı hakkının yolu.** Ekonomi, savaşın yaralı listesini çıkarır (`economy.json` `casualty_sequence`). Kaptanın savaş sonrası emri bir yarayı hafifletebilir (`voyage.json` `aftermath_orders`); borçlar bu emirden sonra açılır. Kalan her tedavi, iş göremez ve kalıcı kayıp için bir `injury_claim` borcu doğar. Borcun `original_amount` alanına `amount_by_grade` içindeki tutar yazılır. Kilit budur: borç açıldıktan sonra Madde değişse de tutar değişmez. Beş ana karakter bu listede yoktur; yaralanmaları ve ölümleri borç açmaz (`politics.json` `named_crew_state`). Ödeme sırası ve ihtiyattan önce gelmesi defterin kuralıdır, Madde bunu değiştiremez.
 
 ## 10. Zaman
 
@@ -461,7 +484,7 @@ Biçim: `[KOD] fixture=<kimlik> transaction=<kimlik> detail=<açıklama>`.
 | 2 | Girdi biçimi | `ARTICLE_ADOPTION_INPUT_INVALID` |
 | 3 | Kimlikler yeni mi, oy listesi doğru revizyonu mu gösteriyor | `ARTICLE_ADOPTION_ID_INVALID` |
 | 4 | Revizyon, yer ve vardiya tutuyor mu, yürürlükteki beşli sağlam mı | `ARTICLE_ADOPTION_INPUT_INVALID`, `ARTICLE_ADOPTION_SET_INVALID` |
-| 5 | Meydan okuma ya da liman engeli | `ARTICLE_ADOPTION_BLOCKED` |
+| 5 | Meydan okuma sürüyor mu, gemi yazılan limanda mı | `ARTICLE_ADOPTION_BLOCKED` |
 | 6 | Bu limanda oylandı mı | `ARTICLE_ADOPTION_PORT_LIMIT` |
 | 7 | Teklifte: açık teklif var mı. Oyda: hazır teklif var mı | `ARTICLE_ADOPTION_BLOCKED` |
 | 8 | Hedef ve soy | `ARTICLE_ADOPTION_TARGET_INVALID`, `ARTICLE_ADOPTION_LINEAGE_INVALID` |
@@ -479,7 +502,7 @@ Kaptanın sözü için ayrı kod `ARTICLE_POSITION_INVALID`, kapalı iş için `
 | `ARTICLE_ADOPTION_BLOCKED` | `challenge_open` | Kaptanlık için meydan okuma sürüyor |
 | `ARTICLE_ADOPTION_BLOCKED` | `proposal_open` | Masada başka bir teklif var |
 | `ARTICLE_HARD_GUARD` | `officer_refuses` | “Önce danışılır” yürürlükte, uygun zabitlerin hiçbiri razı değil |
-| `ARTICLE_HARD_GUARD` | `quartermaster_refuses` | “Ölçülü ceza” yürürlükte, Mercer razı değil ya da cevap veremiyor |
+| `ARTICLE_HARD_GUARD` | `quartermaster_refuses` | “Ölçülü ceza” yürürlükte, Mercer razı değil ya da görevde değil |
 
 `player_messages` içinde cümlesi olmayan bir rete oyundaki hiçbir düğme yol açmaz.
 
@@ -504,7 +527,7 @@ On beş dosya, yirmi üç durum, 68 girdi: 55 kabul, 13 ret.
 - **Oyların dayanağı.** Oylaması kabul edilen her durum `ballot_basis` taşır: gemideki tayfa, sekiz oy verenin güveni ve kaptanın son ihlal vardiyası. Doğrulayıcı ağırlıkları ve oyları bundan yeniden hesaplar.
 - **Mürettebat teklifinin dayanağı.** Mürettebatın teklifini masaya koyduğu her durum `crew_proposal_basis` taşır: uğrak sırası, Adalet ve bu turda daha önce gelen mürettebat teklifi. Doğrulayıcı teklifin bölüm 5.3'ten gerçekten çıktığını sınar. 014'ün son durumunda teklif baştan açıktır, bu yüzden dayanak yazmaz.
 - **Olay sırası.** `event_sequence` bu dosyalarda yalnızca Madde ve meydan okuma olaylarını sayar: kuruluş 6, teklif 1, geri çekme 1, geçen oy 3, kalan oy 1, ihlal 1. Meydan okumada uyarı (`ChallengeWarned`), etkinleşme (`ChallengeActivated`), erteleme, sürdürme, kilit ve sonuç 1'er sayılır. Durum kaç olay yaşadıysa sayaç oradan başlar. Oyunda sayaç bütün olaylarda ortaktır.
-- **Burada görünmeyenler.** Sözün bedeli (bölüm 6.2) ve ihlalin Adalete etkisi siyaset kurallarınındır, bu dosyalarda yazmaz.
+- **Burada görünmeyenler.** Sözün bedeli (bölüm 6.2) ve ihlalin Adalete etkisi siyaset kurallarınındır, bu dosyalarda yazmaz. 012'deki ertelemede ne kişiler ne tayfa değişir; bu yüzden yeniden kurulan liste etkinleşmedekiyle aynıdır. `pending_work` hep boş, `rng_cursor` hep aynıdır: Madde kuralı ertelenmiş iş bırakmaz, zar çekmez.
 
 **Girdilerin oyundaki karşılığı.** Dosyalardaki adlar küçük adımlardır, oyunun komut adları değildir.
 
@@ -527,7 +550,7 @@ On beş dosya, yirmi üç durum, 68 girdi: 55 kabul, 13 ret.
 | `record_article_violation` | Komut yok. Bölüm 8.1'deki olgu doğunca sistem yazar |
 | `attempt_article_action` | `ChooseContactOrder`, `ReplaceFlagship`, `ChooseEventOption`, `ChooseDialogueOption` |
 
-Destek ya da karşı çıkma, dosyalarda iki girdi ve iki `transaction_id`dir. Oyunda tek işlemdir ve oylamanın `transaction_id` değeri kalır. İlk girdi olay yazmaz, bu yüzden onun kimliği hiçbir olayda geçmez. Oyunda oylama reddedilirse kaptanın sözü de yazılmamış olur ve teklif `debated` aşamasında kalır. `ballot_ready` bu yüzden kayıtlı bir oyunda görülmez.
+Destek ya da karşı çıkma, dosyalarda iki girdi ve iki `transaction_id`dir. Oyunda tek işlemdir ve oylamanın `transaction_id` değeri kalır. İlk girdi olay yazmaz, bu yüzden onun kimliği hiçbir olayda geçmez. Oyunda oylama reddedilirse kaptanın sözü de yazılmamış olur ve teklif `debated` aşamasında kalır; bozuk kayıttaki mürettebat teklifi bunun dışındadır, o düşer (bölüm 5.1). `ballot_ready` bu yüzden kayıtlı bir oyunda görülmez.
 
 | Dosya | Neyi gösterir |
 |---|---|
@@ -561,12 +584,13 @@ Bu sözleşmenin başka dosyalardan istediği şeyler de aynı betikte denetleni
 | Dosya | Ne aranır |
 |---|---|
 | `SCHEMA.md`, `verify_foundation.py` | `article_action` alanı |
+| İçerik | `article_action` taşıyan en az bir seçenek |
 | `pressure.json`, `voyage.json`, `recovery.json`, `politics.json`, içerik | Kasadan ödenen rüşvet `fact.bribe_from_chest` yazar, görünürlüğü `witnesses_only`dir |
-| `voyage.json` | Varış sırasında mürettebat teklifinin yeri, sonuçlanan oylamayı sayan liman sınırı, her duruşta hep açık olan emir |
-| `politics.json` | “Değişikliğe destek” sözü, kaptanın desteklediği bir teklif oylanınca tutulur |
-| `economy.json` | En küçük havuz sabit bir sayı değildir, hesabın kendi görüntüsündeki toplam paya bakar |
+| `voyage.json` | Liman sırası: satış, bölüşme, sahne, mürettebatın teklifi, kaptan işleri. Sonuçlanan oylamayı sayan liman sınırı, her duruşta hep açık olan emir |
+| `politics.json` | “Değişikliğe destek” sözü, kaptanın desteklediği bir teklif oylanınca tutulur. Kaptanlık oylamasında da ölü ve ağır yaralı karakter oy veremez |
+| `economy.json` | En küçük havuz sabit bir sayı değildir, hesabın kendi görüntüsündeki toplam paya bakar. Ölen karakter sonraki hesapta çıkar, ağır yaralı karakter payını korur |
 | `run.json` | Hesap kapatmanın son bölüşmesinde açık hesap, kilitlediği görüntüyü korur (bölüm 9.1) |
-| `07-teknik-temel.md` | Bütün Madde olayları. `ProposeArticle` içinde `replaced_article_instance_id?`, `ChooseContactOrder` içinde `payer?`; ikisi de her komutta yazılmadığı için `?` taşır |
+| `07-teknik-temel.md` | Bütün Madde olayları. `ProposeArticle` içinde `replaced_article_instance_id?`, `ChooseContactOrder` içinde `payer?`; ikisi de her komutta yazılmadığı için `?` taşır. Satışı ve bölüşmeyi sahneden önce kabul eden `PortAccountPending` durumu (`SellCargo`, `ChooseDivisionStance`, `FinishPortSales`); `PortActionPending` bölüşme kabul etmez |
 
 ## 14. Tarih ve duyarlılık
 
@@ -579,5 +603,5 @@ Bu sözleşmenin başka dosyalardan istediği şeyler de aynı betikte denetleni
 
 - `[P]` Turu yalnızca `sunk_in_combat` ve `deposed_by_vote` bitirir. Maddeler üçüncü bir kayıp ekleyemez.
 - Bölüm 5.3, 6.2 ve 8.1'deki `[T]` sayıları insanla denenmedi. Tur simülasyonu Madde değişikliklerini henüz oynamıyor. Bu sayılar çelişkisizdir, dengeli olduğu gösterilmemiştir.
-- 26 Aralık 2026 itibarıyla içerikte `article_action` taşıyan seçenek yok. İlki yazılana kadar “Ölçülü ceza” oyunda sunulmaz.
+- İçerikte `article_action` taşıyan seçenekler var (örneğin `event.fifth_of_september`, `event.candle_end`), bu yüzden “Ölçülü ceza” oyunda sunulur. Bu olaylar bir turda hiç gelmeyebilir; Maddenin oylatmaya değip değmediği insanla denenmedi. Son etiketli seçenek silinirse doğrulayıcı hata verir.
 - 3. hafta yalnızca A hattı 5. işini kapatır. Üretim kataloğu, oyun kodu, erişilebilirlik ve insan denemesi ayrı işlerdir.

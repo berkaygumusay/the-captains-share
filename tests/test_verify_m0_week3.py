@@ -4536,7 +4536,10 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
         (root / "docs" / "foundation").mkdir(parents=True)
         kinds = ", ".join(f"`{kind}`" for kind in week3.ARTICLE_EVENT_EXTRA_FIELDS)
         (root / "docs" / "foundation" / "07-teknik-temel.md").write_text(
-            f"| Maddeler | {kinds} |\n| `ProposeArticle` | `replaced_article_instance_id?` |\n| `ChooseContactOrder` | `payer?` |\n",
+            "| Port | `PortAccountPending` | `SellCargo`, `TakeLoan`, `PayDebt`; `ChooseDivisionStance`, or `FinishPortSales` |\n"
+            "| | `PortActionPending` | the captain's port commands, `CommitFinalVoyage` |\n"
+            f"| Maddeler | {kinds} |\n| `ProposeArticle` | `replaced_article_instance_id?` |\n| `ChooseContactOrder` | `payer?` |\n"
+            "| `FinishPortSales` | A | none | M2 |\n",
             encoding="utf-8",
         )
         (foundation / "content" / "SCHEMA.md").write_text("| `article_action` |", encoding="utf-8")
@@ -4552,18 +4555,27 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
                     "always_legal_order": {"quarry": "avoid", "wary": "avoid", "hunter": "engage"},
                 },
                 "port": {
-                    "order": ["Guaranteed crew scene", "Crew Article proposal", "Captain actions in any order"],
+                    "order": ["Sell cargo and prizes", "Outfitting hold and division stance", "Guaranteed crew scene", "Crew Article proposal", "Captain actions in any order"],
                     "actions": [{"id": "port_action.propose_article", "limit": "one_resolved_ballot_per_port_call"}],
                 },
             },
-            "economy.json": {"share_blocks": {"minimum_pool": "current_total_blocks"}},
+            "economy.json": {"share_blocks": {
+                "minimum_pool": "current_total_blocks",
+                "dead_or_departed_named_crew": "The claimant is left out of the next account that opens.",
+                "incapacitated_named_crew": "A person who is off duty keeps the share in every account.",
+            }},
             "run.json": {"settlement": {"steps": [{"id": "divide", "text": f"Make the last division. An account that is already open {week3.OPEN_ACCOUNT_RULE}."}]}},
             "recovery.json": {"states": [{"id": "recovery.arrested", "exits": [{"id": "pay_the_magistrate", "effects": [paid, fact]}]}]},
             "politics.json": {
+                "vote": {"named_ineligible": ["dead", "incapacitated"]},
                 "facts": [{"id": week3.BRIBE_FACT, "visibility": "witnesses_only"}],
                 "grievances": [{"id": "back_an_amendment", "kept_by_event": {"event": "ArticleBallotResolved", "captain_position": "support"}}],
             },
-            "content/events_test.json": {"events": [{"id": "event.test", "options": [{"id": "pay", "effects": [paid, fact]}, {"id": "leave", "effects": []}]}]},
+            "content/events_test.json": {"events": [{"id": "event.test", "options": [
+                {"id": "pay", "effects": [paid, fact]},
+                {"id": "leave", "effects": []},
+                {"id": "maroon_him", "effects": [], week3.CONTENT_OPTION_TAG["field"]: week3.PUNISHMENT_ACTION},
+            ]}]},
         }
         for name, value in files.items():
             (foundation / name).write_text(json.dumps(value), encoding="utf-8")
@@ -4583,27 +4595,36 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
             ("pressure.json", lambda item: item["sinks"][0].update({"side_effects": []})),
             ("pressure.json", lambda item: item["sinks"][1].update({"side_effects": [week3.BRIBE_FACT]})),
             ("voyage.json", lambda item: item["contact_flow"]["orders"][0].update({"hunter": "The contact ends without a fact."})),
-            ("voyage.json", lambda item: item["port"]["order"].pop(1)),
+            ("voyage.json", lambda item: item["port"]["order"].pop(3)),
+            ("voyage.json", lambda item: item["port"]["order"].pop(0)),
+            ("voyage.json", lambda item: item["port"]["order"].insert(4, item["port"]["order"].pop(1))),
             ("voyage.json", lambda item: item["port"]["order"].reverse()),
             ("voyage.json", lambda item: item.pop("port")),
             ("voyage.json", lambda item: item["contact_flow"].update({"always_legal_order": "engage"})),
             ("voyage.json", lambda item: item["contact_flow"]["always_legal_order"].update({"quarry": "engage"})),
             ("voyage.json", lambda item: item["port"]["actions"][0].update({"limit": "once_per_port_call"})),
             ("economy.json", lambda item: item["share_blocks"].update({"minimum_pool": 37})),
+            ("economy.json", lambda item: item["share_blocks"].update({"dead_or_departed_named_crew": "The claimant is removed at the next snapshot."})),
+            ("economy.json", lambda item: item["share_blocks"].pop("incapacitated_named_crew")),
             ("run.json", lambda item: item["settlement"]["steps"][0].update({"text": "Make the last division under the current Articles snapshot."})),
             ("run.json", lambda item: item["settlement"]["steps"].clear()),
             ("recovery.json", lambda item: exit_effects(item).pop(1)),
             ("recovery.json", lambda item: exit_effects(item)[1].update({"visibility": "public"})),
             ("recovery.json", lambda item: lose_fairness(exit_effects(item))),
             ("politics.json", lambda item: item["facts"][0].update({"visibility": "public"})),
+            ("politics.json", lambda item: item["vote"].update({"named_ineligible": ["dead"]})),
+            ("politics.json", lambda item: item["vote"].update({"named_ineligible": ["dead", "incapacitated", "healthy"]})),
+            ("politics.json", lambda item: item.pop("vote")),
             ("politics.json", lambda item: item["grievances"][0].update({"kept_by_action": "port_action.propose_article"})),
             ("politics.json", lambda item: item["grievances"][0]["kept_by_event"].pop("captain_position")),
             ("content/events_test.json", lambda item: option_effects(item)[1].update({"visibility": "public"})),
             ("content/events_test.json", lambda item: option_effects(item).pop(0)),
             ("content/events_test.json", lambda item: lose_fairness(option_effects(item))),
+            ("content", lambda item: item["events"][0]["options"].pop(2)),
         ):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
                 path = self.write_neighbours(Path(directory)) / name
+                path = path / "events_test.json" if path.is_dir() else path
                 value = json.loads(path.read_text(encoding="utf-8"))
                 mutate(value)
                 path.write_text(json.dumps(value), encoding="utf-8")
@@ -4622,6 +4643,12 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
             ("bribe nobody pays", "`payer?`", ""),
             ("payer every order must name", "`payer?`", "`payer`"),
             ("command without a rule", "| `ChooseContactOrder`", "| `InvokeArticle` |\n| `ChooseContactOrder`"),
+            ("no state that sells and divides first", "| Port | `PortAccountPending` |", "| Port | `SomethingElsePending` |"),
+            ("sale after the crew proposal", "`SellCargo`, ", ""),
+            ("division after the crew proposal", "`ChooseDivisionStance`, or ", ""),
+            ("nothing ends the sale when no account can be divided", ", or `FinishPortSales` |", " |"),
+            ("division allowed in both states", "commands, `CommitFinalVoyage`", "commands, `ChooseDivisionStance`, `CommitFinalVoyage`"),
+            ("command missing from the command table", "| `FinishPortSales` | A | none | M2 |\n", ""),
         ):
             with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
                 self.write_neighbours(Path(directory))

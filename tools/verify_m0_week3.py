@@ -157,6 +157,10 @@ ACTION_REQUEST_KEYS = {"game_command", "order", "contact_stance", "article_actio
 BRIBE_FACT = "fact.bribe_from_chest"
 # run.json, the last division of a settlement. Contract 9.1: an Article that passes later never changes an open account.
 OPEN_ACCOUNT_RULE = "keeps the Articles snapshot it locked"
+# Contract 5.3: the crew looks at Fairness after the division, so the sale and the division have a waiting state of their own.
+PORT_ACCOUNT_STATE = "PortAccountPending"
+PORT_ACCOUNT_COMMANDS = ["SellCargo", "ChooseDivisionStance", "FinishPortSales"]
+PORT_ORDER_BEFORE_ACTIONS = ("sell cargo", "division stance", "crew scene", "article proposal", "captain actions")
 BRIBE_SOURCES = [
     {"source": "port_action.bribe_official", "paid_by": "UsePortService payer", "is_bribe": True},
     {"source": "ChooseContactOrder order=buy_off", "paid_by": "ChooseContactOrder payer", "is_bribe": True},
@@ -5144,6 +5148,18 @@ def verify_neighbour_files(root: Path) -> List[str]:
             for name in names:
                 if f"`{name}`" not in text:
                     gap(commands.name, f"row {start} lacks {name}")
+        if not any(row.startswith("| `FinishPortSales` |") for row in rows):
+            gap(commands.name, "the command table lacks FinishPortSales, which ends the sale when no account can be divided")
+        # The table of waiting decisions: phase, decision, the commands it accepts.
+        accepts = {cells[1].strip().strip("`"): cells[2] for cells in (row.strip("|").split("|") for row in rows) if len(cells) == 3}
+        if PORT_ACCOUNT_STATE not in accepts:
+            gap(commands.name, f"no state {PORT_ACCOUNT_STATE}: the sale and the division must come before the crew scene and the crew Article proposal")
+        else:
+            for name in PORT_ACCOUNT_COMMANDS:
+                if f"`{name}`" not in accepts[PORT_ACCOUNT_STATE]:
+                    gap(commands.name, f"state {PORT_ACCOUNT_STATE} does not accept {name}")
+        if "`ChooseDivisionStance`" in accepts.get("PortActionPending", ""):
+            gap(commands.name, "state PortActionPending still accepts ChooseDivisionStance, after the crew Article proposal")
         if any("`InvokeArticle`" in row for row in rows):
             gap(commands.name, "InvokeArticle is still a command, but no Article defines anything to invoke")
 
@@ -5162,6 +5178,10 @@ def verify_neighbour_files(root: Path) -> List[str]:
         shares = loaded["economy"].get("share_blocks") if isinstance(loaded["economy"], dict) else None
         if not isinstance(shares, dict) or shares.get("minimum_pool") != "current_total_blocks":
             gap("economy.json", "share_blocks.minimum_pool must be current_total_blocks, because the total changes with the prize Article and the crew")
+        # Contract 3.1: the dead leave the next account, the incapacitated keep their share.
+        for name, words in (("dead_or_departed_named_crew", "next account"), ("incapacitated_named_crew", "keeps the share")):
+            if words not in str(shares.get(name) if isinstance(shares, dict) else None):
+                gap("economy.json", f"share_blocks.{name} must say: {words}")
     if "run" in loaded:
         settlement = loaded["run"].get("settlement") if isinstance(loaded["run"], dict) else None
         text = str(_find_entry(settlement, "divide").get("text"))
@@ -5174,9 +5194,9 @@ def verify_neighbour_files(root: Path) -> List[str]:
         port = loaded["voyage"].get("port") if isinstance(loaded["voyage"], dict) else None
         steps = port.get("order") if isinstance(port, dict) else None
         names = [str(item).lower() for item in steps] if isinstance(steps, list) else []
-        places = [[index for index, name in enumerate(names) if word in name] for word in ("crew scene", "article proposal", "captain actions")]
+        places = [[index for index, name in enumerate(names) if word in name] for word in PORT_ORDER_BEFORE_ACTIONS]
         if any(len(found) != 1 for found in places) or places != sorted(places):
-            gap("voyage.json", "port.order lacks the crew Article proposal between the crew scene and the captain actions")
+            gap("voyage.json", "port.order must be: sale, division stance, crew scene, crew Article proposal, captain actions")
         flow = loaded["voyage"].get("contact_flow") if isinstance(loaded["voyage"], dict) else None
         legal = flow.get("always_legal_order") if isinstance(flow, dict) else None
         if not isinstance(legal, dict) or any(legal.get(stance) != order for stance, order in ALWAYS_LEGAL_ORDER.items()):
@@ -5195,15 +5215,24 @@ def verify_neighbour_files(root: Path) -> List[str]:
         if any(item.get("op") == "pillar" and item.get("pillar") == "fairness" for item in effects):
             gap("recovery.json", f"exit=pay_the_magistrate lowers Fairness beside {BRIBE_FACT}, which already does")
     if "politics" in loaded:
+        vote = loaded["politics"].get("vote") if isinstance(loaded["politics"], dict) else None
+        barred = vote.get("named_ineligible") if isinstance(vote, dict) else None
+        barred = {str(item) for item in barred} if isinstance(barred, list) else set()
+        # 1.0 sets only these two states; the contract also knows missing. Contract 6.1.
+        if not {"dead", "incapacitated"} <= barred <= EXCLUDED_MEMBER_REASONS:
+            gap("politics.json", "vote.named_ineligible must bar the same named crew as an Article ballot: dead and incapacitated")
         if _find_entry(loaded["politics"], BRIBE_FACT).get("visibility") != "witnesses_only":
             gap("politics.json", f"{BRIBE_FACT} must be witnesses_only like the breach it leads to")
         promise = _find_entry(loaded["politics"], "back_an_amendment")
         if promise.get("kept_by_event") != {"event": "ArticleBallotResolved", "captain_position": "support"} or promise.get("kept_by_action"):
             gap("politics.json", "back_an_amendment must be kept by a resolved Article ballot in which the captain's position was support")
-    for path in sorted((foundation / "content").glob("*.json")):
+    content_paths = sorted((foundation / "content").glob("*.json"))
+    tagged_options = 0
+    for path in content_paths:
         content, errors = load_json(path)
         for owner_id, options in _option_lists(content) if not errors else []:
             for option in options:
+                tagged_options += isinstance(option, dict) and field in option
                 effects = option.get("effects") if isinstance(option, dict) else None
                 effects = [item for item in effects if isinstance(item, dict)] if isinstance(effects, list) else []
                 facts = [item for item in effects if item.get("op") == "fact" and item.get("id") == BRIBE_FACT]
@@ -5216,6 +5245,8 @@ def verify_neighbour_files(root: Path) -> List[str]:
                     gap(path.name, f"{where} writes {BRIBE_FACT} without paying from company.cash")
                 if any(item.get("op") == "pillar" and item.get("pillar") == "fairness" for item in effects):
                     gap(path.name, f"{where} lowers Fairness beside {BRIBE_FACT}, which already does")
+    if content_paths and not tagged_options:
+        gap("content", f"no option carries {field}, so Measured Punishment can never be offered")
     return _sort_diagnostics(gaps)
 
 

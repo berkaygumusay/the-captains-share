@@ -9,7 +9,7 @@
 - Reviewer identity: Codex GPT-5, independent politics-desk reviewer (`/root/m0w2_politics_desk_audit`)
 - Reviewer type: read-only, no-oral, manual contract audit rerun
 - Commit reviewed: `ba969ca25f13c9b2b44f2fa7229fc67f0d3543c6`
-- Worktree: `/Users/berkay/Desktop/the-captains-share/.worktrees/m0-week2`
+- Worktree: `.worktrees/m0-week2`
 - Independence constraints honored: did not read `tools/verify_m0_week2.py`; did not read tests; did not mutate the repository
 - Elapsed review time estimate: 13 minutes
 

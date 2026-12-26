@@ -5,7 +5,7 @@
 - **Verdict:** **APPROVE**
 - **Reviewer identity:** Codex, independent economy-desk review agent (`/root/m0w2_economy_desk_audit`)
 - **Reviewer type:** read-only, no-oral, independent manual arithmetic and contract-conformance audit
-- **Repository/worktree:** `/Users/berkay/Desktop/the-captains-share/.worktrees/m0-week2`
+- **Repository/worktree:** `.worktrees/m0-week2`
 - **Elapsed-time estimate:** approximately 18 minutes
 - **Mutation status:** no repository files mutated; report written only to `/tmp`
 - **Verifier independence:** no test, verifier, or implementation source was read or executed; in particular, `tools/verify_m0_week2.py` and tests were not read.

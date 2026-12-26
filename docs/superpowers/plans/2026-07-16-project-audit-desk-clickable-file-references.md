@@ -113,7 +113,7 @@ console.log(JSON.stringify(tokenizeFileReferences({json.dumps(text)}, index)));
 Run:
 
 ```bash
-PROJECT_AUDIT_NODE=/Users/berkay/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node \
+PROJECT_AUDIT_NODE="$(command -v node)" \
 python3 -m unittest tests.project_audit.test_file_references -v
 ```
 
@@ -410,10 +410,10 @@ Native button focus continues to use the existing `:focus-visible` rule.
 Run:
 
 ```bash
-PROJECT_AUDIT_NODE=/Users/berkay/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node \
+PROJECT_AUDIT_NODE="$(command -v node)" \
 python3 -m unittest tests.project_audit.test_file_references tests.project_audit.test_static_contract -v
 
-PROJECT_AUDIT_NODE=/Users/berkay/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node \
+PROJECT_AUDIT_NODE="$(command -v node)" \
 python3 -m unittest discover -s tests -p 'test_*.py'
 
 git diff --check

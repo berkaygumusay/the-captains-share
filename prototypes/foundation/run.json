@@ -12,7 +12,7 @@
     "target_watches": 24,
     "watches_per_voyage_weights": { "3": 20, "4": 60, "5": 20 },
     "settlement_opens_after_voyages": 4,
-    "settlement_opens_rule": "The founding Articles bind the company for four voyages. SettleAccounts cannot be committed earlier, whatever the captain has saved."
+    "settlement_opens_note": "The founding Articles bind the company for four voyages. SettleAccounts cannot be committed earlier, whatever the captain has saved."
   },
   "watch_mix_percent": { "event_or_contact": 45, "quiet_command": 20, "systemic_observation": 15, "crew_politics": 20 },
   "crew_scenes": { "per_port_call": 1, "target_per_run": 10, "target_per_named_crew": 2 },
@@ -21,8 +21,8 @@
 
   "objectives": {
     "hunt": { "name": { "tr": "Av", "en": "Hunt" }, "contact_percent": 65, "income": null },
-    "escort": { "name": { "tr": "Refakat", "en": "Escort" }, "contact_percent": 45, "income": { "min": 185, "max": 250 } },
-    "salvage": { "name": { "tr": "Batık arama", "en": "Salvage" }, "contact_percent": 30, "income": { "min": 140, "max": 320 } },
+    "escort": { "name": { "tr": "Refakat", "en": "Escort" }, "contact_percent": 45, "income": { "min": 200, "max": 270 } },
+    "salvage": { "name": { "tr": "Batık arama", "en": "Salvage" }, "contact_percent": 30, "income": { "min": 150, "max": 345 } },
     "errand": { "name": { "tr": "Alacaklının işi", "en": "The creditor's errand" }, "contact_percent": 35, "income": null }
   },
   "hunt_plans": {
@@ -33,6 +33,7 @@
   "learning_voyage": { "voyage": 1, "forbidden_tiers": ["hard", "patrol"], "replacement": "normal", "watches": 4 },
 
   "victory": {
+    "handler": "victory.threshold",
     "counts": ["captain.personal_share", "captain.concealed_hoard"],
     "threshold_by_difficulty": { "calm": 85, "normal": 100, "hard": 115 },
     "threshold_rounding": "floor(threshold * ambition.threshold_percent / 100)",
@@ -45,7 +46,7 @@
       "line": { "tr": "Küçük bir ev. Kimsenin vuramayacağı bir kapı.", "en": "A small house, and a door nobody has the right to knock down." },
       "threshold_percent": 100,
       "settlement_requires": [],
-      "available": "from the first run"
+      "available_note": "from the first run"
     },
     {
       "id": "ambition.clean_name",
@@ -53,7 +54,7 @@
       "line": { "tr": "Para az olsun. Sokakta adımla çağrılayım.", "en": "Let the money be less. I want to be called by my own name in the street." },
       "threshold_percent": 93,
       "settlement_requires": [ { "state": "pressure.stage", "operator": "less_than_or_equal", "value": 2 } ],
-      "available": "after one finished run, won or lost"
+      "available_note": "progression.json between_runs unlock.ambitions: the first log page"
     },
     {
       "id": "ambition.common_haven",
@@ -64,7 +65,7 @@
         { "state": "company.reserve", "operator": "greater_than_or_equal", "value": 200 },
         { "state": "pillar.fairness", "operator": "greater_than_or_equal", "value": 2 }
       ],
-      "available": "after one finished run, won or lost"
+      "available_note": "progression.json between_runs unlock.ambitions: the first log page"
     }
   ],
 
@@ -75,28 +76,41 @@
   },
 
   "settlement": {
+    "handler": "settlement.run",
+    "command": "SettleAccounts",
+    "command_rule": "No parameters. Legal in PortActionPending while every line of requires holds. It runs steps 1 to 3 at once. Then the game waits: step 4 in DivisionStancePending, step 6 in one PetitionPending for each open grievance (RespondToPetition) and after them in one PromiseSettlementPending for each open promise (AnswerOpenPromise), step 8 in FinalExitPending, which accepts only CommitFinalVoyage {exit_plan_id, destination_id}. A step with nothing to ask is passed over.",
+    "stop_rule": "If share plus hoard are below the threshold after the audit, settlement stops after step 3 and play returns to PortActionPending. What was sold and paid stays sold and paid.",
+    "promise_price": 14,
+    "promise_rule": "AnswerOpenPromise {promise_id, answer: pay or refuse}. Paying takes promise_price from captain.personal_share to crew.distributed_shares and the promise counts as kept (fact.promise_kept). It is closed with its reason while the share does not cover it. Refusing breaks the promise by the ordinary rule (fact.promise_broken).",
+    "closed_answers": [
+      { "resolution_ids": ["divide_a_prize", "waive_the_next_share", "reward_them_too"], "reason": { "tr": "Son bölüşme bitti, başka bölüşme yok.", "en": "The last division is over, and there will be no other." } },
+      { "kind": "promise", "reason": { "tr": "Hesap kapanırken yeni söz verilmez.", "en": "No new promise can be given while the account is closing." } }
+    ],
+    "closed_answers_rule": "At step 6 these petition answers are closed, each with its reason: nothing after the last division can fulfil them, and no promise sails on. refuse is always open.",
+    "shown_before_start": ["the trust the audit needs and the trust Rooke has", "every open grievance and promise, each with the price of its answers", "for each exit: the hunters, the opening fire, the cost and the Watches"],
     "requires": [
-      "captain.personal_share + captain.concealed_hoard >= threshold",
-      "completed voyages >= settlement_opens_after_voyages",
-      "no matured debt or injury claim is open",
-      "no challenge is pending, active or deferred",
-      "the departure contract of recovery.json is met",
-      "the ambition's settlement_requires are met"
+      { "id": "share", "handler": "settlement.requires_share", "rule": "captain.personal_share + captain.concealed_hoard >= threshold" },
+      { "id": "voyages", "handler": "settlement.requires_voyages", "rule": "completed voyages >= settlement_opens_after_voyages" },
+      { "id": "obligations", "handler": "settlement.requires_obligations", "rule": "no matured debt or injury claim is open, and cash, reserve and the sale of step 1 cover every debt and claim that is left" },
+      { "id": "challenge", "handler": "settlement.requires_challenge", "rule": "no challenge is pending, active or deferred" },
+      { "id": "departure", "handler": "settlement.requires_departure", "rule": "the departure contract of recovery.json is met" },
+      { "id": "ambition", "handler": "settlement.requires_ambition", "rule": "the ambition's settlement_requires are met, or the full threshold is reached (victory.ambition_fallback)" }
     ],
     "steps": [
-      { "order": 1, "id": "liquidate", "text": "Sell every eligible lot at the current port." },
-      { "order": 2, "id": "clear", "text": "Pay fees, every debt and every injury claim, using common reserve if cash is short." },
-      { "order": 3, "id": "audit", "text": "Run the concealment audit with the raised silence requirement." },
-      { "order": 4, "id": "divide", "text": "Make the last division. An account that is already open keeps the Articles snapshot it locked; only an account opened now takes the one in force. A stance is still chosen; conceal is not offered." },
-      { "order": 5, "id": "own", "text": "Move a passed hoard into the lawful share." },
-      { "order": 6, "id": "answer", "text": "Hear every open grievance and promise once. Each may be paid for or refused." },
-      { "order": 7, "id": "outfit", "text": "Outfit the final voyage from common reserve first, then cash." },
-      { "order": 8, "id": "commit", "text": "Choose an exit from content/ports.json final_exits. Its modifier applies at once and cannot be undone." }
+      { "handler": "settlement.step_liquidate", "order": 1, "id": "liquidate", "text": "Sell every eligible lot at the current port. A vessel nobody buys here is left behind and her crew come back aboard: economy.json prize_disposition.abandon." },
+      { "handler": "settlement.step_clear", "order": 2, "id": "clear", "text": "Pay fees, every debt and every injury claim, using common reserve if cash is short." },
+      { "handler": "settlement.step_audit", "order": 3, "id": "audit", "text": "Run the concealment audit with the raised silence requirement: economy.json concealment.settlement_audit. It names no price. stop_rule is tested right after it." },
+      { "handler": "settlement.step_divide", "order": 4, "id": "divide", "text": "Make the last division, if an account can be divided. An account that is already open keeps the Articles snapshot it locked; only an account opened now takes the one in force. A stance is still chosen; conceal is not offered." },
+      { "handler": "settlement.step_own", "order": 5, "id": "own", "text": "Move a passed hoard into the lawful share." },
+      { "handler": "settlement.step_answer", "order": 6, "id": "answer", "text": "Play the waiting step 3 of a leading arc first (content/characters.json notes.arc_closing). Then hear every open grievance once, then every open promise once. A grievance that waits for a promise is not heard: its promise is. Each may be answered or refused; closed_answers names what is too late, and a promise costs promise_price." },
+      { "handler": "settlement.step_outfit", "order": 7, "id": "outfit", "text": "Outfit the final voyage from common reserve first, then cash, as far as the money and this port's service levels reach, in this order: provisions for final_voyage.watches plus economy.json outfitting_hold.provision_margin_watches, full repair of Hull, then Rigging, treatment of incapacitated hands, recruits up to the opening Crew, full powder. Nothing is asked and no captain action is booked." },
+      { "handler": "settlement.step_commit", "order": 8, "id": "commit", "text": "Choose an exit from content/ports.json final_exits and confirm it. The confirmation shows the count of this moment: final_voyage.confidence_test.closing_warning. The modifier applies at once and cannot be undone." }
     ],
     "accounts_after": "Common reserve left after outfitting belongs to the company and is shown in the ending. It is never added to the Captain's Share."
   },
 
   "final_voyage": {
+    "handler": "final_voyage.run",
     "watches": 4,
     "exits": {
       "pardon_list": { "watches_delta": 0, "share_cost": 10, "pressure_delta": -5, "hunters_delta": 0, "objector_trust": -2, "champion_trust": 1 },
@@ -105,26 +119,35 @@
       "unmarked_shore": { "watches_delta": -1, "share_cost": 0, "pressure_delta": 0, "hunters_delta": 0, "objector_trust": -1, "champion_trust": 1 }
     },
     "hunters_minimum": 1,
-    "threshold_after_exit_cost": "The exit cost may take the share below the threshold. The threshold is tested once, at commit, before the cost.",
+    "threshold_after_exit_cost": "The threshold is tested when SettleAccounts is sent and once more right after the audit, never later. A waived share, an answered grievance, a paid promise and the exit cost may take the share below it.",
     "order": ["exit_modifier", "temptation", "hunters", "confidence_test", "landfall"],
     "hunter_choice": "A final-voyage hunter cannot be bought off. It is already on top of the ship, so there is no short chase: the contact opens as a full battle. Escaping inside the battle is legal and lets the voyage go on.",
     "short_chase_allowed": false,
     "opening_fire_rule": "The hunters have had time to choose the place. Before the first final-voyage hunter the ship takes the opening fire of the pressure stage: pressure.stages[].final_voyage.opening_fire. It is shown before SettleAccounts is confirmed, and it cannot take Hull below 1.",
     "temptation": {
-      "rule": "One hard target crosses the course. Taking it means a battle before the hunters. Its value is divided at landfall.",
+      "handler": "final_voyage.temptation",
+      "rule": "One hard target crosses the course. Taking it means a battle before the hunters. No division opens: its value only feeds final_score at landfall.",
       "tier": "hard",
       "refused": "fact.temptation_refused",
-      "taken": "The normal combat facts apply. A prize adds to the final score, never to the threshold.",
+      "taken": "The normal combat facts apply. A prize adds to final_score, never to the threshold. The order button shows the range of final_score before the choice.",
       "taking_her_spoils_the_ambush": true,
       "ambush_rule": "The hunters lay in wait on the course the captain was expected to keep. A captain who turns aside for the last prize is not there: the first hunter still comes, but the opening fire is not applied."
     },
+    "final_score": {
+      "handler": "final_voyage.final_score",
+      "name": { "tr": "Son avdan payın", "en": "Your part of the last chase" },
+      "rule": "One row of the summary, not a score system. floor(V * the captain's share units / total share units) of the Article snapshot in force, where V is the value of every prize part taken on the final voyage and still aboard at landfall (economy.json prize_disposition: cargo that fits and vessels kept). There is no sale, no fee and no region factor. The row stands only when a prize was taken on the final voyage. It is stored with the finished run, never counts toward the threshold and opens nothing."
+    },
     "confidence_test": {
+      "handler": "final_voyage.confidence_test",
       "rule": "After the last hunter the crew is counted. If the challenger could win the count and fewer than two challenges were held, a formal vote follows with two last actions. If two were already held, the crew takes payment instead.",
       "majority_same_as_challenge": true,
       "cooldown_ignored": true,
+      "closing_warning": "The confirmation of CommitFinalVoyage always shows the count of that moment. If a rival could win it, ChallengeWarned is written and the confirmation says so. This warning starts no two-Watch clock: the vote it speaks of is this test, and it is held only if the count after the last hunter still allows it.",
       "no_vote_left_cost_share_percent": 15
     },
     "surrender": {
+      "handler": "final_voyage.surrender",
       "rule": "Striking the colours on the final voyage costs a quarter of the Captain's Share and hoard, ends the final voyage and returns the ship to the last port. The run goes on. SettleAccounts opens again when its conditions are met.",
       "share_lost_percent": 25,
       "pressure_delta": 2
@@ -148,6 +171,9 @@
     "R8_definition": "Added on 2026-12-26 by the run balancer. A style that a thinking player might honestly try must be able to win. The four bots keep to one style but do not play it blindly: the greedy one stops hiding money when Rooke can no longer be kept quiet, the generous one stops giving his share away when it would bring him home, the fighter does not attack a hard ship with a wreck. over_farmer is left out on purpose: sailing on after the threshold is the mistake that R5 punishes, not a style.",
     "R9_exploit_win_percent_max": 55,
     "R9_definition": "Added on 2026-12-26 by the run balancer. No bot of simulation.exploit_policies, each built to abuse one rule, may win more than the best allowed result of the competent bot.",
+    "R10_by_voyage": 6,
+    "R10_challenge_warning_by_voyage_6_percent": { "min": 5, "max": 20 },
+    "R10_definition": "Reported beside R1-R9, added on 2026-12-26: the share of the competent bot's runs in which a rival gave his two-Watch warning (ChallengeWarned) in one of the first six voyages. Politics must matter in a run of normal length. The warning inside the closing confirmation is not counted. How often people meet it is not measured.",
     "watchdog_voyages": 60
   },
 
@@ -169,8 +195,7 @@
       "low_powder": 2,
       "decision_condition": { "healthy_from_percent": 87, "worn_from_percent": 62, "rigging_allowance_percent": 10, "readiness_at_or_below": 3, "crew_at_or_below": 24, "powder_at_or_below": 3, "rule": "How the bots describe their own ship when they decide whether to fight." }
     },
-    "content_files": ["events_sea_ship.json", "events_coast_crown.json", "chains_first.json", "scenes_arcs.json", "scenes_clashes_final.json", "scenes_ordinary.json"],
-    "promise_cost_cash": 14,
+    "content_files": ["events_sea_ship.json", "events_coast_crown.json", "contacts_first.json", "chains_first.json", "scenes_arcs.json", "scenes_clashes_final.json", "scenes_ordinary.json"],
     "protected_flag_percent": 20,
     "search_adds_contact_percent": 50,
     "lead_from_intelligence_level": 2,
@@ -219,8 +244,8 @@
     "exploit_policies": {
       "always_conceals": { "inherits": "competent", "stance": "conceal", "confidant": "crew.rooke", "name": { "tr": "Her bölüşmede saklar, Rooke'u hoş tutar", "en": "Conceals at every division and keeps Rooke sweet" } },
       "surrender_farmer": { "inherits": "competent", "crisis": "always", "fights": "fighter_fights", "plan": "bold", "objective": "hunt", "name": { "tr": "Her şeye saldırır, sıkışınca hep teslim olur", "en": "Attacks everything and always strikes when cornered" } },
-      "promise_breaker": { "inherits": "competent", "promise_everything": true, "keeps_word": false, "pays_promises": false, "careful_word": false, "tune": { "promise_appeal": 3 }, "name": { "tr": "Herkese söz verir, hiçbirini tutmaz", "en": "Promises everybody everything and pays for none of it" } },
-      "promise_keeper": { "inherits": "competent", "promise_everything": true, "careful_word": false, "tune": { "promise_appeal": 3 }, "name": { "tr": "Durmadan söz verir, parayla tutar", "en": "Promises without end and buys every promise back" } },
+      "promise_breaker": { "inherits": "competent", "keeps_word": false, "careful_word": false, "tune": { "promise_appeal": 3 }, "name": { "tr": "Her fırsatta söz verir, hiçbirini tutmaya çalışmaz", "en": "Gives his word at every chance and keeps none of it" } },
+      "promise_keeper": { "inherits": "competent", "careful_word": false, "tune": { "promise_appeal": 3 }, "name": { "tr": "Her fırsatta söz verir, hepsini tutmaya çalışır", "en": "Gives his word at every chance and tries to keep all of it" } },
       "never_fights": { "inherits": "coward", "objective": "hide", "fights": "no_fights", "name": { "tr": "Hiç saldırmaz: yalnızca batık arar, yük ve yolcu taşır", "en": "Never attacks: only salvage, passages and escorts" } },
       "vote_day_saint": { "inherits": "competent", "stance": "vote_day", "pay_grievances": false, "court": "never", "keeps_word": false, "name": { "tr": "Hep saklar, oylama yaklaşınca her şeyini dağıtır", "en": "Hides money until a vote threatens, then gives everything away" } },
       "harbour_sitter": { "inherits": "coward", "objective": "hide", "fights": "no_fights", "bribe_from_stage": 1, "tune": { "lie_low_from_pressure": 2 }, "name": { "tr": "Her seferde gözden kaybolur, limanda bekler", "en": "Lies low on every voyage and lives in port" } },
@@ -247,6 +272,9 @@
       { "id": "always_strips", "name": { "tr": "Hiçbir gemiyi götürmez, yükünü alıp bırakır", "en": "Never takes a ship along: strips her and lets her go" }, "change": { "prize": "strip" } },
       { "id": "always_burns", "name": { "tr": "Her gemiyi boşaltıp yakar", "en": "Strips and burns every ship" }, "change": { "prize": "scuttle" } },
       { "id": "always_releases", "name": { "tr": "Her gemiyi dokunmadan bırakır", "en": "Lets every ship go untouched" }, "change": { "prize": "release" } },
+      { "id": "shares_thin", "name": { "tr": "Bölünebilen her hesabı böler, kasada az kalsa da", "en": "Divides whenever it is legal, even when little is kept back" }, "change": { "thin": "always" } },
+      { "id": "never_thin", "name": { "tr": "Faturanın hepsi kasada kalmadan bölmez", "en": "Never divides unless the whole bill is kept back" }, "change": { "thin": "never" } },
+      { "id": "abandons_late", "name": { "tr": "7. seferden sonra eşiğin altındaysa turu bırakır", "en": "Leaves the run after voyage 7 when still below the threshold" }, "change": { "abandons_late": true } },
       { "id": "fights_patrols", "name": { "tr": "Devriyeden kaçmaz, dövüşür", "en": "Fights patrols instead of running" }, "change": { "evade_patrol": "never" } }
     ],
     "policy_tuning": {
@@ -297,6 +325,8 @@
       "random_last_action_percent": 50,
       "random_concede_percent": 50,
       "random_borrow_percent": 50,
+      "random_thin_percent": 50,
+      "random_abandon_percent": 50,
       "random_temptation_percent": 50,
       "borrow_when_short_above": 20,
       "talk_choice": { "per_block": 0.5, "leader_bonus": 3, "leader_bonus_below_trust": 2 },

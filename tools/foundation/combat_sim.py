@@ -312,6 +312,7 @@ class Battle:
         v[EHULL], v[ERIG], v[ECREW], v[RESOLVE], v[PRIZE] = s['hull'], s['rigging'], s['crew'], s['resolve'], s['prize_integrity']
         v[MX:MX + 13] = v[:13]
         v[MX:MX + 5] = SHIP_MAX
+        v[MX + CREW] = v[CREW]              # conditions.json prize_crew_rule: a card brings back hands lost in this battle, never adds any
         v[MX + POS] = 3
         v[WEIGHT] = self.e.d.get('prize_weight_percent', 100)
         v[NEED] = 4
@@ -903,7 +904,8 @@ def legacy_check():
 
 
 # ---------------------------------------------------------------- lint and C6
-CARD_KEYS = {'id', 'name', 'text', 'pool', 'archetype', 'rarity', 'officer', 'command_cost', 'powder_cost', 'timing', 'legal_ranges',
+FACE_MAX = 70
+CARD_KEYS = {'id', 'name', 'text', 'face', 'pool', 'archetype', 'rarity', 'officer', 'command_cost', 'powder_cost', 'timing', 'legal_ranges',
              'requirements', 'effects', 'post_commit_fallback', 'destination', 'retain', 'tags', 'order_hint', 'upgrade'}
 INTENT_KEYS = {'id', 'name', 'telegraph', 'target_system', 'static_requirements', 'dynamic_requirements', 'effects', 'fallback_effects'}
 PLAYER_OPS = {'add', 'damage', 'create_prevention_pool', 'emit_fact', 'capture_ship', 'change_range', 'boarding_toll', 'apply_condition', 'clear_condition'}
@@ -972,6 +974,11 @@ def lint():
         if c['powder_cost']:
             readers['player.powder'].add(k)
         words(k, c['name']), words(k, c['text']), words(k, c['upgrade']['text'])
+        for face in (c['face'], c['upgrade']['face']):          # the short text on the card itself: 70 characters fit
+            words(k, face)
+            for lang, t in face.items():
+                if len(t) > FACE_MAX:
+                    bad(k, 'face %s has %d characters, at most %d' % (lang, len(t), FACE_MAX))
         up = dict(c)
         up.update(c['upgrade']['changes'])
         if not c['upgrade']['changes'] or not set(c['upgrade']['changes']) <= CARD_KEYS:

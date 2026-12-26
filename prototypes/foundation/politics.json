@@ -5,10 +5,14 @@
   "mechanics": "docs/design/crew-politics-contract.md",
   "explained_in": "docs/foundation/04-ekonomi-siyaset-baski.md",
 
+  "handlers": {
+    "baptiste_courage_rule": "pillars.baptiste_courage"
+  },
+
   "bounds": { "pillar": { "min": -5, "max": 5 }, "trust": { "min": -5, "max": 5 } },
   "unused_relationship_fields": {
     "fields": ["debt", "fear", "closeness"],
-    "rule": "Version 1.0 keeps these three contract fields at 0, never shows them and never reads them. Only trust is live."
+    "note": "Version 1.0 keeps these three contract fields at 0, never shows them and never reads them. Only trust is live."
   },
 
   "pillars": {
@@ -18,6 +22,7 @@
     "seamanship": { "name": { "tr": "Denizcilik", "en": "Seamanship" }, "start": 1 }
   },
   "pillar_decay": {
+    "handler": "pillars.decay",
     "boundary": "port_arrival",
     "step": 1,
     "rule": "A pillar that did not change since the last port call moves one step toward 0. Pillars record recent command, not a lifetime score."
@@ -39,12 +44,14 @@
   },
 
   "trust_from_pillars": {
+    "handler": "pillars.trust",
     "steps_by_absolute_pillar_delta": { "0": 0, "1": 0, "2": 1, "3": 1, "4": 2, "5": 2 },
     "max_change_per_fact": 2,
     "rule": "Small deeds move a pillar; large deeds move a person. For each person add the steps of every pillar that person values, then the fact's extra_trust, then clamp to +/-2. The same rule applies to pillar effects inside events and crew scenes."
   },
 
   "cohort_drift": {
+    "handler": "cohorts.drift",
     "every_watches": 3,
     "also_at": "port_arrival",
     "step": 1,
@@ -54,6 +61,7 @@
   },
 
   "named_crew_state": {
+    "handler": "named_crew_state.states",
     "note": "How one of the five is hurt or dies. This is the only rule that takes a named person off duty; the injury effect and the casualty sequence count unnamed hands only.",
     "states": [
       { "id": "healthy", "on_duty": true, "name": { "tr": "Görevde", "en": "On duty" } },
@@ -63,6 +71,7 @@
     "states_rule": "alive.<crew> is true only for healthy. The design contracts also know wounded, missing and departed; no rule and no content of version 1.0 sets them.",
     "not_in_crew": "The five are not part of ship.crew: their injury or death never changes the Crew number and makes no injury claim.",
     "hit": {
+      "handler": "named_crew_state.hit",
       "crew_lost_at_least": 18,
       "when": "A full combat ends, the ship is afloat and the battle cost at least this much Crew (conditions.json aftermath.crew_lost). A chase counts only when it became a full combat. One battle hits one person.",
       "person": [
@@ -74,9 +83,10 @@
       "next_on_duty": ["crew.mercer", "crew.shaw", "crew.cole", "crew.baptiste", "crew.rooke"],
       "no_roll": "No die is thrown and no tie can happen, so the screen always knows the name."
     },
-    "first_hit": { "state": "incapacitated", "off_duty_watches": 6, "off_duty_watches_when_tended": 4, "returns": "At the start of the Watch after the last one off duty. Port calls do not count as Watches." },
-    "next_hit": { "state": "dead", "deaths_per_run_max": 1, "rule": "A person who has already been hit in this run dies at the next hit. Once one of the five has died, every later hit counts as a first hit." },
+    "first_hit": { "handler": "named_crew_state.first_hit", "state": "incapacitated", "off_duty_watches": 6, "off_duty_watches_when_tended": 4, "returns": "At the start of the Watch after the last one off duty. Port calls do not count as Watches." },
+    "next_hit": { "handler": "named_crew_state.next_hit", "state": "dead", "deaths_per_run_max": 1, "rule": "A person who has already been hit in this run dies at the next hit. Once one of the five has died, every later hit counts as a first hit." },
     "forecast": {
+      "handler": "named_crew_state.forecast",
       "texts": "content/system_texts.json combat.named_risk, or named_risk_again when this hit would kill",
       "shown_from_crew_lost": 9,
       "shown_also": "Whenever the revealed intent and the queued cards could bring the loss to the threshold.",
@@ -137,9 +147,10 @@
     { "id": "fact.articles_upheld_at_cost", "group": "articles", "visibility": "public", "name": { "tr": "Bedeline rağmen Maddeye uyuldu", "en": "The Articles kept at a cost" }, "when": "The captain follows an Article although breaking it would have paid.", "written_by": "content_only", "written_by_note": "No system rule fires this fact: the game cannot tell what a captain would have done without the Article. An option of an event or a crew scene writes it when its text shows the dearer, lawful way.", "pillars": { "fairness": 2 } },
 
     { "id": "fact.backed_a_smaller_share", "group": "articles", "visibility": "public", "name": { "tr": "Kendi payını kısan Maddeye destek", "en": "Backed a smaller share" }, "when": "An Article ballot passes with the captain's support and leaves the captain fewer share blocks than before.", "same_number_as": "prototypes/articles/article-rules.json position_effects.support_own_loss; applied once, through this fact", "pillars": { "fairness": 1 } },
+    { "id": "fact.backed_a_larger_share", "group": "articles", "visibility": "public", "name": { "tr": "Kendi payını büyüten Maddeye destek", "en": "Backed a larger share" }, "when": "An Article ballot passes with the captain's support and leaves the captain more share blocks than before. The change stands on the button that supports the proposal.", "same_number_as": "prototypes/articles/article-rules.json position_effects.support_own_gain; applied once, through this fact", "pillars": { "fairness": -2 } },
     { "id": "fact.opposed_a_proposal", "group": "articles", "visibility": "public", "name": { "tr": "Tayfanın teklifine karşı çıkıldı", "en": "Spoke against a crew proposal" }, "when": "The captain opposes an Article proposal brought by a named crew member. The proposer is the beneficiary.", "same_number_as": "prototypes/articles/article-rules.json position_effects.oppose_crew_proposal; applied once, through this fact", "pillars": {}, "extra_beneficiary_trust": -1 },
 
-    { "id": "fact.short_rations", "group": "provisions", "visibility": "public", "name": { "tr": "Tayın kısıldı", "en": "Short rations" }, "when": "Provisions cannot cover one more full Watch.", "pillars": { "fairness": -1, "seamanship": -1 } },
+    { "id": "fact.short_rations", "group": "provisions", "visibility": "public", "name": { "tr": "Tayın kısıldı", "en": "Short rations" }, "when": "Provisions cannot cover one more full Watch. At most once per voyage.", "pillars": { "fairness": -1, "seamanship": -1 } },
     { "id": "fact.hunger", "group": "provisions", "visibility": "public", "name": { "tr": "Açlık", "en": "Hunger" }, "when": "A Watch ends with provisions at 0. At most once every 3 Watches.", "pillars": { "fairness": -1, "seamanship": -2 }, "extra_trust": { "cohort.deckhands": -1 }, "grievance": "grievance.empty_stores" },
     { "id": "fact.extra_ration", "group": "provisions", "visibility": "public", "name": { "tr": "Fazladan tayın", "en": "An extra ration" }, "when": "The captain orders a feast: 5 provisions beyond the normal use.", "pillars": { "fairness": 1 }, "extra_trust": { "cohort.deckhands": 1 } },
 
@@ -178,38 +189,41 @@
   },
 
   "grievances": {
+    "handler": "grievances.petition",
     "maximum_severity": 5,
-    "escalation": { "severity_step": 1, "owner_trust": -1, "next_deadline_watches": 4, "rule": "A missed deadline adds 1 severity and costs 1 trust with the owner. Severity stops at 5." },
-    "decay": { "max_severity": 2, "every_watches": 6, "step": 1, "rule": "A grievance of severity 1 or 2 whose cause does not recur loses 1 severity every 6 Watches and is withdrawn at 0. Severity 3 or more never fades by itself." },
-    "repeat": { "severity_step": 1, "rule": "The same cause again merges into the open grievance and adds 1 severity." },
+    "escalation": { "handler": "grievances.escalation", "severity_step": 1, "owner_trust": -1, "next_deadline_watches": 4, "rule": "A missed deadline adds 1 severity and costs 1 trust with the owner. Severity stops at 5." },
+    "decay": { "handler": "grievances.decay", "max_severity": 2, "every_watches": 6, "step": 1, "rule": "A grievance of severity 1 or 2 whose cause does not recur loses 1 severity every 6 Watches and is withdrawn at 0. Severity 3 or more never fades by itself." },
+    "repeat": { "handler": "grievances.repeat", "severity_step": 1, "rule": "The same cause again merges into the open grievance and adds 1 severity." },
     "petition_at_severity": 3,
     "petition_refused": { "severity_step": 1, "owner_trust": -1 },
     "petition_rule": "At severity 3 or more the owner brings a petition. It takes the next eligible CrewPolitics outcome or port scene. The same grievance is heard once at each severity: an answered or refused petition comes back only when the severity has grown.",
     "owner_unavailable": {
+      "handler": "grievances.owner_unavailable",
       "rule": "When the owner of an open grievance is dead or incapacitated, the cohort that speaks for that person takes the grievance over with its severity, its deadline and its open answers. The cohort is then the owner in every rule: the petition, the trust loss of a refusal or a missed deadline, and the owner row of the vote. The grievance does not go back when the person returns. A new grievance whose owner is unavailable opens with the cohort as owner.",
       "cohort_from": "content/system_texts.json cohort_petitions.speaks_for"
     },
     "petition_answers": "An answer of kind act or vote closes nothing yet. The grievance stays open and its deadline runs on, but it is not a refusal: no severity and no trust is lost. Only a refusal costs petition_refused. Answers of kind concede without share_cost are free and always open.",
     "definitions": [
-      { "id": "grievance.coward_command", "name": { "tr": "Kaçan kaptan", "en": "A captain who runs" }, "owner": "crew.shaw", "severity": 2, "deadline_watches": 6, "demand": { "tr": "Bir daha kaçarsak bayrağı ben tutarım.", "en": "Run once more and I hold the colours myself." }, "resolutions": [ { "id": "take_a_prize", "kind": "act", "effect": "Resolves when a fair, hard or patrol target is beaten." }, { "id": "give_shaw_the_guns", "kind": "promise", "due_watches": 6, "promise": "promise.shaw_calls_the_guns", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "broken_by_facts": ["fact.retreat_early", "fact.retreat_again", "fact.surrendered_first"] } ] },
-      { "id": "grievance.struck_colours", "name": { "tr": "İndirilen bayrak", "en": "The colours struck" }, "prize_severity_delta": -2, "owner": "crew.shaw", "severity": 3, "deadline_watches": 5, "demand": { "tr": "Bayrağı indirenin emrini kim dinler?", "en": "Who takes orders from someone who strikes the colours?" }, "resolutions": [ { "id": "answer_before_the_company", "kind": "concede", "share_cost": 10, "severity_delta": -2 }, { "id": "take_a_prize", "kind": "act", "effect": "Severity -2 when a fair, hard or patrol target is beaten." } ] },
-      { "id": "grievance.unfit_captain", "name": { "tr": "Yeni kaptan isteği", "en": "The call for another captain" }, "owner": "crew.shaw", "severity": 5, "deadline_watches": 4, "demand": { "tr": "Yeni bir kaptan istiyoruz. Oylansın.", "en": "We want another captain. Put it to the vote." }, "resolutions": [ { "id": "hold_the_vote", "kind": "vote", "effect": "Falls to severity 3 if the captain survives the vote." } ] },
+      { "id": "grievance.coward_command", "name": { "tr": "Kaçan kaptan", "en": "A captain who runs" }, "owner": "crew.shaw", "severity": 2, "deadline_watches": 6, "demand": { "tr": "Bir daha kaçarsak bayrağı ben tutarım.", "en": "Run once more and I hold the colours myself." }, "resolutions": [ { "id": "take_a_prize", "handler": "coward_command.take_a_prize", "kind": "act", "effect": "Resolves when a fair, hard or patrol target is beaten." }, { "id": "give_shaw_the_guns", "kind": "promise", "due_watches": 6, "promise": "promise.shaw_calls_the_guns", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "broken_by_facts": ["fact.retreat_early", "fact.retreat_again", "fact.surrendered_first"] } ] },
+      { "id": "grievance.struck_colours", "name": { "tr": "İndirilen bayrak", "en": "The colours struck" }, "prize_severity_delta": -2, "owner": "crew.shaw", "severity": 3, "deadline_watches": 5, "demand": { "tr": "Bayrağı indirenin emrini kim dinler?", "en": "Who takes orders from someone who strikes the colours?" }, "resolutions": [ { "id": "answer_before_the_company", "kind": "concede", "share_cost": 10, "severity_delta": -2 }, { "id": "take_a_prize", "handler": "struck_colours.take_a_prize", "kind": "act", "effect": "Severity -2 when a fair, hard or patrol target is beaten." } ] },
+      { "id": "grievance.unfit_captain", "name": { "tr": "Yeni kaptan isteği", "en": "The call for another captain" }, "owner": "crew.shaw", "severity": 5, "deadline_watches": 4, "demand": { "tr": "Yeni bir kaptan istiyoruz. Oylansın.", "en": "We want another captain. Put it to the vote." }, "resolutions": [ { "id": "hold_the_vote", "handler": "unfit_captain.hold_the_vote", "kind": "vote", "effect": "Falls to severity 3 if the captain survives the vote." } ] },
       { "id": "grievance.wasted_lives", "name": { "tr": "Boşa giden canlar", "en": "Lives thrown away" }, "owner": "crew.baptiste", "severity": 2, "deadline_watches": 6, "demand": { "tr": "Bu adamlar ne için öldü? Bana bunu söyleyin.", "en": "Tell me what those men died for." }, "resolutions": [ { "id": "pay_the_families", "kind": "pay_company", "cash_cost": 15 }, { "id": "sit_with_the_wounded", "kind": "concede", "severity_delta": -1 } ] },
       { "id": "grievance.broken_quarter", "name": { "tr": "Çiğnenen aman sözü", "en": "Broken quarter" }, "owner": "crew.baptiste", "severity": 2, "deadline_watches": 6, "demand": { "tr": "Onlara aman sözü verdik. Ben duydum, onlar da duydu.", "en": "We promised them quarter. I heard it, and so did they." }, "resolutions": [ { "id": "take_up_the_survivors", "kind": "pay_company", "cash_cost": 12 }, { "id": "own_it_aloud", "kind": "concede", "severity_delta": -1 } ] },
-      { "id": "grievance.unpaid_wounds", "name": { "tr": "Ödenmeyen yaralılar", "en": "Unpaid wounds" }, "owner": "crew.baptiste", "severity": 3, "deadline_watches": 5, "demand": { "tr": "Yaralının parası beklemez.", "en": "A wounded man's money does not wait." }, "resolutions": [ { "id": "pay_the_claims", "kind": "act", "effect": "Resolves when every matured claim is paid." }, { "id": "pay_from_own_purse", "kind": "pay_share", "share_cost": 12 } ] },
-      { "id": "grievance.concealed_prize", "name": { "tr": "Saklanan kese", "en": "The hidden purse" }, "owner": "crew.mercer", "severity": 4, "deadline_watches": 4, "demand": { "tr": "Sakladığınızı masaya koyun. Hepsini.", "en": "Put what you hid on the table. All of it." }, "resolutions": [ { "id": "restore_the_hoard", "kind": "restitution", "severity_delta": -2 }, { "id": "restore_and_waive", "kind": "restitution", "then": "stance waive_half or waive_all at the next division", "severity_delta": -4 } ] },
+      { "id": "grievance.unpaid_wounds", "name": { "tr": "Ödenmeyen yaralılar", "en": "Unpaid wounds" }, "owner": "crew.baptiste", "severity": 3, "deadline_watches": 5, "demand": { "tr": "Yaralının parası beklemez.", "en": "A wounded man's money does not wait." }, "resolutions": [ { "id": "pay_the_claims", "handler": "unpaid_wounds.pay_the_claims", "kind": "act", "effect": "Resolves when every matured claim is paid." }, { "id": "pay_from_own_purse", "kind": "pay_share", "share_cost": 12 } ] },
+      { "id": "grievance.concealed_prize", "name": { "tr": "Saklanan kese", "en": "The hidden purse" }, "owner": "crew.mercer", "severity": 4, "deadline_watches": 4, "demand": { "tr": "Sakladığınızı masaya koyun. Hepsini.", "en": "Put what you hid on the table. All of it." }, "resolutions": [ { "id": "restore_the_hoard", "kind": "restitution", "severity_delta": -2 }, { "id": "restore_and_waive", "handler": "concealed_prize.restore_and_waive", "kind": "restitution", "then": "stance waive_half or waive_all at the next division", "severity_delta": -4 } ] },
       { "id": "grievance.broken_promise", "name": { "tr": "Tutulmayan söz", "en": "A broken promise" }, "owner": "beneficiary", "severity": 3, "deadline_watches": 5, "demand": { "tr": "Bana verilen söz tutulmadı.", "en": "You gave me your word." }, "resolutions": [ { "id": "make_good", "kind": "pay_share", "share_cost": 10 }, { "id": "admit_it_aloud", "kind": "concede", "severity_delta": -1 } ] },
       { "id": "grievance.broken_articles", "name": { "tr": "Çiğnenen Madde", "en": "A broken Article" }, "owner": "crew.mercer", "severity": 3, "deadline_watches": 5, "demand": { "tr": "Maddeler herkes içindir. Kaptan için de.", "en": "The Articles bind everyone aboard, and the captain first." }, "resolutions": [ { "id": "pay_the_fine", "kind": "pay_share", "share_cost": 12 }, { "id": "back_an_amendment", "kind": "promise", "due_watches": 8, "promise": "promise.back_an_amendment", "kept_by_facts": [], "kept_by_event": { "event": "ArticleBallotResolved", "captain_position": "support" }, "note": "Any resolved Article ballot counts, whether it passes or fails and whoever proposed it, as long as the captain supported it. A withdrawn proposal or a ballot the captain opposed does not." } ] },
-      { "id": "grievance.empty_stores", "name": { "tr": "Tükenen erzak", "en": "Empty stores" }, "resolved_by": { "provisions_at_least": 12 }, "owner": "crew.mercer", "severity": 2, "deadline_watches": 4, "demand": { "tr": "Kap kacak boş. Önce kumanya.", "en": "The kettles are empty. Stores before anything." }, "resolutions": [ { "id": "fill_the_stores", "kind": "act", "effect": "Resolves when provisions reach 12." }, { "id": "extra_ration", "kind": "act", "effect": "Resolves with fact.extra_ration." } ] },
-      { "id": "grievance.neglected_ship", "name": { "tr": "Bakımsız gemi", "en": "A neglected ship" }, "resolved_by": { "hull_and_rigging_percent_at_least": 80 }, "sea_repair_severity_delta": -1, "owner": "crew.cole", "severity": 2, "deadline_watches": 5, "demand": { "tr": "Bu tekne bir çarpışma daha kaldırmaz.", "en": "She will not stand another fight." }, "resolutions": [ { "id": "repair_the_ship", "kind": "act", "effect": "Resolves when Hull and Rigging are both 80 percent or more." }, { "id": "give_cole_a_watch", "kind": "act", "effect": "One QuietCommand repair at sea: severity -1." } ] },
-      { "id": "grievance.empty_chest", "name": { "tr": "Boş sandık", "en": "An empty chest" }, "owner": "crew.shaw", "severity": 2, "deadline_watches": 6, "demand": { "tr": "İki sefer, sıfır pay. Bizi nereye götürüyorsun?", "en": "Two voyages and no share. Where are you taking us?" }, "resolutions": [ { "id": "divide_a_prize", "kind": "act", "effect": "Resolves at the next division." }, { "id": "name_a_rich_target", "kind": "promise", "due_watches": 6, "promise": "promise.name_a_rich_target", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken"] } ] },
-      { "id": "grievance.overlong_cruise", "name": { "tr": "Bitmeyen sefer", "en": "One voyage too many" }, "owner": "crew.mercer", "severity": 3, "deadline_watches": 4, "demand": { "tr": "İmza attığımız seferler çoktan bitti. Neden hâlâ denizdeyiz?", "en": "The voyages we signed for are long done. Why are we still at sea?" }, "resolutions": [ { "id": "settle_accounts", "kind": "act", "effect": "Resolves when SettleAccounts is committed." }, { "id": "waive_the_next_share", "kind": "act", "effect": "Stance waive_all at the next division: severity -2." } ] },
-      { "id": "grievance.passed_over", "name": { "tr": "Kayırma", "en": "Favouritism" }, "owner": "rival", "severity": 1, "deadline_watches": 6, "demand": { "tr": "Kayrılan o oldu. Bir de bana bakılsın.", "en": "You favoured him. Look my way as well." }, "resolutions": [ { "id": "hear_them_out", "kind": "concede", "severity_delta": -1 }, { "id": "reward_them_too", "kind": "act", "effect": "Stance reward_one naming the owner." } ] }
+      { "id": "grievance.empty_stores", "name": { "tr": "Tükenen erzak", "en": "Empty stores" }, "resolved_by": { "provisions_at_least": 12 }, "owner": "crew.mercer", "severity": 2, "deadline_watches": 4, "demand": { "tr": "Kap kacak boş. Önce kumanya.", "en": "The kettles are empty. Stores before anything." }, "resolutions": [ { "id": "fill_the_stores", "handler": "empty_stores.fill_the_stores", "kind": "act", "effect": "Resolves when provisions reach 12." }, { "id": "extra_ration", "handler": "empty_stores.extra_ration", "kind": "act", "effect": "Resolves with fact.extra_ration." } ] },
+      { "id": "grievance.neglected_ship", "name": { "tr": "Bakımsız gemi", "en": "A neglected ship" }, "resolved_by": { "hull_and_rigging_percent_at_least": 80 }, "sea_repair_severity_delta": -1, "owner": "crew.cole", "severity": 2, "deadline_watches": 5, "demand": { "tr": "Bu tekne bir çarpışma daha kaldırmaz.", "en": "She will not stand another fight." }, "resolutions": [ { "id": "repair_the_ship", "handler": "neglected_ship.repair_the_ship", "kind": "act", "effect": "Resolves when Hull and Rigging are both 80 percent or more." }, { "id": "give_cole_a_watch", "handler": "neglected_ship.give_cole_a_watch", "kind": "act", "effect": "One QuietCommand repair at sea: severity -1." } ] },
+      { "id": "grievance.empty_chest", "name": { "tr": "Boş sandık", "en": "An empty chest" }, "owner": "crew.shaw", "severity": 2, "deadline_watches": 6, "demand": { "tr": "Kese boş, pay yok. Bizi nereye götürüyorsun?", "en": "Empty purses and no share. Where are you taking us?" }, "resolutions": [ { "id": "divide_a_prize", "handler": "empty_chest.divide_a_prize", "kind": "act", "effect": "Resolves at the next division." }, { "id": "name_a_rich_target", "kind": "promise", "due_watches": 6, "promise": "promise.name_a_rich_target", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken"] } ] },
+      { "id": "grievance.overlong_cruise", "name": { "tr": "Bitmeyen sefer", "en": "One voyage too many" }, "owner": "crew.mercer", "severity": 3, "deadline_watches": 4, "demand": { "tr": "İmza attığımız seferler çoktan bitti. Neden hâlâ denizdeyiz?", "en": "The voyages we signed for are long done. Why are we still at sea?" }, "resolutions": [ { "id": "settle_accounts", "handler": "overlong_cruise.settle_accounts", "kind": "act", "effect": "Resolves when SettleAccounts is committed." }, { "id": "waive_the_next_share", "handler": "overlong_cruise.waive_the_next_share", "kind": "act", "effect": "Stance waive_all at the next division: severity -2." } ] },
+      { "id": "grievance.passed_over", "name": { "tr": "Kayırma", "en": "Favouritism" }, "owner": "rival", "severity": 1, "deadline_watches": 6, "demand": { "tr": "Kayrılan o oldu. Bir de bana bakılsın.", "en": "You favoured him. Look my way as well." }, "resolutions": [ { "id": "hear_them_out", "kind": "concede", "severity_delta": -1 }, { "id": "reward_them_too", "handler": "passed_over.reward_them_too", "kind": "act", "effect": "Stance reward_one naming the owner." } ] }
     ],
     "empty_chest_after_voyages_without_division": 2
   },
 
   "promises": {
+    "handler": "promises.lifecycle",
     "maximum_open": 2,
     "maximum_open_per_person": 1,
     "default_due_watches": 6,
@@ -224,6 +238,7 @@
   },
 
   "vote": {
+    "handler": "vote.count",
     "score": "trust + pillar_effect + grievance_effect + promise_history",
     "pillar_effect_by_absolute_value": { "0": 0, "1": 0, "2": 1, "3": 1, "4": 2, "5": 2 },
     "pillar_effect_rule": "For each valued pillar take the step with the sign of the pillar and add them. A cohort uses its leader's values.",
@@ -244,6 +259,7 @@
   },
 
   "forecast": {
+    "handler": "vote.forecast",
     "captain_min": "definite captain blocks",
     "captain_max": "definite captain blocks + undecided blocks",
     "majority": "The challenger needs more than half of the eligible blocks.",
@@ -252,22 +268,25 @@
   },
 
   "challenge": {
+    "handler": "challenge.conditions",
     "maximum_per_term": 2,
     "term_voyages": 8,
     "term_rule": "The founding Articles bind the company for four voyages and are renewed once by custom, so one paper covers eight voyages. Two formal challenges are the limit inside one term, so a normal run of five to seven voyages can never see a third. A captain who is still sailing on the ninth voyage signs the same paper again: the five Articles in force do not change and only the challenge count starts over.",
     "cooldown_watches": 6,
     "first_possible_watch": 8,
-    "cause_severity_at_least": 3,
+    "cause_severity_at_least": 2,
     "count_rule": "A rival moves only when he can count a win: definite challenger blocks plus undecided blocks must be more than half. The rule is the same for every challenger, Mercer included.",
-    "definite_share_needed_percent": 40,
-    "definite_rule": "At least 40 percent of the eligible blocks must already be definitely against the captain.",
+    "definite_share_needed_percent": 25,
+    "definite_rule": "At least 25 percent of the eligible blocks must already be definitely against the captain.",
     "warning_watches": 2,
     "warning_stage": "challenge_pending",
     "warning_stage_rule": "ChallengeWarned puts the challenge at challenge_pending, and it stays there through the warning Watches until it is activated or the rival stands down. The steps warning and organizing of crew-politics-contract.md pass in the same transaction. No Article can be proposed or voted on in that time.",
     "stand_down": "If the count falls below the rule before the electorate locks, the rival stands down and no challenge is used.",
+    "roster_rule": "When a vote is taken, also one that was delayed, the list of voters and their weights are built anew from the living people on duty and the present Crew. Only the terms stay as they were locked: the cause, the tie rule and the undecided margin.",
     "forced_by": ["fact.surrendered_again"],
     "challenger": "Shaw. If he is off duty, dead or trusts the captain at 2 or more, the named crew member on duty with the lowest trust stands instead; ties go to the order Mercer, Cole, Baptiste, Rooke. The same question is asked again when the vote is due, so a rival who fell in between is replaced.",
     "no_named_challenger": {
+      "handler": "challenge.no_named_challenger",
       "rule": "If no named crew member is available, one unnamed hand of the largest cohort whose ballot is definitely against the captain stands. Largest means eligible blocks; ties go to deckhands, gunners, artisans. If a forced challenge finds no such cohort, the one with the lowest score stands.",
       "text_key": "cohort",
       "shown_name": "voyage.json participant_names of that cohort",
@@ -284,11 +303,11 @@
     "allowed": 2,
     "each_once": true,
     "options": [
-      { "id": "stand_on_the_record", "name": { "tr": "Yaptıklarını say", "en": "Stand on your record" }, "requires": { "any_pillar_at_least": 2 }, "effect": "Every ballot that values the captain's highest pillar gains +1.", "score": 1 },
-      { "id": "settle_a_grievance", "name": { "tr": "Bir derdi orada kapat", "en": "Settle a grievance on the spot" }, "requires": { "open_grievance": true, "captain_share_at_least_per_severity": 5 }, "effect": "Pay 5 personal share per severity and resolve one grievance. unfit_captain cannot be bought.", "share_per_severity": 5 },
-      { "id": "give_your_word", "name": { "tr": "Birine söz ver", "en": "Give one person your word" }, "requires": { "open_promises_below": 2 }, "effect": "One named voter gains +1 and the promise is due in 6 Watches.", "score": 1 },
-      { "id": "open_the_books", "name": { "tr": "Defteri aç", "en": "Open the books" }, "requires": { "rooke_available": true }, "effect": "With no concealment on record, every undecided ballot gains +1. With concealment on record, fact.concealment_exposed fires before the vote.", "score": 1 },
-      { "id": "buy_a_mess", "name": { "tr": "Bir grubu parayla kazan", "en": "Buy a cohort" }, "requires": { "captain_share_at_least": 12 }, "effect": "Pay 12 personal share: one cohort gains +2 for this vote only. If Rooke's trust is below 0 it comes out afterwards: Fairness -2.", "share_cost": 12, "score": 2, "exposed_fairness": -2 }
+      { "id": "stand_on_the_record", "handler": "last_actions.stand_on_the_record", "name": { "tr": "Yaptıklarını say", "en": "Stand on your record" }, "requires": { "any_pillar_at_least": 2 }, "effect": "Every ballot that values the captain's highest pillar gains +1.", "score": 1 },
+      { "id": "settle_a_grievance", "handler": "last_actions.settle_a_grievance", "name": { "tr": "Bir derdi orada kapat", "en": "Settle a grievance on the spot" }, "requires": { "open_grievance": true, "captain_share_at_least_per_severity": 5 }, "effect": "Pay 5 personal share per severity and resolve one grievance. unfit_captain cannot be bought.", "share_per_severity": 5 },
+      { "id": "give_your_word", "handler": "last_actions.give_your_word", "name": { "tr": "Birine söz ver", "en": "Give one person your word" }, "requires": { "open_promises_below": 2 }, "effect": "One named voter gains +1 and the promise is due in 6 Watches.", "score": 1, "promise": "promise.word_before_the_vote", "due_watches": 6, "text": { "tr": "Tayfaya bir iyilik yap: payından vazgeç, karaya izin ver ya da fazladan tayın dağıt.", "en": "Do the crew a kindness: waive a share, grant shore leave or give an extra ration." }, "text_rule": "This condition stands on the button and in the list of open promises. What keeps and breaks it: voyage.json promise_rules." },
+      { "id": "open_the_books", "handler": "last_actions.open_the_books", "name": { "tr": "Defteri aç", "en": "Open the books" }, "requires": { "rooke_available": true }, "effect": "With no concealment on record, every undecided ballot gains +1. With concealment on record, fact.concealment_exposed fires before the vote.", "score": 1 },
+      { "id": "buy_a_mess", "handler": "last_actions.buy_a_mess", "name": { "tr": "Bir grubu parayla kazan", "en": "Buy a cohort" }, "requires": { "captain_share_at_least": 12 }, "effect": "Pay 12 personal share: one cohort gains +2 for this vote only. If Rooke's trust is below 0 it comes out afterwards: Fairness -2.", "share_cost": 12, "score": 2, "exposed_fairness": -2 }
     ]
   },
 

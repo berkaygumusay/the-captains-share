@@ -5,6 +5,12 @@
 **Rules vocabulary:** `prototypes/economy/ledger-rules.json`, `rules_version: 1`
 
 > **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Prices, targets, share blocks, division stances, concealment and ledger version 2 live in `prototypes/foundation/economy.json`, explained in `docs/foundation/04-ekonomi-siyaset-baski.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+>
+> **Three rules the foundation layer adds (added 2026-12-26).** They live in `prototypes/foundation/economy.json`; this contract keeps its text.
+>
+> - *Payment order.* The order between a debt and an injury claim is `ledger_extension.payment_order`: fees, then matured debts, then injury claims. The priority numbers of section 8 order payments inside one stage only.
+> - *Stage order.* `ledger_extension.journal_rule`: the stages of section 4 are checked only among the records of one account. Loans, early debt payments, hush money, bribes, recovery costs and written effects are booked outside the account and never move its stage.
+> - *Opening an account.* The "prize-secure/open-account boundary" of section 9 is `share_blocks.account_rule`: the first prize, cargo or wage opens the account, and cargo or a hull left unsold after a division opens the next one at once.
 
 ## 1. Scope and authority
 

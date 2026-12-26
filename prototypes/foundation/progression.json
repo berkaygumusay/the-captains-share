@@ -7,12 +7,14 @@
   "explained_in": "docs/foundation/05-sefer-olay-ilerleme.md",
 
   "deck": {
+    "handler": "deck_rules.limits",
     "start": 13,
     "healthy": { "min": 18, "max": 22 },
     "hard_ceiling": 26,
     "smallest_allowed": 12,
     "sizes_owner": "combat/cards.json deck_rules; the validator compares them",
     "offer": {
+      "handler": "deck_rules.offer",
       "cards_shown": 3,
       "take": "one or none",
       "declining_gives_training": 1,
@@ -27,17 +29,19 @@
       "pity": "After two offers in a row without an uncommon card, slot 3 is uncommon if one is unlocked."
     },
     "sources": [
-      { "id": "full_combat", "when": "After every full combat that ends in capture, enemy surrender, enemy sunk or player escape.", "gives": "one offer" },
+      { "id": "full_combat", "handler": "deck_rules.source_full_combat", "when": "After every full combat that ends in capture, enemy surrender, enemy sunk or player escape.", "gives": "one offer" },
       {
         "id": "officer",
+        "handler": "deck_rules.source_officer",
         "when": "A crew scene led by a named crew member at trust 2 or more. Each officer once per run.",
         "gives": "that officer's signature card, pool officer; may be declined"
       },
-      { "id": "equipment", "when": "An item with a linked card is installed.", "gives": "the linked card; it leaves with the item and does not count as an offer" },
-      { "id": "event", "when": "An authored card effect.", "gives": "the named card", "rule": "add does nothing when the deck already holds two copies; remove does nothing when the card is not in the deck. In both cases the option panel leaves the effect out. At hard_ceiling cards, add asks for a removal first, as for a linked card." },
-      { "id": "port_4_catch_up", "when": "Port call 4 opens and the deck has fewer than 16 cards.", "gives": "one offer" },
+      { "id": "equipment", "handler": "deck_rules.source_equipment", "when": "An item with a linked card is installed.", "gives": "the linked card; it leaves with the item and does not count as an offer" },
+      { "id": "event", "handler": "deck_rules.source_event", "when": "An authored card effect.", "gives": "the named card", "rule": "add does nothing when the deck already holds two copies; remove does nothing when the card is not in the deck. In both cases the option panel leaves the effect out. At hard_ceiling cards, add asks for a removal first, as for a linked card: CardOfferPending with swap or decline." },
+      { "id": "port_4_catch_up", "handler": "deck_rules.source_port_4_catch_up", "when": "Port call 4 opens and the deck has fewer than 16 cards.", "gives": "one offer" },
       {
         "id": "port_5_catch_up",
+        "handler": "deck_rules.source_port_5_catch_up",
         "when": "Port call 5 opens and the deck has fewer than 18 cards.",
         "gives": "one offer, repeated until the deck has 18 or the player declines"
       }
@@ -61,6 +65,7 @@
   },
 
   "training": {
+    "handler": "training.spend",
     "unit": "training",
     "start": 0,
     "max": 6,
@@ -74,6 +79,7 @@
   },
 
   "equipment": {
+    "handler": "fittings.install",
     "slots": [
       { "id": "battery", "name": { "tr": "Batarya", "en": "Battery" } },
       { "id": "sails", "name": { "tr": "Yelken ve arma", "en": "Sails and rigging" } },
@@ -84,9 +90,17 @@
     "start_of_run": "All four slots are empty.",
     "prices": "economy.json equipment_prices by tier",
     "sources": [
-      "port_action.armourer",
-      "A captured ship of tier normal or better yields one tier 1 item with 35 percent, hard one tier 2 item with 50 percent, on the loot stream",
-      "An authored event reward: an armourer offer without the captain action"
+      { "id": "armourer", "handler": "fittings.source_armourer", "rule": "port_action.armourer: its offers follow the service level of the port." },
+      {
+        "id": "prize",
+        "handler": "fittings.source_prize",
+        "rng_stream": "loot",
+        "percent_by_tier": { "soft": 0, "normal": 35, "hard": 50, "patrol": 35 },
+        "item_tier_by_tier": { "normal": 1, "hard": 2, "patrol": 1 },
+        "dispositions": ["keep", "strip", "scuttle"],
+        "rule": "One roll after ChoosePrizeDisposition with one of these dispositions; release rolls nothing. The item is drawn evenly from the unlocked ones of that tier the ship does not carry, goes into the hold as loot and takes no cargo unit. The four buttons show the percent."
+      },
+      { "id": "event", "handler": "fittings.source_event", "rule": "An authored event reward: an armourer offer without the captain action." }
     ],
     "replace": "Installing over an item removes it, and the armourer takes the old one at once for economy.equipment_prices.sell: the money is booked in the same InstallEquipment transaction. SellCargo sells only equipment that lies in the hold as loot.",
     "maximum_rule": "A changed maximum applies at once. If the current value is above the new maximum it falls to it. A raised maximum does not repair anything.",
@@ -98,7 +112,7 @@
       "rule": "id and its exact numbers, from the closed rule list below"
     },
     "rules": {
-      "free_treatment": "After each full combat the first count wounded hands of grade treatment recover at once and make no claim.",
+      "free_treatment": "After each full combat the first count wounded hands of grade treatment recover at once and make no claim. It works after the captain's aftermath order and before the injury claims open.",
       "hidden_cargo": "When the player surrenders, units of carried cargo are not on the surrendered manifest and stay aboard.",
       "sea_repair_bonus": "command.repair_at_sea restores amount more Rigging.",
       "redraw_proposal": "Once per port call one voyage proposal may be drawn again.",
@@ -182,7 +196,7 @@
         "line": { "tr": "Baptiste kilidini kendine saklar. İçindekileri senden iyi bilir.", "en": "Baptiste keeps the key. He knows what is inside better than you do." },
         "gives": [{ "op": "rule", "id": "free_treatment", "count": 2 }],
         "costs": [{ "op": "maximum", "target": "ship.provisions", "delta": -3 }],
-        "text_gives": { "tr": "Her savaştan sonra 2 hafif yaralı bedelsiz iyileşir.", "en": "After every combat, 2 lightly wounded hands recover at no cost." },
+        "text_gives": { "tr": "Her tam savaştan sonra tedavilik 2 yaralı hemen göreve döner ve alacağı doğmaz.", "en": "After every full battle, 2 hands who need treatment return to duty at once and make no claim." },
         "text_costs": { "tr": "En yüksek Erzak 3 azalır.", "en": "Maximum Provisions falls by 3." },
         "works_while": [{ "state": "alive.crew.baptiste", "operator": "equals", "value": true }]
       },
@@ -201,6 +215,7 @@
   },
 
   "between_runs": {
+    "handler": "log_pages.earn",
     "principle": "Everything unlocked is another way to play, never a stronger start.",
     "always_open": [
       "every event, chain, crew scene, contact, enemy, region and port",
@@ -211,11 +226,21 @@
     ],
     "unit": { "id": "log_pages", "name": { "tr": "Seyir defteri sayfası", "en": "Log pages" } },
     "earned_per_run": [
-      { "id": "finished", "pages": 1, "when": "The run ended, in any way. An abandoned run gives nothing." },
-      { "id": "fourth_voyage", "pages": 1, "when": "The fourth voyage was completed." },
+      { "id": "finished", "pages": 1, "when": "The run ended in any way, or was abandoned after the seventh voyage was completed. A run abandoned earlier gives nothing at all." },
+      { "id": "fourth_voyage", "pages": 1, "when": "The fourth voyage was completed, and finished gives its page." },
       { "id": "victory", "pages": 1, "when": "The run was won." }
     ],
     "maximum_per_run": 3,
+    "abandoned_run": {
+      "handler": "log_pages.abandoned_run",
+      "pays_from_voyages_completed": 7,
+      "rule": "The captain may leave a run in any port call. It is archived as abandoned: it is no loss, and the two losses stay the only two. The menu of the run says before the confirmation how many pages it will give.",
+      "port_line": {
+        "tr": "Eşiğe {missing} sekizlik var. Ganimet artık %120, her kalkış Baskı +9. Turu burada bırakabilirsin; sayfaların sayılır.",
+        "en": "You are {missing} short of the threshold. Prizes now bring 120%, and every sailing adds 9 Pressure. You may leave the run here, and your pages will count."
+      },
+      "port_line_rule": "One line above the voyage choice in every port call from the end of voyage 7 on, while share plus hoard are below the threshold. 120 is the last entry of economy.json captain_name_value_percent.by_voyage, 9 is pressure.json farming_brake.late_voyage_delta."
+    },
     "unlock_all": {
       "setting": "accessibility.unlock_all",
       "rule": "A setting opens every package at once from the first launch. It can be switched off again. It is not marked as cheating anywhere."
@@ -275,7 +300,7 @@
   "backgrounds": {
     "fixed": "The captain is always an experienced master's mate. A background is what came before.",
     "shape": "Exactly one strength and one liability. A strength opens an option or shifts one starting value; it never raises a ship maximum.",
-    "chosen": ["name", "portrait", "pronoun form for English text", "background"],
+    "chosen": ["name", "portrait", "pronoun form for English text", "background", "ambition"],
     "list": [
       {
         "id": "background.banks_pilot",

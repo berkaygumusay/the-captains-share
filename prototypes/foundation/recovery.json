@@ -3,15 +3,29 @@
   "id": "foundation.recovery",
   "authority": "docs/foundation/00-omurga.md",
   "explained_in": "docs/foundation/04-ekonomi-siyaset-baski.md",
+
+  "handlers": {
+    "rule": "recovery_flow.open",
+    "order_rule": "recovery_flow.order",
+    "port_moment": "recovery_flow.port_moment",
+    "sea_moment": "recovery_flow.sea_moment",
+    "ends_voyage_rule": "recovery_flow.ends_voyage",
+    "line_rule": "recovery_flow.line"
+  },
   "rule": "A collapse is never a loss. It opens one recovery decision with every legal exit listed. At least one exit with no requirement is legal in each place where the state can occur.",
   "resolution_order": ["recovery.arrested", "recovery.crippled", "recovery.starving", "recovery.short_handed", "recovery.no_powder", "recovery.in_debt", "recovery.penniless"],
   "order_rule": "When several states are open they are answered one at a time in this order. An exit may open a later state; it may not reopen an earlier one.",
+  "port_moment": "recovery.arrested opens at arrival, before the sale. Every other port collapse opens after the crew Article proposal: when the captain sends DepartPort and the state still holds. Until then he may repair, buy, recruit and borrow it away. A part of departure_contract that is missing and cannot be bought in this port, for lack of money or because the service is closed or used up, counts as its collapse: hull and rigging as recovery.crippled, provisions for less than one Watch as recovery.starving. In one port call a state is asked once; only recovery.crippled, recovery.starving and recovery.short_handed may open again, because they alone can block the departure contract. Several open states are answered in resolution_order; then he departs or goes on with the port call.",
+  "sea_moment": "voyage.json watch_scheduler priority collapse_recovery.",
+  "ends_voyage_rule": "An exit with ends_voyage, chosen at sea, takes the ship to the voyage's own arrival port; the Watches that are left are not played. In port the field does nothing. On the final voyage only the effects apply and the voyage goes on.",
   "line_rule": "An exit whose line names one of the five carries line_person and line_without. line_without is shown while that person is dead or incapacitated.",
   "repeat_cost": {
+    "handler": "recovery_flow.repeat_cost",
     "rule": "Using the same exit again in one run adds this Fortune loss. It never becomes illegal.",
     "fortune_by_previous_uses": [0, -1, -2]
   },
   "floors": {
+    "handler": "recovery_flow.floors",
     "hull_outside_combat": 1,
     "crew": 8,
     "rule": "Hunger, desertion and exit costs stop at these floors."
@@ -57,7 +71,7 @@
       "id": "recovery.penniless",
       "name": { "tr": "Beş parasız", "en": "Penniless" },
       "places": ["port"],
-      "trigger": { "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and stores for three Watches, 60 percent repair or a working crew still cannot be bought" },
+      "trigger": { "handler": "recovery_flow.trigger_penniless", "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and stores for three Watches, 60 percent repair or a working crew still cannot be bought" },
       "while_open": [],
       "exits": [
         { "id": "carry_freight", "place": "port", "requires": [], "name": { "tr": "Bir tüccarın yükünü taşı", "en": "Carry a merchant's freight" }, "line": { "tr": "Korsan gemisi, tuz çuvalı. Topçular gülmüyor.", "en": "A pirate ship and sacks of salt. The gunners are not laughing." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": 35 }, { "op": "pillar", "pillar": "fortune", "delta": -2 }, { "op": "pressure", "delta": 1 } ] },
@@ -81,7 +95,7 @@
       "id": "recovery.no_powder",
       "name": { "tr": "Barutsuzluk", "en": "Out of powder" },
       "places": ["port"],
-      "trigger": { "state": "ship.powder", "operator": "less_than", "value": 3, "also": "and the company cannot buy 6 powder" },
+      "trigger": { "handler": "recovery_flow.trigger_no_powder", "state": "ship.powder", "operator": "less_than", "value": 3, "also": "and the company cannot buy 6 powder" },
       "while_open": [],
       "exits": [
         { "id": "raid_a_battery", "place": "port", "requires": [], "name": { "tr": "Bir bataryayı gece bas", "en": "Raid a shore battery" }, "line": { "tr": "Nöbetçi uyuyor. İkincisi uyumuyor.", "en": "The sentry is asleep. The second one is not." }, "effects": [ { "op": "resource", "target": "ship.powder", "delta": 7 }, { "op": "resource", "target": "ship.crew", "delta": -2 }, { "op": "pressure", "delta": 2 } ] },
@@ -105,7 +119,7 @@
       "id": "recovery.crippled",
       "name": { "tr": "Sakat gemi", "en": "Crippled ship" },
       "places": ["sea", "port"],
-      "trigger": { "any": [ { "state": "ship.hull", "operator": "less_than", "value": 6 }, { "state": "ship.rigging", "operator": "less_than", "value": 1 } ], "also": "outside combat, and at port only if the company cannot pay for repair up to the departure contract" },
+      "trigger": { "handler": "recovery_flow.trigger_crippled", "any": [ { "state": "ship.hull", "operator": "less_than", "value": 6 }, { "state": "ship.rigging", "operator": "less_than", "value": 1 } ], "also": "outside combat, and at port only if repair up to the departure contract cannot be bought there (port_moment)" },
       "while_open": [],
       "exits": [
         { "id": "careen_on_a_beach", "place": "any", "requires": [], "ends_voyage": true, "name": { "tr": "Issız kumsala çek", "en": "Careen on an empty beach" }, "line": { "tr": "Gemi yan yatmışken kaçamazsın. Herkes bunu biliyor.", "en": "A ship on her side cannot run. Everyone knows it." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 10 }, { "op": "resource", "target": "ship.rigging", "delta": 5 }, { "op": "resource", "target": "ship.provisions", "delta": -6 }, { "op": "pressure", "delta": 1 } ] },

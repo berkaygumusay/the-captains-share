@@ -1,6 +1,8 @@
 # Crew Politics Contract
 
 > **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Facts, trust, grievances, vote thresholds and the challenge cadence live in `prototypes/foundation/politics.json`, explained in `docs/foundation/04-ekonomi-siyaset-baski.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+>
+> **A delayed vote counts the people of the day (added 2026-12-26).** Activation locks the Article terms, not the people. When the vote is taken, the voter roster, the cohort weights and the eligible weight are rebuilt from the living named crew who are on duty and from the Crew of that moment (`ship.crew`, the hands who sail a prize included), and the rebuilt roster is written into the challenge record. The lease of the last section below therefore preserves the terms and their registry binding; its roster is the list of the day of activation. A roster rebuilt in this way is no lease mutation. The rule is `challenge` in `prototypes/foundation/politics.json`, told in section 9.1 of the [Articles contract](articles-contract.md).
 
 ## Authority and boundary
 

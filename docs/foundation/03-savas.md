@@ -22,7 +22,9 @@ Oyuncu her tur üç Komuta ve beş kartla şu soruya cevap verir: **ganimeti mi 
 
 ### 2.1 Oyuncu gemisi
 
-Gövde 30, Arma 18, Tayfa 48, Hazırlık 10, Barut 12. Her tur 3 Komuta, el 5 kart. Savaşa geminin o anki değerleriyle girilir; üst sınır her zaman bu tam değerlerdir.
+Gövde 30, Arma 18, Tayfa 48, Hazırlık 10, Barut 12. Her tur 3 Komuta, el 5 kart. Savaşa geminin o anki değerleriyle girilir. Üst sınır bu tam değerlerdir; tek istisna Tayfadır.
+
+**Tayfanın üst sınırı savaşa giren sayıdır.** Baptiste’in Masası bu savaşta kaybedilen adamı geri getirir, gemiye yeni adam eklemez. Kaynağı `conditions.json` içindeki `prize_crew_rule` cümlesidir.
 
 ### 2.2 Değer ne işe yarar
 
@@ -71,15 +73,9 @@ Arayüz talep düğmesini her zaman gösterir ve sonucunu baştan söyler: "Kabu
 
 ### 3.2 Sen teslim olursan
 
-Teslim olmak her planlama adımında mümkündür ve gemiyi kurtarır. Bedeli:
+Teslim olmak her planlama adımında mümkündür ve gemiyi kurtarır. Kendin bayrak indirsen de düşmanın çağrısını kabul etsen de bedel aynıdır: **taşınan ganimet ve yük gider, borç +20, Barutun yarısı gider.** Sayıların sahibi `economy.json` içindeki `surrender_terms` bölümüdür. İlk üçünü savaşın teslim şartı, Barutu savaş sonrası işler; hiçbiri iki kez uygulanmaz.
 
-| Yol | Maddi bedel |
-|---|---|
-| Kendin bayrak indirirsen | Taşınan bütün ganimet ve yük gider, kumpanyanın borcu +20 |
-| Donanmanın çağrısını kabul edersen | Taşınan ganimet gider, kumpanyanın borcu +15, yük kalır |
-| Rakip korsanın çağrısını kabul edersen | Taşınan ganimet ve yük gider, borç yok |
-
-Düşmanın çağrısı Gövden zayıflayınca bir kez gelir. O tur sana ateş etmez; bu yüzden çağrı aynı zamanda bir nefes turudur. Siyasi sonuç üç yolda da aynıdır (bölüm 7).
+Düşmanın çağrısı Gövden zayıflayınca bir kez gelir. O tur sana ateş etmez; bu yüzden çağrı aynı zamanda bir nefes turudur. Siyasi sonuç da her yolda aynıdır (bölüm 7).
 
 ### 3.3 Rampanın bedeli
 
@@ -87,7 +83,7 @@ Başarılı rampa, düşmanın o anki tayfasının altıda biri kadar (yukarı y
 
 ### 3.4 Tayfa kaybı yaralıya dönüşür
 
-Savaş, kaç kişi kaybedildiğini bildirir ve gemiye kalan tayfayı yazar. Bu kaybın kaçının hafif yaralı, tedavilik, iş göremez veya ölü olduğunu, kimin ne zaman döndüğünü ve tazminatı `economy.json` içindeki `injury_compensation` listesi belirler. Savaş burada ayrı bir oran tutmaz.
+Savaş, kaç kişi kaybedildiğini bildirir ve gemiye kalan tayfayı yazar. Bu kaybın kaçının hafif yaralı, tedavilik, iş göremez veya kalıcı kayıp (savaşta ölü sayılır) olduğunu, kimin ne zaman döndüğünü ve tazminatı `economy.json` içindeki `injury_compensation` listesi belirler. Savaş burada ayrı bir oran tutmaz.
 
 ### 3.5 Beş kişiden biri vurulabilir
 
@@ -167,9 +163,9 @@ Uyarı Atışı en çok savaş başlamadan önce, takip mesafesinde korkutur. Ya
 |---|---:|---:|---|---|---|---|
 | **Mercer’ın İlk Dalgası** / Mercer’s First Wave<br>`card.mercers_first_wave` | 1 | 0 | Rampa ve onarım | borda | Düşman tayfasına 8 hasar. Direnç −1. Kendi tayfan −2. Mercer bunu hanesine yazar. | Düşman tayfasına 11 hasar. Direnç −1. Kendi tayfan −2. Mercer bunu hanesine yazar. |
 | **Shaw’un Sıralı Ateşi** / Shaw’s Rolling Fire<br>`card.shaws_rolling_fire` | 2 | 2 | Ateş ve emir | ateş | Düşman gövdesine üç kez 3 hasar. Hazırlık −1. Ganimet −2. Shaw bunu hanesine yazar. | Düşman gövdesine üç kez 4 hasar. Ganimet −2. Shaw bunu hanesine yazar. |
-| **Baptiste’in Masası** / Baptiste’s Table<br>`card.baptistes_sickbay` | 1 | 0 | Rampa ve onarım | hepsi | Kendi tayfana +6, Hazırlık +1. Baptiste bunu hanesine yazar. Savaşta bir kez kullanılır. | Kendi tayfana +9, Hazırlık +2. Baptiste bunu hanesine yazar. Savaşta bir kez kullanılır. |
+| **Baptiste’in Masası** / Baptiste’s Table<br>`card.baptistes_sickbay` | 1 | 0 | Rampa ve onarım | hepsi | Bu savaşta kaybettiğin tayfadan en çok 6 kişi döner. Hazırlık +1. Baptiste bunu hanesine yazar. Savaşta bir kez kullanılır. | Bu savaşta kaybettiğin tayfadan en çok 9 kişi döner. Hazırlık +2. Baptiste bunu hanesine yazar. Savaşta bir kez kullanılır. |
 | **Cole’un Direk Sargısı** / Cole’s Fished Mast<br>`card.coles_fished_mast` | 1 | 0 | Rampa ve onarım | hepsi | Kendi armana +5, gövdene +2. Güvertedeki yangını söndür. Cole bunu hanesine yazar. Savaşta bir kez kullanılır. | Kendi armana +7, gövdene +4. Güvertedeki yangını söndür. Cole bunu hanesine yazar. Savaşta bir kez kullanılır. |
-| **Rooke Manifestoyu Okur** / Rooke Reads the Manifest<br>`card.rooke_reads_the_manifest` | 1 | 0 | Ateş ve emir | ateş, borda | Direnç −2. Ganimet +2 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır. | Direnç −3. Ganimet +3 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır. |
+| **Rooke Listeyi Okur** / Rooke Reads the Manifest<br>`card.rooke_reads_the_manifest` | 1 | 0 | Ateş ve emir | ateş, borda | Direnç −2. Ganimet +2 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır. | Direnç −3. Ganimet +3 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır. |
 
 - Zabit kartı ödül ekranında çıkmaz; o karakterin mürettebat sahnesinden kazanılır. Her birinden en çok bir tane olur.
 - Karakter görevde değilse (ölü ya da ağır yaralı) kart savaş kurulurken kenara konur, o dönünce desteye geri gelir.
@@ -179,15 +175,7 @@ Uyarı Atışı en çok savaş başlamadan önce, takip mesafesinde korkutur. Ya
 
 ### 4.7 Deste nasıl büyür
 
-| An | Teklif |
-|---|---|
-| Savaştan ganimetle çıkmak | 3 karttan 1'i, reddedilebilir |
-| Kovalamacada yakalamak | 2 karttan 1'i, reddedilebilir |
-| Kaçarak kurtulmak | 2 kaçış veya onarım kartından 1'i, seferde bir kez |
-| Teslim, düşmanın kaçması, düşmanı batırmak | Teklif yok |
-| Liman | Uğrakta en çok 1 kart çıkarma ve 1 kart geliştirme |
-
-Başlangıç destesine sonradan kart eklenmişse, teklifin biri o kartlar arasında en çok bulunan tarzdandır; eşitlikte kimlik sırası küçük olan seçilir. Kalanlar yaygın kart %70, seyrek kart %30 ağırlıkla çekilir. Aynı yaygın karttan en çok 2, seyrek karttan 1 bulunur. Deste 22 karta ulaşınca teklif gelmez, kart ancak çıkarıldıktan sonra eklenir. Kesin tavan 26'dır.
+Kart teklifinin, talimin ve kart çıkarmanın kuralı `progression.json` içindeki `deck` ve `training` bölümlerindedir, anlatımı `05` Bölüm 13'tedir. Burada ikinci bir kural yoktur.
 
 ## 5. Düşmanlar
 
@@ -203,7 +191,7 @@ Niyetin koşuluna, oyuncunun kartları işlendikten sonra yeniden bakılır. Tut
 
 ### 5.2 Kim kaçar, kim kovalar
 
-Bu ayrım `chase_plan.player_role` alanındadır ve üç şeyi belirler: hangi temasta çıkabileceğini, kovalamacadaki rolünü ve savaşın nasıl açıldığını.
+Bu ayrım `chase_plan.player_role` alanındadır ve iki şeyi belirler: geminin hangi temasta çıkabileceğini ve kovalamacadaki rolünü.
 
 | Gemi | Kademe | Ne yapar | Kovalamacada rolün |
 |---|---|---|---|
@@ -218,7 +206,7 @@ Bu ayrım `chase_plan.player_role` alanındadır ve üç şeyi belirler: hangi t
 
 - `quarry` (av) temasında yalnızca kaçan gemi, `hunter` (avcı) temasında yalnızca kovalayan gemi kullanılır. `wary` (tetikte) temasta ikisi de olabilir.
 - Kraliyet devriyesi ve son seferin avcısı her zaman **kovalayan** gemidir. Kayıtlı İspanyol Tüccarı devriye olamaz.
-- Doğrudan saldırırsan savaş şöyle açılır (`voyage.json`, `contact_flow`): kaçan gemi takip mesafesinde ve 1 Kaçışla başlar; kovalayan gemiye karşı sen Konum +1 ile başlarsın. Bu belgede buna **temas açılışı** denir. Düşman kartlarındaki "Başlangıç" satırı, bu ek uygulanmadan önceki haldir.
+- Doğrudan saldırıda açılışı temasın duruşu belirler (`voyage.json` `contact_flow`): av takip mesafesinde ve 1 Kaçışla başlar; tetikteki ve avcı gemi kendi başlangıç mesafesinde, sen Konum +1 ile başlarsın. Bu belgede buna **temas açılışı** denir. Ölçüm kaçan gemiyi av, kovalayan gemiyi avcı sayar; kaçan türden tetikte bir gemi ayrıca ölçülmedi. Düşman kartlarındaki "Başlangıç" satırı, bu ek uygulanmadan önceki haldir.
 
 ### 5.3 Kolay
 
@@ -452,9 +440,9 @@ Savaş yalnızca **olanı** bildirir. Ne kadar Cesaret, güven veya dert yazıla
 | Düşman battı | `fact.enemy_sunk_no_prize`; aman sözü verilmişse ayrıca `fact.quarter_broken` |
 | Aman sözünden sonra düşman teslim oldu | `fact.quarter_kept` |
 | Düşman kaçtı | `fact.enemy_escaped` |
-| Tam savaştan kartla kaçtın | Gemi tehlikedeyse `fact.retreat_saved_ship`, değilse `fact.retreat_early`; bir önceki tam savaştan da kaçtıysan ayrıca `fact.retreat_again` |
-| Avcıdan kaçtın (kovalamaca veya savaş) | `fact.hunter_evaded` |
-| Karanlık ayırdı | Düşmana hasar verdiysen `fact.parted_in_the_dark`, vermediysen `fact.waited_for_dark` |
+| Avcı olmayan bir gemiyle tam savaştan kartla kaçtın | Gemi tehlikedeyse `fact.retreat_saved_ship`, değilse `fact.retreat_early`; bir önceki tam savaştan da kaçtıysan ayrıca `fact.retreat_again` |
+| Avcıdan kartla kaçtın (kovalamaca veya savaş); çekilme olgularının yerine geçer | `fact.hunter_evaded` |
+| Karanlık ayırdı, avcı dahil; bu durumda `fact.hunter_evaded` yazılmaz | Düşmana hasar verdiysen `fact.parted_in_the_dark`, vermediysen `fact.waited_for_dark` |
 | **Turdaki ilk teslim** | `fact.surrendered_first`: ağır yara |
 | **İkinci ve sonraki teslim** | `fact.surrendered_again`: meydan okuma getirir |
 | Batma riski varken teslim olmayıp kurtuldun | `fact.fought_on_and_lived` |
@@ -612,6 +600,7 @@ Programcının kapalı sözlüğe eklemesi gereken her şey bu listededir. Liste
 | `pool`, `archetype`, `rarity`, `officer` | Ödül havuzu, tarz, seyreklik, bağlı karakter |
 | `retain` | `true` ise kart 13. adımda atılmaz, elde kalır ve el sınırına sayılır. Dilimde yalnızca Rampala ve Zapt Et'in geliştirilmiş halinde vardır |
 | `upgrade.changes` | Yazılan alanlar temel kartın alanlarının yerine geçer; yazılmayanlar aynı kalır |
+| `face` | Kartın yüzünde yazan kısa metin: yalnız etki ve tutmazsa olan, dil başına en çok 70 karakter. Tam açıklama `text` alanında kalır |
 | `order_hint` | Yalnızca arayüzün "önerilen sıra" düğmesi ve botlar içindir; kural değildir |
 
 **Etki alanı `when`.** Her etki, isteğe bağlı bir `when` dizisi taşıyabilir. Dizideki koşulların hepsi doğruysa etki işler, değilse atlanır ve olay kaydına "atlandı" yazılır. Koşul o ana kadarki etkilerden sonraki durumu okur; `read_at: "source_start"` varsa kartın başladığı andaki mesafeyi okur. Yeni veri `conditional_add` kullanmaz.
@@ -626,6 +615,7 @@ Programcının kapalı sözlüğe eklemesi gereken her şey bu listededir. Liste
 
 **Genişleyen kodlar.**
 
+- `add` kendi tayfana savaşa giren sayıdan fazlasını veremez (bölüm 2.1).
 - `capture_ship` ikinci bir kayıt daha tanır: `combat.fact.crew_stormed_the_prize` (oyuncu tayfası, düşman, 1, `courage`).
 - Oyuncu `change_range` artık `farther` yönünü ve 2 adımı da kullanır.
 - Oyuncu kartları `enemy.resolve` ve `combat.prize_integrity` değerine `add` yapabilir. Kendi tayfasına `damage` yazan kart (Mercer’ın İlk Dalgası) önleme havuzuna tabidir.
@@ -697,5 +687,5 @@ Yeniden üretmek için `python3 tools/foundation/combat_sim.py --export --games 
 8. **Tarzların zayıf olduğu düşman vardır.** Rampa destesi kalabalık Kayıtlı İspanyol Tüccarı'na, gözdağı destesi korvete ve aynı İspanyol gemisine karşı zorlanır. Rampa ve top desteleri doğrudan saldırdıkları Silahlı Tüccar Gemisi'ni altı savaştan birinde kaçırır; önce peşine düşmek daha iyi sonuç verir. Bu bilinçlidir; oyuncu teması seçerken destesini düşünmelidir.
 9. **Başlangıç destesi Kayıtlı İspanyol Tüccarı'na karşı 18 kartlık destelerden iyi çıktı** (%64'e karşı %27–48). Bot, küçük destede Rampala ve Zapt Et'i daha çabuk bulur. İlk seferde zor temas yasaktır (`run.json`, `learning_voyage`); yine de ikinci seferde erken bir büyük vurgun mümkündür. Oyun testinde izlenmelidir.
 10. **Her kart her desteye iyi gelmez.** Kartlar ve düşmanlar son kez değişmeden önce yapılan ölçümde, başlangıç destesine tek bir ödül kartından iki kopya eklemek çoğu zaman botu güçlendirmedi; aynı tarzdan beş kart eklemek normal düşmana karşı başarıyı artırdı. Reddetme seçeneği bu yüzden önemlidir. Bu ölçüm yeni veriyle tekrarlanmadı.
-11. **Ölçülmeyenler:** kaçış destesiyle tam savaş, zabit güveninin kart bedeline etkisi, kart tekliflerinin tur boyunca nasıl birikeceği, tetikte (`wary`) temasın açılışı, işaret verme emrinin Konum etkisi, donanımların savaşa etkisi.
+11. **Ölçülmeyenler:** kaçış destesiyle tam savaş, zabit güveninin kart bedeline etkisi, kart tekliflerinin tur boyunca nasıl birikeceği, kaçan türden bir geminin tetikte (`wary`) açılışı, işaret verme emrinin Konum etkisi, donanımların savaşa etkisi.
 12. **Tayfa kaybı yüksektir.** Temas açılışında normal bir savaş desteye ve düşmana göre 0 ile 20 kişi götürür; ortalama yaklaşık 10. Kaybın çoğu göreve dönmezse oyuncu ikinci savaşta rampa yapamaz.

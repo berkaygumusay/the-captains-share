@@ -3,10 +3,15 @@
   "id": "foundation.pressure",
   "authority": "docs/foundation/00-omurga.md",
   "explained_in": "docs/foundation/04-ekonomi-siyaset-baski.md",
+
+  "handlers": {
+    "service_shift_rule": "service_levels.pressure_shift",
+    "refuge_rule": "service_levels.refuge"
+  },
   "bounds": { "min": 0, "max": 20 },
   "start": 1,
   "never_ends_the_run": true,
-  "visibility": "The number, the stage, every coming change and its cause are always visible.",
+  "visibility_note": "The number, the stage, every coming change and its cause are always visible.",
 
   "stages": [
     {
@@ -24,7 +29,7 @@
       "service_level_shift": { "crown_ports": 0, "free_ports": 0 },
       "closed_services": [],
       "arrest_risk_percent": 0,
-      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 9, "rigging": 4 } }
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 9, "rigging": 3 } }
     },
     {
       "id": "notice",
@@ -32,7 +37,7 @@
       "from": 4,
       "to": 7,
       "name": { "tr": "İlan", "en": "Notice" },
-      "line": { "tr": "Duvarlarda bir ilan var. Resim sana pek benzemiyor.", "en": "A notice hangs on the wall. The likeness is poor, but it is meant to be you." },
+      "line": { "tr": "Kapılarda bir ilan var. Resim yok, ama tarif edilen sensin.", "en": "A notice hangs on the doors. There is no likeness, but it is meant to be you." },
       "patrol_percent_of_contacts": 10,
       "supply_price_percent": 105,
       "sale_price_percent": 100,
@@ -113,14 +118,15 @@
   ],
 
   "sinks": [
-    { "id": "bribe_official", "delta": -2, "cost": { "captain_share_or_cash": "stage.bribe_cost" }, "limit": "stage.bribes_per_port_call", "side_effects": ["fact.bribe_from_chest (witnesses_only) when paid from company.cash"], "name": { "tr": "Memura rüşvet", "en": "Bribe an official" } },
-    { "id": "lie_low", "delta": -3, "cost": { "watches": 1, "provisions": "one Watch of use" }, "limit": "once per voyage, only before a voyage with no hunt", "side_effects": ["The voyage has no naval contact unless stage is blockade"], "name": { "tr": "Gözden kaybol", "en": "Lie low" } },
-    { "id": "silence_witness", "delta": -1, "cost": { "captain_share_or_cash": 6 }, "limit": "once per loose_witness, at the next port call", "side_effects": [], "name": { "tr": "Tanığı sustur", "en": "Buy a witness's silence" } },
-    { "id": "seek_pardon", "delta": -6, "cost": { "captain_share": 40 }, "limit": "once per run, from voyage 4 (the proclamation), stages whisper to patrol", "conditions": { "voyage_at_least": 4, "stage_at_most": 3 }, "side_effects": ["fact.pardon_talks", "flag.pardon_held = true"], "name": { "tr": "Af iste", "en": "Seek a pardon" } },
-    { "id": "prize_released", "delta": -1, "cost": { "prize": "her whole value" }, "limit": "once per prize, by economy.json prize_disposition release", "side_effects": ["fact.captives_released"], "name": { "tr": "Gemi dokunulmadan bırakıldı", "en": "A ship let go untouched" } }
+    { "id": "bribe_official", "handler": "sinks.bribe_official", "delta": -2, "cost": { "captain_share_or_cash": "stage.bribe_cost" }, "limit": "stage.bribes_per_port_call", "side_effects": ["fact.bribe_from_chest (witnesses_only) when paid from company.cash"], "name": { "tr": "Memura rüşvet", "en": "Bribe an official" } },
+    { "id": "lie_low", "handler": "sinks.lie_low", "delta": -3, "cost": { "watches": 1, "provisions": "one Watch of use" }, "limit": "once per voyage, only before a voyage with no hunt", "side_effects": ["The voyage has no naval contact unless stage is blockade"], "name": { "tr": "Gözden kaybol", "en": "Lie low" } },
+    { "id": "silence_witness", "handler": "sinks.silence_witness", "delta": -1, "cost": { "captain_share_or_cash": 6 }, "limit": "once per loose_witness, at the next port call", "side_effects": [], "name": { "tr": "Tanığı sustur", "en": "Buy a witness's silence" } },
+    { "id": "seek_pardon", "handler": "sinks.seek_pardon", "delta": -6, "cost": { "captain_share": 40 }, "limit": "once per run, from voyage 4 (the proclamation), stages whisper to patrol", "conditions": { "voyage_at_least": 4, "stage_at_most": 3 }, "side_effects": ["fact.pardon_talks", "flag.pardon_held = true"], "name": { "tr": "Af iste", "en": "Seek a pardon" } },
+    { "id": "prize_released", "handler": "sinks.prize_released", "delta": -1, "cost": { "prize": "her whole value" }, "limit": "once per prize, by economy.json prize_disposition release", "side_effects": ["fact.captives_released"], "name": { "tr": "Gemi dokunulmadan bırakıldı", "en": "A ship let go untouched" } }
   ],
 
   "farming_brake": {
+    "handler": "farming_brake.departure",
     "rule": "Once the captain could settle, every further ordinary voyage adds extra_voyage_delta on departure and fires fact.overlong_cruise. A captain who is still below the threshold pays in Pressure first: from late_voyage_from on each departure adds late_voyage_delta. The crew only turns against him from late_voyage_fact_from on, when the paper they signed has run out.",
     "extra_voyage_delta": [3, 4, 5],
     "beyond_list": 5,
@@ -133,10 +139,12 @@
   },
 
   "arrest": {
+    "handler": "arrest.test",
     "rule": "At port arrival the stage's arrest risk is shown on the port card before the player enters. No bribe is offered at the gate: port_action.bribe_official opens only after arrival and lowers Pressure, so it helps the next call. If the risk fires, recovery.arrested opens."
   },
 
   "patrol_choice": {
+    "handler": "patrol_choice.orders",
     "fight": "Normal battle flow.",
     "evade": "A two or three turn chase. Outcomes come from the combat table.",
     "buy_off": { "cost_multiplier_of_bribe": 2, "allowed_stages": ["whisper", "notice", "patrol"], "paid_from": "captain.personal_share or company.cash, one source for the whole price", "fact_when_company_pays": "fact.bribe_from_chest" }

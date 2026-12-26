@@ -540,6 +540,7 @@
                 "material_effects": [
                   {"op": "transfer_all", "asset": "carried_prize", "from": "player", "to": "enemy"},
                   {"op": "transfer_all", "asset": "carried_cargo", "from": "player", "to": "enemy"},
+                  {"op": "add_company_debt", "company": "player", "value": 20},
                   {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
                   {"op": "set_ship_disposition", "ship": "enemy", "disposition": "disengaged"}
                 ],
@@ -850,7 +851,8 @@
                 "result": "player_surrender",
                 "material_effects": [
                   {"op": "transfer_all", "asset": "carried_prize", "from": "player", "to": "enemy"},
-                  {"op": "add_company_debt", "company": "player", "value": 15},
+                  {"op": "transfer_all", "asset": "carried_cargo", "from": "player", "to": "enemy"},
+                  {"op": "add_company_debt", "company": "player", "value": 20},
                   {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
                   {"op": "set_ship_disposition", "ship": "enemy", "disposition": "disengaged"}
                 ],
@@ -1023,7 +1025,8 @@
                 "result": "player_surrender",
                 "material_effects": [
                   {"op": "transfer_all", "asset": "carried_prize", "from": "player", "to": "enemy"},
-                  {"op": "add_company_debt", "company": "player", "value": 15},
+                  {"op": "transfer_all", "asset": "carried_cargo", "from": "player", "to": "enemy"},
+                  {"op": "add_company_debt", "company": "player", "value": 20},
                   {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
                   {"op": "set_ship_disposition", "ship": "enemy", "disposition": "disengaged"}
                 ],

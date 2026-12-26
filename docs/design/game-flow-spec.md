@@ -5,6 +5,8 @@
 **Scope:** Game rules and player flow only. UI, visual composition, LLM providers, balancing algorithms, storage format, and engine-specific implementation are downstream concerns.
 
 > **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Numbers, names and rules added later live in `docs/foundation/` and `prototypes/foundation/`; the full command and event list is in `docs/foundation/07-teknik-temel.md`, TK-04. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
+>
+> **Names this document uses and the game no longer does (added 2026-12-26).** `ChooseObjective` and `ChooseRoute` are one command, `ChooseVoyage`. `MakePromise` is no command: an option, a petition answer or a last action gives the promise. `SettleAccounts` starts the settlement of section 21.2, and `CommitFinalVoyage` ends it with the exit and the destination. TK-04 of `docs/foundation/07-teknik-temel.md` holds the parameters.
 
 ## 1. Purpose
 
@@ -248,6 +250,8 @@ Port actions may include:
 - Resolve petitions
 - Propose changes to Articles
 - Change the flagship when an eligible captured ship is available
+
+> **Where the sale stands (added 2026-12-26).** Cargo and prizes are sold, and the account is divided, before the guaranteed crew scene and before the crew's Article proposal (7.1, steps 5 and 6). "Sell cargo or captured equipment" in the list above is not open any more once the port actions have opened; a prize that nobody bought can still be left behind there (`AbandonPrize`). A port collapse other than arrest opens later still, when the captain asks to depart and the state holds (`port_moment` in `prototypes/foundation/recovery.json`). The order is `port.order` in `prototypes/foundation/voyage.json`.
 
 Mechanical port actions consume money, time, availability, or a bounded captain-action allowance. Inspecting information does not consume an action.
 
@@ -704,6 +708,8 @@ Roster membership remains explicit boundary input rather than Article content;
 the activation lease stores the validated weighted roster, and resolution derives
 totals from one ballot per named voter plus one aggregate ballot per cohort.
 Each challenge transition also rebinds roster authority and identity roles.
+
+> **Two foundation rules for these leases (added 2026-12-26).** *Account:* a prize is not the only thing that opens one. The first prize, cargo or wage does, and goods left unsold after a division open the next one at once (`share_blocks.account_rule` in `prototypes/foundation/economy.json`). *Challenge:* only the terms stay locked. When a delayed vote is taken, the roster and the weights are rebuilt from the living named crew on duty and the present Crew (`challenge` in `prototypes/foundation/politics.json`; [Articles contract](articles-contract.md), section 9.1).
 
 ### 15.2 Ship Development Flow
 

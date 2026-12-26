@@ -8,18 +8,25 @@
 
   "explained_in": "docs/foundation/05-sefer-olay-ilerleme.md",
 
+  "handlers": {
+    "watch_order": "watch_scheduler.watch_order",
+    "promise_resolution": "promises.resolution",
+    "route_tag_rule": "route_generation.tag_condition",
+    "route_variant_rule": "route_variants.offer"
+  },
+
   "run_shape": {
     "target_voyages": 6,
     "successful_voyages": { "min": 5, "max": 7 },
     "target_watches": 24,
     "watches_per_voyage": { "min": 3, "max": 5 },
     "port_calls_in_six_voyage_run": 6,
-    "port_call_rule": "The founding port call at Nassau opens the run. Every ordinary voyage ends in a port call. The final voyage ends the run and has no port call.",
+    "port_call_note": "The founding port call at Nassau opens the run. Every ordinary voyage ends in a port call. The final voyage ends the run and has no port call.",
     "contacts_per_run": { "min": 3, "max": 5, "target": 4 },
     "full_combats_per_run": { "min": 2, "max": 4, "target": 3 },
     "political_scenes_target": 10,
     "note": "Numbers shared with run.json must stay equal; tools/verify_foundation.py compares them.",
-    "contact_count_rule": "contacts_per_run counts ordinary contacts and final hunters. The final temptation is an offer and is counted apart."
+    "contact_count_note": "contacts_per_run counts ordinary contacts and final hunters. The final temptation is an offer and is counted apart."
   },
 
   "watch_order": [
@@ -44,11 +51,13 @@
   ],
 
   "watch_scheduler": {
+    "handler": "watch_scheduler.draw",
     "rng_stream": "event_selection",
     "idea": "A bag of 20 tokens holds the exact target mix. Five four-Watch voyages empty one bag. Drawing without replacement keeps the mix true in every single run, not only on average.",
     "bag": { "event_or_contact": 9, "quiet_command": 4, "systemic_observation": 3, "crew_politics": 4 },
     "draw_order": ["event_or_contact", "quiet_command", "systemic_observation", "crew_politics"],
     "contact_plan": {
+      "handler": "watch_scheduler.contact_plan",
       "when": "Once, at departure, on the world stream.",
       "percent_source": "run.json objectives[].contact_percent; the objectives below give travel and lead",
       "variant_percent": { "concealed": 50, "opportunistic": 150 },
@@ -88,12 +97,14 @@
   },
 
   "port_scene": {
+    "handler": "crew_scene_selector.port_scene",
     "guaranteed_per_port_call": 1,
     "selection": "The first item of crew_scene_selector.order whose place is port or any and whose ports_any, if it has one, names this port.",
     "founding_port_rule": "The founding port call uses the officer election scene of the origin; it counts as that call's guaranteed scene."
   },
 
   "crew_scene_selector": {
+    "handler": "crew_scene_selector.select",
     "rng_stream": "crew",
     "slots": "One per port call, one per crew_politics Watch, one in the final voyage.",
     "order": [
@@ -103,10 +114,10 @@
         "id": "lead_arc",
         "rule": "The next arc step of a lead whose requirements hold. Steps 2 and 3 are normally already due work, because a finished step schedules the next. The lead with fewer finished steps comes first."
       },
-      { "id": "other_arc", "rule": "Step 1 of a crew member who is not a lead and has not been heard." },
+      { "id": "other_arc", "rule": "Step 1 of a crew member who is not a lead and has not been heard. A step 1 that this profile read in its previous run is skipped; if all remaining ones were, the slot goes to ordinary." },
       {
         "id": "ordinary",
-        "rule": "An ordinary scene. The speaker is the available named crew member with the fewest scenes in this run, then the longest silence, then the order Mercer, Shaw, Baptiste, Cole, Rooke. Among that person's eligible scenes draw by weight."
+        "rule": "An ordinary scene. The speaker is the available named crew member with the fewest scenes in this run, then the longest silence, then the order Mercer, Shaw, Baptiste, Cole, Rooke. Among that person's eligible scenes those never seen by this profile come first, then by weight."
       },
       {
         "id": "nothing_left",
@@ -116,6 +127,7 @@
     "arc_names": { "1": "early", "2": "strain", "3": "turn" },
     "arc_owner": "content/characters.json core_crew[].arc, clashes, notes.lead_rule, arc_scheduling, arc_closing and clash_rule",
     "step_3_hold": {
+      "handler": "crew_scene_selector.step_3_hold",
       "rule": "Step 3 of either lead waits until the clash between the two leads has been played or cancelled, even when it is due. Then it is due at once.",
       "clash_cancelled_when": [
         "one of the two leads is dead",
@@ -140,6 +152,7 @@
   },
 
   "event_selector": {
+    "handler": "event_selector.select",
     "rng_stream": "event_selection",
     "steps": [
       "Use a due scheduled event first, oldest latest Watch first, then ID order.",
@@ -182,6 +195,7 @@
     },
     "scheduled_rule": "A scheduled item tests its eligible conditions when it is delivered. If they fail it is dropped; if it belonged to a chain, the chain closes with if_broken.",
     "harrow_return": {
+      "handler": "event_selector.harrow_return",
       "rule": "Josiah Harrow comes back exactly once in every run. The origin sets one of the three flags; its event belongs to that flag. Until the due voyage the event is drawn like any other. From the departure of the due voyage it is a scheduled event: earliest Watch 1, latest the last Watch but one. It then ignores voyages, weight and the family quota.",
       "by_flag": [
         { "flag": "flag.harrow_aboard", "event": "event.harrow_under_the_hatch", "due_voyage": 2 },
@@ -194,9 +208,10 @@
     }
   },
 
-  "promise_resolution": "A promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). A fact in broken_by_facts breaks it at once. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call.",
+  "promise_resolution": "Before the account is closed a promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). At SettleAccounts every promise that is still open is paid or refused: run.json settlement.promise_rule. No command of its own makes a promise: an option, a petition answer or a last action gives it. A fact in broken_by_facts breaks it at once. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call.",
 
   "participant_names": {
+    "handler": "event_selector.participant_names",
     "rule": "{speaker}, {other} and {third} show the name of the person in that role. A cohort in a role appears as one unnamed hand.",
     "cohort.deckhands": { "tr": "yaşlı bir güverteci", "en": "an old deckhand" },
     "cohort.gunners": { "tr": "topçulardan biri", "en": "one of the gunners" },
@@ -204,16 +219,23 @@
   },
 
   "promise_rules": [
-    { "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "note": "Given in content/origin.json." },
+    { "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "kept_by_facts_first_run": ["fact.soft_prize_taken"], "note": "Given in content/origin.json. kept_by_facts_first_run counts only while first_run applies: the tutorial ship keeps the word and teaches what a kept promise looks like." },
     {
       "id": "promise.missing_purse",
       "kept_by_facts": ["fact.waived_half_share", "fact.waived_whole_share"],
       "broken_by_facts": ["fact.divided_by_book", "fact.rewarded_one"],
       "note": "Given in content/origin.json. The first division decides."
+    },
+    {
+      "id": "promise.word_before_the_vote",
+      "kept_by_facts": ["fact.waived_half_share", "fact.waived_whole_share", "fact.shore_leave", "fact.extra_ration"],
+      "broken_by_facts": ["fact.concealment_exposed"],
+      "note": "Given before a vote: politics.json last_actions give_your_word. A visible kindness to the crew keeps it. Given before the count of the final voyage it falls due after landfall and is neither kept nor broken."
     }
   ],
 
   "chains": {
+    "handler": "chains.run",
     "active_at_once_max": 2,
     "steps": { "min": 2, "max": 4 },
     "opener_guarantee": "If no chain has opened by the last Watch of voyage 2, the next authored_event is drawn from eligible openers only.",
@@ -224,41 +246,245 @@
   },
 
   "event_art": {
+    "handler": "event_art.layers",
     "owner": "docs/foundation/08-gorsel-ses-arayuz.md section 7.3",
     "rule": "Every event, crew scene and recovery scene names one base scene and up to three props. The closed lists below are the whole set: a writer who needs another picture changes the text, not the list. Weather, light and pressure tint come from the game state, never from the content file.",
     "props_max": 3,
+    "stage": { "canvas": [864, 408], "safe_area": [640, 360], "origin_rule": "x and y are world pixels from the top left corner of the 640x360 safe area; the corner of the canvas is -112, -24." },
+    "layer_rule": "Layers stand from back to front. A layer whose when list does not hold is not drawn. x may be a list: the piece is drawn once at every x. repeat x tiles to the right edge of the canvas, xy also to the lower edge. A state that begins with by_ is chosen by the table of the same name in the owner document. ship_deck_hands uses the first 7, 5 or 3 places of its list, by the Crew left (section 5.2 there). Clouds, cays and far sails are not drawn while the route carries fog.",
+    "state_words": ["by_stage", "by_port_stage", "by_hull", "by_rigging", "by_rain", "by_wet_deck", "by_haze", "by_glint", "by_landing", "by_load", "by_cabin", "by_surgery", "by_lamp"],
+    "sea_rule": "sea_by_region names the sea of the region the ship is in; a layer that writes env_sea_bahama takes that asset instead. Each new region picture adds one row.",
+    "back_rule": "back_by_port names the back layer of the port the scene stands in: the port of the present call, at sea the arrival port of the voyage. A port without a row uses the asset the layer writes. Each new port picture adds one row.",
+    "prop_places": {
+      "event": { "y": 236, "x": [180, 80, 280] },
+      "event_with_ship": { "scenes": ["open_sea", "storm_sea", "shoal_water", "wreck_ground"], "y": 236, "x": [300, 40, 236] },
+      "crew_scene": { "y": 142, "x": [146], "not_in": ["main_deck", "quay", "open_sea", "storm_sea", "shoal_water", "wreck_ground"] },
+      "origin": { "y": 150, "x": [280, 352, 424] }
+    },
     "scenes": [
-      { "id": "open_sea", "assets": ["env_sky_base", "env_sea_bahama", "env_far_sail"] },
-      { "id": "storm_sea", "assets": ["env_sky_base", "env_rain", "env_sea_bahama"] },
-      { "id": "shoal_water", "assets": ["env_shoal", "env_cay_silhouette"] },
-      { "id": "wreck_ground", "assets": ["env_wreck", "env_shoal"] },
-      { "id": "harbour", "assets": ["port_harbour_back"], "back_by_port": { "port.nassau": "port_nassau_back", "port.harbour_island": "port_harbour_back" }, "back_rule": "The back layer is that of the port the scene stands in: the port of the present call, at sea the arrival port of the voyage. A port without a row uses assets. Each new port picture adds one row." },
-      { "id": "quay", "assets": ["port_kit_quay", "port_kit_goods"] },
-      { "id": "main_deck", "assets": ["int_main_deck"] },
-      { "id": "hold", "assets": ["int_hold"] },
-      { "id": "captain_cabin", "assets": ["int_captain_cabin"] },
-      { "id": "surgeon_corner", "assets": ["int_surgeon_corner"] },
-      { "id": "chart_table", "assets": ["top_chart_table"] },
-      { "id": "capstan_head", "assets": ["top_capstan_head"] }
+      {
+        "id": "open_sea",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 192, "y": 104 },
+          { "asset": "env_cloud_band", "state": "far", "anchor": "top_left", "x": -112, "y": -20, "repeat": "x" },
+          { "asset": "env_cloud_band", "state": "near", "anchor": "top_left", "x": -112, "y": -24, "repeat": "x" },
+          { "asset": "env_horizon_haze", "state": "by_haze", "anchor": "top_left", "x": -112, "y": 152 },
+          { "asset": "env_cay_silhouette", "state": "palms", "anchor": "bottom_center", "x": 300, "y": 160, "when": [{ "state": "route.tag", "operator": "equals", "value": "coastal" }] },
+          { "asset": "env_far_sail", "state": "merchant", "anchor": "bottom_center", "x": 288, "y": 158, "when": [{ "state": "route.tag", "operator": "equals", "value": "merchant_lane" }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 262, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3 }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 40, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 4 }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 316, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 5 }] },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 158, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "middle", "anchor": "top_left", "x": -112, "y": 192, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "near", "anchor": "top_left", "x": -112, "y": 256, "repeat": "xy" },
+          { "asset": "env_sea_glint", "state": "narrow", "anchor": "top_center", "x": 192, "y": 160 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 192 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 224 },
+          { "asset": "ship_good_intent_hull", "state": "by_hull", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_good_intent_rig", "state": "by_rigging", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_deck_hands", "state": "stand", "anchor": "bottom_center", "x": [146, 120, 172, 107, 185, 133, 159], "y": 199 },
+          { "asset": "vfx_wake", "state": "slow", "anchor": "bottom_center", "x": 150, "y": 222 },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "storm_sea",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 192, "y": 104 },
+          { "asset": "env_cloud_band", "state": "far", "anchor": "top_left", "x": -112, "y": -20, "repeat": "x" },
+          { "asset": "env_cloud_band", "state": "near", "anchor": "top_left", "x": -112, "y": -24, "repeat": "x" },
+          { "asset": "env_horizon_haze", "state": "by_haze", "anchor": "top_left", "x": -112, "y": 152 },
+          { "asset": "env_cay_silhouette", "state": "palms", "anchor": "bottom_center", "x": 300, "y": 160, "when": [{ "state": "route.tag", "operator": "equals", "value": "coastal" }] },
+          { "asset": "env_far_sail", "state": "merchant", "anchor": "bottom_center", "x": 288, "y": 158, "when": [{ "state": "route.tag", "operator": "equals", "value": "merchant_lane" }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 262, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3 }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 40, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 4 }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 316, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 5 }] },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 158, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "middle", "anchor": "top_left", "x": -112, "y": 192, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "near", "anchor": "top_left", "x": -112, "y": 256, "repeat": "xy" },
+          { "asset": "env_sea_glint", "state": "narrow", "anchor": "top_center", "x": 192, "y": 160 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 192 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 224 },
+          { "asset": "ship_good_intent_hull", "state": "by_hull", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_good_intent_rig", "state": "by_rigging", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_deck_hands", "state": "haul", "anchor": "bottom_center", "x": [146, 120, 172, 107, 185, 133, 159], "y": 199 },
+          { "asset": "vfx_wake", "state": "fast", "anchor": "bottom_center", "x": 150, "y": 222 },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "shoal_water",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 192, "y": 104 },
+          { "asset": "env_cloud_band", "state": "far", "anchor": "top_left", "x": -112, "y": -20, "repeat": "x" },
+          { "asset": "env_cloud_band", "state": "near", "anchor": "top_left", "x": -112, "y": -24, "repeat": "x" },
+          { "asset": "env_horizon_haze", "state": "by_haze", "anchor": "top_left", "x": -112, "y": 152 },
+          { "asset": "env_cay_silhouette", "state": "mangrove", "anchor": "bottom_center", "x": 300, "y": 160 },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 158, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "middle", "anchor": "top_left", "x": -112, "y": 192, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "near", "anchor": "top_left", "x": -112, "y": 256, "repeat": "xy" },
+          { "asset": "env_sea_glint", "state": "narrow", "anchor": "top_center", "x": 192, "y": 160 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 192 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 224 },
+          { "asset": "env_shoal", "state": "sand", "anchor": "bottom_center", "x": 280, "y": 240 },
+          { "asset": "ship_good_intent_hull", "state": "by_hull", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_good_intent_rig", "state": "by_rigging", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_deck_hands", "state": "stand", "anchor": "bottom_center", "x": [146, 120, 172, 107, 185, 133, 159], "y": 199 },
+          { "asset": "vfx_wake", "state": "slow", "anchor": "bottom_center", "x": 150, "y": 222 },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "wreck_ground",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 192, "y": 104 },
+          { "asset": "env_cloud_band", "state": "far", "anchor": "top_left", "x": -112, "y": -20, "repeat": "x" },
+          { "asset": "env_cloud_band", "state": "near", "anchor": "top_left", "x": -112, "y": -24, "repeat": "x" },
+          { "asset": "env_horizon_haze", "state": "by_haze", "anchor": "top_left", "x": -112, "y": 152 },
+          { "asset": "env_cay_silhouette", "state": "bare", "anchor": "bottom_center", "x": 48, "y": 160 },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 158, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "middle", "anchor": "top_left", "x": -112, "y": 192, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "near", "anchor": "top_left", "x": -112, "y": 256, "repeat": "xy" },
+          { "asset": "env_sea_glint", "state": "narrow", "anchor": "top_center", "x": 192, "y": 160 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 192 },
+          { "asset": "env_sea_glint", "state": "by_glint", "anchor": "top_center", "x": 192, "y": 224 },
+          { "asset": "env_wreck", "state": "awash", "anchor": "bottom_center", "x": 284, "y": 192 },
+          { "asset": "env_shoal", "state": "reef", "anchor": "bottom_center", "x": 280, "y": 240 },
+          { "asset": "ship_good_intent_hull", "state": "by_hull", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_good_intent_rig", "state": "by_rigging", "anchor": "waterline", "x": 150, "y": 214 },
+          { "asset": "ship_deck_hands", "state": "stand", "anchor": "bottom_center", "x": [146, 120, 172, 107, 185, 133, 159], "y": 199 },
+          { "asset": "vfx_wake", "state": "slow", "anchor": "bottom_center", "x": 150, "y": 222 },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "harbour",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "back_by_port": { "port.nassau": "port_nassau_back", "port.harbour_island": "port_harbour_back" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 192, "y": 88 },
+          { "asset": "port_harbour_back", "state": "by_port_stage", "anchor": "top_left", "x": -112, "y": -28 },
+          { "asset": "env_sea_bahama", "state": "middle", "anchor": "top_left", "x": -112, "y": 172, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "near", "anchor": "top_left", "x": -112, "y": 236, "repeat": "xy" },
+          { "asset": "env_open_boat", "state": "rowed", "anchor": "bottom_center", "x": 262, "y": 200, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 3 }] },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "quay",
+        "back_by_port": { "port.nassau": "port_nassau_back", "port.harbour_island": "port_harbour_back" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 112, "y": 88 },
+          { "asset": "port_harbour_back", "state": "by_port_stage", "anchor": "top_left", "x": -112, "y": -28 },
+          { "asset": "env_open_boat", "state": "empty", "anchor": "bottom_center", "x": 316, "y": 176 },
+          { "asset": "port_kit_quay", "state": "sand", "anchor": "top_left", "x": -112, "y": 212, "repeat": "xy" },
+          { "asset": "port_kit_quay", "state": "by_landing", "anchor": "top_left", "x": -112, "y": 172, "repeat": "x" },
+          { "asset": "port_kit_quay", "state": "steps", "anchor": "top_left", "x": 292, "y": 172 },
+          { "asset": "port_kit_goods", "state": "notice", "anchor": "bottom_center", "x": 16, "y": 190, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 2 }] },
+          { "asset": "port_kit_goods", "state": "barrel", "anchor": "bottom_center", "x": 34, "y": 206 },
+          { "asset": "port_kit_goods", "state": "scale", "anchor": "bottom_center", "x": 130, "y": 204, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 2 }] },
+          { "asset": "port_kit_goods", "state": "hogshead", "anchor": "bottom_center", "x": 130, "y": 204, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3 }] },
+          { "asset": "port_kit_goods", "state": "sack", "anchor": "bottom_center", "x": 222, "y": 206, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 4 }] },
+          { "asset": "port_kit_goods", "state": "rope", "anchor": "bottom_center", "x": 336, "y": 208 },
+          { "asset": "port_people", "state": "seller", "anchor": "bottom_center", "x": 118, "y": 200, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 2 }] },
+          { "asset": "port_people", "state": "carrier", "anchor": "bottom_center", "x": 240, "y": 198, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 3 }] },
+          { "asset": "port_people", "state": "talker", "anchor": "bottom_center", "x": [320, 332], "y": 202, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 4 }] },
+          { "asset": "port_people", "state": "watcher", "anchor": "bottom_center", "x": 46, "y": 200, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3 }, { "state": "pressure.stage", "operator": "less_than_or_equal", "value": 4 }] },
+          { "asset": "port_people", "state": "child_walking", "anchor": "bottom_center", "x": 214, "y": 210, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 2 }] },
+          { "asset": "port_people", "state": "sitter", "anchor": "bottom_center", "x": 346, "y": 206, "when": [{ "state": "pressure.stage", "operator": "less_than_or_equal", "value": 3 }] },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "main_deck",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 112, "y": 88 },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 262, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3 }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 40, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 4 }] },
+          { "asset": "env_far_sail", "state": "navy", "anchor": "bottom_center", "x": 316, "y": 158, "when": [{ "state": "pressure.stage", "operator": "greater_than_or_equal", "value": 5 }] },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 158, "repeat": "x" },
+          { "asset": "env_sea_bahama", "state": "middle", "anchor": "top_left", "x": -112, "y": 192, "repeat": "x" },
+          { "asset": "int_main_deck", "state": "by_wet_deck", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_rain", "state": "by_rain", "anchor": "top_left", "x": -112, "y": -24, "repeat": "xy" }
+        ]
+      },
+      {
+        "id": "hold",
+        "layers": [
+          { "asset": "int_hold", "state": "by_load", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "vfx_lantern_glow", "state": "by_lamp", "anchor": "center", "x": 150, "y": 62 }
+        ]
+      },
+      {
+        "id": "captain_cabin",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 481, "y": 92 },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 118, "repeat": "x" },
+          { "asset": "int_captain_cabin", "state": "by_cabin", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "vfx_lantern_glow", "state": "by_lamp", "anchor": "center", "x": 250, "y": 62 }
+        ]
+      },
+      {
+        "id": "surgeon_corner",
+        "sea_by_region": { "region.bahama_banks": "env_sea_bahama" },
+        "layers": [
+          { "asset": "env_sky_base", "state": "by_stage", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "env_light_break", "state": "by_stage", "anchor": "center", "x": 495, "y": 78 },
+          { "asset": "env_sea_bahama", "state": "far", "anchor": "top_left", "x": -112, "y": 88, "repeat": "x" },
+          { "asset": "int_surgeon_corner", "state": "by_surgery", "anchor": "top_left", "x": -112, "y": -24 },
+          { "asset": "vfx_lantern_glow", "state": "by_lamp", "anchor": "center", "x": 150, "y": 62 }
+        ]
+      },
+      {
+        "id": "chart_table",
+        "layers": [
+          { "asset": "top_chart_table", "state": "lamplit", "anchor": "top_left", "x": -112, "y": -24 }
+        ]
+      },
+      {
+        "id": "capstan_head",
+        "layers": [
+          { "asset": "top_capstan_head", "state": "lamplit", "anchor": "top_left", "x": -112, "y": -24 }
+        ]
+      }
     ],
+    "flags": ["red_ensign_1707", "red_ensign_reversed", "french_merchant_blue", "spanish_burgundy", "navy_pennant", "black"],
+    "flags_rule": "States of ship_flag that a contact may name in flag_art. An empty list means that no flag is drawn.",
     "props": ["anchor", "bandage", "bell", "bird", "block_and_line", "boat", "bread_sack", "broken_spar", "burial_canvas", "candle", "cask", "chart", "chest", "cloth_bale", "coin_pile", "crate", "cutlass", "dice", "fiddle", "fire", "fish_catch", "flag_crown", "flag_plain", "fog_bank", "gun", "hammock", "kettle", "knife", "lantern", "ledger", "letter", "medicine_box", "musket", "net", "notice_board", "petition", "powder_keg", "pump", "purse", "rope_coil", "sail_torn", "sea_coat", "spyglass", "surgeon_tools", "tally_cord", "tools", "water_cask", "wet_plank"]
   },
 
   "observations": {
+    "handler": "observations.select",
     "rule": "An observation always carries one true piece of information that matters within the next few Watches. It never asks for a decision and never changes a resource, a relation or a vote.",
     "selection": "Take the eligible kind with the lowest relevance number that was not used in the last cooldown_watches Watches; next_watch_sign is always eligible. Then draw one eligible text of that kind by weight on the event_selection stream; a text already used in this run comes again only when every text of its kind has been used.",
     "cooldown_watches": 6,
     "kinds": [
       {
         "id": "echo_remark",
+        "handler": "observations.echo_remark",
         "relevance": 0,
         "eligible": "echo_remark below holds a mark that has not been answered yet.",
-        "reveals": "That the company has seen the captain repeat one of Harrow's four deeds.",
+        "reveals": "That the captain has repeated one of Harrow's four deeds. It does not mean that anybody knows.",
         "placeholders": [],
         "formats": {}
       },
       {
         "id": "forming_grievance",
+        "handler": "observations.forming_grievance",
         "relevance": 1,
         "eligible": "A grievance is forming and the player has not seen it.",
         "reveals": "Owner and subject of the grievance, before it is presented.",
@@ -270,6 +496,7 @@
       },
       {
         "id": "cohort_drift",
+        "handler": "observations.cohort_drift",
         "relevance": 2,
         "eligible": "A cohort is two or more steps from its leader's trust.",
         "reveals": "The cohort, its direction and the exact Watch of its next step.",
@@ -282,6 +509,7 @@
       },
       {
         "id": "ship_threshold",
+        "handler": "observations.ship_threshold",
         "relevance": 3,
         "eligible": "A ship value is within three points of a combat threshold.",
         "reveals": "The value, the threshold and the exact rule it would switch on.",
@@ -293,6 +521,7 @@
       },
       {
         "id": "stores_margin",
+        "handler": "observations.stores_margin",
         "relevance": 4,
         "eligible": "Provisions cover fewer than two Watches beyond the planned route.",
         "reveals": "Watches of food left at the present crew.",
@@ -301,16 +530,18 @@
       },
       {
         "id": "contact_ahead",
+        "handler": "observations.contact_ahead",
         "relevance": 5,
         "eligible": "This voyage has a planned contact that has not come yet.",
         "reveals": "Tier and flag of the next contact, fixed from this moment.",
         "placeholders": ["value"],
         "formats": { "value": "Tier name, comma, flag_shown of the contact: \"yumuşak hedef, bayrak yok\", \"soft target, no flag\". Both with a small first letter, except proper names." }
       },
-      { "id": "port_market", "relevance": 6, "eligible": "Cargo is aboard.", "reveals": "Exact cargo demand of the destination port.", "placeholders": ["port", "value"],
+      { "id": "port_market", "handler": "observations.port_market", "relevance": 6, "eligible": "Cargo is aboard.", "reveals": "Exact cargo demand of the destination port.", "placeholders": ["port", "value"],
         "formats": { "port": "The port's name.", "value": "Every cargo class aboard with its demand, separated by commas: \"şeker ve rom yüksek, kumaş düşük\", \"sugar and rum high, cloth low\"." } },
       {
         "id": "port_watch",
+        "handler": "observations.port_watch",
         "relevance": 7,
         "eligible": "Pressure stage is 3 or more.",
         "reveals": "Exact arrest risk and closed services at the destination port on arrival.",
@@ -323,6 +554,7 @@
       },
       {
         "id": "clerk_silence",
+        "handler": "observations.clerk_silence",
         "relevance": 8,
         "eligible": "A concealment is on record.",
         "reveals": "Trust Rooke needs to stay silent and the trust he has.",
@@ -334,6 +566,7 @@
       },
       {
         "id": "echo_of_choice",
+        "handler": "observations.echo_of_choice",
         "relevance": 9,
         "eligible": "A scheduled item from an earlier choice is waiting.",
         "reveals": "Which earlier choice will come back and in how many Watches at the latest. Not what it will ask.",
@@ -345,6 +578,7 @@
       },
       {
         "id": "next_watch_sign",
+        "handler": "observations.next_watch_sign",
         "relevance": 10,
         "eligible": "Always.",
         "reveals": "The outcome type of the next Watch, drawn now and locked.",
@@ -354,6 +588,7 @@
     ],
     "format_rule": "{value}, {services} and the threshold of ship_threshold are noun phrases that can stand after a colon; they are never the subject of the sentence. Numbers are bare integers: the text itself writes the word for percent or Watches.",
     "echo_remark": {
+      "handler": "observations.echo_mark",
       "when": "A flag.echo_* flag becomes true for the first time in the run. That marks one remark.",
       "plays": "At the next systemic_observation Watch, before every other kind. With two marks the older one comes first and the other waits for the next such Watch.",
       "which": "The observation of kind echo_remark whose eligible list names that flag.",
@@ -364,6 +599,7 @@
   },
 
   "captain_commands": {
+    "handler": "captain_commands.choose",
     "rule": "A quiet Watch allows one command or EndWatch. Costs and effects are shown exactly before the choice. A command that cannot be paid is shown closed with its reason.",
     "commands": [
       {
@@ -376,6 +612,7 @@
       },
       {
         "id": "command.repair_at_sea",
+        "handler": "command.repair_at_sea",
         "name": { "tr": "Denizde onar", "en": "Repair at sea" },
         "line": { "tr": "Cole yedek keresteyi ve gözünün tuttuğu iki kişiyi ister.", "en": "Cole wants the spare timber and two hands he trusts." },
         "line_person": "crew.cole",
@@ -407,6 +644,7 @@
       },
       {
         "id": "command.search_for_sail",
+        "handler": "command.search_for_sail",
         "name": { "tr": "Yelken ara", "en": "Search for a sail" },
         "line": { "tr": "Direğe iki gözcü çıkar, rota genişler.", "en": "Two lookouts go aloft and the course widens." },
         "limit": "once_per_voyage",
@@ -420,6 +658,7 @@
       },
       {
         "id": "command.shadow_lane",
+        "handler": "command.shadow_lane",
         "name": { "tr": "Ticaret yolunu izle", "en": "Shadow the trade lane" },
         "line": { "tr": "Kimseye görünmeden kim geçiyor diye bakarsın.", "en": "You watch who passes, and take care not to be watched." },
         "limit": "once_per_voyage",
@@ -430,6 +669,7 @@
       },
       {
         "id": "command.search_coast",
+        "handler": "command.search_coast",
         "name": { "tr": "Kıyıyı ara", "en": "Search the coast" },
         "line": { "tr": "Filika iner. Kumsalda bir şey parlıyor.", "en": "The boat goes down. Something is shining on the sand." },
         "limit": "once_per_voyage",
@@ -440,6 +680,7 @@
       },
       {
         "id": "command.press_on",
+        "handler": "command.press_on",
         "name": { "tr": "Yelken bas", "en": "Press on" },
         "line": { "tr": "Ne kadar bez varsa açılır. Direkler şikâyet eder.", "en": "Every scrap of canvas goes up. The masts complain." },
         "limit": "once_per_voyage",
@@ -449,6 +690,7 @@
       },
       {
         "id": "command.change_heading",
+        "handler": "command.change_heading",
         "name": { "tr": "Rotayı değiştir", "en": "Change heading" },
         "line": { "tr": "Uzun yoldan gidilir. Uzun yolda bekleyen de az olur.", "en": "You take the long way round. Fewer people wait on the long way." },
         "limit": "once_per_voyage",
@@ -458,6 +700,7 @@
       },
       {
         "id": "command.drill_guns",
+        "handler": "command.drill_guns",
         "name": { "tr": "Top talimi yaptır", "en": "Drill the guns" },
         "line": { "tr": "Shaw'un sesi güvertenin öbür ucundan duyulur.", "en": "You can hear Shaw from the far end of the deck." },
         "line_person": "crew.shaw",
@@ -469,6 +712,7 @@
       },
       {
         "id": "command.send_for_officer",
+        "handler": "command.send_for_officer",
         "name": { "tr": "Birini kamarana çağır", "en": "Send for an officer" },
         "line": { "tr": "Kapı kapanır. Konu bir sonraki vardiyada açılır.", "en": "The door closes. The matter opens next Watch." },
         "limit": "once_per_voyage",
@@ -478,6 +722,7 @@
       },
       {
         "id": "command.answer_grievance",
+        "handler": "command.answer_grievance",
         "name": { "tr": "Bir derde cevap ver", "en": "Answer a grievance" },
         "line": { "tr": "Çağrılmayı beklemezsin. Derdi olanın yanına sen gidersin.", "en": "You do not wait to be asked. You go to whoever holds the grievance." },
         "limit": "once_per_voyage",
@@ -490,6 +735,7 @@
   },
 
   "aftermath_orders": {
+    "handler": "aftermath_orders.choose",
     "command": "ChooseAftermathOption",
     "rule": "After a full combat that the ship survived, whatever its outcome, the captain gives one of these three orders. It takes no Watch and no money. The exact change stands on every button first. There is no order after a short chase, unless it became a full combat.",
     "skipped_when": "Hull and Rigging are at their maximum and the battle made no serious wound (economy.json injury_compensation.serious_grades), or no order would change anything.",
@@ -497,6 +743,7 @@
     "orders": [
       {
         "id": "aftermath.tend_wounded",
+        "handler": "aftermath.tend_wounded",
         "name": { "tr": "Önce yaralılar", "en": "The wounded first" },
         "line": { "tr": "Masaya en kötü durumdaki yatırılır. Ötekiler sırasını bilir.", "en": "The worst of them goes on the table. The rest know their turn." },
         "requires": [],
@@ -510,6 +757,7 @@
       },
       {
         "id": "aftermath.stop_leaks",
+        "handler": "aftermath.stop_leaks",
         "name": { "tr": "Önce delikler", "en": "The leaks first" },
         "line": { "tr": "Tulumbanın sesi kesilmeden kimse oturmaz.", "en": "Nobody sits down until the pump stops." },
         "requires": [],
@@ -560,6 +808,7 @@
   "route_tag_rule": "route.tag is a set. equals means the set contains the tag; not_equals means it does not. No other operator is legal.",
 
   "route_generation": {
+    "handler": "route_generation.propose",
     "rng_stream": "world",
     "proposals_per_port_call": 3,
     "base_watches": { "same_region": 4, "neighbour_region": 4, "far_region": 5 },
@@ -570,7 +819,7 @@
       {
         "slot": 1,
         "draw_percent": { "hunt": 100 },
-        "rule": "A hunt in a region drawn evenly from those with an open port. With flag.lead_known this slot is a lead instead."
+        "rule": "A hunt in a region drawn evenly. With flag.lead_known this slot is a lead instead."
       },
       {
         "slot": 2,
@@ -580,11 +829,11 @@
       { "slot": 3, "draw_percent": { "hunt": 100 }, "rule": "A hunt in another region than slot 1, so that the risk of the waters is always a choice." }
     ],
     "guarantees": [
-      "Every proposal names a region to sail in and a port to arrive at: an open port of that region, or the nearest open port when that region has none.",
+      "Every proposal names a region to sail in and a port of that region to arrive at, drawn evenly.",
       "No two proposals share both objective and region.",
-      "At least two different arrival ports while two or more are open.",
-      "If the company cannot afford provisions for any proposal, slot 3 becomes a passage to the nearest open port with 3 Watches.",
-      "Ports closed by the pressure stage are never destinations; recovery and the refuge port follow pressure.refuge_rule."
+      "The three proposals name at least two different arrival ports.",
+      "If the company cannot afford provisions for any proposal, slot 3 becomes a passage to the nearest port with 3 Watches.",
+      "While scene.baptiste_paper is due and Baptiste leads an arc, at least one of the voyage proposals ends at port.port_royal or port.charles_town. If none of the three does, the lowest slot whose region has one of these ports arrives there instead. Slots 1 and 3 always lie in two different regions, so there is always such a slot. RedrawProposal keeps this rule; the passage of a company without provisions comes before it."
     ],
     "tag_draw": {
       "count": { "min": 1, "max": 2 },
@@ -614,36 +863,43 @@
   "route_variants": [
     {
       "id": "fast",
+      "handler": "route_variants.fast",
       "name": { "tr": "Hızlı", "en": "Fast" },
       "watches": -1,
       "available": "base_watches 4 or more",
       "effects": [{ "op": "resource", "target": "ship.rigging", "delta": -1 }, { "op": "resource", "target": "ship.readiness", "delta": -1 }],
-      "note": "The strain is paid at departure."
+      "rule": "The strain is paid at departure."
     },
-    { "id": "direct", "name": { "tr": "Doğrudan", "en": "Direct" }, "watches": 0, "available": "always", "effects": [] },
+    { "id": "direct", "handler": "route_variants.direct", "name": { "tr": "Doğrudan", "en": "Direct" }, "watches": 0, "available": "always", "effects": [] },
     {
       "id": "cautious",
+      "handler": "route_variants.cautious",
       "name": { "tr": "Temkinli", "en": "Cautious" },
       "watches": 1,
       "available": "base_watches 4 or less and storm or shoals on the route",
       "effects": [],
-      "note": "Removes storm and shoals."
+      "removes_tags": ["storm", "shoals"],
+      "rule": "Removes the tags in removes_tags from the route for the whole voyage."
     },
     {
       "id": "concealed",
+      "handler": "route_variants.concealed",
       "name": { "tr": "Gizli", "en": "Concealed" },
       "watches": 0,
       "available": "coastal, shoals or fog on the route",
       "effects": [{ "op": "resource", "target": "ship.readiness", "delta": -1 }],
-      "note": "Removes navy_patrol; contact percent is halved."
+      "removes_tags": ["navy_patrol"],
+      "rule": "Removes the tags in removes_tags. The contact percent is halved: watch_scheduler.contact_plan.variant_percent."
     },
     {
       "id": "opportunistic",
+      "handler": "route_variants.opportunistic",
       "name": { "tr": "Fırsatçı", "en": "Opportunistic" },
       "watches": 0,
       "available": "merchant_lane on the route and not a hunt or lead",
       "effects": [],
-      "note": "Contact percent times 1.5; adds navy_patrol from stage 3 on."
+      "adds_tag_from_stage": { "tag": "navy_patrol", "stage": 3 },
+      "rule": "The contact percent is times 1.5: watch_scheduler.contact_plan.variant_percent. From the written pressure stage on the route also carries the tag."
     }
   ],
 
@@ -654,6 +910,7 @@
     "list": [
       {
         "id": "hunt",
+        "handler": "objectives.hunt",
         "tag": "objective_hunt",
         "source": "run.json",
         "tier_table": "run.json hunt_plans by the region's economy_profile",
@@ -661,6 +918,7 @@
       },
       {
         "id": "lead",
+        "handler": "objectives.lead",
         "tag": "objective_lead",
         "name": { "tr": "İz sürme", "en": "Follow a lead" },
         "contact_percent": 100,
@@ -669,27 +927,31 @@
       },
       {
         "id": "escort",
+        "handler": "objectives.escort",
         "tag": "objective_escort",
         "source": "run.json",
         "rule": "If the contact comes it is a hunter that wants the client. The fee is lost when the player escapes, surrenders or declines; losing the client also fires fact.poor_seamanship."
       },
       {
         "id": "salvage",
+        "handler": "objectives.salvage",
         "tag": "objective_salvage",
         "source": "run.json",
         "rule": "The first authored_event of the voyage comes from family coast_wreck. The income arrives as cargo."
       },
       {
         "id": "travel",
+        "handler": "objectives.travel",
         "tag": "objective_travel",
         "name": { "tr": "Geçiş", "en": "Passage" },
         "contact_percent": 30,
         "income": { "min": 10, "max": 25 },
         "rule": "Light freight and a rested crew: one more captain action at the destination port."
       },
-      { "id": "errand", "tag": "objective_errand", "source": "run.json", "rule": "Only after the debt recovery exit work_it_off." },
+      { "id": "errand", "handler": "objectives.errand", "tag": "objective_errand", "source": "run.json", "rule": "Only after the debt recovery exit work_it_off." },
       {
         "id": "final",
+        "handler": "objectives.final",
         "tag": "objective_final",
         "name": { "tr": "Son sefer", "en": "Final voyage" },
         "contact_percent": null,
@@ -700,11 +962,13 @@
   },
 
   "departure_choices": {
+    "handler": "departure_choices.lie_low",
     "lie_low": "pressure.sinks lie_low, offered with every objective except hunt and lead, where the port's lie_low level is 1 or more. It blocks the planned contact and adds one Watch, up to 5.",
     "contract": "recovery.departure_contract must hold."
   },
 
   "contact_tiers": {
+    "handler": "contact_tiers.draw",
     "note": "Tier names are those of economy.targets and describe worth. Danger comes from the enemy profile the contact names.",
     "tier_source": "run.json hunt_plans by the region's economy_profile, for every contact that is not a patrol.",
     "patrol_rule": "Every planned contact outside hunts and leads is first tested against pressure.stages[].patrol_percent_of_contacts. If it hits, the tier is patrol. On a hunt the test uses half that percent.",
@@ -715,6 +979,7 @@
   },
 
   "contact_flow": {
+    "handler": "contact_flow.run",
     "chase_rules_owner": "prototypes/foundation/combat/conditions.json, chase_mode",
     "stances": [
       { "id": "quarry", "name": { "tr": "Av", "en": "Quarry" }, "meaning": "Runs when it recognises you." },
@@ -729,6 +994,7 @@
     "orders": [
       {
         "id": "avoid",
+        "handler": "contact_flow.avoid",
         "name": { "tr": "Uzak dur", "en": "Keep clear" },
         "quarry": "Contact ends. fact.prey_let_go for soft or normal, fact.great_prey_declined for hard.",
         "wary": "Contact ends. Same facts as for a quarry.",
@@ -736,6 +1002,7 @@
       },
       {
         "id": "shadow",
+        "handler": "contact_flow.shadow",
         "name": { "tr": "İzle", "en": "Shadow" },
         "quarry": "Identification level 2 for Readiness -1, then choose again. Once per contact.",
         "wary": "Same as for a quarry.",
@@ -743,6 +1010,7 @@
       },
       {
         "id": "signal",
+        "handler": "contact_flow.signal",
         "name": { "tr": "İşaret ver", "en": "Signal" },
         "quarry": "False colours: the chase starts at position +1. From pressure stage 4 on your ship is known and it starts at position -1.",
         "wary": "Speak her: her parley effects apply and the contact ends.",
@@ -750,13 +1018,15 @@
       },
       {
         "id": "pursue",
+        "handler": "contact_flow.pursue",
         "name": { "tr": "Peşine düş", "en": "Give chase" },
-        "quarry": "Short chase; the player pursues. Catching her opens full combat at gun range with the position kept, or takes the ship at once for the tiers in chase_mode.submits_when_caught_tiers. Losing her ends the contact with fact.enemy_escaped.",
+        "quarry": "Short chase; the player pursues. Catching her opens full combat at gun range with the position kept, or takes the ship at once for the tiers in chase_mode.submits_when_caught_tiers. Losing her ends the contact with fact.enemy_escaped. The button shows the prize range at chase_mode.prize_value_percent for a ship that submits when caught.",
         "wary": "Closed: she is not running.",
         "hunter": "Closed: she is coming to you."
       },
       {
         "id": "engage",
+        "handler": "contact_flow.engage",
         "name": { "tr": "Doğrudan saldır", "en": "Engage at once" },
         "quarry": "Full combat from chase range; she starts with 1 Escape.",
         "wary": "Full combat from her start range at position +1.",
@@ -764,6 +1034,7 @@
       },
       {
         "id": "buy_off",
+        "handler": "contact_flow.buy_off",
         "name": { "tr": "Satın al", "en": "Buy them off" },
         "hunter": "Patrols only: pressure.patrol_choice.buy_off. The contact ends. Paid from company.cash it writes fact.bribe_from_chest; paid from personal share it writes nothing.",
         "quarry": "Closed.",
@@ -773,7 +1044,7 @@
     "always_legal_order": { "quarry": "avoid", "wary": "avoid", "hunter": "engage" },
     "always_legal_rule": "This order is open whatever the Articles, the ship and the pressure stage say, so a contact can never lock. Against a quarry or a wary ship engage and pursue may need an officer's consent (articles-contract 8.1); against a hunter no consent is ever asked.",
     "after": [
-      "Aftermath and prize handling belong to the same Watch, in this order: the person of the five who was hit (politics.json named_crew_state), one order (aftermath_orders), the prize (economy.json prize_disposition), the card offer.",
+      "Aftermath and prize handling belong to the same Watch, in this order: the person of the five who was hit (politics.json named_crew_state), one order (aftermath_orders), the prize (economy.json prize_disposition) and with it the equipment roll (progression.json equipment.sources), the card offer.",
       "Everything spent or lost in the chase carries into the full combat; hand and queue are discarded and the deck is reshuffled.",
       "Escape progress returns to 0 when a chase becomes a full combat."
     ],
@@ -781,9 +1052,11 @@
   },
 
   "port": {
+    "handler": "port_call.order",
     "captain_actions": 3,
     "extra_day": {
       "id": "port_action.stay_a_day",
+      "handler": "port_action.stay_a_day",
       "name": { "tr": "Bir gün daha kal", "en": "Stay another day" },
       "adds_captain_actions": 1,
       "limit": "once_per_port_call",
@@ -791,13 +1064,13 @@
       "system": ["one Watch of provisions is consumed"]
     },
     "order": [
-      "Arrival consequences and arrest risk",
+      "Arrival consequences, Rooke's check and arrest risk",
       "Sell cargo and prizes",
       "Pay fees, debts and wounds",
       "Outfitting hold and division stance",
-      "Guaranteed crew scene",
+      "Guaranteed crew scene, then Rooke's check",
       "Crew Article proposal, if one is due (articles-contract 5.3)",
-      "Captain actions in any order",
+      "Captain actions in any order; a port collapse other than recovery.arrested opens here, when the captain asks to depart and the state still holds",
       "Voyage choice, supplies and departure"
     ],
     "actions": [
@@ -863,17 +1136,20 @@
       },
       {
         "id": "port_action.treat_wounded",
+        "handler": "port_action.treat_wounded",
         "name": { "tr": "Yaralıları tedavi ettir", "en": "Have the wounded treated" },
         "captain_actions": 0,
+        "free_hands": 2,
         "service": "surgeon",
         "price": "economy.port_prices.treat_wounded_hand",
         "limit": "service_level",
         "requires": [],
         "effects": [],
-        "system": ["while Baptiste is on duty he treats 2 wounded hands free at every port call, whatever the service level; otherwise only the port's surgeon treats, for money"]
+        "system": ["while Baptiste is on duty he treats 2 wounded hands free at every port call, whatever the service level; otherwise only the port's surgeon treats, for money", "each treated hand of grade incapacitation returns to duty now instead of at the second port call; hands of grade treatment have already returned on arrival; a permanent loss cannot be treated", "the injury claim is owed all the same", "Baptiste's two free hands are used first and do not count against the service level"]
       },
       {
         "id": "port_action.spend_training",
+        "handler": "port_action.spend_training",
         "name": { "tr": "Talim puanı harca", "en": "Spend training" },
         "captain_actions": 0,
         "service": null,
@@ -885,6 +1161,7 @@
       },
       {
         "id": "port_action.careen",
+        "handler": "port_action.careen",
         "name": { "tr": "Karina et ve yenile", "en": "Careen and refit" },
         "captain_actions": 1,
         "service": "careen",
@@ -896,6 +1173,7 @@
       },
       {
         "id": "port_action.intelligence",
+        "handler": "port_action.intelligence",
         "name": { "tr": "Haber topla", "en": "Gather intelligence" },
         "captain_actions": 1,
         "service": "intelligence",
@@ -907,6 +1185,7 @@
       },
       {
         "id": "port_action.armourer",
+        "handler": "port_action.armourer",
         "name": { "tr": "Donanıma bak", "en": "Look over the equipment" },
         "captain_actions": 1,
         "service": "equipment",
@@ -914,10 +1193,11 @@
         "limit": "once_per_port_call",
         "requires": [],
         "effects": [],
-        "system": ["offers follow the service level; buy any number and install at once"]
+        "system": ["offers follow the service level: that many different items, drawn evenly on the world stream from the unlocked ones of a tier up to the level that the ship does not carry; buy any number and install at once"]
       },
       {
         "id": "port_action.shore_drill",
+        "handler": "port_action.shore_drill",
         "name": { "tr": "Karada talim yaptır", "en": "Drill ashore" },
         "captain_actions": 1,
         "service": null,
@@ -929,6 +1209,7 @@
       },
       {
         "id": "port_action.meet_officer",
+        "handler": "port_action.meet_officer",
         "name": { "tr": "Biriyle baş başa konuş", "en": "Speak with one person alone" },
         "captain_actions": 1,
         "service": null,
@@ -950,6 +1231,7 @@
       },
       {
         "id": "port_action.bribe_official",
+        "handler": "port_action.bribe_official",
         "name": { "tr": "Memura rüşvet ver", "en": "Bribe an official" },
         "captain_actions": 1,
         "service": "bribe",
@@ -971,6 +1253,7 @@
       },
       {
         "id": "port_action.seek_pardon",
+        "handler": "port_action.seek_pardon",
         "name": { "tr": "Af iste", "en": "Seek a pardon" },
         "captain_actions": 1,
         "service": null,
@@ -982,6 +1265,7 @@
       },
       {
         "id": "port_action.propose_article",
+        "handler": "port_action.propose_article",
         "name": { "tr": "Madde değişikliği öner", "en": "Propose an Article change" },
         "captain_actions": 1,
         "service": null,
@@ -994,6 +1278,7 @@
     ],
     "action_rule": "Trade costs money and is limited by service level. Captain actions pay for the captain's own presence. Looking at any screen is free.",
     "service_levels": {
+      "handler": "service_levels.limits",
       "note": "Levels 0 to 3 come from content/ports.json services. Here is what each level allows in one port call. Prices stay in economy.json.",
       "repair": { "name": { "tr": "onarım", "en": "repairs" }, "unit": "Hull and Rigging points", "levels": [0, 10, 20, null] },
       "careen": { "name": { "tr": "karina", "en": "careening" }, "unit": "careen_and_refit", "levels": ["closed", "closed", "open", "open"] },
@@ -1007,7 +1292,7 @@
       "intelligence": {
         "name": { "tr": "haber", "en": "news" },
         "unit": "result",
-        "levels": ["closed", "one proposal read: contact tier or wreck value exact", "level 1 and flag.lead_known", "level 2 and exact cargo demand of every open port"]
+        "levels": ["closed", "one proposal read: contact tier or wreck value exact", "level 1 and flag.lead_known", "level 2 and exact cargo demand of every port"]
       },
       "bribe": { "name": { "tr": "rüşvet", "en": "bribes" }, "unit": "bribe_official", "levels": ["closed", "open", "open", "open"] },
       "lie_low": { "name": { "tr": "saklanacak yer", "en": "a place to lie low" }, "unit": "lie_low at departure", "levels": ["closed", "open", "open", "open"] },
@@ -1017,6 +1302,7 @@
   },
 
   "flagship_change": {
+    "handler": "flagship_change.replace",
     "milestone": "M4",
     "in_run_simulator": false,
     "command": "ReplaceFlagship",
@@ -1063,6 +1349,7 @@
   },
 
   "final_voyage": {
+    "handler": "final_voyage.slots",
     "values_owner": "run.json final_voyage and settlement: watches, exit costs, hunters, confidence test, surrender, victory. Texts: content/ports.json final_exits.",
     "slots": {
       "build": ["temptation", "fill x max(0, Watches - 2 - hunters)", "hunter x hunters", "confidence"],
@@ -1075,10 +1362,11 @@
       "authored_event": "a due chain step first, otherwise the event selector",
       "light": "quiet_command or systemic_observation, one integer draw below 2",
       "hunter": "naval_contact with pool final_hunter, stance hunter",
-      "confidence": "crew_politics. If the count allows a challenge it is the formal vote; otherwise a crew scene with place final."
+      "confidence": "crew_politics. The count bar is always shown first, also when no challenge is possible. If the count allows a challenge it is the formal vote; otherwise a crew scene with place final."
     },
-    "exit_offer_rule": "Every exit whose requirements hold is offered. If none holds, long_water is offered without its requirements and pressure rises by 2, so the run can always be ended.",
-    "open_promises": "A promise whose follow-up cannot fit before landfall is released at settlement step answer: no broken fact, trust -1 with the beneficiary.",
+    "exit_offer_rule": "Every exit whose requirements hold is offered. An exit whose share_cost the captain cannot pay counts as not holding. If none holds, long_water is offered without its requirements and pressure rises by 2, so the run can always be ended.",
+    "exit_fallback": { "exit": "long_water", "pressure_delta": 2 },
+    "open_promises": "None sails on: settlement step answer pays or refuses every one of them (run.json settlement.promise_rule). A follow-up that was scheduled for such a promise is dropped.",
     "open_chains": "A chain whose next step cannot fit closes with if_broken at settlement step answer."
   },
 
@@ -1157,8 +1445,10 @@
   },
 
   "first_run": {
+    "handler": "first_run.tutorial",
     "applies": "Only the first run of a new profile, and only while the tutorial is on.",
     "voyage_1": {
+      "handler": "first_run.voyage_1",
       "watches": 4,
       "objective": "hunt",
       "outcomes": ["authored_event", "naval_contact", "quiet_command", "systemic_observation"],
@@ -1169,15 +1459,18 @@
     },
     "disclosure": [
       { "at": "origin", "opens": ["choices and their exact effects", "the five founding Articles, adopted without a menu"] },
-      { "at": "founding port", "opens": ["provisions", "powder", "one proposed voyage"], "later": ["pressure panel", "equipment", "Article proposals", "cohort panel"] },
+      { "at": "founding port", "opens": ["the goal", "provisions", "powder", "one proposed voyage"], "later": ["pressure panel", "equipment", "Article proposals", "cohort panel"] },
       { "at": "voyage 1, Watch 2", "opens": ["contact orders", "combat: range, intent, queue, commit"] },
+      { "at": "first battle with a sinking risk", "opens": ["surrender"] },
       { "at": "voyage 1, Watch 3", "opens": ["captain commands"] },
-      { "at": "port call 2", "opens": ["sale", "account view", "stances by_the_book and waive_half", "crew panel with trust and pillars", "three captain actions"] },
+      { "at": "port call 2", "opens": ["the two losses", "sale", "account view", "stances by_the_book and waive_half", "crew panel with trust and pillars", "three captain actions"] },
       { "at": "voyage 2 departure", "opens": ["three proposals", "route variants", "pressure panel"] },
       { "at": "port call 3", "opens": ["equipment", "training", "every division stance", "vote forecast", "cohort panel"] },
-      { "at": "port call 4", "opens": ["Article proposals"] }
+      { "at": "port call 4", "opens": ["Article proposals"] },
+      { "at": "first time SettleAccounts is legal", "opens": ["settle accounts"] }
     ],
+    "moment_rule": "first battle with a sinking risk: the first turn of the profile whose revealed intent could sink the ship (combat/conditions.json aftermath.refused_to_strike_at_sink_risk). first time SettleAccounts is legal: run.json settlement.requires. Both may come after the first run; the note is then shown once, the first time it applies.",
     "article_proposals_rule": "The tutorial delays only the screen of the captain's own Article proposal until port call 4. The rule is open from the first run, and a crew proposal comes at its own time.",
-    "rule": "A panel that opens later only postpones its explanation. No rule is switched off and no number differs from a normal run, except voyage 1's fixed outcomes. If a hidden system becomes urgent earlier, its panel opens at that moment."
+    "rule": "A panel that opens later only postpones its explanation. No rule is switched off and no number differs from a normal run, except voyage 1's fixed outcomes and one promise: the tutorial ship keeps promise.first_chase (promise_rules, kept_by_facts_first_run). If a hidden system becomes urgent earlier, its panel opens at that moment."
   }
 }

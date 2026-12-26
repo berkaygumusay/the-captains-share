@@ -16,7 +16,7 @@
   "baseline": [
     { "id": "base.text_size", "rule": "No text below 18 px at 1080p; body text at least 22 px by default. ui-tokens.json holds the chosen sizes.", "source": "XAG 101" },
     { "id": "base.text_scale", "rule": "Every screen works at 200 percent text without loss; scrolling in one direction only.", "source": "XAG 101" },
-    { "id": "base.line", "rule": "At most 80 characters per line, 1.5 line spacing, left aligned, sentence case.", "source": "XAG 101" },
+    { "id": "base.line", "rule": "At most 80 characters per line, left aligned, sentence case. Line spacing 1.5 in body and speech text (ui-tokens.json type scale body and speech), at least 1.3 in small text, captions, buttons and card text, at least 1.1 in headings and single numbers. The wide spacing setting makes all of it 1.5.", "source": "XAG 101" },
     {
       "id": "base.contrast",
       "rule": "4.5:1 for ordinary text and important symbols, 3:1 for large text and inactive text, 7:1 in high contrast mode.",
@@ -64,7 +64,7 @@
       "type": "toggle",
       "default": false,
       "values": [false, true],
-      "rule": "Letter spacing 0.12, word spacing 0.16 of the font size, paragraph spacing doubled.",
+      "rule": "Letter spacing 0.12, word spacing 0.16 of the font size, paragraph spacing doubled, line spacing 1.5 everywhere.",
       "source": "XAG 101"
     },
     {
@@ -94,7 +94,7 @@
       "type": "choice",
       "default": "standard",
       "values": ["standard", "red_green_safe", "blue_yellow_safe"],
-      "rule": "Changes state colours; icons and words stay.",
+      "rule": "Changes state colours; icons and words stay. Ignored while high contrast is on: the setting is then shown closed with that reason.",
       "source": "XAG 103"
     },
     {
@@ -144,7 +144,7 @@
       "type": "percent",
       "default": 50,
       "values": [0, 50, 100],
-      "rule": "0 replaces muzzle flash and lightning with a still brighter frame.",
+      "rule": "At 50 only the small flash frames are used. At 0 the flash frames are skipped and only the smoke is drawn.",
       "source": "XAG 118"
     },
     {
@@ -184,7 +184,7 @@
       "type": "choice",
       "default": "important",
       "values": ["never", "important", "always"],
-      "rule": "important covers votes, surrender, concealment, departure and the final voyage. never still confirms those listed under undo in difficulty.json.",
+      "rule": "important covers votes, surrender, concealment, departure, settling the accounts and the last exit. never still confirms those listed under undo in difficulty.json.",
       "source": "XAG 115"
     },
     {
@@ -214,7 +214,7 @@
       "type": "choice",
       "default": "important",
       "values": ["off", "important", "all"],
-      "rule": "Names the sound and its direction in words.",
+      "rule": "Names the sound in words. A direction is named only where the rules know one; the combat rules know none.",
       "source": "XAG 104"
     },
     {

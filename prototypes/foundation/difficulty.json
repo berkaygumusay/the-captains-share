@@ -6,13 +6,19 @@
 
   "explained_in": "docs/foundation/06-zorluk-erisilebilirlik-gorunurluk.md",
 
+  "handlers": {
+    "undo": "save_rules.undo",
+    "enemy_hull_rounding_rule": "difficulty_levels.enemy_hull",
+    "changing_level": "difficulty_levels.lower"
+  },
+
   "values_owner": "run.json difficulties and victory.threshold_by_difficulty hold the starting values and thresholds of calm, normal and hard. This file adds combat, unlocking and the oaths.",
 
   "principles": [
     "Difficulty never hides information. The visibility table is the same on every level.",
-    "Difficulty never changes a rule the player has learned; it changes numbers.",
+    "Difficulty never changes a rule the player has learned; it changes numbers. The one exception: on calm an undecided vote always goes to the captain.",
     "Every level keeps both losses and every recovery exit.",
-    "Only normal has balance targets that the simulations check. The other levels are planned bands until people have played them."
+    "Bots measure the win rate of all three levels (docs/foundation/04-ekonomi-siyaset-baski.md, section 9.6). Only normal is an acceptance criterion (run.json acceptance R1). None of the three has been confirmed by people."
   ],
 
   "levels": [
@@ -38,6 +44,7 @@
     },
     {
       "id": "hard",
+      "handler": "difficulty_levels.unlock_hard",
       "order": 3,
       "name": { "tr": "Sert Hava", "en": "Hard Weather" },
       "line": { "tr": "Adın daha erken duyulur, para daha geç yeter.", "en": "They hear your name sooner, and the money is enough later." },
@@ -48,7 +55,11 @@
     }
   ],
 
+  "enemy_hull_rounding": "ceil",
+  "enemy_hull_rounding_rule": "Enemy Hull = the profile's hull * enemy_hull_percent / 100, rounded up. It becomes both the start and the maximum of the battle.",
+
   "oaths": {
+    "handler": "oaths.unlock",
     "name": { "tr": "Yeminler", "en": "Oaths" },
     "rule": "After a victory on hard, oaths open one by one. Oath n contains every oath before it. Each victory with the newest oath opens the next.",
     "base_level": "hard",
@@ -87,9 +98,10 @@
     ]
   },
 
-  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run: thresholds and enemy Hull follow at the next port call. The run is then recorded as calm.",
+  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run. From the next port call the threshold, enemy Hull, undecided votes and the final opening fire are those of calm. Opening cash, trust and pressure are not changed. The run is then recorded as calm.",
 
   "save": {
+    "handler": "save_rules.save",
     "file_format_owner": "docs/foundation/07-teknik-temel.md TK-09",
     "active_runs_per_profile": 1,
     "profiles": 3,
@@ -98,23 +110,24 @@
     "same_choice_same_result": "Random state is part of the save. Loading and repeating a choice gives the same result.",
     "quit_anywhere": "Quitting inside a decision returns to that same decision with everything already shown.",
     "ended_run": "The active save becomes an archive record when the run ends.",
-    "abandoned_run": "The player may abandon a run at any time. It is archived as abandoned, is not a loss and gives no pages."
+    "abandoned_run": "The player may abandon a run at any time. It is archived as abandoned and is not a loss: the two losses stay the only two. It gives pages only when the seventh voyage was completed before it was abandoned (progression.json between_runs.earned_per_run)."
   },
 
   "undo": [
     { "where": "combat queue", "free": true, "until": "CommitCombatTurn" },
     { "where": "purchases, repairs, equipment and training in port", "free": true, "until": "the player leaves that screen" },
-    { "where": "outfitting hold and division stance", "free": true, "until": "ChooseDivisionStance" },
+    { "where": "outfitting hold, reserve draw, marked captain actions and division stance", "free": true, "until": "ChooseDivisionStance" },
     { "where": "voyage, variant and supplies on the departure screen", "free": true, "until": "DepartPort" },
-    { "where": "event, scene, command and contact choice, aftermath order, prize choice, answer to Rooke's price", "free": false, "until": "the press that confirms; confirm_choices adds a second press" },
+    { "where": "event, scene, command and contact choice, aftermath order, prize choice, petition answer, answer to an open promise at settlement, answer to Rooke's price, a prize left behind", "free": false, "until": "the press that confirms; confirm_choices adds a second press" },
     {
-      "where": "vote, surrender, concealment, Article vote, final voyage commit",
+      "where": "vote, surrender, concealment, Article vote, SettleAccounts, CommitFinalVoyage",
       "free": false,
       "until": "a separate confirmation lists the consequences, in every setting"
     }
   ],
 
   "rewind_assist": {
+    "handler": "save_rules.rewind",
     "setting": "accessibility.rewind",
     "default": "off",
     "steps": 3,
@@ -125,6 +138,7 @@
   },
 
   "ironman": {
+    "handler": "save_rules.ironman",
     "default_run": "One autosave, forward only, unless the rewind setting is on.",
     "option": "ironman",
     "name": { "tr": "Geri Dönüş Yok", "en": "No Way Back" },
@@ -133,6 +147,7 @@
   },
 
   "visibility": {
+    "handler": "visibility.levels",
     "levels": {
       "exact": "The true number.",
       "range": "Lowest and highest true value.",
@@ -140,6 +155,7 @@
       "hidden": "Not shown; the player knows that something is hidden only where the row says so."
     },
     "rule": "When a value is not exact the screen says so with words, never only with colour.",
+    "first_seen_rule": "A row whose number decides the run also says when the player meets it first (first_seen). It is never later than the last moment at which the player can still do something about it.",
     "rows": [
       {
         "area": "ship",
@@ -169,7 +185,29 @@
         "how": {
           "tr": "Pay / eşik. Deftere girmeyen kese yalnız kaptanın kendi hesabında görünür.",
           "en": "Share / threshold. A concealed purse appears only in the captain's own account."
-        }
+        },
+        "first_seen": { "tr": "Eşik yeni tur ekranında; pay ve eşik ilk limandan sonra her ekranın üst şeridinde.", "en": "The threshold on the new run screen; share and threshold in the top strip of every screen from the first port on." }
+      },
+      {
+        "area": "money",
+        "value": "the captain's name: percent of prize value this voyage and the next",
+        "level": "exact",
+        "how": { "tr": "Bu seferin yüzdesi ve sonraki seferinki, sefer kartında: “Adın: %60, sonra %75”.", "en": "This voyage's percent and the next one's, on the voyage card: “Your name: 60%, then 75%”." },
+        "first_seen": { "tr": "İlk sefer kartında, kalkıştan önce.", "en": "On the first voyage card, before departure." }
+      },
+      {
+        "area": "money",
+        "value": "outfitting bill, reserve draw and minimum pool",
+        "level": "exact",
+        "how": { "tr": "Hesap masasında: faturanın tutarı, ihtiyattan ne kadar alındığı (0’dan başlar), kasada ne kaldığı, bölüşmenin açılması için gereken en az tutar.", "en": "At the account table: the bill, how much of it comes from the reserve (starting at 0), what stays in the chest, and the least amount that opens a division." },
+        "first_seen": { "tr": "İlk hesap masasında, tutumdan önce.", "en": "At the first account table, before the stance." }
+      },
+      {
+        "area": "money",
+        "value": "port prices, service limits and the stage surcharge",
+        "level": "exact",
+        "how": { "tr": "Limanda her işin toplam tutarı ve sınırı, basmadan önce. Baskı aşamasının zammı adıyla yazar.", "en": "In port the total and the limit of each service, before the press. The surcharge of the pressure stage is named." },
+        "first_seen": { "tr": "Varış limanının hizmet düzeyleri sefer kartında, fiyatlar limana girince.", "en": "The service levels of the arrival port on the voyage card, the prices on entering the port." }
       },
       {
         "area": "money",
@@ -217,7 +255,8 @@
         "area": "politics",
         "value": "presented grievance",
         "level": "exact",
-        "how": { "tr": "Sahibi, nedeni, şiddeti, son vardiyası ve çözüm yolları.", "en": "Owner, cause, severity, last Watch and ways to settle it." }
+        "how": { "tr": "Sahibi, nedeni, şiddeti, son vardiyası ve çözüm yolları.", "en": "Owner, cause, severity, last Watch and ways to settle it." },
+        "first_seen": { "tr": "Kişi derdini söylediği anda.", "en": "The moment the person brings it to you." }
       },
       {
         "area": "politics",
@@ -226,7 +265,7 @@
         "how": { "tr": "Kişinin yanında bir ünlem: aklında bir şey var.", "en": "A mark beside the person: something is on their mind." },
         "becomes_exact": "by the forming_grievance observation or when it is presented"
       },
-      { "area": "politics", "value": "promises", "level": "exact", "how": { "tr": "Kime, ne, kaç vardiya kaldı.", "en": "To whom, what, how many Watches are left." } },
+      { "area": "politics", "value": "promises", "level": "exact", "how": { "tr": "Kime, ne, kaç vardiya kaldı. Bir seçenek açık bir sözü tutuyor ya da bozuyorsa seçeneğin altında yazar (promise_rules).", "en": "To whom, what, how many Watches are left. If an option keeps or breaks an open promise, it says so under the option (promise_rules)." }, "first_seen": { "tr": "Söz verilirken, seçeneğin altında.", "en": "As the promise is made, under the option." } },
       {
         "area": "politics",
         "value": "vote forecast",
@@ -234,7 +273,15 @@
         "how": {
           "tr": "Seninle, karşında, kararsız blok sayısı; her oyun toplamı satır satır açılır.",
           "en": "Blocks for you, against you and undecided; every ballot opens into its parts."
-        }
+        },
+        "first_seen": { "tr": "İlk limandan sonra mürettebat panelinde; dilekçede, uyarıda ve oylamadan önce yeniden.", "en": "In the crew panel from the first port on; again in a petition, in the warning and before the vote." }
+      },
+      {
+        "area": "politics",
+        "value": "what a formal challenge still needs",
+        "level": "exact",
+        "how": { "tr": "Mürettebat panelinde tek satır: gereken dert şiddeti, gereken kesin karşı oy, en erken kaç vardiya sonra gelebileceği, bu dönemde kaç tane kaldığı (politics.json challenge).", "en": "One line in the crew panel: the severity a grievance must have, the votes that must be definitely against you, how many Watches off the earliest one is, how many are left in this term (politics.json challenge)." },
+        "first_seen": { "tr": "İlk söylenmiş dertle birlikte.", "en": "With the first grievance that is presented." }
       },
       {
         "area": "politics",
@@ -250,20 +297,29 @@
         "area": "politics",
         "value": "what others say about you in private",
         "level": "hidden",
-        "how": { "tr": "Yalnız sana ulaşan söz gösterilir. Görmediğin bir olay güveni değiştirdiyse neden satırında \"Nedeni sana ulaşmadı\" yazar; kimin ne yaptığı yazılmaz.", "en": "Only words that reached you are shown. If something you did not see changed trust, its cause line reads \"The reason has not reached you\" and says nothing about who did what." }
+        "how": { "tr": "Yalnız sana ulaşan söz gösterilir. Söylenti güven değiştirmez; güveni değiştiren her olgunun nedeni açıktır.", "en": "Only words that reached you are shown. Gossip never changes trust; every fact that changes trust shows its cause." }
       },
       {
         "area": "politics",
         "value": "Rooke's silence",
         "level": "trend",
         "how": { "tr": "Güvende, sallantıda, kırılmak üzere.", "en": "Safe, wavering, about to break." },
-        "becomes_exact": "on the stance button before concealing and by the clerk_silence observation"
+        "becomes_exact": "on the stance button before concealing and by the clerk_silence observation",
+        "first_seen": { "tr": "Gereken güven, ilk saklamadan önce “Sakla” düğmesinde.", "en": "The trust he needs, on the “Keep some off the books” button before the first concealment." }
+      },
+      {
+        "area": "politics",
+        "value": "trust Rooke needs at the last audit, and his trust today",
+        "level": "exact",
+        "how": { "tr": "Kaptanın kendi hesabında ve “Hesabı kapat” ekranında: gereken sayı, bugünkü sayı, tutmazsa ne olacağı. Denetim fiyat söylemez.", "en": "In the captain's own account and on the “Settle accounts” screen: the number needed, the number today, and what happens if it falls short. The audit names no price." },
+        "first_seen": { "tr": "Kese saklandığı anda; en geç hesap kapatmayı onaylamadan önce.", "en": "The moment a purse is concealed; at the latest before settling is confirmed." }
       },
       {
         "area": "pressure",
         "value": "pressure.value, stage and next threshold",
         "level": "exact",
-        "how": { "tr": "Sayı, aşama adı, sonraki aşamaya kalan.", "en": "The number, the stage name and the distance to the next stage." }
+        "how": { "tr": "Sayı, aşama adı, sonraki aşamaya kalan.", "en": "The number, the stage name and the distance to the next stage." },
+        "first_seen": { "tr": "İlk limandan sonra her ekranın üst şeridinde.", "en": "In the top strip of every screen from the first port on." }
       },
       {
         "area": "pressure",
@@ -273,11 +329,33 @@
       },
       {
         "area": "pressure",
+        "value": "the surcharge of a run that drags on",
+        "level": "exact",
+        "how": { "tr": "5. limandan başlayarak Baskı panelinde: “7. seferden başlayarak her kalkış +9”.", "en": "From the fifth port on, in the pressure panel: “From the seventh voyage on, every departure +9”." },
+        "first_seen": { "tr": "5. seferi kapatan limanda; 7. seferin kalkışına bir tam sefer varken.", "en": "In the port that closes the fifth voyage, with one whole voyage left before the seventh departure." }
+      },
+      {
+        "area": "pressure",
+        "value": "the surcharge of one more voyage after the threshold",
+        "level": "exact",
+        "how": { "tr": "Hesap kapatma ekranında, “Bir sefer daha” düğmesinde: kalkışın ve varışın artışı, varılacak aşama, giden Adalet ve güven.", "en": "On the settlement screen, on the “One more voyage” button: the rise at departure and at arrival, the stage it leads to, the Fairness and trust it costs." },
+        "first_seen": { "tr": "Eşik aşıldığı limanda, kalkıştan önce.", "en": "In the port where the threshold is passed, before departure." }
+      },
+      {
+        "area": "pressure",
+        "value": "hunters and opening fire of the final voyage",
+        "level": "exact",
+        "how": { "tr": "Baskı panelinde, her aşama için: “Bugün kapatsan: 1 avcı, Gövde −14, Arma −5”. Kapanış ekranında her çıkış için ayrı yazar.", "en": "In the pressure panel, for every stage: “If you settled today: 1 hunter, Hull −14, Rigging −5”. On the settlement screen it is written for each exit." },
+        "first_seen": { "tr": "Baskı paneli ilk açıldığında; onarım limandayken planlanabilsin diye.", "en": "When the pressure panel is first opened, so that repairs can be planned in port." }
+      },
+      {
+        "area": "pressure",
         "value": "arrest risk",
         "level": "exact",
-        "how": { "tr": "Yüzde olarak, limana girmeden önce.", "en": "As a percent, before you enter the port." }
+        "how": { "tr": "Yüzde olarak, limana girmeden önce.", "en": "As a percent, before you enter the port." },
+        "first_seen": { "tr": "Sefer kartında, varış limanının adının yanında.", "en": "On the voyage card, beside the name of the arrival port." }
       },
-      { "area": "route", "value": "Watches, tags, contact percent, tier percents", "level": "exact", "how": { "tr": "Sefer kartında.", "en": "On the voyage card." } },
+      { "area": "route", "value": "Watches, tags, contact percent, tier percents", "level": "exact", "how": { "tr": "Sefer kartında.", "en": "On the voyage card." }, "first_seen": { "tr": "Kalkıştan önce, üç öneride birden.", "en": "Before departure, on all three proposals." } },
       {
         "area": "route",
         "value": "outcome type of the coming Watches",
@@ -340,8 +418,9 @@
         "area": "contact",
         "value": "prize value",
         "level": "range",
-        "how": { "tr": "Kademenin alt ve üst sınırı.", "en": "The lower and upper bound of the tier." },
-        "becomes_exact": "after the sale"
+        "how": { "tr": "Kademenin sınırları × kaptanın adı × bölge, aşağı yuvarlanır. Peşine düş düğmesinde ayrıca kovalamaca değeri yazar (%40): yakalanınca teslim olan gemi yükünün gerisini denize atar.", "en": "The bounds of the tier × the captain's name × the region, rounded down. The Give chase button also shows the value of a short chase (40%): a ship that submits when caught has thrown the rest overboard." },
+        "becomes_exact": "after the sale",
+        "first_seen": { "tr": "İlk bakışta, emir vermeden önce.", "en": "At first sight, before any order." }
       },
       {
         "area": "contact",
@@ -353,7 +432,8 @@
         "area": "combat",
         "value": "who of the five would be hit, and at what Crew loss",
         "level": "exact",
-        "how": { "tr": "Eşik Tayfa sayısının açıklamasında hep yazar. Kayıp yaklaşınca kişinin adı savaş ekranına gelir.", "en": "The threshold always stands in the tooltip of Crew. As the loss comes near, the person's name appears on the combat screen." }
+        "how": { "tr": "Eşik Tayfa sayısının açıklamasında hep yazar. Kayıp yaklaşınca kişinin adı savaş ekranına gelir.", "en": "The threshold always stands in the tooltip of Crew. As the loss comes near, the person's name appears on the combat screen." },
+        "first_seen": { "tr": "İlk savaşta, Tayfa değerinin açıklamasında.", "en": "In the first battle, in the tooltip of Crew." }
       },
       {
         "area": "combat",
@@ -375,6 +455,33 @@
       },
       {
         "area": "combat",
+        "value": "sink risk of this turn",
+        "level": "exact",
+        "how": { "tr": "Niyet panelinde: “Batma riski yok” ya da “Bu tur batabilirsin”. Sıraya konan kartlarla birlikte yeniden hesaplanır.", "en": "In the intent panel: “No risk of sinking” or “You can sink this turn”. It is worked out again with every card you queue." },
+        "first_seen": { "tr": "Her turun başında, kart seçmeden önce.", "en": "At the start of every turn, before a card is chosen." }
+      },
+      {
+        "area": "combat",
+        "value": "active conditions and prevention pools",
+        "level": "exact",
+        "how": { "tr": "Mesafe şeridinin altında simge satırı: seninkiler solda, düşmanınkiler sağda. Odaklanınca adı, etkisi ve süresi yazar.", "en": "A row of icons under the range strip: yours on the left, the enemy's on the right. Focus shows name, effect and duration." }
+      },
+      {
+        "area": "combat",
+        "value": "what a surrender costs, and an enemy demand with its expiry",
+        "level": "exact",
+        "how": { "tr": "Teklif kâğıdında ve onay kutusunda: ne gider, ne kalır, kaç tur geçerli, reddedersen ne olur, ikinci teslimin ne getireceği.", "en": "On the demand and in the confirmation: what goes, what stays, how many turns it stands, what a refusal means, what a second surrender brings." },
+        "first_seen": { "tr": "İlk savaşta, “Teslim ol” düğmesinin onay kutusunda.", "en": "In the first battle, in the confirmation of the “Strike your colours” button." }
+      },
+      {
+        "area": "combat",
+        "value": "the turn at which night falls",
+        "level": "exact",
+        "how": { "tr": "Tur sayacının açıklamasında: “8. turdan başlayarak iki taraf da her tur 1 Kaçış alır”.", "en": "In the tooltip of the turn counter: “From turn 8 both sides gain 1 Escape each turn”." },
+        "first_seen": { "tr": "İlk savaşın 1. turunda.", "en": "On turn 1 of the first battle." }
+      },
+      {
+        "area": "combat",
         "value": "enemy intent of later turns",
         "level": "hidden",
         "how": { "tr": "Yalnız bu turun niyeti görünür.", "en": "Only this turn's intent is shown." },
@@ -385,6 +492,49 @@
         "value": "order of the draw pile",
         "level": "hidden",
         "how": { "tr": "İçindeki kartlar görünür, sırası görünmez.", "en": "The cards in it are shown, their order is not." }
+      },
+      {
+        "area": "settlement",
+        "value": "when accounts may be settled, and what is still missing",
+        "level": "exact",
+        "how": { "tr": "Limanda, kapalı duran “Hesabı kapat” düğmesinde: eksik pay, kalan sefer, açık borç ya da alacak (run.json settlement.requires).", "en": "In port, on the closed “Settle accounts” button: the share still missing, the voyages left, the open debt or claim (run.json settlement.requires)." },
+        "first_seen": { "tr": "İlk limandan başlayarak.", "en": "From the first port on." }
+      },
+      {
+        "area": "settlement",
+        "value": "a run still below the threshold after the seventh voyage",
+        "level": "exact",
+        "how": { "tr": "Limanda “Rota seç” düğmesinin üstünde tek satır: eksik pay, ganimetin yüzdesi, kalkışın Baskısı, turun burada bırakılabileceği ve sayfaların sayılacağı.", "en": "One line above the “Choose a course” button in port: the share still missing, the prize percent, the pressure of a departure, that the run may be given up here and its pages count." },
+        "first_seen": { "tr": "7. seferi kapatan limanda.", "en": "In the port that closes the seventh voyage." }
+      },
+      {
+        "area": "settlement",
+        "value": "what closing costs: bills, last division, open promises",
+        "level": "exact",
+        "how": { "tr": "Hesap kapatma ekranında, onaydan önce: satılacaklar, borç, tazminat, son bölüşmeden sana düşecek, her açık sözün bedeli (run.json settlement.promise_price) ve ödeyince kalan pay. Eşik son denetimden sonra bir daha sınanmaz.", "en": "On the settlement screen, before confirming: what is sold, debts, claims, your part of the last division, the price of each open promise (run.json settlement.promise_price) and the share left after paying it. The threshold is not tested again after the last audit." },
+        "first_seen": { "tr": "Hesap kapatma ekranı ilk açıldığında.", "en": "When the settlement screen is first opened." }
+      },
+      {
+        "area": "settlement",
+        "value": "what each exit costs",
+        "level": "exact",
+        "how": { "tr": "Hesap kapatma ekranında ve son çıkış ekranında: vardiya, pay, Baskı, güven, avcı sayısı, açılış ateşi, kapalıysa nedeni.", "en": "On the settlement screen and on the last exit screen: Watches, share, pressure, trust, hunters, opening fire, and the reason if it is closed." },
+        "first_seen": { "tr": "Hesap kapatma ekranı ilk açıldığında; onarım hâlâ yapılabilirken.", "en": "When the settlement screen is first opened, while repairs are still possible." }
+      },
+      {
+        "area": "settlement",
+        "value": "today's count of the crew",
+        "level": "exact",
+        "how": { "tr": "Son çıkışın onay kutusunda: “Bugün sayılsa: 21 seninle, 6 karşında”. Rakip kazanabiliyorsa kutu bunu uyarı olarak söyler. Son seferdeki sayımın çubuğu her turda gösterilir.", "en": "In the confirmation of the last exit: “Counted today: 21 with you, 6 against”. If the rival could win, the box says so as a warning. The bar of the last count is shown in every run." },
+        "first_seen": { "tr": "Hesap kapatma ekranında, kapatmadan önce.", "en": "On the settlement screen, before settling." }
+      },
+      {
+        "area": "settlement",
+        "value": "your part of the last chase",
+        "level": "range",
+        "how": { "tr": "Ayartmanın emir düğmesinde: “Sana düşecek: yaklaşık 178–228, eşiğe sayılmaz”.", "en": "On the order button of the temptation: “Your part: about 178–228, not counted toward the threshold”." },
+        "becomes_exact": "in the run summary, in its own row",
+        "first_seen": { "tr": "Zengin gemi göründüğünde, emirden önce.", "en": "When the rich ship is sighted, before the order." }
       },
       {
         "area": "progression",

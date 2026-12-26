@@ -303,7 +303,7 @@ Ayrıntıların sahibi `02-karakterler.md` ve `characters.json` dosyasıdır. A�
 
 Kaptanın yüzü duygu göstermez, çünkü kaptanın ne hissettiğini oyuncu bilir. Cinsiyet, ten ve gövde seçimi hiçbir sayıyı değiştirmez.
 
-**Yaralı ve yok:** jetonda sargı çizgisi ve soluk ton (`wounded`), boş sandalye işareti (`absent`). Ölü kişi listeden kalkar, adı "Kaybettiklerimiz" satırına yazılır.
+**Ağır yaralı ve ölü.** Beş kişiden biri vurulunca (`politics.json` `named_crew_state`) jetonunda sargı çizgisi ve soluk ton olur (`wounded`), yanında kaç vardiya sonra döneceği yazar. Büstü değişmez, çünkü görevde olmayan kişi sahneye çıkmaz. Ölen kişi listelerden kalkar. Adı mürettebat panelinin altındaki "Kaybettiklerimiz" satırına, boş sandalye jetonuyla (`absent`) yazılır. Yeni çizim gerekmez.
 
 ---
 
@@ -362,6 +362,7 @@ Varlık listesinde on iki sahnenin tek satırı `evt_scene_layouts`, kırk sekiz
 - 16 u boyda okunmayan simge reddedilir.
 - Simge tek başına anlam taşımaz; ilk görüldüğü yerde adı da yazar.
 - Dolu simge yalnızca oy ve sikkede kullanılır. Öbürleri çizgidir.
+- Savaş sonundaki üç emir, liman takımının `surgeon`, `repair` ve `powder` simgelerini kullanır.
 
 | Takım | Adet | Simgeler |
 |---|---:|---|
@@ -638,8 +639,8 @@ Kurallar:
 3. Olay, sahne ve dilekçede bir kişinin güveninin yalnızca yönü yazılır. Sayı seçimden sonra çıkar. Bölüşme ve oylamada güven etkisi sayıyla yazılır.
 4. Rastgelelik varsa olası sonuç sayısı yazılır: "3'te 2 senin."
 5. Karakter yorumu tırnak içinde ve Caslon ile, oyunun gerçeği düz yazı tipiyle verilir. İkisi aynı satıra girmez.
-6. Kapalı seçenek gizlenmez. Taralı durur ve tek cümleyle nedeni yazar. Ret kodlarının metni bu cümledir.
-7. **İki istisna gizlidir.** Sağlanmayan koşulları arasında bir hikâye bayrağı (`flag.*`) ya da bir kişinin hayatta olması (`alive.*`) bulunan seçenek hiç gösterilmez; rolündeki kişi (`needs_role`) yoksa da gösterilmez. Kapalı göstermek, oyuncunun yaşamadığı bir olayı ele verirdi. Yeri boş kalmaz, liste yukarı toplanır. Projeksiyon bu seçeneği arayüze zaten vermez (`07` TK-10).
+6. Kapalı seçenek, 7. maddedeki durumlar dışında, gizlenmez. Taralı durur ve tek cümleyle nedeni yazar. Ret kodlarının metni bu cümledir.
+7. **İki istisna gizlidir.** Sağlanmayan koşulları arasında bir hikâye bayrağı (`flag.*`) ya da bir kişinin sağ ve görev başında olması (`alive.*`) bulunan seçenek hiç gösterilmez; rolündeki kişi (`needs_role`) yoksa da gösterilmez. Kapalı göstermek, oyuncunun yaşamadığı bir olayı ele verirdi. Yeri boş kalmaz, liste yukarı toplanır. Projeksiyon bu seçeneği arayüze zaten vermez (`07` TK-10).
 
 ### 12.3 Sabit düzen
 
@@ -721,18 +722,20 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 | Yeni tur | Kim olarak başlıyorum? | Geçmiş, hırs, eşik, zorluk farkları | — | — | Tura başla |
 | Köken* | Hangi borçla kaptan oluyorum? | Sütun ve para etkisi | Güvenin yönü | Sonraki köken kararı | Bir seçenek seç |
 | Kurucu Maddeler | Hangi kuralla başlıyoruz? | Beş Maddenin metni ve sayısı | — | — | İmzala |
+| Satış | Neyi satıyorum, bugün bölüşecek miyiz? | Limanın talebi, vadesi gelen borç ve tazminat, bölüşmeye kaç sekizlik kaldığı | Satılmamış yükün değeri | — | Bölüşmeye geç; hesap bölünemiyorsa satışı bitir |
 | Liman* | Kalkmadan önce neyi düzeltmeliyim? | Fiyat, sınır, sonuç, iş hakkı, tutuklanma yüzdesi, kalkış koşulu | Yükün satış aralığı | Görüşmede ne isteneceği | Rota seç |
 | Harita* | Bu sefer neyi göze alıyorum? | Süre, erzak, karşılaşma yüzdesi, yol etiketleri, gidişin bedeli | Kazanç aralığı | Vardiyaların sırası | Denize açıl |
 | Vardiya olayı* | Kimi veya neyi feda ederim? | Kaynak, para, Baskı, sütun; kim gördü | Güvenin yönü | Devamı ("Bunun devamı olabilir") | Bir seçenek seç |
 | Sakin vardiya | Bu boşluğu neye harcıyorum? | Her emrin bedeli ve sonucu | — | — | Bir emir ver veya vardiyayı bitir |
 | Gözlem | Bundan ne öğrendim? | Tek bir doğru bilgi | — | — | Devam |
 | Temas | Bu gemiye bulaşayım mı? | Bayrak, boy, değer sınıfı | Gövde ve tayfa aralığı | Yük, Direnç (tanıma 1'de) | Emir ver |
-| Savaş* | Bu tur neyi kazanıp neyi göze alıyorum? | Kural kitabı bölüm 12'nin tamamı | Limandaki satış değeri | Sonraki niyetler, destenin sırası | Turu oyna |
-| Savaş sonu | Bu bize neye mal oldu? | Kayıp, yaralı, harcanan, siyasi olgular | — | — | Ganimete geç |
-| Ganimet* | Bu gemiyle ne yapacağız? | Sikke, ambar, siyasi etki | Satış aralığı | Kesin fiyat | Karar ver |
+| Savaş* | Bu tur neyi kazanıp neyi göze alıyorum? | Kural kitabı bölüm 12'nin tamamı; beş kişiden birinin vurulacağı kayıp sınırı ve yaklaşınca o kişinin adı | Limandaki satış değeri | Sonraki niyetler, destenin sırası | Turu oyna |
+| Savaş sonu | Önce neye el atalım? | Kayıp, yaralı, harcanan, siyasi olgular; vurulan kişinin adı ve kaç vardiya yatacağı; üç emrin her birinin etkisi | — | — | Bir emir ver; emir gerekmiyorsa ganimete geç |
+| Ganimet* | Bu gemiyle ne yapacağız? | Masraf, gemiyi götürecek adam, Baskı ve sütun etkisi, kapalı kararın nedeni | Yükün ve geminin satış aralığı | Kesin fiyat | Dört karardan birini ver |
 | Kart teklifi | Desteme bunu katmalı mıyım? | Kart, deste sayısı, 26 sınırı | — | — | Al veya geç |
 | Bölüşme* | Herkesin önünde kendime ne ayırıyorum? | Her sayı, kesenin sınırı | — | — | Paraları dağıt |
-| Mürettebat paneli | Kim nerede duruyor? | Güven, sütun, sunulmuş dert, söz, süre | Grubun kayma yönü; "aklında bir şey var" | — | Birini aç |
+| Rooke'un bedeli | Bu sayfa kapalı kalsın diye ne veririm? | Bedel, süre, iki cepte ne olduğu, susma koşulu, ödenince ve ödenmeyince ne olacağı | — | — | Öde ya da reddet |
+| Mürettebat paneli | Kim nerede duruyor? | Güven, sütun, sunulmuş dert, söz, süre, ağır yaralının döneceği vardiya | Grubun kayma yönü; "aklında bir şey var" | — | Birini aç |
 | Sohbet* | Bu kişiye ne borçlanıyorum? | Kaynak etkisi, sözün içeriği ve süresi | Güvenin yönü | — | Cevap ver |
 | Dilekçe* | Karşılamazsam kim karşıma geçer? | Kanıt, süre, imza, bugünkü oy | Oy aralığı, güvenin yönü | — | Cevap ver |
 | Meydan okuma uyarısı | Oylamaya kadar neyi düzeltebilirim? | Kalan vardiya, oy dağılımı, sebep dert | Oy aralığı | — | Devam |
@@ -744,7 +747,24 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 | Ayarlar* | Oyunu bana nasıl uydururum? | Anında örnek | — | — | Değiştir |
 | Duraklat | Ne yapıyordum? | Bekleyen karar, son üç olay | — | — | Devam et |
 
-`*` işaretli ekranların taslağı HTML dosyasındadır. Öbürleri aynı parçalardan kurulur: Temas, savaş ekranının yan panelleri + vardiya ekranının seçenekleri. Toparlanma, vardiya ekranının aynısı. Mürettebat paneli, kişi dosyasının beşli listesi.
+`*` işaretli ekranların taslağı HTML dosyasındadır. Öbürleri aynı parçalardan kurulur:
+
+- **Temas:** savaş ekranının yan panelleri ve vardiya ekranının seçenekleri.
+- **Toparlanma:** vardiya ekranının aynısı.
+- **Mürettebat paneli:** kişi dosyasının beşli listesi.
+- **Satış:** liman ekranının sol listesi ve bölüşme ekranının defteri. Limana varınca liman işlerinden önce açılır (`07` TK-03, `PortAccountPending`).
+- **Savaş sonu:** ganimet ekranının kâğıdı ve vardiya ekranının seçenekleri, arkada cerrah köşesinin savaş sonrası hâli. Emirlerin adı, cümlesi ve sayısı `voyage.json` `aftermath_orders` içindedir. Bir şey değiştirmeyecek emir kapalı durur ve nedeni yazar. Kısa kovalamacadan sonra, bir de gemi sağlam ve ağır yaralı yokken, emir sorulmaz.
+- **Rooke'un bedeli:** sohbet ekranının aynısı. Rooke'un `calculating` büstü, tek cümlesi ve iki düğme (`system_texts.json` `division.concealed` ve `concealed_answers`). “Öde” düğmesi bedelin hangi cepten çıkacağını sorar: Kaptanın Payı ya da saklanan kese. Yetmeyen cep kapalı durur. Reddedersen süre işler; o sürede aynı düğme kaptanın kendi hesabında da durur.
+
+**Beş kişiden biri vurulunca** yeni ekran açılmaz. Kural `politics.json` `named_crew_state`, cümleler `system_texts.json` `combat` ve `named_crew` içindedir.
+
+| Nerede | Ne görünür |
+|---|---|
+| Savaş | Sınır, Tayfa değerinin açıklamasında hep yazar. Kayıp yaklaşınca niyet panelinin altında tek satır çıkar ve kişinin adını söyler |
+| Savaş sonu | Emirden önce tek satır: kim, kaç vardiya. Ölümde önce kişinin kendi kayıp metni, ardından `named_crew.dead` |
+| Bölüşme | Ağır yaralının öbeği durur, jetonu sargılıdır. Ölenin öbeği bir sonraki hesapta kalkar |
+| Oylama, Madde oyu | "Oy kullanamıyor" satırı, nedeniyle |
+| Döndüğü vardiyanın başı | `named_crew.recovered` |
 
 **Üç bitiş.** Özet ekranı aynıdır, dünya değişir. Zafer: yarık açık, gemi limanda. Battı: su altından bakış, çan bir kez çalar, metin "Battı" yazar. İndirildi: ana güverte, ışık yeni kaptanın üstünde. Kaybeden oyuncuya alay eden metin yazılmaz.
 
@@ -796,7 +816,8 @@ Sikke resminin değeri `ceil(dört tutumdaki en büyük öbek / 22)` sekizliktir
 | Kaptanın payı 8'den az | "Birini ödüllendir" kapalı: "Vereceğin kadar payın yok." |
 | Satış 100'den az veya Rooke yok | "Sakla" kapalı, nedeni yazılı |
 | Açık dertlerin en ağırı 3'ün altında ve uyarı verilmemiş | "Payının tamamı" alt seçeneği **hiç görünmez**, yalnızca "yarısı" kalır |
-| Bir kişi ölü veya ayrılmış | Öbeği kalkar, pay toplamı değişir, defterdeki pay sayısı güncellenir |
+| Beş kişiden biri öldü | Açık hesapta öbeği durur. Bir sonraki hesapta kalkar, pay toplamı ve defterdeki pay sayısı değişir |
+| Beş kişiden biri ağır yaralı | Payını alır; öbeği durur, jetonu sargılıdır, tepki satırı söylemez |
 | Son hesap | "Sakla" sunulmaz |
 
 ---
@@ -822,7 +843,7 @@ Kimliğin ikinci ekranı. Sahne güvertenin kuş bakışıdır. Oy, kâğıtla d
 3. Kesin oy belirsiz gösterilmez. Belirsiz oy kesin gösterilmez. Puan 0 ise "3'te 2 senin", −1 ise "3'te 1 senin".
 4. Son söz seçilince ilgili jetonlar şerit değiştirir ve çubuk yeniden dizilir. Onaylanana kadar geri alınır. Bedeli (pay, söz, sonradan ortaya çıkma) aynı düğmede yazar.
 5. Bir şeritte dörtten çok kişi varsa jetonlar dar biçime geçer. Sekiz kişi tek şeride sığar.
-6. Oy kullanamayan kişi (ölü, iş göremez) şeritlerde yoktur; şeritlerin altında "Oy kullanamıyor" satırında nedeniyle durur.
+6. Oy kullanamayan kişi (ölü ya da ağır yaralı) şeritlerde yoktur; şeritlerin altında "Oy kullanamıyor" satırında nedeniyle durur.
 7. **Açılış.** Kesin oylar yerinde durur. Kararsızlar sabit kimlik sırasıyla tek tek yürür: önce −1, 0 veya +1 görünür, sonra adım sesi, sonra taraf. Kişi başı 600 ms.
 8. **Sonuç.** Kaldıysan "Hâlâ kaptansın" ve "dertler yerinde duruyor" yazar. İndirildiysen yeni kaptanın adı yazar ve tur özetine geçilir. Kararsızların attığı adım her iki sonuçta da listelenir.
 9. Oylama bir sayı gösterisi değildir. Müzik oylamada susar, yalnızca güverte ve adım duyulur.
@@ -908,7 +929,7 @@ Aşağıdaki seslerin her biri aynı anda **görünür**. "Önemli" ayarı bunla
 | `sfx_boarders` | [Rampacılar güvertede] | [Boarders on deck] | Mesafe "Borda borda" olur |
 | `sfx_pump__fast` | [Tulumba hızlandı] | [The pump quickens] | Gövde simgesi yanıp sönmez, çerçeve alır |
 | `sfx_feet_cross` | [Baptiste senin yanına geçti] | [Baptiste crosses to your side] | Jeton şerit değiştirir |
-| `sfx_feet_group` | [Güverteciler Shaw'ın yanına geçti] | [The deckhands cross to Shaw] | Jeton şerit değiştirir |
+| `sfx_feet_group` | [Güverteciler Shaw'un yanına geçti] | [The deckhands cross to Shaw] | Jeton şerit değiştirir |
 | `sfx_crowd_reaction__grumble` | [Güvertede homurtu] | [Muttering on deck] | Tepki satırı |
 | `sfx_water_rising` | [Su doluyor] | [Water coming in] | Batma ekranı |
 

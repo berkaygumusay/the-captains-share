@@ -80,7 +80,7 @@ Bir listedeki koşulların **hepsi** tutmalıdır. Boş liste "her zaman" demekt
 | `route.region` | bölge kimliği | `equals`, `not_equals` |
 | `route.tag` | [voyage.json](../voyage.json) `route_tags` listesinden | `equals` = etiket var, `not_equals` = etiket yok |
 
-`alive.<kişi>` "sağ ve görev başında" demektir. Ağır yaralı, kayıp veya ölü kişi için yanlıştır. Hiç yazılmamış bayrak `false` sayılır.
+`alive.<kişi>` "sağ ve görev başında" demektir. Ağır yaralı veya ölü kişi için yanlıştır. Bunun nasıl olduğunu yalnızca bir kural yazar: ağır kayıplı bir tam savaş (`politics.json` `named_crew_state`, anlatımı [04](../../../docs/foundation/04-ekonomi-siyaset-baski.md) Bölüm 4.6). İçerik adı bilinen kişiyi yaralayamaz, öldüremez; `injury` etkisi adsız tayfa içindir. Hiç yazılmamış bayrak `false` sayılır.
 
 Bazı bayrakları oyun kendisi yazar; içerik onları yalnızca okur: `flag.arc_<kişi>_1` ve `_2` (yay adımı bitti), `flag.arc_lead_<kişi>`, `flag.arrested`, `flag.flagship_changed` (gemi değişti, [05](../../../docs/foundation/05-sefer-olay-ilerleme.md) Bölüm 9.5).
 
@@ -92,7 +92,7 @@ Etkiler yazıldığı sırayla uygulanır. Sınır dışı sayı hatadır.
 |---|---|---|---|
 | `resource` | `target`, `delta` | aşağıdaki tablo | Gemi değerleri 0'da, Gövde savaş dışında 1'de durur |
 | `pillar` | `pillar`, `delta` | −2…2, 0 olamaz | `fairness`, `fortune`, `courage`, `seamanship` |
-| `trust` | `who`, `delta` | −2…2, 0 olamaz | Beş kişi veya üç grup. Kişi ölü, kayıp veya ağır yaralıysa hiçbir şey yapmaz |
+| `trust` | `who`, `delta` | −2…2, 0 olamaz | Beş kişi veya üç grup. Kişi ölü veya ağır yaralıysa hiçbir şey yapmaz |
 | `pressure` | `delta` | −3…3, 0 olamaz | |
 | `promise` | `id`, `to`, `due_watches`, `text` | süre 4–12 | Bkz. 3.6 |
 | `resolve_promise` | `id`, `result` | `kept`, `broken` | Söz verilmemişse hiçbir şey yapmaz |
@@ -136,6 +136,8 @@ Askıda söz bırakılmaz. İçerikte verilen her sözün cevabı iki yoldan bir
 1. **Devam içeriği.** Sözü veren seçenek aynı etki listesinde bir `schedule` yazar. Çağrılan içerikte hem `kept` hem `broken` sonucu bulunur. `after_watches + 3`, `due_watches` değerini geçmez; çünkü zamanlanan içerik en geç üç vardiya gecikir.
 2. **Kural.** Dosyanın `promise_rules` listesine yazılır: `{ "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken"] }`. İsteğe bağlı alanlar: `kept_when` (koşul listesi), `broken_by_facts`, `note`.
 
+Kuralı yazılmış ama hiçbir seçeneğin vermediği söz de hatadır.
+
 Süre dolunca tutulmamış söz kendiliğinden bozulur. Aynı anda en çok iki söz açık olur; üçüncü sözü isteyen seçenek oyunda kapalı görünür. Bu yüzden söz veren seçenek hiçbir zaman tek açık seçenek olamaz.
 
 ### 3.7 Seçenek
@@ -155,7 +157,7 @@ Süre dolunca tutulmamış söz kendiliğinden bozulur. Aynı anda en çok iki s
 
 - Seçenek sayısı 2–5'tir. En az biri `requires: []` olur, `needs_role` ve `article_action` taşımaz.
 - **`article_action`.** Asma, ıssız adaya bırakma, sakat bırakma gibi geri alınamaz her cezaya yazılır. Dayak, zincir, payı kesme ve gemiden indirme ceza sayılır ama geri alınamaz değildir; bu alanı istemez. “Ölçülü ceza” Maddesi yürürlükteyse ve Mercer razı değilse oyun bu seçeneği kapatır, nedenini yazar. Bu yüzden aynı listede alansız ve koşulsuz bir seçenek hep bulunur.
-- **Kapalı seçenek ne zaman gizlenir?** Tutmayan koşullarından biri `flag.*` veya `alive.*` ise seçenek hiç gösterilmez. Başka her kapalı seçenek görünür kalır ve neden kapalı olduğu yazar (“Kasada 10 sekizlik gerekir”). Bir seçeneğin iki hâlini yazacaksan ikisini aynı bayrağa ters koşulla bağla: oyuncu yalnız birini görür.
+- **Kapalı seçenek ne zaman gizlenir?** Tutmayan koşullarından biri `flag.*` veya `alive.*` ise seçenek hiç gösterilmez. Başka her kapalı seçenek görünür kalır ve neden kapalı olduğu yazar (“Kasada 10 sekizlik gerekir”). Bir seçeneğin iki hâlini yazacaksan ikisini aynı bayrağa ters koşulla bağla: oyuncu yalnız birini görür. Bayraklar ve kişiler nasıl olursa olsun ekranda **en az iki** seçenek kalmalıdır; denetçi bütün birleşimleri dener. Olayın ya da sahnenin zaten şart koştuğunu doğru sayar: `eligible` listesindeki koşullar ve onsuz oynanmadığı kişiler (`speaker`, `others`, `block` katılımcısı).
 - **Risk.** Yüzde 10 ile 60 arasındadır ve oyuncuya aynen gösterilir. Tutarsa `risk.effects` normal etkilere **eklenir**, `risk.result` normal sonucun yerine okunur. Bir seçenekte en çok bir risk olur. Gizli zar yoktur.
 - Bir seçenek ötekinden her bakımdan iyiyse denetçi uyarır. Her seçenek savunulabilir olmalıdır.
 - Sahne niyetleri: `reassure`, `promise`, `threaten`, `concede`, `lie`, `investigate`, `defer`, `refuse`.
@@ -169,6 +171,19 @@ Kölelik, sömürge şiddeti, zorlama veya tıbbi içerik geçiyorsa `content_ta
 ### 3.9 Resim
 
 Olay, sahne ve toparlanma sahnesi `art` alanı taşır: `{ "scene": "storm_sea", "props": ["broken_spar"] }`. Bir zemin sahnesi, en çok üç eşya. İki liste de [voyage.json](../voyage.json) `event_art` içinde kapalıdır. Listede olmayan bir resme ihtiyacın varsa listeyi değil metni değiştir. Hava, ışık ve Baskı rengi oyunun durumundan gelir, buraya yazılmaz.
+
+### 3.10 Metnin ikinci hâli
+
+Aşağıdaki alanlar yalnızca hikâye dosyalarında ([characters.json](characters.json), [ports.json](ports.json)) kullanılır. Yedi listenin birine yazılırsa hatadır.
+
+| Alan | Ne zaman okunur | Kural |
+|---|---|---|
+| `text_if_<hâl>` | `<hâl>` tutunca `text` yerine | `<hâl>` ya bir bayrağın öneksiz adıdır (`page_41_told`, `tarrant_truth_out`) ya da `<kişi>_absent`: o kişi ölü veya ağır yaralı |
+| `if_lost_if_<hâl>` | Aynı, `if_lost` yerine | Aynı |
+| `harrow_line_rule` | `harrow_line` tablosunun okunma sırası | Tablonun anahtarları bayraktır; yazıldığı sırada ilk doğru olan okunur. `voyage.json` `harrow_return` içindeki her son için bir satır gerekir |
+
+- Asıl metin hep yanında durur. İkinci hâl aynı yer tutucuları taşır.
+- Hâl, seçilen seçeneğin etkileri işlenmeden önceki duruma göre sınanır. İkisi birden tutuyorsa önce yazılan okunur.
 
 ## 4. Olay (`events`)
 
@@ -236,7 +251,7 @@ Olay, sahne ve toparlanma sahnesi `art` alanı taşır: `{ "scene": "storm_sea",
 
 **Çarpışma 3. adımdan önce gelir.** Öne çıkan iki kişinin çarpışması oynanana veya iptal olana kadar ikisinin de 3. adımı bekler, zamanı gelmiş olsa bile. Çarpışma bir yayı kapattıysa (o yayın ikinci sonucunun bayrağı `true` ise, örneğin `flag.arc_cole_unmended`) o yayın 3. adımı hiç oynamaz.
 
-**Kişi yoksa.** `speaker` veya `others` içindeki kişilerden biri ölü, kayıp veya ağır yaralıysa sahne oynamaz. Metinde adı geçen ama listede olmayan kişi sahneyi durdurmaz; o kişiye bağlı seçeneğe `alive.<kişi>` koşulu yaz.
+**Kişi yoksa.** `speaker` veya `others` içindeki kişilerden biri ölü veya ağır yaralıysa sahne oynamaz. Metinde adı geçen ama listede olmayan kişi sahneyi durdurmaz; o kişiye bağlı seçeneğe `alive.<kişi>` koşulu yaz.
 
 Mercer, Baptiste ve Rooke kaptana "siz" der. Shaw ve Cole "sen" der.
 
@@ -324,9 +339,9 @@ Son ekranının ana metni ve beş hatıra yuvası [ports.json](ports.json) için
 | `CNT-REF-003` | Uyarı: başvurulan içerik henüz yazılmadı |
 | `CNT-DUP-001` | Aynı sayı iki dosyada farklı |
 | `CNT-RANGE-001` | Sınır dışı sayı |
-| `CNT-OPT-001…006` | Seçenek sayısı, hep açık seçenek yok, ödeme koşulu yok, etkisiz seçenek, uyarı: üstün seçenek, uyarı: `article_action` unutulmuş ceza |
+| `CNT-OPT-001…007` | Seçenek sayısı, hep açık seçenek yok, ödeme koşulu yok, etkisiz seçenek, uyarı: üstün seçenek, uyarı: `article_action` unutulmuş ceza, gizlenenlerden sonra 2'den az seçenek |
 | `CNT-CHAIN-001…004` | Kopuk zincir, geri dönen zincir, ulaşılmayan halka, çağrılmayan devam içeriği |
-| `CNT-PROM-001`, `002` | Askıda söz, hiç verilmemiş sözün cevabı |
+| `CNT-PROM-001`, `002` | Askıda söz, hiç verilmemiş sözün cevabı veya kuralı |
 | `CNT-FLAG-001`, `002` | Hiç yazılmayan bayrak okunuyor, uyarı: yazılan bayrak okunmuyor |
 | `CNT-RECOV-001` | Eksik veya bedelsiz çıkış |
 | `CNT-LOC-001…005` | Eksik dil, farklı yer tutucu, bilinmeyen yer tutucu, yapıştırılmış ek, uyarı: uzun metin |
@@ -780,6 +795,8 @@ Bölüşmede, oylamada, dilekçede ve öğreticide tayfanın söylediği sözler
 | `division` | `reactions` (tutum listesi ve sekiz satır), `reward` (`receives`, `passed_over`, `looks_on`), `concealed` (Rooke'un susması, bedel istemesi, konuşması; Mercer'ın bulması), `concealed_answers` (bedel ekranının iki düğmesi: `pay`, `refuse`; her birinde `label` ve `reply`) | `economy.json` içindeki her tutum tam bir kez; her rakip |
 | `pressure` | `rises` ve `falls`: `stage`, `speaker`, `text` | Her aşama; düşüşte en üst aşama hariç |
 | `moments` | `moment`, `facts`, `lines` | `first_surrender`, `retreat_saved`, `retreat_early`, `first_prize`, `first_death`, `promise_kept`, `promise_broken` |
+| `named_crew` | `injured`, `recovered`, `dead`: adı bilinen beş kişiden biri vurulunca, işine dönünce, ölünce okunan günlük satırı. Konuşanı yoktur | Üçü de |
+| `combat` | `named_risk`, `named_risk_again`: savaş ekranındaki uyarı. İkincisi, bu vuruş kişiyi öldürecekse okunur | İkisi de |
 | `tutorial` | `at` ve `notes`: `opens`, `speaker`, `text`. Konuşan `crew.mercer` ya da `null` (günlük) | `voyage.json` `first_run.disclosure` içindeki her `opens` |
 
 ```text
@@ -789,11 +806,13 @@ Bölüşmede, oylamada, dilekçede ve öğreticide tayfanın söylediği sözler
   "refuse": { "label": {tr,en}, "reply": { "crew.baptiste": {tr,en} } } }
 ```
 
-**Kimin satırı gerekir?** Sahibi belli bir dertte sahibi ve onun yerine geçen grup. Sahibi ölü, kayıp veya ağır yaralıysa derdi `speaks_for` içindeki grup şiddeti ve vadesiyle devralır. Adı bilinen hiçbir aday kalmadıysa rakip, kaptana karşı olan en büyük grubun adsız bir üyesidir; onun sözleri `cohort` anahtarındadır. Sahibi duruma göre değişen iki dertte (`broken_promise`, `passed_over`) beş kişi ve üç grup. Grubun cevabı ayrıca yazılmaz, `cohort_petitions.replies` içinden gelir.
+**Kimin satırı gerekir?** Sahibi belli bir dertte sahibi ve onun yerine geçen grup. Sahibi ölü veya ağır yaralıysa derdi `speaks_for` içindeki grup şiddeti ve vadesiyle devralır. Adı bilinen hiçbir aday kalmadıysa rakip, kaptana karşı olan en büyük grubun adsız bir üyesidir; onun sözleri `cohort` anahtarındadır. Sahibi duruma göre değişen iki dertte (`broken_promise`, `passed_over`) beş kişi ve üç grup. Grubun cevabı ayrıca yazılmaz, `cohort_petitions.replies` içinden gelir.
 
 **Talep ile söz ayrıdır.** `politics.json` içindeki `demand` kâğıtta yazan cümledir. `presented` kâğıdı uzatanın ağzından çıkandır. İkisi aynı ekranda durur, biri ötekini tekrar etmez.
 
 **Cevabın türü.** Ödeme, kabul ve iade derdi hemen işler. Söz, sözü başlatır. `act` ve `vote` türündeki cevap yalnız niyeti söyler: dert açık kalır, süresi işler, ret sayılmaz.
+
+**Karar metinleri nerede.** Savaş sonrası üç emrin adı ve satırı `voyage.json` `aftermath_orders`, dört ganimet kararınınki `economy.json` `prize_disposition` içindedir; buraya yazılmaz.
 
 **Bölüşmede en çok üç satır okunur.** `division` ve `moments` satırları bir turda bir kez söylenir; söyleyecek yeni sözü kalmayan kişi susar. Saklamada Rooke dışında kimse keseyi bilmez, satırları da bunu sezdirmez.
 
@@ -807,6 +826,11 @@ Bölüşmede, oylamada, dilekçede ve öğreticide tayfanın söylediği sözler
 | `challenge.votes` | `{value}` |
 | `petitions` içindeki `reply` | `{threshold}` |
 | `division.concealed.rooke_names_price`, `division.concealed_answers` | `{amount}`, `{watches}` |
+| `named_crew.injured` | `{name}`, `{watches}`; ikisi de bulunmak zorundadır |
+| `named_crew.recovered`, `named_crew.dead` | `{name}`; bulunmak zorundadır |
+| `combat.named_risk`, `combat.named_risk_again` | `{name}`, `{threshold}`; ikisi de bulunmak zorundadır |
+
+**Ölüm nasıl okunur.** Önce kişinin `characters.json` içindeki `arc.if_lost` metni (ya da tutan ikinci hâli), hemen altında `named_crew.dead`. İkisi aynı şeyi söylemez. `moments` içindeki `first_death` adsız bir adam içindir, beş kişiden biri ölünce okunmaz.
 
 **Hitap.** Mercer, Baptiste, Rooke ve güverteciler "siz" der. Shaw, Cole, topçular ve zanaatkârlar "sen" der.
 

@@ -707,9 +707,9 @@
       "art": {
         "scene": "surgeon_corner",
         "props": [
-          "bandage",
-          "surgeon_tools",
-          "medicine_box"
+          "ledger",
+          "sea_coat",
+          "lantern"
         ]
       },
       "title": {
@@ -720,46 +720,46 @@
         "medical"
       ],
       "setting": {
-        "tr": "Talimde yine “dur” dendi, Shaw'un topu yine ateşledi. Hugh Penny'nin iki eli de sarılı. Baptiste makasını siliyor. Shaw perdenin önünde, bu kez gülmüyor.",
-        "en": "At drill the order was to hold, and once again Shaw's gun went off. Both of Hugh Penny's hands are in linen. Baptiste is wiping his scissors. This time Shaw, by the curtain, isn't laughing."
+        "tr": "Dün gece karadan dönen sandalınıza kendi topunuz ateş etti. Vurulan yok. Sandaldaki altı kişiden biri Baptiste'ti. Paltosu hâlâ ıslak, listesi önünde açık.",
+        "en": "Last night your own boat, coming back from shore, was fired on by your own gun. Nobody was hit. Baptiste was in her. His coat is still damp, and his list is open."
       },
       "lines": [
         {
-          "who": "captain.player",
-          "text": {
-            "tr": "Neden ateşledi?",
-            "en": "Why did it fire?"
-          }
-        },
-        {
           "who": "crew.baptiste",
           "text": {
-            "tr": "Sebebini bir hastamdan biliyorum, bu yüzden size söyleyemem. Hastam söyleyebilir. Ona bunu üç kere hatırlattım.",
-            "en": "I have the reason from a patient, so I cannot give it to you. The patient can. I have told him so three times."
+            "tr": "Adımızı üç kere söyledik, Kaptan. Üçüncüsünde ben bağırdım. Gülle, Jonas Hale'in küreğini elinden aldı.",
+            "en": "There were six of us, Captain, and we gave our names three times. The third time I shouted. The ball took Jonas Hale's oar."
           }
         },
         {
           "who": "crew.shaw",
           "text": {
-            "tr": "Fitildi, {captain_name}! Bana ne bakıyorsun, fitile bak.",
-            "en": "It was the match, {captain_name}! What are you looking at me for? Look at the match."
+            "tr": "Karanlıkta sesini çıkarmayan sandal düşmandır, {captain_name}! Duysam ateş eder miydim?",
+            "en": "A boat that comes up in the dark and says nothing is an enemy, {captain_name}! Would I fire if I'd heard a word?"
           }
         },
         {
           "who": "crew.baptiste",
           "text": {
-            "tr": "Geçen sefer Ned Colley'nin tek avucuydu. Bu sefer Penny'nin iki eli. Sağı için söz veremiyorum.",
-            "en": "Last time it was one palm, Ned Colley's. This time it is both of Penny's hands. About the right I can promise nothing."
+            "tr": "Listemde altı satır ayırdım, sizin sütununuzda. Geceleri topların başında başka biri dursun. Sebebini sormayın, söyleyemem.",
+            "en": "I have set aside six lines in your column. After dark, let somebody else stand by the guns. I cannot tell you why."
+          }
+        },
+        {
+          "who": "crew.shaw",
+          "text": {
+            "tr": "Toplarımı kime veriyormuş? Söylesin, ama bağırarak!",
+            "en": "Who's he giving my guns to? Let him say it, and say it loud!"
           }
         }
       ],
       "options": [
         {
-          "id": "order_the_surgeon",
-          "intent": "threaten",
+          "id": "hail_him_again",
+          "intent": "investigate",
           "label": {
-            "tr": "“Bu bir emir, Baptiste. Sebebi söyle.”",
-            "en": "“That's an order, Baptiste. Give me the reason.”"
+            "tr": "“Bu gece yine sandala bin. Üç kere seslen, bütün güverte dinlesin.”",
+            "en": "“Take the boat out again tonight. Call three times, with everybody listening.”"
           },
           "requires": [],
           "effects": [
@@ -795,67 +795,43 @@
             }
           ],
           "reply": {
-            "tr": "Baptiste ağzını açmadı. Shaw'un soluna geçip ellerini sertçe çırptı. Shaw dönmedi, topçular gördü. O akşam öksüren iki kişi perdeye kadar gelip geri gitti.",
-            "en": "Baptiste kept his mouth shut. He stepped round to Shaw's left and clapped his hands, hard. Shaw never turned. The gunners saw. That evening two men with coughs came to the curtain and went away."
+            "tr": "Baptiste karanlıktan adını üç kere söyledi. Güvertede bütün başlar döndü, Shaw'unki dönmedi. Topçular gördü. Ertesi akşam öksüren iki kişi perdeye kadar gelip geri gitti.",
+            "en": "Out of the dark Baptiste called his own name three times. Every head on deck turned but Shaw's. The gunners saw. Next evening two men with coughs came to the curtain and went away."
           }
         },
         {
-          "id": "blame_the_match",
-          "intent": "lie",
+          "id": "no_guns_after_dark",
+          "intent": "refuse",
           "label": {
-            "tr": "“Shaw fitil diyorsa fitildir. Konu kapandı.”",
-            "en": "“If Shaw says it was the match, that's the end of it.”"
+            "tr": "“Geceleri topların başında başkası duracak, Shaw. Sebebini sormuyorum.”",
+            "en": "“Somebody else has the guns after dark, Shaw. I'm not asking why.”"
           },
           "requires": [],
           "effects": [
             {
               "op": "trust",
-              "who": "crew.shaw",
+              "who": "crew.baptiste",
               "delta": 2
             },
             {
               "op": "trust",
-              "who": "crew.baptiste",
+              "who": "crew.shaw",
+              "delta": -2
+            },
+            {
+              "op": "trust",
+              "who": "cohort.gunners",
               "delta": -1
             },
             {
               "op": "pillar",
-              "pillar": "courage",
+              "pillar": "seamanship",
               "delta": 1
-            },
-            {
-              "op": "resource",
-              "target": "ship.powder",
-              "delta": -1
-            },
-            {
-              "op": "flag",
-              "id": "flag.echo_silence",
-              "value": true
             }
           ],
-          "risk": {
-            "percent": 40,
-            "effects": [
-              {
-                "op": "injury",
-                "count": 1,
-                "grade": "incapacitation"
-              },
-              {
-                "op": "trust",
-                "who": "crew.baptiste",
-                "delta": -1
-              }
-            ],
-            "result": {
-              "tr": "Üçüncü gün top yine erken ateşledi. Bu kez Jonas Hale yandı. Baptiste onun adını senin sütununa yazdı ve sayfayı sana çevirdi.",
-              "en": "Three days later the gun fired early again, and this time it burned Jonas Hale. Baptiste entered him in your column and turned the page round for you to see."
-            }
-          },
           "reply": {
-            "tr": "Shaw omzuna fazla sert bir yumruk indirip çıktı. Baptiste listesini açtı, boş bir satırı parmağıyla ölçtü ve geri kapattı.",
-            "en": "Shaw punched you on the shoulder, too hard, and went out. Baptiste opened his list, measured off an empty line with his finger, and shut it again."
+            "tr": "Shaw cephanelik anahtarını masana bıraktı. Sonra alıp bir daha bıraktı, bu kez çarparak. Gece yine toplarının yanında yattı. Baptiste listesini kapattı.",
+            "en": "Shaw put the magazine key on your table. He picked it up and put it down again, harder, until it rang. He slept by his guns all the same. Baptiste closed his list."
           }
         },
         {
@@ -873,8 +849,8 @@
               "to": "crew.baptiste",
               "due_watches": 12,
               "text": {
-                "tr": "Shaw topun neden ateşlediğini topçularına kendi söylesin.",
-                "en": "Have Shaw tell his gunners himself why the gun went off."
+                "tr": "Shaw o sandalı neden duymadığını topçularına kendi söylesin.",
+                "en": "Have Shaw tell his gunners himself why he didn't hear the boat."
               }
             },
             {
@@ -889,8 +865,8 @@
             }
           ],
           "reply": {
-            "tr": "“O güne kadar top yok” dedi Baptiste. Shaw onun dudaklarına bakıyordu. “Ne dedi?” diye sordu sana. Baptiste vereceğin cevabı bekledi.",
-            "en": "“Then no guns until he has,” said Baptiste. Shaw had been watching his lips. “What was that?” he asked you. Baptiste waited to hear what you would tell him."
+            "tr": "“O güne kadar geceleri sandal inmez” dedi Baptiste. Shaw onun dudaklarına bakıyordu. “Ne dedi?” diye sordu sana. Baptiste vereceğin cevabı bekledi.",
+            "en": "“Then no boat goes out at night until he has,” said Baptiste. Shaw had been watching his lips. “What was that?” he asked you. Baptiste waited to hear what you would tell him."
           }
         }
       ]
@@ -2683,8 +2659,8 @@
           "id": "about_that_order",
           "intent": "concede",
           "label": {
-            "tr": "“O gün seni zorladım. Yanlıştı, tayfaya da söyleyeceğim.”",
-            "en": "“I was wrong to force you that day. I'll tell the hands so.”"
+            "tr": "“O gece seni sandala ben bindirdim. Yanlıştı, tayfaya da söyleyeceğim.”",
+            "en": "“I was wrong to send you out in that boat. I'll tell the hands.”"
           },
           "requires": [
             {
@@ -2716,8 +2692,8 @@
             }
           ],
           "reply": {
-            "tr": "“Ben konuşmadım” dedi Baptiste. “El çırptım.” Sonra çantasının kayışını bir delik gevşetip oturdu.",
-            "en": "“I did not speak,” said Baptiste. “I clapped my hands.” Then he let out the strap of his case by one hole and sat down."
+            "tr": "“Ben bir şey söylemedim” dedi Baptiste. “Yalnız adımı söyledim.” Sonra çantasının kayışını bir delik gevşetip oturdu.",
+            "en": "“I gave nothing away,” said Baptiste. “I called my own name.” Then he let out the strap of his case by one hole and sat down."
           }
         }
       ]

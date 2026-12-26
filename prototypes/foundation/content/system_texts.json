@@ -7,7 +7,7 @@
     "demand": "grievances[].demand in politics.json is the sentence written on the petition paper. petitions[].presented is what is said aloud while the paper is handed over. Both are shown.",
     "answers": "One answer for every resolution of politics.json. pay_company, pay_share, concede and restitution act at once. promise makes the promise. act and vote close nothing yet: the grievance stays open, its deadline runs on, and it does not count as a refusal.",
     "closed_by_deed": "Read once when a presented petition is later closed by an act or a vote.",
-    "missing_owner": "When the named owner is dead, missing or incapacitated, the cohort in cohort_petitions.speaks_for takes the grievance over and brings the paper: politics.json grievances.owner_unavailable. A cohort answers with cohort_petitions.replies: settled for pay_company, pay_share, concede and restitution; waiting for promise, act and vote; refused for a refusal.",
+    "missing_owner": "When the named owner is dead or incapacitated, the cohort in cohort_petitions.speaks_for takes the grievance over and brings the paper: politics.json grievances.owner_unavailable. A cohort answers with cohort_petitions.replies: settled for pay_company, pay_share, concede and restitution; waiting for promise, act and vote; refused for a refusal.",
     "cohort_voice": "One unnamed hand speaks for a cohort. Deckhands say siz in Turkish, gunners and artisans say sen.",
     "challenger": "{name} is the challenger. The key cohort is used when no named crew member can stand: politics.json challenge.no_named_challenger. {name} is then the unnamed hand of voyage.json participant_names. The challenger speaks the opening and no line under votes.",
     "call": "Mercer calls the vote. If he is the challenger or absent, Cole does. If neither can, the log line is shown.",
@@ -20,7 +20,9 @@
     "moments": "At most two lines per moment, the people whose trust moved most first. promise_kept and promise_broken are spoken only by the beneficiary. first_death has no fact: it fires when the run's count of dead goes from 0 to 1. A second surrender has no line; the challenge that follows speaks for it.",
     "tutorial": "at and opens repeat voyage.json first_run.disclosure word for word. speaker null means the log. If Mercer is absent the note is shown without a speaker.",
     "parameters": "{threshold} in fill_the_stores is grievance.empty_stores resolved_by.provisions_at_least. {value} in a vote line is the voter's vote_blocks. {watches} and {amount} come from the rule that fires the line.",
-    "absent_speaker": "A person who is dead, missing or incapacitated says nothing. Nothing replaces the line except where this file names a substitute."
+    "absent_speaker": "A person who is dead or incapacitated says nothing. Nothing replaces the line except where this file names a substitute.",
+    "named_crew": "Log lines, no speaker. {name} is the one of the five who was hit; the rule is politics.json named_crew_state. injured is read in the aftermath, {watches} is the number of Watches the person stays off duty as things stand; the button of aftermath.tend_wounded shows what the order changes. recovered is read at the start of the first Watch back. dead is read in the aftermath, right after characters.json arc.if_lost (or its variant), which already says that the person has died.",
+    "combat": "Forecast lines on the combat screen, shown before the loss can happen. {threshold} is the Crew loss of this battle that touches {name}. named_risk_again replaces named_risk when this hit would kill the person."
   },
   "petitions": [
     {
@@ -824,6 +826,30 @@
       }
     }
   ],
+  "named_crew": {
+    "injured": {
+      "tr": "{name:acc} kucakta aşağı indirdiler. Yaşıyor, ama {watches} vardiya işinin başında olamaz.",
+      "en": "They carried {name} below. He is alive, but he can't do his work for {watches} {watches|Watch|Watches}."
+    },
+    "recovered": {
+      "tr": "{name} bugün işinin başında. Nasıl olduğunu soran olmadı, yer açtılar.",
+      "en": "{name} is back at his work today. Nobody asked how he felt. They made room."
+    },
+    "dead": {
+      "tr": "Gün batarken {name} denize verildi. Çan bir kere vuruldu.",
+      "en": "At sundown they gave {name} to the sea. The bell was struck once."
+    }
+  },
+  "combat": {
+    "named_risk": {
+      "tr": "Tayfa kaybı {threshold} kişiye varırsa yaralılardan biri {name} olur.",
+      "en": "If you lose {threshold} of the Crew, {name} will be among the wounded."
+    },
+    "named_risk_again": {
+      "tr": "Tayfa kaybı {threshold} kişiye varırsa {name} ölür. Bir kere kurtulmuştu.",
+      "en": "If you lose {threshold} of the Crew, {name} dies. He came through it once."
+    }
+  },
   "tutorial": [
     {
       "at": "origin",

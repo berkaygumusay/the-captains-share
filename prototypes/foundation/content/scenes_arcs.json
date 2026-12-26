@@ -754,7 +754,7 @@
         {"state": "run.voyage", "operator": "greater_than_or_equal", "value": 2},
         {"state": "flag.arc_baptiste_1", "operator": "equals", "value": true}
       ],
-      "ports_any": ["port.port_royal", "port.charles_town", "port.petit_goave"],
+      "ports_any": ["port.port_royal", "port.charles_town"],
       "content_tags": ["slavery", "coercion"],
       "art": {"scene": "quay", "props": ["letter", "boat"]},
       "title": {"tr": "Güneşe Tutulan Kâğıt", "en": "Held Up to the Sun"},

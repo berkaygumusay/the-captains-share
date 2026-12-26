@@ -196,57 +196,69 @@
       "tags_any": ["open_sea", "calm", "merchant_lane"],
       "eligible": [],
       "participants": [
-        {"role": "speaker", "who": "crew.shaw", "if_absent": "substitute", "stand_in": "cohort.gunners"}
+        {"role": "speaker", "who": "crew.mercer", "if_absent": "substitute", "stand_in": "cohort.deckhands"}
       ],
       "art": {
         "scene": "main_deck",
-        "props": ["bird", "gun"]
+        "props": ["bird", "gun", "chart"]
       },
-      "title": {"tr": "Üç Numaralı Top", "en": "Number Three Gun"},
+      "title": {"tr": "Yanlış Yerdeki Kuş", "en": "A Bird Out of Place"},
       "body": {
-        "tr": "Karadan gelme, avuç kadar bir kuş üç gündür üç numaralı topun üstünde uyuyor. Topçular o lombarı açmıyor, yanından geçerken fısıldıyor. “Kaldığı sürece uğur” diyor {speaker}. “Kaçıran ben olmam.” Bugün top talimi var. Kuş tek gözünü açtı, kapadı.",
-        "en": "For three days a land bird the size of your palm has slept on number three gun. The gunners keep that port shut and whisper when they go past. “It's luck so long as it stays,” says {speaker}. “I won't be the one who frightens it off.” There is gun drill today. The bird opens one eye and closes it."
+        "tr": "Gece üç numaralı topun üstüne avuç kadar bir kara kuşu düşmüş. Uçamıyor. “Böylesi karadan bir günden fazla uzaklaşmaz, Kaptan” diyor {speaker}. Senin haritana göre en yakın kara dört gün ötede. O işareti sen koydun. Topçular kuşa bakıyor, güverteciler sana.",
+        "en": "In the night a land bird, no bigger than your palm, came down on number three gun. It can't fly. “That sort never goes more than a day from shore, Captain,” says {speaker}. By your chart the nearest land is four days off. You made that mark yourself. The gunners are watching the bird, and the deckhands are watching you."
       },
       "options": [
         {
-          "id": "fire_all_guns",
-          "label": {"tr": "Talim var. Üç numara da ateş edecek.", "en": "There is drill today, and number three fires with the rest."},
+          "id": "work_it_again",
+          "label": {"tr": "Haritayı güverteye çıkar, hesabı önlerinde baştan yap.", "en": "Bring the chart on deck and work it again in front of them."},
           "requires": [],
           "effects": [
-            {"op": "resource", "target": "ship.powder", "delta": -1},
-            {"op": "resource", "target": "ship.readiness", "delta": 2},
-            {"op": "pillar", "pillar": "fortune", "delta": -1}
-          ],
-          "result": {
-            "tr": "İlk ateşte havalandı, direği dolanıp batıya gitti. Topçular rotanın doğu olduğunu birbirine hatırlattı.",
-            "en": "It went up at the first shot, circled the mast and made off to the west. The gunners reminded one another that you were steering east."
-          }
-        },
-        {
-          "id": "pass_over_it",
-          "label": {"tr": "Üç numarayı atla. Kuşa dokunmayın.", "en": "Pass over number three, and leave the bird alone."},
-          "requires": [],
-          "effects": [
-            {"op": "pillar", "pillar": "fortune", "delta": 1},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1},
+            {"op": "pillar", "pillar": "seamanship", "delta": -1},
             {"op": "resource", "target": "ship.readiness", "delta": -1}
           ],
           "result": {
-            "tr": "Akşam aşçı kuşa kırıntı götürürken görüldü. O gün götüren dördüncü kişiydi.",
-            "en": "That evening the cook was seen taking it crumbs. He was the fourth that day."
+            "tr": "Yanlış ikinci gündeydi: hesaba katmadığın bir akıntı. İşareti karaya üç gün yaklaştırdın. Kimse bir şey demedi. O gece iskandili iki kişi attı, sen emretmeden.",
+            "en": "The mistake was on the second day: a current you had left out. You moved the mark three days nearer the land. That night two men took soundings, and it wasn't by your order."
           }
         },
         {
-          "id": "build_it_a_box",
-          "label": {"tr": "Kutu yapılsın, kuş uğuruyla birlikte taşınsın.", "en": "Have a box made, and move the bird and the luck together."},
+          "id": "find_its_land",
+          "label": {"tr": "Rotayı bırak. Kuşun geldiği karayı bulalım.", "en": "Leave the course. We'll find the land it came from."},
           "requires": [],
           "effects": [
-            {"op": "trust", "who": "cohort.artisans", "delta": 1},
-            {"op": "trust", "who": "cohort.gunners", "delta": -1},
-            {"op": "resource", "target": "ship.readiness", "delta": 1}
+            {"op": "resource", "target": "ship.provisions", "delta": 4},
+            {"op": "resource", "target": "ship.readiness", "delta": -2},
+            {"op": "pressure", "delta": 1}
           ],
           "result": {
-            "tr": "Kutunun içi samanla döşendi, kapağına küçük bir pencere açıldı. Kuş kapağın üstünde uyudu.",
-            "en": "The box had straw in it and a little window in the lid. The bird slept on the lid."
+            "tr": "Öğleden sonra alçak bir kıyı çıktı, senin haritanda derin su olan yerde. Fıçıları doldurdunuz. Kuşu bir çalının altına bıraktılar. Akşama ölmüştü.",
+            "en": "That afternoon a low shore came up, where your chart has deep water. You filled the casks. They set the bird down under a bush. By evening it was dead."
+          }
+        },
+        {
+          "id": "hold_the_mark",
+          "label": {"tr": "“İşaret doğru. Rotada kalıyoruz.”", "en": "“The mark is right. We hold our course.”"},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fortune", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": 1}
+          ],
+          "risk": {
+            "percent": 35,
+            "effects": [
+              {"op": "resource", "target": "ship.hull", "delta": -4},
+              {"op": "fact", "id": "fact.poor_seamanship", "visibility": "public"}
+            ],
+            "result": {
+              "tr": "Gece omurga kuma oturdu. Kuşun geldiği kara oydu. Kabaran su sizi sabaha karşı kaldırdı. O zamana kadar herkes haritayı görmüştü.",
+              "en": "In the night the keel took the sand. It was the bird's own shore. The tide lifted you off before dawn, and by then everybody had been to look at the chart."
+            }
+          },
+          "result": {
+            "tr": "Gece dümenci iskelede kırılan dalgaları duydu, yekeyi sonuna kadar bastı. Gün ağarınca arkanızda alçak bir kara vardı. Haritanda orası hâlâ boş.",
+            "en": "In the night the helmsman heard surf to port and put the tiller hard over. At daybreak there was a low shore astern. Your chart still has nothing there."
           }
         }
       ]
@@ -821,6 +833,7 @@
       "relevance": [
         {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3}
       ],
+      "content_tags": ["coercion"],
       "participants": [],
       "art": {
         "scene": "main_deck",
@@ -834,15 +847,14 @@
       "options": [
         {
           "id": "pay_them_off",
-          "label": {"tr": "Paylarını say, kadının kayığıyla insinler.", "en": "Count out their shares and let them go in her boat."},
+          "label": {"tr": "Maddelerdeki paylarını say, kadının kayığıyla insinler.", "en": "Count out their shares as written, and let them go in her boat."},
           "requires": [
             {"state": "company.cash", "operator": "greater_than_or_equal", "value": 15}
           ],
           "effects": [
             {"op": "resource", "target": "ship.crew", "delta": -2},
             {"op": "resource", "target": "company.cash", "delta": -15},
-            {"op": "pillar", "pillar": "fairness", "delta": 1},
-            {"op": "trust", "who": "cohort.deckhands", "delta": 1}
+            {"op": "fact", "id": "fact.articles_upheld_at_cost", "visibility": "public"}
           ],
           "result": {
             "tr": "Harding ile Oakes el salladı. Purdy bir saat sonra geri geldi, yumurta almayı unuttuğunu söyledi.",
@@ -903,6 +915,24 @@
           "result": {
             "tr": "Mektubu gömleğinin içine koydu. “Adınız benimkinin altına mı yazılacak?” diye sordu.",
             "en": "Oakes put the letter inside his shirt. “Does your name go under mine, then?” he asked."
+          }
+        },
+        {
+          "id": "leave_oakes_behind",
+          "label": {"tr": "Oakes yazı da biliyor. Onu ilk kumlukta bırakın.", "en": "Oakes can write as well. Leave him on the next sandbank."},
+          "requires": [],
+          "article_action": "irreversible_punishment_without_quartermaster_concurrence",
+          "effects": [
+            {"op": "resource", "target": "ship.crew", "delta": -1},
+            {"op": "pressure", "delta": -1},
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": -2},
+            {"op": "pillar", "pillar": "fairness", "delta": -1},
+            {"op": "flag", "id": "flag.hand_marooned", "value": true}
+          ],
+          "result": {
+            "tr": "Oakes'u bir fıçı su ve bir oltayla kumlukta bıraktınız. İlan cebinde kaldı. Harding ile Purdy yemeklerini artık ayrı yerlerde yiyor.",
+            "en": "You left Oakes on a sandbank with a cask of water and a fishing line. The proclamation was still in his pocket. Harding and Purdy take their meals at opposite ends of the deck now."
           }
         }
       ]
@@ -1494,14 +1524,14 @@
       "options": [
         {
           "id": "half_is_half",
-          "label": {"tr": "Kumaşı al, iki yaralının parasını ihtiyattan öde.", "en": "Take the cloth, and pay both men's injury money from the reserve."},
+          "label": {"tr": "Kumaşı al. İki yaraya da Maddelerdeki parayı ihtiyattan öde.", "en": "Take the cloth, and pay both wounds by our Articles, from the reserve."},
           "requires": [
             {"state": "company.reserve", "operator": "greater_than_or_equal", "value": 20}
           ],
           "effects": [
             {"op": "cargo", "units": 2, "value": 40},
             {"op": "resource", "target": "company.reserve", "delta": -20},
-            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "fact", "id": "fact.articles_upheld_at_cost", "visibility": "public"},
             {"op": "flag", "id": "flag.consort_signed", "value": false}
           ],
           "result": {

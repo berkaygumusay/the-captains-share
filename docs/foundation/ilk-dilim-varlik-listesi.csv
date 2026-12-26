@@ -39,7 +39,7 @@ port_kit_goods,port,"Barrels, sacks, rope, spars, nets, scale",24x24,barrel;hogs
 port_people,port,"Townspeople at L scale, 18 px tall",12x20,carrier*4;talker*2;seller*2;sitter;watcher;child_walking*4,P1,hand_pixel,"Six clothing tints, mixed skin ramps, women at work."
 port_palm,port,Palms and scrub,48x64,still;wind*3,P2,ai_draft_cleanup,
 int_captain_cabin,interior,Stern cabin with three windows and the navy coat on its hook,864x408,night;grey_day,P1,ai_draft_cleanup,The coat is never worn and never removed. Windows show env layers.
-int_surgeon_corner,interior,"Chest, basin, two hammocks, lantern",864x408,quiet;after_battle,P1,ai_draft_cleanup,Tools and bandages only. No wounds and no blood pool.
+int_surgeon_corner,interior,"Chest, basin, two hammocks, lantern",864x408,quiet;after_battle,P1,ai_draft_cleanup,Tools and bandages only. No wounds and no blood pool. after_battle is also the backdrop of the aftermath screen.
 int_hold,interior,"Hold with pump, ribs and eight plugged holes",864x408,full;empty,P1,ai_draft_cleanup,The plugged holes are never pointed at by the frame. Used by the event scene hold.
 int_main_deck,interior,"Deck at eye height, mast and rail",864x408,clear;rain,P1,ai_draft_cleanup,Used by petition and crew scenes.
 top_capstan_head,stage,Polished capstan head seen from above,864x408,lamplit,P1,ai_draft_cleanup,Division screen. Wear marks from years of coins.
@@ -64,15 +64,15 @@ evt_prop_sickbay_more,event_art,Medicine box and sewn burial canvas,64x64,medici
 evt_prop_flags,event_art,A Crown flag and a plain flag on a short staff,64x64,flag_crown;flag_plain,P2,hand_pixel,"Box 64x64, pivot bottom centre, close view, not to ship scale. The union canton has no red diagonal saltire before 1801."
 evt_prop_air,event_art,"Sea bird, fog bank, small fire",96x48,bird;fog_bank;fire*4,P2,hand_pixel,"Box 96x48, pivot bottom centre, close view, not to ship scale. The fire is the only one that moves. It stands still with reduced motion."
 chr_mercer_bust,character,Portrait bust of Mercer,160x200,counting;waiting;disappointed;ashamed;rare_smile,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
-chr_mercer_token,character,Round token of Mercer for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_mercer_token,character,Round token of Mercer for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48. wounded is off duty and absent is dead: 08 section 6.2.
 chr_shaw_bust,character,Portrait bust of Shaw,160x200,grinning;mishearing;angry;at_the_gun;tired,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
-chr_shaw_token,character,Round token of Shaw for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_shaw_token,character,Round token of Shaw for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48. wounded is off duty and absent is dead: 08 section 6.2.
 chr_baptiste_bust,character,Portrait bust of Baptiste,160x200,listening;dry_smile;at_work;cold_anger;offering_paper,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
-chr_baptiste_token,character,Round token of Baptiste for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_baptiste_token,character,Round token of Baptiste for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48. wounded is off duty and absent is dead: 08 section 6.2.
 chr_cole_bust,character,Portrait bust of Cole,160x200,listening;delight;evasive;looking_at_land;grief,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
-chr_cole_token,character,Round token of Cole for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_cole_token,character,Round token of Cole for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48. wounded is off duty and absent is dead: 08 section 6.2.
 chr_rooke_bust,character,Portrait bust of Rooke,160x200,calculating;amused;caught;excited;ashamed,P1,ai_draft_cleanup,Expression names follow characters.json visual.expressions.
-chr_rooke_token,character,Round token of Rooke for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48.
+chr_rooke_token,character,Round token of Rooke for lists and the vote,64x64,present;wounded;absent,P1,hand_pixel,Redrawn from the bust. Safe area 48x48. wounded is off duty and absent is dead: 08 section 6.2.
 chr_harrow_bust,character,Portrait bust of Harrow,160x200,authority;caught;pride;tired,P1,ai_draft_cleanup,Expression names follow characters.json.
 chr_captain_bust,character,Captain portraits that share one shoulder line,160x200,body_a;body_b,P1,ai_draft_cleanup,"Two of six bodies in the slice. Listening face, plain coat."
 chr_captain_token,character,Captain tokens,64x64,body_a;body_b,P1,hand_pixel,

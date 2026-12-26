@@ -1051,6 +1051,7 @@
         { "role": "speaker", "who": "crew.mercer", "if_absent": "substitute", "stand_in": "cohort.deckhands" },
         { "role": "other", "who": "crew.shaw", "if_absent": "substitute", "stand_in": "cohort.gunners" }
       ],
+      "content_tags": ["coercion"],
       "art": { "scene": "hold", "props": ["candle", "powder_keg"] },
       "title": { "tr": "Mum Dibi", "en": "The Candle End" },
       "body": {
@@ -1098,6 +1099,23 @@
           "result": {
             "tr": "Gemide on iki saat yalnız sen uyanıktın. Sabah cephanelik kapısının önünde bir kova kum duruyordu, geceden konmuş.",
             "en": "For twelve hours you were the only one awake. When the light came there was a bucket of sand standing by the magazine door."
+          }
+        },
+        {
+          "id": "leave_him_on_the_sand",
+          "label": { "tr": "Bulun onu. İlk kumlukta yalnız inecek.", "en": "Find him. He gets off at the next sandbank, alone." },
+          "requires": [],
+          "article_action": "irreversible_punishment_without_quartermaster_concurrence",
+          "effects": [
+            { "op": "resource", "target": "ship.crew", "delta": -1 },
+            { "op": "trust", "who": "crew.shaw", "delta": 1 },
+            { "op": "trust", "who": "cohort.gunners", "delta": 1 },
+            { "op": "pillar", "pillar": "fairness", "delta": -2 },
+            { "op": "flag", "id": "flag.hand_marooned", "value": true }
+          ],
+          "result": {
+            "tr": "İki kişi aynı adı verdi. Şafakta onu bir kumluğa bıraktınız, yanında bir fıçı su ve bir olta. Sandal dönerken mumun kimin olduğunu o da sordu.",
+            "en": "Two of them gave the same name. At first light you put him on a sandbank with a cask of water and a fishing line. As the boat left he asked whose candle it was."
           }
         }
       ]

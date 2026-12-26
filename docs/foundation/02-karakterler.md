@@ -131,7 +131,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | **İlk İmza**<br>`flag.arc_mercer_told` | 3. adımda ilk yol ve Mercer'ın güveni en az 1, hiç para saklamamış olmak | Mercer adını kâğıdın tepesine yazar ve Will Tarrant'ı tayfanın önünde anlatır. Shaw bir hafta onunla konuşmaz. Sonra bir akşam yanına oturur. | Mercer Bristol'a gitti. Anne Tarrant kapıyı açtı, parayı aldı, onu içeri çağırmadı. Mercer bunun doğru olduğunu düşünüyor. |
 | **Çemberde Kaldı**<br>`flag.arc_mercer_hid` | Öteki her durum | Mercer çembere imza atar, ortalarda bir yere. Çeteleyi tutmaya devam eder ama artık yüksek sesle saymaz. | Mercer başka bir gemiye yazıldı. Orada da çeteleyi o tutuyor. Bristol'a giden bir kese yok. |
 
-Ölürse: Mercer öldü. Eşyasının içinden Anne Tarrant'a yazılmış dokuz mektup çıktı. Hiçbiri gönderilmemişti.
+Ölürse: Mercer öldü. Eşyasının arasında Anne Tarrant'a yazılmış dokuz mektup vardı. Hiçbiri gönderilmemişti.
 
 Öne çıkmadıysa kısa sonu: güven yüksekse “Mercer seni iskeleye kadar yürüdü. Sayacak bir şey aradı, bulamadı.” Orta ise “Mercer payını aldı, saydı, başıyla selam verdi.” Düşükse “Mercer payını iki kere saydı. İkincisinde sana bakarak.”
 
@@ -204,7 +204,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | **İki Ses**<br>`flag.arc_shaw_stands` | 3. adımda ilk yol ve Shaw'un güveni en az 1, Cesaret en az 0 | Shaw sağırlığını topçularına kendisi söyler. Topların başında emirler artık el işaretiyle verilir ve gemi bir daha yanlış ateş açmaz. | Shaw Petit-Goâve rıhtımında genç topçulara işaret öğretiyor. Yaşlılar onu düzeltiyor. |
 | **Karşı Aday**<br>`flag.arc_shaw_rival` | Öteki her durum | Shaw bunu saklamaz. Direğin dibinde durur ve kaptanlığı istediğini söyler. Sebebini soran olmaz, o da söylemez. | Shaw bir kış daha denizde kaldı. Sonra bir sabah çanı duymadı. Bunu kimseye söylemedi, vardiyasına yetişti. |
 
-Ölürse: Shaw öldü. Topçular o gün emri sesle değil, elle verdi. Kimse onlara söylememişti.
+Ölürse: Shaw öldü. Topçular o gün hiç bağırmadı. Her emir elle verildi.
 
 Öne çıkmadıysa kısa sonu: güven yüksekse “Shaw adını bağırdı, iskelenin öbür ucundan. Herkes dönüp baktı.” Orta ise “Shaw kesesini havaya attı, tuttu, gitti.” Düşükse “Shaw elini uzatmadı. “Harrow da sıkardı” dedi.”
 
@@ -269,7 +269,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | Adım | En erken | Sahne | Ne olur | Kaptanın seçimi |
 |---|---|---|---|---|
 | 1 | 1. sefer | `scene.baptiste_list` | Baptiste listeyi gösterir. Harrow'un sütununda on yedi ad var. Senin sütunun boş. Tek isteği var: rampadan önce haber verilsin. | Söz ver, elinden geleni yapacağını söyle, ya da sütunu kapatmasını emret. |
-| 2 | 2. sefer | `scene.baptiste_paper` | Limanda bir memur Baptiste'in kâğıdını ışığa tutar. Rooke bir adım öne çıkar ve durur; bir şey biliyordur. | Kendi adını kefil yaz, memuru parayla oyala, ya da Rooke'tan daha iyi bir kâğıt iste. |
+| 2 | 2. sefer | `scene.baptiste_paper` | Port Royal'da ya da Charles Town'da bir memur Baptiste'in kâğıdını ışığa tutar. Petit-Goâve'de oynanmaz; orada özgür doğdu ve herkes onu tanır. Rooke bir adım öne çıkar ve durur; bir şey biliyordur. | Kendi adını kefil yaz, memuru parayla oyala, ya da Rooke'tan daha iyi bir kâğıt iste. |
 | 3 | 4. sefer | `scene.baptiste_door` | Marguerite mektup yazmıştır: Petit-Goâve'de satılık bir ev var, on iki yatak alır. Baptiste para istemez. Fiyatı söyler ve susar. | Ortak kasadan pay ayırmayı öner, kendi payından ver, ya da şimdi olmaz de. |
 
 | Sonuç | Koşul | Ne olur | Son ekrandaki satırı |
@@ -350,7 +350,7 @@ Harrow üç sırrı bilir. Bu yüzden dönüşü tehlikelidir. 41. sayfayı baş
 | **Tulumbasız Gece**<br>`flag.arc_cole_mended` | 3. adımda ilk yol ve Cole'un güveni en az 0, kasa en az 24 | Eski ek sökülür. Cole çürük parçayı atmaz, kendi sandığına koyar. O gece tulumba susar ve kimse uyuyamaz, çünkü sese alışmışlardır. | Cole artık karada uyuyor. Yatağını kendi yaptı, o çürük eki de başucuna koydu. |
 | **Cıvatalar**<br>`flag.arc_cole_unmended` | Öteki her durum | Cole cıvataları çakar ve tayfaya artık gerçeği söyler: “Bizi taşır. Ne kadar, bilmiyorum.” Bilmiyorum dediğini ilk kez duyarlar. | Cole tulumbanın kolunu söküp yanında götürdü. Geminin sağlam olmadığını artık soran herkese söylüyor. |
 
-Ölürse: Cole öldü. Tokmağı ırgata asıldı. Sızıntının yerini artık yalnız sen biliyorsun, belki.
+Ölürse: Cole öldü. Tokmağını ırgatın başına astılar. O gün gemi her gıcırdadığında dönüp tokmağa baktılar.
 
 Öne çıkmadıysa kısa sonu: güven yüksekse “Cole sana bir takoz verdi. “Kapı çarparsa” dedi.” Orta ise “Cole güverteye iki kere vurdu. Vedalaşmak buydu.” Düşükse “Cole sana bakmadı. Küpeştedeki yeni çiziğe baktı.”
 
@@ -518,7 +518,7 @@ Her turda iki kişi öne çıkar ve o ikisi bir kere çarpışır. On olası çi
 
 Çarpışma sahnesi en erken 3. seferde, iki kişinin de ikinci adımı bittikten sonra gelir. Her sahnede en az iki, en çok üç seçenek olur. Üçü de bir şeye mal olur; herkesi memnun eden seçenek yazılmaz.
 
-**Çarpışma üçüncü adımı değiştirebilir.** “Tarrant'ın Adı”nda gerçek söylenirse Mercer'ın üçüncü adımı yalnız ilk imza üzerinedir. “Cerrahın Susuşu”nda Baptiste konuşursa Shaw'un üçüncü adımı, sağırlığı bilinen bir adamla başlar. “Kızak mı, Kapı mı”da seçilmeyen işin üçüncü adımı oynanmaz ve o yay ikinci sonucuyla kapanır.
+**Çarpışma üçüncü adımı değiştirebilir.** “Tarrant'ın Adı”nda gerçek söylenirse Mercer'ın üçüncü adımı yalnız ilk imza üzerinedir. “Cerrahın Susuşu”nda Shaw herkesin önünde sınanırsa üçüncü adımı, sağırlığı topçularınca bilinen bir adamla başlar. “Kızak mı, Kapı mı”da seçilmeyen işin üçüncü adımı oynanmaz ve o yay ikinci sonucuyla kapanır.
 
 ### Tarrant'ın Adı
 
@@ -548,9 +548,10 @@ Her turda iki kişi öne çıkar ve o ikisi bir kere çarpışır. On olası çi
 
 `scene.clash_surgeons_silence` · Baptiste ve Shaw
 
-- **Kıvılcım:** Bir topçu yanar. Baptiste sebebini biliyordur ve hasta sırrı olduğu için söylemez.
-- **İki taraf:** Shaw “söyledin mi?” diye bakar. Baptiste “sen söyle” diye.
-- **Geri alınamayan:** Baptiste'i konuşmaya zorlarsan bir daha hiçbir tayfa ona derdini açmaz. Zorlamazsan bir sonraki yanan adam senin sütununa yazılır.
+- **Kıvılcım:** Shaw gece kendi sandalınıza ateş eder. Sandalda Baptiste vardır ve sebebi bilir. Hasta sırrı olduğu için söylemez, yalnız Shaw'un geceleri toplardan uzak tutulmasını ister.
+- **İki taraf:** Shaw sebebi sorulmasın diye toplarını savunur. Baptiste sebebi söylemez, listesinde ayırdığı altı boş satırı gösterir.
+- **Geri alınamayan:** Herkesin önünde sınarsan Shaw'un sırrı açılır, tayfa da Baptiste'e derdini açmaz olur. Topları elinden alırsan Shaw bunu unutmaz. Zaman verirsen onun yerine sen söz vermiş olursun.
+- **Yazar için:** Shaw'un ikinci adımı “neden duymadın?” diye sorar. Bu sahne aynı soruyu sormaz. Sorusu şudur: sebebini söylemeyen bir adamın sözüyle baş topçundan toplarını alır mısın?
 
 ### Açık Kitap
 
@@ -605,10 +606,10 @@ Her turda iki kişi öne çıkar ve o ikisi bir kere çarpışır. On olası çi
 1. Birinci öne çıkan kişiyi başlangıç şablonu belirler: `flag.arc_lead_<ad>`.
 2. İkincisi 2. seferi bitiren limanda seçilir: güveni başlangıç değerinden en çok uzaklaşan yaşayan kişi. Eşitlikte sıra Mercer, Shaw, Baptiste, Cole, Rooke.
 3. Bir adım bitince sonraki adım `schedule` etkisiyle sıraya konur. Sıradaki iş atlanamaz.
-4. İki öne çıkan kişinin üçüncü adımı, aralarındaki çarpışma oynanana ya da düşene kadar bekler; sırası gelmiş olsa bile. İyi yolun koşulları seçimden önce ekranda görünür. Koşul tutmuyorsa seçenek kilitli ve sebebi yazılı durur; hikâye bayrağına bağlı seçenek ise hiç görünmez.
+4. İki öne çıkan kişinin üçüncü adımı, aralarındaki çarpışma oynanana ya da düşene kadar bekler; sırası gelmiş olsa bile. İyi yolun koşulları seçimden önce ekranda görünür. Koşul tutmuyorsa seçenek kilitli ve sebebi yazılı durur; hikâye bayrağına ya da birinin görev başında olmasına bağlı seçenek ise hiç görünmez.
 5. İyi yol seçilmezse ya da koşul yoksa ikinci sonuç yaşanır. İkinci sonuç ceza değildir, başka bir hayattır.
 6. Yayın sonuç metni (`characters.json` `outcomes[].text`) üçüncü adımın cevabından hemen sonra okunur.
-7. Konuşan ya da sahnede bulunması gereken kişi ölü, kayıp veya ağır yaralıysa sahne oynanmaz. Orada olmayan kişiye yazılmış güven etkisi hiçbir şey yapmaz.
+7. Konuşan ya da sahnede bulunması gereken kişi ölü veya ağır yaralıysa sahne oynanmaz. Orada olmayan kişiye yazılmış güven etkisi hiçbir şey yapmaz. Bir kişinin nasıl yaralandığı ve öldüğü `politics.json` `named_crew_state` içindedir.
 8. Bayrak gemisi değişirse Cole'un oynanmamış adımları oynanmaz; kısa kapanışı okunur. Yayı başlamış ama bitmemişken gemi değiştirilemez.
 9. İki sonuç da siyasi sayıları kendi başına değiştirmez. Etkiler sahnenin seçeneklerindedir ve bir seçimde en çok 2 puandır.
 

@@ -34,17 +34,19 @@
         },
         "sunk": {
           "text": {
-            "tr": "Şekeriyle birlikte dibe indi. İki topçu kova sarkıtıp deniz tatlandı mı diye baktı ve anlaşamadı.",
-            "en": "Down she went with her sugar. Two of the gunners let down a bucket to see whether the sea had turned sweet, and couldn't agree."
+            "tr": "Yirmi kişiydiler, on dördünü sudan aldınız. Kaptanı onları adlarıyla saydı. Bitince baştan başladı.",
+            "en": "There had been twenty of them. You took fourteen out of the water. Her master called the names over, and when he got to the end he began again."
           },
           "effects": []
         },
         "enemy_escaped": {
           "text": {
-            "tr": "Kümesler yanınızdan tek tek geçti. Tavuklar hâlâ içindeydi ve bağırıyordu.",
-            "en": "The coops came floating past, one after another. The hens were still in them, complaining."
+            "tr": "Snov gitti, kümesler kaldı. Üçünü kancayla güverteye çektiniz. Tavuklar akşam yemeğine kadar söylendi.",
+            "en": "The snow was gone, but not her coops. You hooked three of them aboard as they floated by. The hens complained until supper."
           },
-          "effects": []
+          "effects": [
+            { "op": "resource", "target": "ship.provisions", "delta": 2 }
+          ]
         },
         "player_escaped": {
           "text": {
@@ -93,8 +95,8 @@
       "outcomes": {
         "taken": {
           "text": {
-            "tr": "Padavralar tebeşirle numaralanmıştı, 1'den 1.400'e kadar. O pazar yağmur yağdı. Harbour Adası'nda herkes kilisede şapkasıyla oturdu.",
-            "en": "Somebody had numbered the shingles in chalk, from one to fourteen hundred. It rained that Sunday, and the people of Harbour Island sat in chapel with their hats on."
+            "tr": "Padavralar tebeşirle numaralanmıştı, 1'den 1.400'e kadar. Dümendeki adam kaça geldiklerini söyledi: kırk ev, üç yıl. Geri istemedi.",
+            "en": "The shingles were numbered in chalk, from one to fourteen hundred. The man at the tiller told you what they had cost: forty houses, three years. He didn't ask for them back."
           },
           "effects": [{ "op": "pillar", "pillar": "fairness", "delta": -1 }]
         },
@@ -163,10 +165,12 @@
         },
         "sunk": {
           "text": {
-            "tr": "Kütükler yüzdü. Bir adam ikisine birden sarılmış bekliyordu. Onu aldınız.",
-            "en": "The logs floated. A man was waiting among them with an arm round each of two. You picked him up."
+            "tr": "Kütükler yüzdü. Bir adam ikisine birden sarılmıştı. Onu aldınız. Üstü kuruyunca Maddeleri okuttu, sonra imzaladı.",
+            "en": "The logs floated, with a man holding on to two of them. You took him aboard. When he was dry he had the Articles read to him, and signed."
           },
-          "effects": []
+          "effects": [
+            { "op": "resource", "target": "ship.crew", "delta": 1 }
+          ]
         },
         "enemy_escaped": {
           "text": {
@@ -223,24 +227,26 @@
       "outcomes": {
         "taken": {
           "text": {
-            "tr": "Çividi taşıyan herkes bir hafta mavi ellerle gezdi. “Ben yalnız baktım” diyen iki kişi de.",
-            "en": "Everyone who carried the indigo went about with blue hands for a week. So did two men who said they had only looked."
+            "tr": "Ambara inen herkes bir hafta mavi ellerle gezdi. “Ben yalnız baktım” diyen iki kişi de.",
+            "en": "Everyone who had been down in her hold went about with blue hands for a week. So did two men who said they had only looked."
           },
           "effects": []
         },
         "sunk": {
           "text": {
-            "tr": "Deniz akşama kadar mürekkep rengi kaldı. Suya bir pelikan indi, karnı mavi kalktı.",
-            "en": "That whole afternoon the sea was the colour of ink. A pelican came down in it and flew off blue underneath."
+            "tr": "Deniz akşama kadar mürekkep rengi kaldı. Dokuz kişiyi sudan çektiniz, hepsi göz kapaklarına kadar maviydi. Biri nefes almıyordu.",
+            "en": "Until evening the sea was the colour of ink. You pulled nine of them out of it, blue to the eyelids. One of the nine wasn't breathing."
           },
           "effects": []
         },
         "enemy_escaped": {
           "text": {
-            "tr": "Boş varilleri çözüp önünüze yuvarladı. Aralarından çıktığınızda burnu dönmüştü.",
-            "en": "She cut the empty barrels loose across your path. By the time you had picked your way through them she was round the point."
+            "tr": "Boş varilleri çözüp önünüze yuvarladı. Biri pruvada bir tahtayı içeri göçertti. Ötekilerin arasından çıktığınızda burnu dönmüştü.",
+            "en": "She cut the empty barrels loose across your path. One of them stove in a plank at the bow. By the time you were through the rest she was round the point."
           },
-          "effects": []
+          "effects": [
+            { "op": "resource", "target": "ship.hull", "delta": -1 }
+          ]
         },
         "player_escaped": {
           "text": {
@@ -289,10 +295,12 @@
       "outcomes": {
         "taken": {
           "text": {
-            "tr": "Kaptanı size konvoy emrini gösterdi: “Hiçbir gemi ayrılmayacak.” Altında on dört geminin adı vardı, kendininki en sonda.",
-            "en": "Her captain showed you his convoy orders. NO SHIP IS TO PART COMPANY, and under that the names of fourteen ships. Hers was the last."
+            "tr": "Kaptanı size konvoy emrini gösterdi: “Hiçbir gemi ayrılmayacak.” Altında on dört geminin adı vardı, yanında da buluşacakları yer.",
+            "en": "Her captain showed you his convoy orders. NO SHIP IS TO PART COMPANY, and under that the names of fourteen ships, and the place where they were to meet."
           },
-          "effects": []
+          "effects": [
+            { "op": "flag", "id": "flag.lead_known", "value": true }
+          ]
         },
         "sunk": {
           "text": {
@@ -425,10 +433,10 @@
       "outcomes": {
         "taken": {
           "text": {
-            "tr": "Sandıklara yer açmak için ambardaki bezelyeyi denize döktünüz. Aşçı giden her çuvalı saydı.",
-            "en": "To make room for the chests you threw the dried peas overboard. The cook counted the sacks as they went."
+            "tr": "İlk sandık açıldığında kimse bağırmadı. Sikkelerin kenarları keskindi, daha hiçbir elden geçmemişlerdi. Topçular şapkalarını çıkardı.",
+            "en": "Nobody cheered when the first chest was opened. The coins had sharp edges. They had never been through anyone's hands. The gunners took off their hats."
           },
-          "effects": [{ "op": "resource", "target": "ship.provisions", "delta": -4 }]
+          "effects": []
         },
         "sunk": {
           "text": {

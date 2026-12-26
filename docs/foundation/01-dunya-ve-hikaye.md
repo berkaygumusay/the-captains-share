@@ -304,7 +304,7 @@ Harrow'un dönüşü tur başına bir kere olur ve **kesindir**. Dönüş denizd
 
 **Kısa turlar.** Hesap 4. seferden sonra kapatılırsa, ikinci adımı tamamlanmış yayın üçüncü adımı limanda, karar öncesinde oynanır. İkinci adıma hiç gelmemiş yay kısa sonla kapanır.
 
-**Bir kişi ölürse** yayı orada biter ve kendi kayıp metni gösterilir. Çarpışması iptal olur. Yerine kimse geçmez; oyun boşluğu gösterir.
+**Bir kişi ölürse** yayı orada biter ve kendi kayıp metni gösterilir. Çarpışması iptal olur. Yerine kimse geçmez; oyun boşluğu gösterir. Ağır yaralanan kişinin sahneleri iptal olmaz, o ayağa kalkana kadar bekler. Beş kişiden biri yalnız çok kayıplı bir savaşta yaralanır, ölmesi için ikinci kez vurulması gerekir. Kural `politics.json` `named_crew_state` içindedir.
 
 ## 8. Çıkışlar ve sonlar
 
@@ -419,7 +419,7 @@ Bu bölüm bağlayıcıdır. Bir içerik buna uymuyorsa oyuna girmez.
 
 **Zorlama ve zalimlik**
 14. Zorla adam almak mümkündür ama hiçbir durumda en iyi seçenek değildir. Alınan kişilerin sesi duyulur.
-15. İşkence seçenek değildir. Ceza gösteri değildir, ödül vermez, canlandırılmaz.
+15. İşkence seçenek değildir. Ceza gösteri değildir, ödül vermez, canlandırılmaz. Geri alınamayan ceza (birini kumlukta bırakmak) yazılabilir, ama düz anlatılır: mal, para ya da hazırlık kazandırmaz, adam ve Adalet götürür, turun sonunda hatırlanır.
 16. Şiddet sonucu üzerinden anlatılır: ad, sayı, alet, sessizlik. Yara ayrıntısı yazılmaz.
 17. Çocuk zarar görmez, savaşta yer almaz.
 18. Engellilik şaka ya da ceza değildir. Shaw'un sağırlığı “iyileşmez” ve bir güç olarak da satılmaz.
@@ -520,9 +520,8 @@ Aşağıdaki her ad bir kişiye ya da gemiye aittir. Yeni metin yazan kişi önc
 |---|---|---|
 | Tobias Finch | Güverteci, bacağı kesildi | `characters.json`, `scenes_arcs.json` |
 | Henry Lyle | Rampada ölen, Baptiste'in listesinin son adı | `scenes_arcs.json` `scene.baptiste_list` |
-| Ned Colley | Topçu, avucu yandı | `scenes_arcs.json`, `scenes_clashes_final.json` |
-| Hugh Penny | Topçu, iki eli yandı | `scenes_clashes_final.json` `scene.clash_surgeons_silence` |
-| Jonas Hale | Topçu, aynı topta yandı | `scenes_clashes_final.json` `scene.clash_surgeons_silence` |
+| Ned Colley | Topçu, avucu yandı | `scenes_arcs.json` `scene.shaw_missed_order` |
+| Jonas Hale | Güverteci, gece sandalda küreğini gülle kırdı | `scenes_clashes_final.json` `scene.clash_surgeons_silence` |
 | Nathan Stott | Güverteci, elleri kapanmıyor | `scenes_clashes_final.json`, `epilogues_first.json` |
 | Enoch Crane | Yemeğini gençlere veren yaşlı güverteci | `scenes_ordinary.json` `scene.mercer_nineteen_dinners` |
 | Owen Tripp | Bir gözü bağlı güverteci | `scenes_ordinary.json` `scene.baptiste_full_glass` |
@@ -542,7 +541,7 @@ Aşağıdaki her ad bir kişiye ya da gemiye aittir. Yeni metin yazan kişi önc
 | Nell Garrick, Samuel Quao, Lucas Tench | Nassau'nun üç kişisi (bölüm 4.1). Tench ayrıca zincirde | `ports.json`, `chains_first.json` |
 | Temperance Coombe, Micah Dell; kardeşi Peter Dell | Harbour Adası | `ports.json` |
 | Dorcas Penhallow, Edmund Sayle | Port Royal; ikisi de zincirde geri gelir | `ports.json`, `chains_first.json` |
-| Marguerite Baptiste, Hervé Cassagne | Petit-Goâve | `ports.json` |
+| Marguerite Baptiste, Hervé Cassagne | Petit-Goâve; Marguerite kardeşine yazar ve bir kapanışta geçer | `ports.json`, `scenes_arcs.json`, `epilogues_first.json` |
 | Alexander Moncrieff, Judith Amory | Charles Town; Amory bir olayda barut satar | `ports.json`, `events_coast_crown.json` |
 | Jonah Reed, Abigail Storr | Tern Geçidi; Storr bir olayda kumsalını savunur | `ports.json`, `events_coast_crown.json` |
 | Giles Wharram | Tench'in kâtibi | `chains_first.json` `chain.tenchs_bed` |

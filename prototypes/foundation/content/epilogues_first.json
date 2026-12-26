@@ -178,6 +178,60 @@
       "priority": 40,
       "fallback": false,
       "text": { "tr": "Batıklarda çalışmak isteyen artık iki kardeşe gidiyor. Fiyatı Kwaku söylüyor, ipi Kofi tutuyor. Kendilerinden başka kimseyi suya indirdikleri görülmedi.", "en": "Anyone who wants to work the wrecks these days has to go to two brothers with a boat. Kwaku names the price and Kofi holds the line. They have never sent anybody down but themselves." }
+    },
+    {
+      "id": "epilogue.half_full_cask",
+      "slot": "company",
+      "results": ["victory", "deposed_by_vote"],
+      "eligible": [ { "state": "flag.hand_marooned", "operator": "equals", "value": true } ],
+      "priority": 60,
+      "fallback": false,
+      "text": { "tr": "Good Intent o kumluğun önünden bir kere daha geçti. Kimse emretmeden yelken kısıldı. Fıçı yerindeydi, yarısı dolu. Olta yoktu.", "en": "The Good Intent passed that sandbank once more. Sail was shortened, though nobody had ordered it. The cask was where you had left it, half full. The fishing line was gone." }
+    },
+    {
+      "id": "epilogue.candle_by_the_chest",
+      "slot": "company",
+      "results": ["victory"],
+      "eligible": [ { "state": "flag.echo_short_count", "operator": "equals", "value": true } ],
+      "priority": 50,
+      "fallback": false,
+      "text": { "tr": "Son bölüşmeyi üç kişi ayrı ayrı saydı, üçü de aynı rakamı buldu. Yine de sandığın yanına bir mum bırakıldı, gece gelip içine bakmak isteyen olur diye.", "en": "Three people counted the last division one after another and got the same figure. A candle was left by the chest all the same, for anyone who wanted to come and look in the night." }
+    },
+    {
+      "id": "epilogue.copied_articles",
+      "slot": "company",
+      "results": ["victory"],
+      "eligible": [ { "state": "pillar.fairness", "operator": "greater_than_or_equal", "value": 3 } ],
+      "priority": 40,
+      "fallback": false,
+      "text": { "tr": "Nassau'da yeni bir kumpanya Maddelerinizi olduğu gibi kopya etti. Yalnız geminin adını değiştirmişler. Kazıyıp üstüne yazmışlar, altından sizinki okunuyor.", "en": "A new company in Nassau has copied your Articles word for word. They changed only the name of the ship. They scraped it off and wrote over it, and yours still shows through." }
+    },
+    {
+      "id": "epilogue.second_heading",
+      "slot": "crew",
+      "results": ["sunk_in_combat"],
+      "eligible": [ { "state": "flag.echo_spent_lives", "operator": "equals", "value": true } ],
+      "priority": 50,
+      "fallback": false,
+      "text": { "tr": "Meşin kaplı küçük bir defter kıyıya vurdu. İlk sütunda on yedi ad okunuyor. İkincinin yalnız başlığı kalmış, o da senin adın. Altındaki mürekkep akmış.", "en": "A small leather book washed ashore. The first column can still be read, seventeen names. Of the second there is only the heading, which is yours. The ink below it has run." }
+    },
+    {
+      "id": "epilogue.beds_turned_down",
+      "slot": "crew",
+      "results": ["sunk_in_combat"],
+      "eligible": [ { "state": "flag.arc_baptiste_door", "operator": "equals", "value": true } ],
+      "priority": 55,
+      "fallback": false,
+      "text": { "tr": "Petit-Goâve'deki evde boş yataklar hazır bekliyordu. Haber geldiği akşam Marguerite hepsinin örtüsünü açtı. O gece kapıyı içeriden kilitlemedi.", "en": "At the house in Petit-Goâve the empty beds stood made up. The evening the news came, Marguerite turned down every one of them. That night she didn't lock the door." }
+    },
+    {
+      "id": "epilogue.no_word_between_them",
+      "slot": "crew",
+      "results": ["sunk_in_combat"],
+      "eligible": [ { "state": "flag.arc_shaw_stands", "operator": "equals", "value": true } ],
+      "priority": 45,
+      "fallback": false,
+      "text": { "tr": "Harbour Adası'nda iki yabancı bir kayığı karaya çekti. Konuşmadılar, birbirlerine elleriyle işaret ettiler. Bunu nereden öğrendikleri soruldu. Ona da cevap vermediler.", "en": "At Harbour Island two strangers hauled a boat up the beach. They didn't speak. They made signs to each other with their hands. Asked where they had learned it, they didn't speak then either." }
     }
   ]
 }

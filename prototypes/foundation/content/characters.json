@@ -8,14 +8,14 @@
     "facts": "Every trust deed names an existing fact in politics.json. The size of the change is defined there.",
     "arc_flags": "Finishing step 1 or 2 of an arc sets flag.arc_<name>_1 or flag.arc_<name>_2. An unset flag is false.",
     "outcome_rule": "The first outcome needs the player's choice at step 3 and its requirements. The requirements are shown before the choice. In every other case the second outcome applies.",
-    "text_variants": "A field named text_if_<case> or if_lost_if_<case> replaces the field without the suffix when its case holds. Cases: page_41_told and tarrant_truth_out are the flags of that name; <name>_absent means that person is dead, missing or incapacitated. Test the case against the state before the chosen option's effects. If two cases hold, the field written first wins.",
+    "text_variants": "A field named text_if_<case> or if_lost_if_<case> replaces the field without the suffix when its case holds. Cases: page_41_told and tarrant_truth_out are the flags of that name; <name>_absent means that person is dead or incapacitated. Test the case against the state before the chosen option's effects. If two cases hold, the field written first wins.",
     "closed_by_clash": "When a clash option sets the flag of an arc's second outcome, only the clash reply is shown. The outcome text is not shown then; the ending_line of that outcome is.",
     "lead_rule": "Two arcs lead a run. The origin sets the first with flag.arc_lead_<name>. At the port call that closes voyage 2 the second is the living crew member, other than the first, whose trust has moved furthest from its politics.json starting value; ties go to Mercer, Shaw, Baptiste, Cole, Rooke. Leads play all three steps. The others play step 1 and otherwise appear in general crew scenes.",
     "arc_scheduling": "Finishing a step of a leading arc schedules the next one with the shared op schedule, kind crew_scene. Scheduled scenes are due work, so the crew scene selector cannot skip them. Steps 1, 2 and 3 are the early, strain and turn arcs of voyage.json.",
     "arc_closing": "At SettleAccounts a leading arc whose step 2 is done plays step 3 as a port scene before the commitment. An arc that never reached step 2 uses the crew member's short ending.",
     "ending_rule": "See ports.json endings.crew_lines.",
-    "clash_and_step_3": "A clash comes before the third steps and can change them. clash_tarrants_name: if the truth is told there (flag.tarrant_truth_out), step 3 of Mercer is only about signing first: scene.mercer_circle then offers put_your_own_name_first instead of sign_at_the_top. clash_surgeons_silence: if Baptiste speaks, step 3 of Shaw opens with the deafness already known. clash_slip_or_door: the arc whose work was not chosen skips step 3 and takes its second outcome.",
-    "clash_rule": "Exactly one clash is scheduled per run: the one between the two leads, after both have finished step 2. Its earliest voyage is 3. If either of them is dead or gone it is cancelled."
+    "clash_and_step_3": "A clash comes before the third steps and can change them. clash_tarrants_name: if the truth is told there (flag.tarrant_truth_out), step 3 of Mercer is only about signing first: scene.mercer_circle then offers put_your_own_name_first instead of sign_at_the_top. clash_surgeons_silence: if the captain has Shaw hailed again in front of everybody (flag.shaw_deafness_known), the gunners know about the deafness before step 3 of Shaw. clash_slip_or_door: the arc whose work was not chosen skips step 3 and takes its second outcome.",
+    "clash_rule": "Exactly one clash is scheduled per run: the one between the two leads, after both have finished step 2. Its earliest voyage is 3. If either of them is dead it is cancelled. While one of them is only incapacitated it waits."
   },
   "core_crew": [
     {
@@ -65,8 +65,8 @@
         "en": "He demands open books and keeps one shut."
       },
       "never": {
-        "tr": "Bir tayfanın adını bir daha asla bir subaya vermez. Ortak sandığı tek başına açmaz. Sonucunu bildiği bir oylamayı başlatmaz.",
-        "en": "He will never again give an officer a sailor's name. He won't open the common chest alone. He won't call a vote when he already knows how it will go."
+        "tr": "Bir tayfanın adını bir daha asla bir subaya vermez. Ortak sandığı tek başına açmaz. Oyları saymadan oylama başlatmaz.",
+        "en": "He will never again give an officer a sailor's name. He won't open the common chest alone. He won't call a vote before he has counted it."
       },
       "trust": {
         "earns": [
@@ -407,7 +407,7 @@
           }
         ],
         "if_lost": {
-          "tr": "Mercer öldü. Eşyasının içinden Anne Tarrant'a yazılmış dokuz mektup çıktı. Hiçbiri gönderilmemişti.",
+          "tr": "Mercer öldü. Eşyasının arasında Anne Tarrant'a yazılmış dokuz mektup vardı. Hiçbiri gönderilmemişti.",
           "en": "Mercer is dead. There were nine letters to Anne Tarrant among his things. He had sent none of them."
         },
         "short_endings": {
@@ -807,8 +807,8 @@
           }
         ],
         "if_lost": {
-          "tr": "Shaw öldü. Topçular o gün emri sesle değil, elle verdi. Kimse onlara söylememişti.",
-          "en": "Shaw is dead. That day the gunners passed the order by hand. Nobody had told them to."
+          "tr": "Shaw öldü. Topçular o gün hiç bağırmadı. Her emir elle verildi.",
+          "en": "Shaw is dead. The gunners didn't shout that day. Every order was given by hand."
         },
         "short_endings": {
           "high": {
@@ -1607,8 +1607,8 @@
           }
         ],
         "if_lost": {
-          "tr": "Cole öldü. Tokmağı ırgata asıldı. Sızıntının yerini artık yalnız sen biliyorsun, belki.",
-          "en": "Cole is dead. They hung his mallet on the capstan. If anyone still knows where she leaks from, it is you."
+          "tr": "Cole öldü. Tokmağını ırgatın başına astılar. O gün gemi her gıcırdadığında dönüp tokmağa baktılar.",
+          "en": "Cole is dead. They hung his mallet on the capstan. Whenever she creaked that day, they looked round at it."
         },
         "short_endings": {
           "high": {
@@ -2572,16 +2572,16 @@
         }
       ],
       "spark": {
-        "tr": "Bir topçu yanar. Baptiste sebebini biliyordur ve hasta sırrı olduğu için söylemez.",
-        "en": "A gunner is burned. Baptiste knows the reason and won't give it. It is a patient's secret."
+        "tr": "Shaw gece kendi sandalınıza ateş eder. Sandalda Baptiste vardır ve sebebi bilir. Hasta sırrı olduğu için söylemez, yalnız Shaw'un geceleri toplardan uzak tutulmasını ister.",
+        "en": "Shaw fires on your own boat in the dark. Baptiste is in it and knows the reason. It is a patient's secret, so he won't give it. He asks only that Shaw be kept from the guns at night."
       },
       "sides": {
-        "tr": "Shaw “söyledin mi?” diye bakar. Baptiste “sen söyle” diye.",
-        "en": "Shaw's look asks: did you tell? Baptiste's look answers: you tell."
+        "tr": "Shaw sebebi sorulmasın diye toplarını savunur. Baptiste sebebi söylemez, listesinde ayırdığı altı boş satırı gösterir.",
+        "en": "Shaw defends his guns so that nobody asks why. Baptiste won't say why. He shows you the six empty lines he has set aside in his list."
       },
       "cannot_be_undone": {
-        "tr": "Baptiste'i konuşmaya zorlarsan bir daha hiçbir tayfa ona derdini açmaz. Zorlamazsan bir sonraki yanan adam senin sütununa yazılır.",
-        "en": "Force Baptiste to speak and no hand will ever confide in him again. Leave it, and the next man burned goes in your column."
+        "tr": "Herkesin önünde sınarsan Shaw'un sırrı açılır, tayfa da Baptiste'e derdini açmaz olur. Topları elinden alırsan Shaw bunu unutmaz. Zaman verirsen onun yerine sen söz vermiş olursun.",
+        "en": "Test Shaw in front of everybody and his secret is out, and the hands stop confiding in the surgeon. Take the guns from him and he won't forget it. Give him time and it is your word that stands for his."
       }
     },
     {

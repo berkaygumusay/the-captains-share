@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.contacts_first",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "contacts": [
+    {
+      "id": "contact.hen_coops",
+      "pool": "first_run",
+      "tier": "soft",
+      "enemy": "enemy.merchant_snow",
+      "stance": "quarry",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": {
+        "tr": "Kırmızı İngiliz bayrağı, ters çekilmiş",
+        "en": "English red ensign, hoisted upside down"
+      },
+      "first_sight": {
+        "tr": "Sizi kahvaltıdan önce gördü ve hemen kaçtı, ama acemice. Bir yelkeni doluyor, öteki çırpınıyor. Hafiflemek için denize tavuk kümesi atıyorlar.",
+        "en": "She saw you before breakfast and ran at once, badly. One sail fills while the next one shakes. To lighten her they are throwing hen coops over the side."
+      },
+      "identified": {
+        "tr": "Jamaika'dan çıkmış, şeker ve rom yüklü bir snov. Yirmi kadar adam, iki top. Topun birinin üstünde kedi uyuyor.",
+        "en": "A snow out of Jamaica with sugar and rum, some twenty hands and two guns. There is a cat asleep on one of the guns."
+      },
+      "cargo_class": "sugar_and_rum",
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Kaptan, kimse istemeden cebindeki bütün anahtarları verdi. Biri Bristol'daki evinindi, onu geri aldı. Kedi kendiliğinden sizin gemiye geçti.",
+            "en": "The master turned out his pockets and gave you every key he had. One was to his house in Bristol, and you let him keep it. The cat changed ships on its own."
+          },
+          "effects": []
+        },
+        "sunk": {
+          "text": {
+            "tr": "Şekeriyle birlikte dibe indi. İki topçu kova sarkıtıp deniz tatlandı mı diye baktı ve anlaşamadı.",
+            "en": "Down she went with her sugar. Two of the gunners let down a bucket to see whether the sea had turned sweet, and couldn't agree."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Kümesler yanınızdan tek tek geçti. Tavuklar hâlâ içindeydi ve bağırıyordu.",
+            "en": "The coops came floating past, one after another. The hens were still in them, complaining."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "İki toplu bir snovdan döndünüz. Herkes kendine bir iş buldu. Aynı halat üç kere sarıldı.",
+            "en": "You had turned away from two guns and a cat. Everyone on deck found something to do, and the same rope was coiled three times."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Snovun kaptanı ömründe gemi teslim almamıştı. Nasıl yapıldığını sizin aşçıya sordu.",
+            "en": "Her master had never taken a ship before. He had to ask your cook how it was done."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Siz döndükten sonra da uzun süre denize bir şeyler attı. En son bir masa gördünüz.",
+            "en": "Long after you had turned away she was still throwing things overboard. The last thing you made out was a table."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.chapel_roof",
+      "pool": "standard",
+      "tier": "soft",
+      "enemy": "enemy.armed_coaster",
+      "stance": "quarry",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": {
+        "tr": "Yıkana yıkana solmuş bir İngiliz bayrağı",
+        "en": "An English flag, washed nearly white"
+      },
+      "first_sight": {
+        "tr": "Alçak bir kıyı gemisi, sığlığın tam kenarından gidiyor. Dümendeki adam suya bakmıyor bile. Güvertesindeki yığından sedir kokusu geliyor.",
+        "en": "A coaster is working along the very edge of the shoal, and the man at her tiller isn't even looking at the water. The heap on her deck smells of cedar."
+      },
+      "identified": {
+        "tr": "Çivi, kurşun levha, sedir padavra. Fıçıların hepsinde aynı yazı: “Harbour Adası, kilise çatısı.” Birkaç top, yirmi altı kişi.",
+        "en": "Nails, sheet lead and cedar shingles. Every cask is painted with the same words: CHAPEL ROOF, HARBOUR ISLAND. A few guns and twenty-six hands."
+      },
+      "cargo_class": "ship_stores",
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Padavralar tebeşirle numaralanmıştı, 1'den 1.400'e kadar. O pazar yağmur yağdı. Harbour Adası'nda herkes kilisede şapkasıyla oturdu.",
+            "en": "Somebody had numbered the shingles in chalk, from one to fourteen hundred. It rained that Sunday, and the people of Harbour Island sat in chapel with their hats on."
+          },
+          "effects": [{ "op": "pillar", "pillar": "fairness", "delta": -1 }]
+        },
+        "sunk": {
+          "text": {
+            "tr": "Sedir batmadı. Padavralar günlerce kumsala vurdu, numaraları karışık.",
+            "en": "Cedar doesn't sink. For days the shingles washed up along the beach, with their numbers out of order."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Giremeyeceğiniz yerden, sığlığın üstünden geçti. Dümendeki adam yine suya bakmadı.",
+            "en": "She went straight over the shoal, where you couldn't follow. The man at the tiller still hadn't looked down."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "“Bir çatıdan kaçtık” dedi biri. Üç gün boyunca başka kimse daha iyisini bulamadı.",
+            "en": "“We ran away from a roof,” said one of the deckhands. In three days nobody thought of a better way to put it."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Silahlarınızı bir çatı ustası topladı. Koyacak yer bulamayınca palaları çivi fıçısına dikti.",
+            "en": "It was a roofer who collected your weapons. He had nowhere to put the cutlasses, so he stood them in a cask of nails."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Dümendeki adam size el salladı. Topçular o sırada topların ağzını siliyordu, görmediler.",
+            "en": "The man at the tiller waved to you. Your gunners were busy just then, wiping muzzles that were already dry."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.painted_guns",
+      "pool": "standard",
+      "tier": "normal",
+      "enemy": "enemy.armed_merchantman",
+      "stance": "quarry",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": { "tr": "Yepyeni bir İngiliz bayrağı", "en": "A brand new English ensign" },
+      "first_sight": {
+        "tr": "On lombarı var, onu da açık, hepsinin ağzında bir namlu. Bu kadar topu olan bir gemi için çok acele ediyor.",
+        "en": "Ten gunports, all of them open, a muzzle in every one. For a ship so well armed she is leaving in a great hurry."
+      },
+      "identified": {
+        "tr": "Namluların altısı demir. Dördü boyalı kütük, yağmurda boyası akmış. Ambarında Londra çuhası var, güvertesinde otuz altı kişi.",
+        "en": "Six of the muzzles are iron. The other four are painted logs, and the paint has run in the rain. London broadcloth below, thirty-six hands on deck."
+      },
+      "cargo_class": "cloth",
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Topçular tahta toplardan birini hatıra diye getirdi. Aşçı şimdi üstüne mum dikiyor.",
+            "en": "The gunners brought one of the wooden guns away with them. The cook stands his candle on it."
+          },
+          "effects": []
+        },
+        "sunk": {
+          "text": {
+            "tr": "Kütükler yüzdü. Bir adam ikisine birden sarılmış bekliyordu. Onu aldınız.",
+            "en": "The logs floated. A man was waiting among them with an arm round each of two. You picked him up."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Uzaklaşırken toplarını size çevirdi, kütükleri de.",
+            "en": "As she drew away she trained her guns on you, the logs as well."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "Altı top ve dört kütükten kaçtınız. Güvertede yalnız kütüklerin lafı ediliyor.",
+            "en": "You ran from six guns and four logs. On deck they only mention the logs."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Bayrağınız inince kaptanı tahta topun üstüne oturdu ve bir bardak su istedi.",
+            "en": "When your colours came down, her captain took a seat on one of his logs and asked for a glass of water."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Yaklaşmadan döndünüz. O uzaklıktan boya kusursuz görünüyordu.",
+            "en": "You never got close enough to see. At that distance the paint was perfect."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.blue_hands",
+      "pool": "standard",
+      "tier": "normal",
+      "enemy": "enemy.merchant_snow",
+      "stance": "quarry",
+      "chain": null,
+      "region_any": ["region.windward_passage", "region.carolina_coast"],
+      "eligible": [],
+      "flag_shown": {
+        "tr": "Mavi üstüne beyaz haçlı Fransız bayrağı, katran lekeli",
+        "en": "French flag, white cross on blue, tar-spotted"
+      },
+      "first_sight": {
+        "tr": "Önce katran kokusu geldi, sonra gemi göründü. Güvertesi baştan kıça varil. Bu kadar varil için suyun üstünde fazla yüksek duruyor.",
+        "en": "You smelled her before you saw her. Tar barrels are lashed the whole length of her deck, and she floats too high for a ship carrying so many."
+      },
+      "identified": {
+        "tr": "Variller boş. Altlarında Saint-Domingue çividi var, gümrükten geçmemiş. İkinci kaptan küpeştede, elleri cebinde. Bilekleri mavi.",
+        "en": "The barrels are empty. Below is indigo from Saint-Domingue that no customs house has seen. Her mate stands at the rail with his hands in his pockets. His wrists are blue."
+      },
+      "cargo_class": "dyestuff_and_timber",
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Çividi taşıyan herkes bir hafta mavi ellerle gezdi. “Ben yalnız baktım” diyen iki kişi de.",
+            "en": "Everyone who carried the indigo went about with blue hands for a week. So did two men who said they had only looked."
+          },
+          "effects": []
+        },
+        "sunk": {
+          "text": {
+            "tr": "Deniz akşama kadar mürekkep rengi kaldı. Suya bir pelikan indi, karnı mavi kalktı.",
+            "en": "That whole afternoon the sea was the colour of ink. A pelican came down in it and flew off blue underneath."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Boş varilleri çözüp önünüze yuvarladı. Aralarından çıktığınızda burnu dönmüştü.",
+            "en": "She cut the empty barrels loose across your path. By the time you had picked your way through them she was round the point."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "Arayı açtığınızda ikinci kaptan ellerini cebinden çıkarıp salladı.",
+            "en": "Once there was enough water between you, her mate took his hands out of his pockets and waved."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Tüfeklerinizi toplayan adam her dipçikte mavi bir parmak izi bıraktı.",
+            "en": "Whoever gathered up your muskets left a blue thumbprint on every stock."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Katran kokusu akşam yemeğine kadar peşinizden geldi.",
+            "en": "Until supper you could still smell the tar."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.gun_every_quarter",
+      "pool": "standard",
+      "tier": "hard",
+      "enemy": "enemy.armed_merchantman",
+      "stance": "quarry",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": {
+        "tr": "Kırmızı bayrak, altında konvoy flaması",
+        "en": "Red ensign over a convoy pennant"
+      },
+      "first_sight": {
+        "tr": "Bir top attı, bekledi, bir top daha attı. Büyük, yükünden suya gömülmüş bir gemi. Ufka işaret veriyor, ufuktan cevap gelmiyor.",
+        "en": "One gun. A long wait. Another gun. A big ship, deep with cargo, is signalling to the horizon, and the horizon isn't answering."
+      },
+      "identified": {
+        "tr": "Konvoyunu iki gece önce kaybetmiş. Şeker, rom, on iki top. Topların hepsi dolu, çünkü iki gündür onlarla sesleniyor.",
+        "en": "Two nights ago she lost her convoy. Sugar, rum and twelve guns. Every gun is loaded, because she has been calling with them ever since."
+      },
+      "cargo_class": "sugar_and_rum",
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Kaptanı size konvoy emrini gösterdi: “Hiçbir gemi ayrılmayacak.” Altında on dört geminin adı vardı, kendininki en sonda.",
+            "en": "Her captain showed you his convoy orders. NO SHIP IS TO PART COMPANY, and under that the names of fourteen ships. Hers was the last."
+          },
+          "effects": []
+        },
+        "sunk": {
+          "text": {
+            "tr": "Son topunu batarken attı. Bu kez ufuktan bir top cevap verdi, çok uzaktan.",
+            "en": "She fired her last gun as she was going. This time one answered, a long way off."
+          },
+          "effects": [{ "op": "pressure", "delta": 1 }]
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Topları sustu. Az sonra ufukta iki yelken belirdi ve ona doğru döndü.",
+            "en": "Her guns fell silent. A little later two sails came up over the horizon and turned toward her."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "Arkanızda yine bir top attı, bekledi, bir daha attı. Aşçı tencereyi ona göre karıştırmaya başlamıştı.",
+            "en": "Behind you she had gone back to her signals. The cook was stirring his pot in time with them."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Bayrağınızı alır almaz konvoyuna üç el üst üste ateş etti. Üç elin ne demek olduğunu kimse size söylemedi.",
+            "en": "As soon as she had your flag she fired for her convoy again, three guns together this time. Nobody would tell you what three meant."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Gece boyunca sesi çeyrek saatte bir geldi. Topçular hamaklarında yatıp saydı.",
+            "en": "All night you could hear her, once every quarter of an hour. The gunners lay in their hammocks and counted."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.dry_casks",
+      "pool": "standard",
+      "tier": "normal",
+      "enemy": "enemy.rival_pirate",
+      "stance": "wary",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": { "tr": "Bayrak yok, direkte bir battaniye", "en": "No flag. A blanket on the halyard" },
+      "first_sight": {
+        "tr": "Güvertesinde elliden çok adam var ve hiçbiri çalışmıyor. Sizi gördüler. İçlerinden biri ceketini giydi.",
+        "en": "There are more than fifty men on her deck and not one of them is working. They have seen you. One of them puts on a coat."
+      },
+      "identified": {
+        "tr": "Nassau'dan tanıdık bir kumpanya, kaptanı Ezra Lunt. Su fıçılarını küpeşteye dizmişler, ağızları aşağıda. Hepsi kuru.",
+        "en": "You know this company from Nassau. Ezra Lunt is their captain. Their water casks are ranged along the rail with the mouths down, and every one is dry."
+      },
+      "cargo_class": "ship_stores",
+      "parley": {
+        "text": {
+          "tr": "Suya karşı barut, iki gemi arasına gerilen bir halattan. Lunt suyunuzu tattı, siz barutunu tarttınız. Kimse kimsenin güvertesine basmadı.",
+          "en": "Water for powder, passed over on a line between the two ships. Lunt tasted yours and you weighed his. Nobody set foot on anybody else's deck."
+        },
+        "effects": [
+          { "op": "resource", "target": "ship.provisions", "delta": -5 },
+          { "op": "resource", "target": "ship.powder", "delta": 3 }
+        ]
+      },
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Ambarından bir keman, üç takım zar ve başka bir geminin çanı çıktı. Güvertecilerden ikisi kemancıyı adıyla tanıyordu.",
+            "en": "In her hold were a fiddle, three sets of dice and some other ship's bell. Two of your deckhands knew the fiddler by name."
+          },
+          "effects": [{ "op": "trust", "who": "cohort.deckhands", "delta": -1 }]
+        },
+        "sunk": {
+          "text": {
+            "tr": "Boş fıçılar onları yüzdürdü. Her fıçıya dört kişi tutunmuştu. Biri hâlâ ceketliydi.",
+            "en": "Empty casks float. They kept Lunt's people up, four to a cask, and one of the four still had his coat on."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Elli kişiye bir anda iş çıktı. Yelkenleri sizinkilerden önce doldu.",
+            "en": "All at once there was work for fifty. Her sails filled before yours did."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "“Nassau'da konuşuruz!” diye bağırdı Lunt arkanızdan. Konuştu da, elli kişiyle birlikte.",
+            "en": "“We'll talk about this in Nassau!” Lunt shouted after you. He did, and he had fifty men to help him."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Önce suyunuzu aldılar, sonra geri kalanını. Lunt size bir fıçı bıraktı, dolu olanlardan.",
+            "en": "They took your water first and the rest afterwards. Lunt left you one cask. It was a full one."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Siz geçerken bir adam boş fıçıyı başının üstüne kaldırıp ters çevirdi. Damla düşmedi.",
+            "en": "As you went by, a man lifted a cask over his head and turned it upside down. Not a drop came out."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.gilded_stern",
+      "pool": "final_temptation",
+      "tier": "hard",
+      "enemy": "enemy.register_ship",
+      "stance": "quarry",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": { "tr": "Burgonya haçı", "en": "The cross of Burgundy" },
+      "first_sight": {
+        "tr": "Kıçı yaldızlı, bordası yüksek, başı suya gömük bir gemi. Sizi görünce dönmeye karar verdi. Dönüşü çeyrek saat sürdü.",
+        "en": "High sides, a gilded stern, and down by the head. On seeing you she decided to turn round. It took her a quarter of an hour."
+      },
+      "identified": {
+        "tr": "Veracruz'dan Cádiz'e gidiyor, ambarında sandıklar dolusu sikke. Altmış kişi, ağır toplar. Siz de eve dönüyordunuz.",
+        "en": "She is bound from Veracruz to Cádiz with chest upon chest of new coin. Sixty hands and heavy guns. You were on your way home."
+      },
+      "cargo_class": "coin_and_plate",
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Sandıklara yer açmak için ambardaki bezelyeyi denize döktünüz. Aşçı giden her çuvalı saydı.",
+            "en": "To make room for the chests you threw the dried peas overboard. The cook counted the sacks as they went."
+          },
+          "effects": [{ "op": "resource", "target": "ship.provisions", "delta": -4 }]
+        },
+        "sunk": {
+          "text": {
+            "tr": "Gümüş dibe gemiden önce vardı. Güvertecilerden biri iskandili sonuna kadar saldı. Kurşun hiçbir yere değmedi.",
+            "en": "Her silver reached the bottom before she did. One of the deckhands let out the whole of the lead line over the place. It touched nothing."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Rüzgâr ondan yana döndü. Akşamüstü yaldızı bir kere daha parladı, ondan sonra yalnız ufuk vardı.",
+            "en": "The wind went round in her favour. Toward evening the gilding flashed once, and after that there was only the horizon."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "O sizden uzaklaşıyordu, siz ondan. Topçular bunu berabere saydı.",
+            "en": "You drew away from her while she drew away from you. The gunners agreed to call it a draw."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Seni kaptanın sofrasına oturttular. Tabaklar gümüştü. Kaç tane olduğunu sayman kimseyi rahatsız etmedi.",
+            "en": "They gave you a place at the captain's table. The plates were silver, and nobody minded your counting them."
+          },
+          "effects": []
+        },
+        "declined": {
+          "text": {
+            "tr": "Yaldızı bir süre daha göründü. Dümendeki adam rotanızı yüksek sesle tekrar etti, oysa kimse sormamıştı.",
+            "en": "For a while you could still see the gilding. The man at your tiller repeated the course aloud, though nobody had asked him for it."
+          },
+          "effects": []
+        }
+      }
+    },
+    {
+      "id": "contact.officer_with_a_paper",
+      "pool": "final_hunter",
+      "tier": "patrol",
+      "enemy": "enemy.naval_sloop_of_war",
+      "stance": "hunter",
+      "chain": null,
+      "eligible": [],
+      "flag_shown": { "tr": "Kraliyet flaması", "en": "The King's pennant" },
+      "first_sight": {
+        "tr": "Lombarları siz bayrağını seçemeden açıldı. Ne selam topu attı ne uyarı. Sandallarını indirmiş, kıçından çekiyor.",
+        "en": "Her gunports were open before you could make out her flag. She has fired no salute and no warning. Her boats are already in the water, towing astern."
+      },
+      "identified": {
+        "tr": "Bir Kraliyet korveti, elli kişi, küpeştesinde tüfekçiler. Bir subay kâğıttan okuyor. Her satırın sonunda başını kaldırıp direğinize bakıyor.",
+        "en": "A King's sloop-of-war, fifty hands, with musketmen at the rail. An officer is reading from a paper. At the end of every line he looks up at your mast."
+      },
+      "cargo_class": null,
+      "outcomes": {
+        "taken": {
+          "text": {
+            "tr": "Kâğıtta geminizin boyu, direği ve çanı yazılıydı. En altta boş bir yer bırakılmıştı: “Ele geçirildiği tarih.”",
+            "en": "The paper gave your length, your mast and your bell. At the foot of it a space had been left for the date of capture."
+          },
+          "effects": []
+        },
+        "sunk": {
+          "text": {
+            "tr": "Subayın kâğıdı suyun üstünde açık kaldı. Mürekkebi akana kadar okunuyordu.",
+            "en": "The officer's paper floated face upward. It could be read until the ink ran."
+          },
+          "effects": []
+        },
+        "enemy_escaped": {
+          "text": {
+            "tr": "Toplarını içeri alıp rüzgâr altına düştü. Subay kâğıdı katladı, cebine koydu, cebini ilikledi.",
+            "en": "She ran in her guns and fell away to leeward. The officer folded his paper, put it in a pocket and did up the button."
+          },
+          "effects": []
+        },
+        "player_escaped": {
+          "text": {
+            "tr": "Karanlıkta iki kere fener gösterdi, önce sağınızda, sonra solunuzda. Üçüncüsünü gören olmadı.",
+            "en": "Twice in the dark she showed a lantern, once to starboard and once to port. Nobody saw a third."
+          },
+          "effects": []
+        },
+        "player_surrendered": {
+          "text": {
+            "tr": "Subay kâğıdı sonuna kadar okudu, sonra boş yere tarihi yazdı. Kalemi senden istedi.",
+            "en": "The officer read his paper through to the end and wrote the date in the space. He had to borrow your pen."
+          },
+          "effects": []
+        }
+      }
+    }
+  ]
+}

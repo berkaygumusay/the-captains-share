@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "id": "foundation.run",
+  "authority": "docs/foundation/00-omurga.md",
+  "mechanics": "docs/design/run-pacing-contract.md",
+  "explained_in": "docs/foundation/04-ekonomi-siyaset-baski.md",
+
+  "structure": {
+    "target_voyages": 6,
+    "target_voyages_note": "Five ordinary voyages plus the final voyage.",
+    "successful_voyages": { "min": 5, "max": 7 },
+    "target_watches": 24,
+    "watches_per_voyage_weights": { "3": 20, "4": 60, "5": 20 },
+    "settlement_opens_after_voyages": 4,
+    "settlement_opens_rule": "The founding Articles bind the company for four voyages. SettleAccounts cannot be committed earlier, whatever the captain has saved."
+  },
+  "watch_mix_percent": { "event_or_contact": 45, "quiet_command": 20, "systemic_observation": 15, "crew_politics": 20 },
+  "crew_scenes": { "per_port_call": 1, "target_per_run": 10, "target_per_named_crew": 2 },
+  "contacts_per_run": { "min": 3, "max": 5 },
+  "full_combats_per_run": { "min": 2, "max": 4 },
+
+  "objectives": {
+    "hunt": { "name": { "tr": "Av", "en": "Hunt" }, "contact_percent": 65, "income": null },
+    "escort": { "name": { "tr": "Refakat", "en": "Escort" }, "contact_percent": 45, "income": { "min": 160, "max": 220 } },
+    "salvage": { "name": { "tr": "Batık arama", "en": "Salvage" }, "contact_percent": 30, "income": { "min": 120, "max": 280 } },
+    "errand": { "name": { "tr": "Alacaklının işi", "en": "The creditor's errand" }, "contact_percent": 35, "income": null }
+  },
+  "hunt_plans": {
+    "cautious": { "name": { "tr": "Kıyıya yakın avlan", "en": "Hunt close to shore" }, "economy_profile": "home_waters", "tier_percent": { "soft": 50, "normal": 45, "hard": 5 } },
+    "balanced": { "name": { "tr": "Ticaret yolunu tut", "en": "Work the trade lane" }, "economy_profile": "trade_lane", "tier_percent": { "soft": 25, "normal": 55, "hard": 20 } },
+    "bold": { "name": { "tr": "Zengin sulara gir", "en": "Enter the rich waters" }, "economy_profile": "rich_waters", "tier_percent": { "soft": 5, "normal": 45, "hard": 50 } }
+  },
+  "learning_voyage": { "voyage": 1, "forbidden_tiers": ["hard", "patrol"], "replacement": "normal", "watches": 4 },
+
+  "victory": {
+    "counts": ["captain.personal_share", "captain.concealed_hoard"],
+    "threshold_by_difficulty": { "calm": 85, "normal": 100, "hard": 115 },
+    "threshold_rounding": "floor(threshold * ambition.threshold_percent / 100)",
+    "ambition_fallback": "A captain who cannot meet the ambition's extra conditions may still settle once the share reaches the full threshold. The ending then uses the plain version of the dream. Without this rule a captain at maximum pressure could never close the account."
+  },
+  "ambitions": [
+    {
+      "id": "ambition.own_door",
+      "name": { "tr": "Kendi Kapım", "en": "A Door of My Own" },
+      "line": { "tr": "Küçük bir ev. Kimsenin vuramayacağı bir kapı.", "en": "A small house, and a door nobody has the right to knock down." },
+      "threshold_percent": 100,
+      "settlement_requires": [],
+      "available": "from the first run"
+    },
+    {
+      "id": "ambition.clean_name",
+      "name": { "tr": "Temiz Bir Ad", "en": "A Clean Name" },
+      "line": { "tr": "Para az olsun. Sokakta adımla çağrılayım.", "en": "Let the money be less. I want to be called by my own name in the street." },
+      "threshold_percent": 93,
+      "settlement_requires": [ { "state": "pressure.stage", "operator": "less_than_or_equal", "value": 2 } ],
+      "available": "after one finished run, won or lost"
+    },
+    {
+      "id": "ambition.common_haven",
+      "name": { "tr": "Ortak Liman", "en": "A Common Haven" },
+      "line": { "tr": "Tek başıma gitmiyorum. Kasada herkese yetecek kadar olsun.", "en": "I am not leaving alone. Let there be enough in the chest for all of us." },
+      "threshold_percent": 90,
+      "settlement_requires": [
+        { "state": "company.reserve", "operator": "greater_than_or_equal", "value": 200 },
+        { "state": "pillar.fairness", "operator": "greater_than_or_equal", "value": 2 }
+      ],
+      "available": "after one finished run, won or lost"
+    }
+  ],
+
+  "difficulties": {
+    "calm": { "opening_cash_delta": 20, "pressure_start_delta": 0, "trust_start_delta": 1, "opening_fire_percent": 50 },
+    "normal": { "opening_cash_delta": 0, "pressure_start_delta": 0, "trust_start_delta": 0, "opening_fire_percent": 100 },
+    "hard": { "opening_cash_delta": 0, "pressure_start_delta": 2, "trust_start_delta": 0, "opening_fire_percent": 100 }
+  },
+
+  "settlement": {
+    "requires": [
+      "captain.personal_share + captain.concealed_hoard >= threshold",
+      "completed voyages >= settlement_opens_after_voyages",
+      "no matured debt or injury claim is open",
+      "no challenge is pending, active or deferred",
+      "the departure contract of recovery.json is met",
+      "the ambition's settlement_requires are met"
+    ],
+    "steps": [
+      { "order": 1, "id": "liquidate", "text": "Sell every eligible lot at the current port." },
+      { "order": 2, "id": "clear", "text": "Pay fees, every debt and every injury claim, using common reserve if cash is short." },
+      { "order": 3, "id": "audit", "text": "Run the concealment audit with the raised silence requirement." },
+      { "order": 4, "id": "divide", "text": "Make the last division under the current Articles snapshot. A stance is still chosen; conceal is not offered." },
+      { "order": 5, "id": "own", "text": "Move a passed hoard into the lawful share." },
+      { "order": 6, "id": "answer", "text": "Hear every open grievance and promise once. Each may be paid for or refused." },
+      { "order": 7, "id": "outfit", "text": "Outfit the final voyage from common reserve first, then cash." },
+      { "order": 8, "id": "commit", "text": "Choose an exit from content/ports.json final_exits. Its modifier applies at once and cannot be undone." }
+    ],
+    "accounts_after": "Common reserve left after outfitting belongs to the company and is shown in the ending. It is never added to the Captain's Share."
+  },
+
+  "final_voyage": {
+    "watches": 4,
+    "exits": {
+      "pardon_list": { "watches_delta": 0, "share_cost": 10, "pressure_delta": -5, "hunters_delta": 0, "objector_trust": -2, "champion_trust": 1 },
+      "another_name": { "watches_delta": 0, "share_cost": 8, "pressure_delta": -3, "hunters_delta": 0, "objector_trust": -1, "champion_trust": 1 },
+      "long_water": { "watches_delta": 1, "share_cost": 0, "pressure_delta": -3, "hunters_delta": 0, "objector_trust": -1, "champion_trust": 1, "hull_wear": 5 },
+      "unmarked_shore": { "watches_delta": -1, "share_cost": 0, "pressure_delta": 0, "hunters_delta": 0, "objector_trust": -1, "champion_trust": 1 }
+    },
+    "hunters_minimum": 1,
+    "threshold_after_exit_cost": "The exit cost may take the share below the threshold. The threshold is tested once, at commit, before the cost.",
+    "order": ["exit_modifier", "temptation", "hunters", "confidence_test", "landfall"],
+    "hunter_choice": "A final-voyage hunter cannot be bought off. It is already on top of the ship, so there is no short chase: the contact opens as a full battle. Escaping inside the battle is legal and lets the voyage go on.",
+    "short_chase_allowed": false,
+    "opening_fire_rule": "The hunters have had time to choose the place. Before the first final-voyage hunter the ship takes the opening fire of the pressure stage: pressure.stages[].final_voyage.opening_fire. It is shown before SettleAccounts is confirmed, and it cannot take Hull below 1.",
+    "temptation": {
+      "rule": "One hard target crosses the course. Taking it means a battle before the hunters. Its value is divided at landfall.",
+      "tier": "hard",
+      "refused": "fact.temptation_refused",
+      "taken": "The normal combat facts apply. A prize adds to the final score, never to the threshold.",
+      "taking_her_spoils_the_ambush": true,
+      "ambush_rule": "The hunters lay in wait on the course the captain was expected to keep. A captain who turns aside for the last prize is not there: the first hunter still comes, but the opening fire is not applied."
+    },
+    "confidence_test": {
+      "rule": "After the last hunter the crew is counted. If the challenger could win the count and fewer than two challenges were held, a formal vote follows with two last actions. If two were already held, the crew takes payment instead.",
+      "majority_same_as_challenge": true,
+      "cooldown_ignored": true,
+      "no_vote_left_cost_share_percent": 15
+    },
+    "surrender": {
+      "rule": "Striking the colours on the final voyage costs a quarter of the Captain's Share and hoard, ends the final voyage and returns the ship to the last port. The run goes on. SettleAccounts opens again when its conditions are met.",
+      "share_lost_percent": 25,
+      "pressure_delta": 2
+    },
+    "victory": ["The exit destination is reached.", "The ship has not sunk.", "The captain has not been voted out.", "The settlement is still valid."]
+  },
+
+  "acceptance": {
+    "runs": 10000,
+    "R1_competent_win_percent": { "min": 45, "max": 55 },
+    "R2_random_win_percent": { "min": 5, "max": 25 },
+    "R2_definition": "The bot of R2 (policy random) makes every decision of the run at random among the legal choices: course, contact, stance, event and scene options, petitions, bribes, last actions, exit. It does NOT play its cards at random: once a battle starts it fights as well as the competent bot. Skill with cards is measured apart, by C1-C6. random_half_cards and random_cards, which also play cards at random, are reported beside it and have no target.",
+    "R3_single_style_win_percent_max": 60,
+    "R3_policies": ["greedy", "coward", "fighter", "crew_pleaser"],
+    "R4_minimum_share_of_each_loss_percent": 25,
+    "R5_extra_voyages": [0, 1, 2],
+    "R7_median_voyages": 6,
+    "R7_range": { "min": 5, "max": 7, "minimum_percent_inside": 95 },
+    "R8_single_style_win_percent_min": 10,
+    "R8_policies": ["greedy", "coward", "fighter", "crew_pleaser"],
+    "R8_definition": "Added on 2026-12-26 by the run balancer. A style that a thinking player might honestly try must be able to win. The four bots keep to one style but do not play it blindly: the greedy one stops hiding money when Rooke can no longer be kept quiet, the generous one stops giving his share away when it would bring him home, the fighter does not attack a hard ship with a wreck. over_farmer is left out on purpose: sailing on after the threshold is the mistake that R5 punishes, not a style.",
+    "R9_exploit_win_percent_max": 55,
+    "R9_definition": "Added on 2026-12-26 by the run balancer. No bot of simulation.exploit_policies, each built to abuse one rule, may win more than the best allowed result of the competent bot.",
+    "watchdog_voyages": 60
+  },
+
+  "simulation": {
+    "WARNING": "Everything below belongs to tools/foundation/run_sim.py and never enters the game: how the bots decide, how measured battles are read, and rough minutes. The bots play the written events, crew scenes, scheduled contacts and origins of prototypes/foundation/content; no event, scene or battle is assumed.",
+    "hunt_patrol_test_percent": 50,
+    "ports": { "sale_demand_percent_choices": [85, 100, 100, 115] },
+    "combat_reader": {
+      "note": "How the run simulator reads combat/outcomes.json. No combat result is assumed: every battle is a measured one that began with nearly the same Hull, Rigging, Crew, Readiness and Powder.",
+      "deck_stage_by_voyage": { "start_13": [1, 2], "archetype_18": [3, 4], "late_21": [5, 99] },
+      "deck_styles": ["boarding", "gunnery", "intimidation"],
+      "neighbours": 12,
+      "neighbours_min": 5,
+      "one_neighbour_per_rows": 6,
+      "distance_per_point": { "hull": 1.0, "rigging": 0.4, "crew": 0.3, "readiness": 0.6, "powder": 0.5 },
+      "threshold_mismatch": 6,
+      "short_handed_crew": 24,
+      "ragged_readiness": 3,
+      "low_powder": 2,
+      "decision_condition": { "healthy_from_percent": 87, "worn_from_percent": 62, "rigging_allowance_percent": 10, "readiness_at_or_below": 3, "crew_at_or_below": 24, "powder_at_or_below": 3, "rule": "How the bots describe their own ship when they decide whether to fight." }
+    },
+    "content_files": ["events_sea_ship.json", "events_coast_crown.json", "chains_first.json", "scenes_arcs.json", "scenes_clashes_final.json", "scenes_ordinary.json"],
+    "promise_cost_cash": 14,
+    "protected_flag_percent": 20,
+    "search_adds_contact_percent": 50,
+    "lead_from_intelligence_level": 2,
+    "minutes": { "origin": 10, "port_call": 4.5, "event": 1.8, "quiet": 0.8, "observation": 0.4, "crew_scene": 2.0, "chase": 3.0, "full_combat": 8.0, "vote": 3.0, "settlement": 6.0 },
+    "policies": {
+      "competent": {
+        "combat": "competent", "objective": "adaptive", "plan": "adaptive", "crisis": "smart", "stance": "adaptive",
+        "repair_target_percent": 95, "hold_percent": 100, "bribe_from_stage": 2, "evade_patrol": "adaptive",
+        "pay_grievances": true, "last_actions": true, "temptation": "refuse", "extra_voyages": 0, "court": "needed", "careen": true, "landfall_combat": "competent", "event_mind": "weighted", "seeks_pardon": true, "scouts": true, "careful_word": true, "keeps_word": true,
+        "weights": { "money": 0.05, "hull": 0.25, "rigging": 0.2, "crew": 0.5, "readiness": 0.15, "provisions": 0.12, "powder": 0.15, "fairness": 0.8, "fortune": 0.7, "courage": 0.6, "seamanship": 0.6, "trust": 0.8, "pressure": -0.8, "injury": -1.0 }
+      },
+      "random": {
+        "combat": "competent", "objective": "random", "plan": "random", "crisis": "random", "stance": "random",
+        "repair_target_percent": 95, "hold_percent": 100, "bribe_from_stage": null, "evade_patrol": "random",
+        "pay_grievances": null, "last_actions": null, "temptation": "random", "extra_voyages": null, "court": "random", "careen": true, "landfall_combat": "competent", "seeks_pardon": "random", "event_mind": "random", "weights": null
+      },
+      "greedy": {
+        "combat": "competent", "objective": "adaptive", "plan": "bold", "crisis": "smart", "stance": "greedy", "confidant": "crew.rooke",
+        "repair_target_percent": 95, "hold_percent": 100, "bribe_from_stage": 3, "evade_patrol": "adaptive",
+        "pay_grievances": false, "last_actions": true, "temptation": "refuse", "extra_voyages": 0, "court": "needed", "careen": true, "landfall_combat": "competent", "event_mind": "weighted", "draws_reserve": true, "scouts": true, "careful_word": true, "keeps_word": false,
+        "weights": { "money": 0.15, "hull": 0.15, "rigging": 0.12, "crew": 0.3, "readiness": 0.1, "provisions": 0.1, "powder": 0.1, "fairness": 0.3, "fortune": 0.5, "courage": 0.3, "seamanship": 0.3, "trust": 0.4, "pressure": -0.5, "injury": -0.5 }
+      },
+      "coward": {
+        "combat": "competent", "objective": "avoid", "fights": "avoid_fights", "plan": "cautious", "crisis": "concede", "stance": "adaptive",
+        "repair_target_percent": 100, "hold_percent": 100, "bribe_from_stage": 2, "evade_patrol": "always",
+        "pay_grievances": true, "last_actions": true, "temptation": "refuse", "extra_voyages": 0, "court": "needed", "careen": true, "landfall_combat": "cautious", "event_mind": "weighted", "seeks_pardon": true, "scouts": true, "careful_word": true, "keeps_word": true,
+        "weights": { "money": 0.05, "hull": 0.4, "rigging": 0.3, "crew": 0.8, "readiness": 0.1, "provisions": 0.12, "powder": 0.05, "fairness": 0.8, "fortune": 0.7, "courage": 0.6, "seamanship": 0.7, "trust": 0.8, "pressure": -1.0, "injury": -1.5 }
+      },
+      "fighter": {
+        "combat": "fighter", "objective": "hunt", "fights": "fighter_fights", "plan": "bold", "crisis": "gamble", "stance": "by_the_book",
+        "repair_target_percent": 100, "hold_percent": 100, "bribe_from_stage": 3, "evade_patrol": "when_weak",
+        "pay_grievances": false, "last_actions": true, "temptation": "refuse", "extra_voyages": 0, "court": "needed", "careen": true, "landfall_combat": "competent", "event_mind": "weighted", "scouts": true, "careful_word": true, "keeps_word": false,
+        "weights": { "money": 0.05, "hull": 0.25, "rigging": 0.2, "crew": 0.4, "readiness": 0.3, "provisions": 0.12, "powder": 0.3, "fairness": 0.4, "fortune": 0.7, "courage": 1.2, "seamanship": 0.4, "trust": 0.6, "pressure": -0.3, "injury": -0.3 }
+      },
+      "crew_pleaser": {
+        "combat": "competent", "objective": "adaptive", "plan": "adaptive", "crisis": "smart", "stance": "generous",
+        "repair_target_percent": 95, "hold_percent": 100, "bribe_from_stage": 2, "evade_patrol": "adaptive",
+        "pay_grievances": true, "last_actions": true, "temptation": "refuse", "extra_voyages": 0, "court": "always", "careen": true, "landfall_combat": "competent", "event_mind": "weighted", "seeks_pardon": true, "scouts": true, "careful_word": true, "keeps_word": true,
+        "weights": { "money": 0.05, "hull": 0.2, "rigging": 0.15, "crew": 1.0, "readiness": 0.1, "provisions": 0.12, "powder": 0.1, "fairness": 1.2, "fortune": 0.8, "courage": 0.7, "seamanship": 0.7, "trust": 1.3, "pressure": -0.6, "injury": -1.5 }
+      },
+      "over_farmer": { "inherits": "competent", "extra_voyages": 3 },
+      "random_half_cards": { "inherits": "random", "combat_mix_percent": { "random": 50, "competent": 50 } },
+      "random_cards": { "inherits": "random", "combat_mix_percent": { "random": 100 } }
+    },
+    "exploit_policies": {
+      "always_conceals": { "inherits": "competent", "stance": "conceal", "confidant": "crew.rooke", "name": { "tr": "Her bölüşmede saklar, Rooke'u hoş tutar", "en": "Conceals at every division and keeps Rooke sweet" } },
+      "surrender_farmer": { "inherits": "competent", "crisis": "always", "fights": "fighter_fights", "plan": "bold", "objective": "hunt", "name": { "tr": "Her şeye saldırır, sıkışınca hep teslim olur", "en": "Attacks everything and always strikes when cornered" } },
+      "promise_breaker": { "inherits": "competent", "promise_everything": true, "keeps_word": false, "pays_promises": false, "careful_word": false, "tune": { "promise_appeal": 3 }, "name": { "tr": "Herkese söz verir, hiçbirini tutmaz", "en": "Promises everybody everything and pays for none of it" } },
+      "promise_keeper": { "inherits": "competent", "promise_everything": true, "careful_word": false, "tune": { "promise_appeal": 3 }, "name": { "tr": "Durmadan söz verir, parayla tutar", "en": "Promises without end and buys every promise back" } },
+      "never_fights": { "inherits": "coward", "objective": "hide", "fights": "no_fights", "name": { "tr": "Hiç saldırmaz: yalnızca batık arar, yük ve yolcu taşır", "en": "Never attacks: only salvage, passages and escorts" } },
+      "vote_day_saint": { "inherits": "competent", "stance": "vote_day", "pay_grievances": false, "court": "never", "keeps_word": false, "name": { "tr": "Hep saklar, oylama yaklaşınca her şeyini dağıtır", "en": "Hides money until a vote threatens, then gives everything away" } },
+      "harbour_sitter": { "inherits": "coward", "objective": "hide", "fights": "no_fights", "bribe_from_stage": 1, "tune": { "lie_low_from_pressure": 2 }, "name": { "tr": "Her seferde gözden kaybolur, limanda bekler", "en": "Lies low on every voyage and lives in port" } },
+      "pauper": { "inherits": "competent", "spends_nothing": true, "hold_percent": 0, "careen": false, "name": { "tr": "Gemiye tek kuruş harcamaz, toparlanma çıkışlarıyla yaşar", "en": "Spends nothing on the ship and lives on recovery exits" } }
+    },
+    "decision_variants": [
+      { "id": "base", "name": { "tr": "Yetkin oyuncu", "en": "Competent player" }, "change": {} },
+      { "id": "no_bribes", "name": { "tr": "Kraliyet'e hiç para vermez: ne rüşvet ne tanık parası", "en": "Pays the Crown nothing: no bribe, no silenced witness" }, "change": { "bribe_from_stage": 6 } },
+      { "id": "no_pardon", "name": { "tr": "Kapanıştan önce af istemez", "en": "Does not seek a pardon before settling" }, "change": { "seeks_pardon": false } },
+      { "id": "half_repairs", "name": { "tr": "Gemiyi %70'e kadar onarır", "en": "Repairs only to 70 percent" }, "change": { "repair_target_percent": 70, "hold_percent": 70 } },
+      { "id": "no_answers", "name": { "tr": "Dertlere hiç para ayırmaz", "en": "Never pays to settle a grievance" }, "change": { "pay_grievances": false } },
+      { "id": "easy_word", "name": { "tr": "Güven kazanmak için kolayca söz verir", "en": "Gives his word lightly to win trust" }, "change": { "careful_word": false, "tune": { "promise_appeal": 2 } } },
+      { "id": "no_last_actions", "name": { "tr": "Oydan önce son hamlesini kullanmaz", "en": "Skips the last actions before a vote" }, "change": { "last_actions": false } },
+      { "id": "always_strikes", "name": { "tr": "Batma riskinde hep teslim olur", "en": "Always strikes when the ship may sink" }, "change": { "crisis": "always" } },
+      { "id": "never_strikes", "name": { "tr": "Hiç teslim olmaz", "en": "Never strikes" }, "change": { "crisis": "gamble" } },
+      { "id": "never_conceals", "name": { "tr": "Hiç saklamaz", "en": "Never conceals" }, "change": { "tune": { "adaptive_conceal_min_rooke_trust": 9 } } },
+      { "id": "always_waives", "name": { "tr": "Her bölüşmede payının yarısını bırakır", "en": "Gives up half a share every time" }, "change": { "stance": "waive_half" } },
+      { "id": "always_hunts", "name": { "tr": "Beş parasızken bile yalnızca ava çıkar", "en": "Hunts even when the chest is empty" }, "change": { "objective": "hunt" } },
+      { "id": "hunts_late", "name": { "tr": "İlk üç seferde avlanmaz, iş alır", "en": "Takes hired work for the first three voyages" }, "change": { "tune": { "adaptive_earn_until_voyage": 3 } } },
+      { "id": "always_cautious", "name": { "tr": "Hep kıyıya yakın avlanır", "en": "Always hunts close to shore" }, "change": { "plan": "cautious" } },
+      { "id": "always_bold", "name": { "tr": "Hep zengin sulara girer", "en": "Always enters the rich waters" }, "change": { "plan": "bold" } },
+      { "id": "takes_temptation", "name": { "tr": "Son seferde büyük avın peşine düşer", "en": "Takes the final temptation" }, "change": { "temptation": "accept" } },
+      { "id": "fights_patrols", "name": { "tr": "Devriyeden kaçmaz, dövüşür", "en": "Fights patrols instead of running" }, "change": { "evade_patrol": "never" } }
+    ],
+    "policy_tuning": {
+      "note": "Numbers the bots use to decide. They describe the bots, not the game.",
+      "adaptive_bold_when_hull_percent": 90,
+      "adaptive_bold_from_voyage": 3,
+      "adaptive_bold_when_gap_above": 45,
+      "adaptive_escort_when_gap_at_most": 6,
+      "adaptive_cautious_when_hull_percent": 70,
+      "adaptive_waive_half_when_fairness_at_most": -3,
+      "adaptive_reward_when_named_trust_at_most": -2,
+      "adaptive_conceal_min_rooke_trust": 2,
+      "adaptive_fights": { "easy": ["healthy", "worn", "broken"], "normal": ["healthy", "worn"], "hard": ["healthy"] },
+      "avoid_fights": { "easy": ["healthy", "worn", "broken"], "normal": [], "hard": [] },
+      "no_fights": { "easy": [], "normal": [], "hard": [] },
+      "fighter_fights": { "easy": ["healthy", "worn", "broken"], "normal": ["healthy", "worn", "broken"], "hard": ["healthy", "worn"] },
+      "adaptive_escort_below_hull_percent": 45,
+      "random_pursue_percent": 50,
+      "adaptive_pursues_easy_when": ["broken"],
+      "smart_concede_min_captain_blocks_percent": 75,
+      "smart_concede_max_cargo_value": 150,
+      "lie_low_from_pressure": 12,
+      "objective_taste": {
+        "hunt": { "lead": 12, "hunt": 6, "other": 0 },
+        "earn": { "escort": 12, "salvage": 14, "errand": 6, "travel": 2, "lead": 4, "hunt": 0 },
+        "avoid": { "lead": 15, "salvage": 14, "escort": 6, "hunt": 6, "errand": 6, "travel": 3 },
+        "easy_prey": { "lead": 18, "hunt": 10, "salvage": 8, "escort": 4, "errand": 4, "travel": 2 },
+        "hide": { "travel": 14, "salvage": 12, "escort": 8, "errand": 8, "other": 0 }
+      },
+      "plan_taste": { "cautious": ["cautious", "balanced", "bold"], "balanced": ["balanced", "bold", "cautious"], "bold": ["bold", "balanced", "cautious"] },
+      "waters_step": 3,
+      "answer_from_severity": 2,
+      "generous_until_trust": 2,
+      "generous_bill_guess": 120,
+      "greedy_evidence_at_most": 2,
+      "avoid_hunts_from_name_percent": 100,
+      "promise_appeal": 0,
+      "adaptive_earn_when_money_below": 40,
+      "adaptive_earn_until_voyage": 0,
+      "random_lie_low_percent": 25,
+      "random_settle_percent": 75,
+      "random_engage_percent": 80,
+      "own_money_from_severity": 4,
+      "bare_repair_percent": 60,
+      "random_pay_percent": 50,
+      "random_bribe_percent": 25,
+      "random_last_action_percent": 50,
+      "random_concede_percent": 50,
+      "random_borrow_percent": 50,
+      "random_temptation_percent": 50,
+      "borrow_when_short_above": 20,
+      "talk_choice": { "per_block": 0.5, "leader_bonus": 3, "leader_bonus_below_trust": 2 },
+      "exit_choice": { "hunter": 10, "hull_point": 0.3, "share_point": 0.05 },
+      "pressure_dread_base": 0.5,
+      "fact_trust_weight": 0.5,
+      "repeat_exit_dislike": 2,
+      "urgent_need_multiplier": 0.5,
+      "court_below_captain_percent": 65,
+      "random_court_percent": 50,
+      "shore_leave_when_readiness_below": 6,
+      "careen_when_points_missing_above": 4,
+      "careen_when_it_saves": 14,
+      "port_choice": { "repair": 1, "careen": 1, "sell_cargo": 1, "powder": 0.5, "bribe": 2, "no_buyer": 6 }
+    }
+  }
+}

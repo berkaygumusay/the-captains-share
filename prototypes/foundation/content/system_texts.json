@@ -1,0 +1,994 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.system_texts",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "notes": {
+    "owner": "Every line the crew or the log says on a system screen. Numbers, conditions and effects belong to the system files; nothing here changes the game state.",
+    "demand": "grievances[].demand in politics.json is the sentence written on the petition paper. petitions[].presented is what is said aloud while the paper is handed over. Both are shown.",
+    "answers": "One answer for every resolution of politics.json. pay_company, pay_share, concede and restitution act at once. promise makes the promise. act and vote close nothing yet: the grievance stays open, its deadline runs on, and it does not count as a refusal.",
+    "closed_by_deed": "Read once when a presented petition is later closed by an act or a vote.",
+    "missing_owner": "When the named owner is dead, missing or incapacitated, the cohort in cohort_petitions.speaks_for takes the grievance over and brings the paper: politics.json grievances.owner_unavailable. A cohort answers with cohort_petitions.replies: settled for pay_company, pay_share, concede and restitution; waiting for promise, act and vote; refused for a refusal.",
+    "cohort_voice": "One unnamed hand speaks for a cohort. Deckhands say siz in Turkish, gunners and artisans say sen.",
+    "challenger": "{name} is the challenger. The key cohort is used when no named crew member can stand: politics.json challenge.no_named_challenger. {name} is then the unnamed hand of voyage.json participant_names. The challenger speaks the opening and no line under votes.",
+    "call": "Mercer calls the vote. If he is the challenger or absent, Cole does. If neither can, the log line is shown.",
+    "votes": "A line is spoken when the token crosses the deck. A definite voter speaks at the opening of the count, an undecided one at the moment of the walk.",
+    "division_order": "At most three lines after the coins are placed; they stay until the player leaves the screen. Reward: the person who receives, the rival, then the cohort the receiver leads. Conceal: Rooke and two others. Otherwise the three who have spoken least in this run; ties follow the order Mercer, Shaw, Baptiste, Cole, Rooke, deckhands, gunners, artisans.",
+    "once_per_run": "A line under division or moments is spoken once per run. When a person has no unused line for the situation, that person stays silent.",
+    "conceal": "Nobody but Rooke knows about the purse. The lines of the others must stay innocent and must never hint to the player that somebody has noticed.",
+    "concealed_lines": "rooke_silent after the division while his silence rule holds; rooke_names_price at the first failed check, on its own system screen with the two buttons of concealed_answers (economy.json concealment.warning); rooke_speaks when he exposes the purse; mercer_finds_it when the books have passed to Mercer.",
+    "pressure": "rises is read when the stage number goes up, once per stage and run; whisper is read at the founding port. falls is read when the stage goes down, for the stage reached. The stage name, line and numbers stay in pressure.json.",
+    "moments": "At most two lines per moment, the people whose trust moved most first. promise_kept and promise_broken are spoken only by the beneficiary. first_death has no fact: it fires when the run's count of dead goes from 0 to 1. A second surrender has no line; the challenge that follows speaks for it.",
+    "tutorial": "at and opens repeat voyage.json first_run.disclosure word for word. speaker null means the log. If Mercer is absent the note is shown without a speaker.",
+    "parameters": "{threshold} in fill_the_stores is grievance.empty_stores resolved_by.provisions_at_least. {value} in a vote line is the voter's vote_blocks. {watches} and {amount} come from the rule that fires the line.",
+    "absent_speaker": "A person who is dead, missing or incapacitated says nothing. Nothing replaces the line except where this file names a substitute."
+  },
+  "petitions": [
+    {
+      "grievance": "grievance.coward_command",
+      "presented": {
+        "crew.shaw": { "tr": "Topçular bunu fıçı kapağının üstünde yazdı, {captain_name}. Sekizi imza attı, ikisi barutlu parmağını bastı. Yazım yanlışlarına bakma!", "en": "My gunners wrote this on the lid of a cask, {captain_name}. Eight signed and two left a powdery thumb. Don't mind the spelling!" },
+        "cohort.gunners": { "tr": "Kura çektik, kâğıdı getirmek bana düştü. Haftalardır aynı gülleleri yağlıyoruz, Kaptan. Birini ateşlet bari.", "en": "We drew lots and I lost, so here it is. We've been greasing the same shot for weeks, Captain. Let us fire one of them." }
+      },
+      "answers": [
+        {
+          "resolution": "take_a_prize",
+          "label": { "tr": "“Sıradaki denk gemiye borda ateşi açarız.”", "en": "“The next fair match gets our broadside.”" },
+          "reply": {
+            "crew.shaw": { "tr": "“Kâğıt bende kalsın o zaman” dedi Shaw. Katladı, rutubet girmesin diye bir topun falya deliğine tıkadı.", "en": "“Then I'll hang on to this,” said Shaw. He folded the petition and plugged a gun's touch-hole with it, to keep out the damp." }
+          }
+        },
+        {
+          "resolution": "give_shaw_the_guns",
+          "label": { "tr": "“Toplar ne zaman ateşlenir, sen söyleyeceksin. Söz.”", "en": "“You'll say when the guns fire. My word on it.”" },
+          "reply": {
+            "crew.shaw": { "tr": "Sağ kulağıyla sana yaklaştı ve sözü bir daha söyletti. Sonra güvertenin öbür ucuna bağırarak tekrarladı.", "en": "He brought his right ear closer and had you say it again. Then he shouted it down the deck for the others." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Ne zaman döneceğimizi ben söylerim.”", "en": "“I say when we turn away.”" },
+        "reply": {
+          "crew.shaw": { "tr": "Shaw güldü. “İyi ya” dedi. Gözü bayrak ipinin bağlı olduğu koçboynuzundaydı.", "en": "Shaw laughed. “Suit yourself,” he said. He was looking at the cleat where the flag halyard is made fast." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.struck_colours",
+      "presented": {
+        "crew.shaw": { "tr": "Bayrağı ben katladım, {captain_name}. Başka kimse elini sürmedi. Al, kâğıt da içinde.", "en": "I folded the flag, {captain_name}. Nobody else would touch it. Here. The paper's inside." },
+        "cohort.gunners": { "tr": "Bayrak inerken benim topum doluydu. Barutu geri çekmek yarım saat sürdü, Kaptan. Bunu o gece yazdık.", "en": "Mine was loaded when the flag came down. It took me half an hour to draw the charge, Captain. We wrote this the same night." }
+      },
+      "answers": [
+        {
+          "resolution": "answer_before_the_company",
+          "label": { "tr": "Herkesin önünde hesap ver, bedelini payından öde.", "en": "Answer for it before the whole company, and pay from your share." },
+          "reply": {
+            "crew.shaw": { "tr": "Kesen ırgatın üstüne boşaldı. Shaw ilk sekizliği aldı, kolu askıda duran topçunun cebine attı. “Devam et” dedi.", "en": "You emptied your purse on the capstan. Shaw took the first coin and dropped it in the pocket of a gunner with his arm in a sling. “Go on,” he said." }
+          }
+        },
+        {
+          "resolution": "take_a_prize",
+          "label": { "tr": "“Cevabım bir gemi olacak. Topları doldurun.”", "en": "“You'll have my answer in the next ship. Load the guns.”" },
+          "reply": {
+            "crew.shaw": { "tr": "“Doldurması kolay” dedi Shaw. “Sonrası için birinin bayraktan elini çekmesi lazım.”", "en": "“Loading's easy,” said Shaw. “It's the next part. For that, somebody has to leave the flag alone.”" }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Gemi yüzüyor, siz de içindesiniz. Cevabım bu.”", "en": "“The ship's afloat and you are all in her. That's my answer.”" },
+        "reply": {
+          "crew.shaw": { "tr": "Kâğıdı geri aldı, çakısıyla direğin dibine sapladı. Akşama kadar herkesin yolu bir kere oradan geçti.", "en": "He took the paper back and pinned it to the foot of the mast with his knife. By evening everyone had found a reason to walk past." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.unfit_captain",
+      "presented": {
+        "crew.shaw": { "tr": "Çembere sığmadılar, {captain_name}. Arkasını çevir, orada da var.", "en": "They wouldn't fit in the ring, {captain_name}. Turn it over. There are more on the back." },
+        "cohort.gunners": { "tr": "Kapına üç kere gelip döndüm, Kaptan. Bu dördüncü. Al şunu da elim boşalsın.", "en": "I've come to this door three times and turned round, Captain. This is the fourth. Take it, so I can have my hand back." }
+      },
+      "answers": [
+        {
+          "resolution": "hold_the_vote",
+          "label": { "tr": "“Herkesi direğin dibine topla. Oylansın.”", "en": "“Call them to the mast. We'll have the vote.”" },
+          "reply": {
+            "crew.shaw": { "tr": "“Yemekten önce olsun” dedi Shaw. “Aç adam kısa konuşur.”", "en": "“Before dinner, then,” said Shaw. “Hungry men make short speeches.”" }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Bu kumpanya oyunu bir kere verdi.”", "en": "“This company has voted once already.”" },
+        "reply": {
+          "crew.shaw": { "tr": "“Ben de saymıştım o gün” dedi Shaw. Kâğıdı masana bıraktı, üstüne de zarlarını koydu ki uçmasın.", "en": "“I counted too, that day,” said Shaw. He left the petition on your table and put his dice on it, so it wouldn't blow away." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.wasted_lives",
+      "presented": {
+        "crew.baptiste": { "tr": "Adlarını alt alta yazdım, Kaptan. Karşılarında ne kazandığımız yazacaktı, o sütun boş kaldı. Doldurur musunuz?", "en": "I have written their names one under another, Captain. The next column is for what we gained. It is empty. Would you fill it in?" },
+        "cohort.deckhands": { "tr": "Hamakları sardık, kaç tane olduğu burada yazıyor, Kaptan. Yan hamakta yatanlar imzaladı.", "en": "We've rolled up the hammocks, Captain, and how many is written here. It's the men who slept next to them that signed." }
+      },
+      "answers": [
+        {
+          "resolution": "pay_the_families",
+          "label": { "tr": "Ailelerine kasadan para gönder.", "en": "Send money from the chest to their families." },
+          "reply": {
+            "crew.baptiste": { "tr": "Baptiste her keseye bir ad yazdı. Birinin yalnız köyünü biliyordu, onun kesesine köyü yazdı.", "en": "Baptiste put a name on each purse. For one of the men he had only a village, and he wrote that." }
+          }
+        },
+        {
+          "resolution": "sit_with_the_wounded",
+          "label": { "tr": "Bu gece yaralıların yanında otur.", "en": "Sit up with the wounded tonight." },
+          "reply": {
+            "crew.baptiste": { "tr": "Eline bir leğen verdi, oturacağın yeri gösterdi. Sabaha karşı biri senin kim olduğunu sordu. Baptiste söyledi.", "en": "He gave you a basin and showed you where to sit. Towards dawn one of them asked who you were, and Baptiste told him." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Dövüştük ve kaybettik. Ekleyecek bir şeyim yok.”", "en": "“We fought and we lost. I have nothing to add.”" },
+        "reply": {
+          "crew.baptiste": { "tr": "“Öyleyse aynen yazıyorum” dedi ve yazdığını okudu: “Ekleyecek bir şeyi yok.”", "en": "“Then I shall put down exactly that,” he said, and read it back to you: “Nothing to add.”" }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.broken_quarter",
+      "presented": {
+        "crew.baptiste": { "tr": "“Silahını bırakana dokunulmayacak” dediniz. Sudan çıkardığım adam bunu uykusunda tekrar ediyor, Kaptan. Ona ne cevap vereyim?", "en": "“Nobody who yields will be touched.” Your words, Captain. The man I pulled from the water says them in his sleep. What do I answer?" },
+        "cohort.deckhands": { "tr": "Bağıran bendim, Kaptan. Siz söylediniz, sesim gür diye ben seslendim karşıya. Şimdi bana bakıyorlar.", "en": "I did the shouting, Captain. You said it and I called it across, because I've the voice for it. It's me they look at now." }
+      },
+      "answers": [
+        {
+          "resolution": "take_up_the_survivors",
+          "label": { "tr": "Kurtulanlar gemide kalsın, masrafı kasadan.", "en": "Keep the survivors aboard, at the chest's expense." },
+          "reply": {
+            "crew.baptiste": { "tr": "Baptiste birinin ayakkabısını kazanın yanında kuruttu, sonra adını sordu. Adam cevap vermeden önce sana baktı.", "en": "Baptiste dried one man's shoes beside the kettle and asked his name. The man looked at you before he gave it." }
+          }
+        },
+        {
+          "resolution": "own_it_aloud",
+          "label": { "tr": "“Sözü ben verdim, ben bozdum.” Herkese söyle.", "en": "Say it to everyone: “I gave the word, and I broke it.”" },
+          "reply": {
+            "crew.baptiste": { "tr": "Cümleyi tarihiyle birlikte listesine geçirdi. Sonra kalemi sana uzattı, altını imzalaman için.", "en": "He copied the sentence into his list, with the date, and held out the pen for you to sign under it." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Savaşta söylenen savaşta kalır.”", "en": "“What is said in a fight stays in the fight.”" },
+        "reply": {
+          "crew.baptiste": { "tr": "“Bir dahaki sefere Fransızcasını başkası bağırsın” dedi. “Ben ikinci kere söylemem.”", "en": "“Then find another man to call it out in French,” he said. “I will not do it twice.”" }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.unpaid_wounds",
+      "presented": {
+        "crew.baptiste": { "tr": "Walter Ames'e her sabah aynı cevabı veriyorum: yarın. Bugün bana yarının hangi gün olduğunu sordu.", "en": "Every morning I give Walter Ames the same answer, which is “tomorrow”. Today he asked me which day that would be." },
+        "cohort.deckhands": { "tr": "Kolu sarılı olan imza atamadı, Kaptan. Kalemi ben tuttum, nereye basacağımı o söyledi.", "en": "The one with his arm bound up couldn't sign, Captain. I held the pen for him and he told me where to put it." }
+      },
+      "answers": [
+        {
+          "resolution": "pay_the_claims",
+          "label": { "tr": "“Kasadan ilk çıkan para yaralıların olacak.”", "en": "“The first money out of the chest goes to the wounded.”" },
+          "reply": {
+            "crew.baptiste": { "tr": "Listeyi cebinden çıkardı, adlar ve tutarlar hazırdı. “Toplamını da aldım” dedi. “Zahmet olmasın.”", "en": "The list was in his pocket already, names and sums. “I have added it up for you,” he said, “to save you the trouble.”" }
+          }
+        },
+        {
+          "resolution": "pay_from_own_purse",
+          "label": { "tr": "Kendi kesenden öde.", "en": "Pay it out of your own purse." },
+          "reply": {
+            "crew.baptiste": { "tr": "Baptiste parayı Ames'in avucuna saydı, sonra kimden geldiğini söyledi. Bir kere, bütün perde duyacak kadar.", "en": "Baptiste counted it into Ames's palm. Then he said whose money it was, once, and clearly enough for the next hammock." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Kasa kaldırmaz. Beklesinler.”", "en": "“The chest can't bear it. They'll have to wait.”" },
+        "reply": {
+          "crew.baptiste": { "tr": "“Bunu ona siz söyleyin” dedi Baptiste ve perdeyi açtı. Ames uyanıktı.", "en": "“Then you may tell him yourself,” said Baptiste, and held the curtain open. Ames was awake." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.concealed_prize",
+      "presented": {
+        "crew.mercer": { "tr": "Çetele deftere uydu, Kaptan. İkisine de aynı eksik söylenmiş. Tayfa aradaki keseyi soruyor.", "en": "The tally agreed with the ledger, Captain. They'd both been told the same short number. The hands are asking about the difference." },
+        "cohort.deckhands": { "tr": "Duyunca payımı bir daha saydım, Kaptan. Aynı paraydı, daha az geldi.", "en": "After I heard, I counted my share again, Captain. It was the same money and there was less of it." }
+      },
+      "answers": [
+        {
+          "resolution": "restore_the_hoard",
+          "label": { "tr": "Keseyi çıkar, hepsini kasaya koy.", "en": "Bring out the purse and put all of it in the chest." },
+          "reply": {
+            "crew.mercer": { "tr": "Kese ırgatın üstüne kondu. Mercer bağını sana çözdürdü, sayarken de sesini yükseltti.", "en": "The purse went on the capstan. Mercer had you untie it, and he did his counting out loud." }
+          }
+        },
+        {
+          "resolution": "restore_and_waive",
+          "label": { "tr": "“Hepsi burada. Sıradaki bölüşmede payım da ortaya.”", "en": "“It's all here. And my share goes on the table next time.”" },
+          "reply": {
+            "crew.mercer": { "tr": "Çetelede senin düğümünü buldu, tırnağıyla gevşetti. “O güne kadar böyle kalacak” dedi.", "en": "He found your knot on the cord and loosened it with his thumbnail. “That stays slack until the day,” he said." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“O kese bende kalıyor.”", "en": "“That purse stays with me.”" },
+        "reply": {
+          "crew.mercer": { "tr": "“Tayfaya aynen böyle söylenecek” dedi Mercer. Uzağa gitmesi gerekmedi, kapının önünde bekliyorlardı.", "en": "“The hands will be told so, in those words,” said Mercer. He didn't have far to go. They were standing outside." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.broken_promise",
+      "presented": {
+        "crew.mercer": { "tr": "Bir düğüm var burada, Kaptan, günü geçti. O çözülmeden üstüne yenisi atılmıyor.", "en": "A knot on this cord is past its day, Captain. No new one goes on top of it until it's undone." },
+        "crew.shaw": { "tr": "Elimi sıktın, {captain_name}! Harrow üç kere sıkmıştı. Üçte bırakırım sanıyordum.", "en": "You shook my hand on it, {captain_name}! Harrow did that three times. I'd hoped to stop counting at three." },
+        "crew.baptiste": { "tr": "Siz söz verince ben de gidip birine “merak etmeyin” dedim. Şimdi ona ne diyeceğimi siz yazın, ben okurum.", "en": "When you gave me your word I told someone not to worry. I would like you to write down what I tell him now." },
+        "crew.cole": { "tr": "Kuru dedin, ben de çivisini çaktım. Yaşmış… Şimdi sökeceğiz, ses de çıkaracak.", "en": "You told me it was seasoned, so I drove the nail. It was green… It'll have to come out again, and that makes a noise." },
+        "crew.rooke": { "tr": "Sözünüzü alacaklar arasına yazmıştım, Kaptan. Vadesi doldu. Vaktiniz varsa faizini konuşabiliriz.", "en": "Your promise stood among the sums owed to me, Captain. It has fallen due. We might discuss the interest, should you have time." },
+        "cohort.deckhands": { "tr": "Söz verdiğinizde tulumbadaydık, Kaptan. Ona güvenip bir nöbet fazla çektik.", "en": "We were at the pump when you promised, Captain. We did an extra spell on the strength of it." },
+        "cohort.gunners": { "tr": "“Vakti gelince” dedin, Kaptan. Ben bu kadar uzun yanan fitil görmedim.", "en": "“All in good time,” you said, Captain. I never saw a slow match burn as long as this one." },
+        "cohort.artisans": { "tr": "Sözünü tezgâhın üstündeki kirişe tebeşirle yazmıştık. Silinmesin diye her sabah üstünden geçtik. Gel, oku.", "en": "We chalked your promise on the beam over the bench, and went over it every morning so it wouldn't rub off. Come and read it." }
+      },
+      "answers": [
+        {
+          "resolution": "make_good",
+          "label": { "tr": "“Zararı ben karşılarım. Kesem burada.”", "en": "“What it cost you comes out of my purse.”" },
+          "reply": {
+            "crew.mercer": { "tr": "Parayı saydı, düğümü çözdü, ipi başparmağıyla düzeltti. Düğümün yeri belli oluyor.", "en": "He counted the money, undid the knot and smoothed the cord with his thumb. You can see where it was." },
+            "crew.shaw": { "tr": "Keseyi havaya atıp tuttu. “Harrow bunu hiç denememişti” dedi, kendi ölçüsüyle alçak sesle.", "en": "He tossed the purse up and caught it. “Harrow never tried this,” he said, and for once he nearly kept his voice down." },
+            "crew.baptiste": { "tr": "“İlaca gidecek” dedi ve sana makbuz yazdı. Makbuza sözün kendisini de geçirmişti, kelimesi kelimesine.", "en": "“It will go on medicines,” he said, and wrote you a receipt. He had put the promise itself on the receipt, word for word." },
+            "crew.cole": { "tr": "Sekizlikleri tek tek masaya vurdu, seslerini dinledi. “Bunlar sağlam” dedi.", "en": "He rapped each coin on the table and listened to it. “These are sound,” he said." },
+            "crew.rooke": { "tr": "“Kapandı” dedi ve satırın üstünü çizdi. Altı okunabiliyordu. Cetveli o incelikte tutmuştu.", "en": "“Closed,” he said, and ruled a line through it. He had taken care that it could still be read underneath." }
+          }
+        },
+        {
+          "resolution": "admit_it_aloud",
+          "label": { "tr": "Direğin dibinde söyle: “Söz verdim, tutmadım.”", "en": "Stand at the mast and say it: “I promised, and I didn't do it.”" },
+          "reply": {
+            "crew.mercer": { "tr": "“Herkes duydu” dedi. Düğümü çözmedi, yanına daha küçük bir tane attı.", "en": "“They all heard it,” he said. The knot stayed where it was, with a smaller one tied beside it." },
+            "crew.shaw": { "tr": "“Bağırarak!” diye seslendi. Bağırarak söyledin. En arkadaki topçular bile başını salladı.", "en": "“Louder!” he called. You said it louder. Even the gunners at the back nodded." },
+            "crew.baptiste": { "tr": "Sonuna kadar dinledi. “Teşekkür ederim, Kaptan” dedi. Günlerdir ilk kez “Kaptan” diyordu.", "en": "He heard you to the end. “Thank you, Captain,” he said. It was days since he had used the word." },
+            "crew.cole": { "tr": "Güverteye bir kere vurdu, başını yana eğdi. “Çatlak duruyor” dedi. “Yeri belli hiç değilse.”", "en": "He knocked once on the deck, with his head on one side. “It's still cracked,” he said. “But we know where, now.”" },
+            "crew.rooke": { "tr": "“Bunu kayda geçireyim mi?” diye sordu. Geçirmesini söyledin. Kalem çoktan mürekkepteydi.", "en": "“Shall I minute that?” he asked. You told him to. The pen was already wet." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“O günden bu yana işler değişti.”", "en": "“Things have changed since I said that.”" },
+        "reply": {
+          "crew.mercer": { "tr": "“Tayfa sözü verdiğiniz günü biliyor” dedi. “Değiştiği günü de sizden duysun.”", "en": "“Everyone knows the day you gave it,” he said. “They'd best hear from you which day it changed.”" },
+          "crew.shaw": { "tr": "“Bu da Harrow'un lafı!” Gülüyordu. İki elini de arkasına koymuştu.", "en": "“That's another of Harrow's!” He was laughing, and he had put both hands behind his back." },
+          "crew.baptiste": { "tr": "“Hangisi?” diye sordu ve cevap bekledi. Sonra gözlüğünü silip hastalarının yanına döndü.", "en": "“Which things?” he asked, and waited. Then he wiped his spectacles and went back to his patients." },
+          "crew.cole": { "tr": "“Tahta da çalışır” dedi. Çıkarken kapını pervazında yokladı. Sıkışmaya başlamış.", "en": "“They do that,” he said. “Wood moves as well.” On his way out he tried your door in its frame. It had begun to stick, he said." },
+          "crew.rooke": { "tr": "“Not alırım” dedi Rooke. “İki tarafın da durumu değişebilir.”", "en": "“I'll make a note of it,” said Rooke. “Circumstances can change on either side.”" }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.broken_articles",
+      "presented": {
+        "crew.mercer": { "tr": "Kırk küsur imza var Maddelerin altında, Kaptan. Sizinki hepsinden koyu. Kalemi bastırmışsınız.", "en": "Forty-odd names under these Articles, Captain, and yours is darker than the rest. You pressed hard that day." },
+        "cohort.deckhands": { "tr": "Okumam yok, Kaptan. Bana ne okunduysa ona işaret attım. Bu yapılan orada geçmiyordu.", "en": "I can't read, Captain. I put my mark to what was read out to me. This wasn't in it." }
+      },
+      "answers": [
+        {
+          "resolution": "pay_the_fine",
+          "label": { "tr": "Cezayı kendi payından öde.", "en": "Pay the fine from your own share." },
+          "reply": {
+            "crew.mercer": { "tr": "Para kasaya girdi, Mercer makbuzu Maddelerin yanına iğneledi. Okuma bilenler ötekilere okudu.", "en": "The money went into the chest, and Mercer pinned the receipt up beside the Articles. Those who could read it read it to those who couldn't." }
+          }
+        },
+        {
+          "resolution": "back_an_amendment",
+          "label": { "tr": "“Madde değişsin, arkasında dururum. Söz veriyorum.”", "en": "“Let them change the Article. I'll speak for it. You have my word.”" },
+          "reply": {
+            "crew.mercer": { "tr": "Temiz bir kâğıt getirdi, tepesine Maddenin adını yazdı. Altındaki ilk satırı senin imzan için boş bıraktı.", "en": "A clean sheet came out of his coat, and he wrote the name of the Article at the top. The first line under it he left for your signature." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“O gün öyle gerekti. Ceza ödemem.”", "en": "“It had to be done that day. I'll pay no fine.”" },
+        "reply": {
+          "crew.mercer": { "tr": "Mercer Maddeleri duvardan indirdi, parmağını imzaların üstünde gezdirdi, seninkinde durdu ve kâğıdı geri astı.", "en": "Down came the Articles. Mercer ran his thumb along the names until he came to yours, and hung the sheet up again." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.empty_stores",
+      "presented": {
+        "crew.mercer": { "tr": "Üç kere kaynadı aynı kemik, Kaptan. Bugün kazanda o da yoktu.", "en": "Three times that bone's been boiled, Captain. Today there wasn't even the bone." },
+        "cohort.deckhands": { "tr": "Kâsem temiz, Kaptan. Üç gündür yıkamam gerekmedi.", "en": "My bowl's clean, Captain. I haven't had to wash it for three days." }
+      },
+      "answers": [
+        {
+          "resolution": "fill_the_stores",
+          "label": { "tr": "“Önce ambar dolacak, sonra ne istiyorsanız.”", "en": "“We fill the hold first, and then we talk about the rest.”" },
+          "reply": {
+            "crew.mercer": { "tr": "“{threshold}” dedi Mercer. “Ambarda {threshold} sayılınca kâğıt iner.” Dilekçeyi kazanın kapağına astı.", "en": "“{threshold},” said Mercer. “Count me {threshold} into the hold and this comes down.” He hung the petition on the lid of the kettle." }
+          }
+        },
+        {
+          "resolution": "extra_ration",
+          "label": { "tr": "Bir fıçı aç, bu akşam ikişer kâse verilsin.", "en": "Broach a cask. Two bowls each tonight." },
+          "reply": {
+            "crew.mercer": { "tr": "İkinci kâsede konuşmaya başladılar. Mercer en son aldı ve kazanın dibini sıyırdı.", "en": "Over the second bowl they began to talk. Mercer filled his own last and scraped the bottom of the pot." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Ben de aynı kazandan yiyorum. Dayanın.”", "en": "“I eat from the same pot. Hold on.”" },
+        "reply": {
+          "crew.mercer": { "tr": "“Biliyorlar” dedi Mercer. “Kâsenize baktılar.”", "en": "“They know that,” said Mercer. “They looked in your bowl.”" }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.neglected_ship",
+      "presented": {
+        "crew.cole": { "tr": "Elini şu tahtaya koy. Bastır… Yok, bastırma! Orası yumuşak. Kâğıda onun dediğini yazdım ben.", "en": "Put your hand on this plank. Press… no, don't press! That's where she's soft. I only wrote down what she said." },
+        "cohort.artisans": { "tr": "Aşağıda fenersiz çalışabiliyorum, Kaptan. Gün ışığı kaplamanın arasından giriyor.", "en": "I can work below without a lantern, Captain. The daylight comes in between the planks." }
+      },
+      "answers": [
+        {
+          "resolution": "repair_the_ship",
+          "label": { "tr": "“Limanda önce gemi onarılacak.”", "en": "“In port, the ship gets mended first.”" },
+          "reply": {
+            "crew.cole": { "tr": "“Duydun mu?” dedi Cole. Avucu küpeştedeydi, sana sormuyordu.", "en": "“Did you hear that?” said Cole. He had his palm on the rail, and he wasn't asking you." }
+          }
+        },
+        {
+          "resolution": "give_cole_a_watch",
+          "label": { "tr": "“Bir vardiya senin. Ne lazımsa sök, çak.”", "en": "“Take a Watch for it. Tear out and nail down what you must.”" },
+          "reply": {
+            "crew.cole": { "tr": "İki kişi istedi. Üçüncüyü geri gönderdi, adımı ağırmış. Çekiç sesi gece yarısını geçti.", "en": "He asked for two men and sent a third away because he walked too hard. The hammering went on past midnight." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Bu hâliyle yüzüyor. Yola devam.”", "en": "“She floats as she is. We carry on.”" },
+        "reply": {
+          "crew.cole": { "tr": "“Yüzüyor” dedi Cole. Cebinden avuç içi kadar bir kıymık çıkardı, masana koydu ve gitti.", "en": "“She does float,” said Cole. He took a splinter the length of his hand out of his pocket, laid it on your table and went." }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.empty_chest",
+      "presented": {
+        "crew.shaw": { "tr": "Fitil parçasına zar atıyoruz, {captain_name}! Kimsede sekizlik yok. Dün gece İspanya'yı yakacak kadar kazandım.", "en": "We're dicing for bits of slow match, {captain_name}! There's not a coin among us. I won enough last night to set fire to Spain." },
+        "cohort.gunners": { "tr": "Eve bir mektup yazdırdım, içine koyacak bir şey çıkmadı. Arkası boştu, bunu oraya yazdık.", "en": "Somebody wrote me a letter home and there was nothing to put in it. We used the back of it for this." }
+      },
+      "answers": [
+        {
+          "resolution": "divide_a_prize",
+          "label": { "tr": "“Sıradaki ganimet bekletilmeden bölünecek.”", "en": "“Next prize, we divide. No waiting.”" },
+          "reply": {
+            "crew.shaw": { "tr": "Shaw kesesini ters çevirip kâğıdın köşesine iğneledi. “Bu dolsun” dedi, “kâğıdı geri alırsın.”", "en": "Shaw turned his purse inside out and pinned it to the corner of the petition. “When that's full,” he said, “you can have the paper.”" }
+          }
+        },
+        {
+          "resolution": "name_a_rich_target",
+          "label": { "tr": "“Sana zengin bir gemi bulacağım. Söz.”", "en": "“I'll find you a rich one. You have my word.”" },
+          "reply": {
+            "crew.shaw": { "tr": "“Adı ne?” Henüz bilmiyordun. “Olsun, ben takarım!” Güverteye çıktı ve taktı.", "en": "“What's she called?” You couldn't say yet. “Never mind, I'll name her myself!” He went up on deck and did." }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Ganimet yoksa pay da yok.”", "en": "“No prize, no shares.”" },
+        "reply": {
+          "crew.shaw": { "tr": "“Onu bana değil meyhaneciye anlat” dedi Shaw. “Topçularımın hepsi ona yazdırdı. Kaptan öder demişler!”", "en": "“Tell that to the taverns,” said Shaw. “My gunners have been drinking on your name. I thought you knew!”" }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.overlong_cruise",
+      "presented": {
+        "crew.mercer": { "tr": "Dört sefere imza atıldı, Kaptan. İp ona göre kesilmişti. Epeydir ucuna ekleme yapılıyor.", "en": "They signed for four voyages, Captain, and the cord was cut to that length. It's been spliced on to ever since." },
+        "cohort.deckhands": { "tr": "Torbamı iki liman önce topladım, Kaptan. Başımın altına koyup yatıyorum, sertleşti.", "en": "My bag's been packed for two ports now, Captain. I sleep with my head on it. It's gone hard." }
+      },
+      "answers": [
+        {
+          "resolution": "settle_accounts",
+          "label": { "tr": "“Hesabı kapatıyoruz. Son seferi konuşalım.”", "en": "“We'll close the account. Let's talk about the last voyage.”" },
+          "reply": {
+            "crew.mercer": { "tr": "Mercer ipin boştaki ucunu sicimle sardı. Halat daha uzamayacaksa böyle yapılır.", "en": "Twine came out of Mercer's pocket, and he bound the loose end of the cord, as you do with a rope that isn't going to get any longer." }
+          }
+        },
+        {
+          "resolution": "waive_the_next_share",
+          "label": { "tr": "“Sıradaki payımın tamamı sizin.”", "en": "“All of my share is yours, the next time we divide.”" },
+          "reply": {
+            "crew.mercer": { "tr": "“Fazladan bir sefer satın aldınız” dedi Mercer. “Kaça aldığınızı tayfa bilecek.”", "en": "“That buys you a voyage,” said Mercer. “The hands will be told what you paid for it.”" }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Bir sefer daha. Deniz hâlâ veriyor.”", "en": "“One more voyage. The sea is still giving.”" },
+        "reply": {
+          "crew.mercer": { "tr": "“Halat da kopmadan önce uzar” dedi Mercer. Çeteleyi sarıp cebine koydu.", "en": "“Rope gives too,” said Mercer, winding up his cord. “You can feel it.”" }
+        }
+      }
+    },
+    {
+      "grievance": "grievance.passed_over",
+      "presented": {
+        "crew.mercer": { "tr": "Bir avuç sekizlikti, Kaptan. Az para. Ama tayfa kimin önüne konduğunu gördü.", "en": "A handful of coin, Captain. It isn't much. But the hands saw where you put it down." },
+        "crew.shaw": { "tr": "Parayı önümden geçirip ona uzattın, {captain_name}. Gözlerim sağlam benim!", "en": "You reached right past me with that money, {captain_name}. There's nothing wrong with my eyes!" },
+        "crew.baptiste": { "tr": "Bir keseyi kıskanacak yaşta değilim, Kaptan. Yalnız neye göre ölçtüğünüzü bilmek isterim.", "en": "I am too old to be jealous of a purse, Captain. I would only like to know how you measured it." },
+        "crew.cole": { "tr": "Üç yerden su alıyordu, üçünü de ben kapattım. Kâtip oturuyordu… Bir şey istemem. Söyleyeyim dedim.", "en": "She took in water at three places. I stopped all three. The clerk was sitting down… I don't want anything. I thought I'd say." },
+        "crew.rooke": { "tr": "Marangoza verdiğinizi doğru yazdım. Kendi satırım boş, Kaptan. Boş satır göze çarpar.", "en": "I entered what you gave the carpenter, and entered it correctly. My own line is blank, Captain. A blank does catch the eye." },
+        "cohort.deckhands": { "tr": "Bizden birine verilseydi çorbaya girerdi, Kaptan. Birinin cebine girdi.", "en": "Had it come to one of us it would have gone in the pot, Captain. It went in a pocket." },
+        "cohort.gunners": { "tr": "İkinci topu o gün ben nişanladım. Sorsaydın adımı söylerdim, Kaptan.", "en": "I laid the second gun that day. You could have asked my name, Captain." },
+        "cohort.artisans": { "tr": "O yelkeni üç gecede diktim. Hâlâ yukarıda, bakmak istersen, Kaptan.", "en": "Three nights I sat sewing that sail. It's still up there, Captain, if you'd like to look." }
+      },
+      "answers": [
+        {
+          "resolution": "hear_them_out",
+          "label": { "tr": "“Otur, anlat. Dinliyorum.”", "en": "“Sit down and tell me. I'm listening.”" },
+          "reply": {
+            "crew.mercer": { "tr": "Oturmadı, üç cümlede bitirdi. “Bu kadar” dedi. Kendisi de daha uzun süreceğini sanıyordu.", "en": "He wouldn't sit. It took him three sentences. “That's all,” he said, and seemed surprised that it was." },
+            "crew.shaw": { "tr": "Bir saat anlattı, yarısı başkalarının hikâyesiydi. Çıkarken neye kızdığını sana sordu.", "en": "He talked for an hour, and half of it was about other people. At the door he had to ask you what he'd been angry about." },
+            "crew.baptiste": { "tr": "Örnek vererek anlattı. Bitince senin nasıl uyuduğunu sordu ve doğru cevabı bekledi.", "en": "He explained, with examples. Then he asked how you were sleeping, and waited for a true answer." },
+            "crew.cole": { "tr": "Uzun süre bir şey demedi. Eğilip masanın oynayan ayağına takoz koydu. “Böyle iyi” dedi, masa için.", "en": "For a while he said nothing. He wedged the loose leg of your table. “That's better,” he said, about the table." },
+            "crew.rooke": { "tr": "“Dinlenmiş olmak yeter” dedi Rooke. “Bu seferlik.”", "en": "“To have been heard will do,” said Rooke, “on this occasion.”" }
+          }
+        },
+        {
+          "resolution": "reward_them_too",
+          "label": { "tr": "“Sıradaki bölüşmede senin önüne de konacak.”", "en": "“At the next division there'll be something in front of you.”" },
+          "reply": {
+            "crew.mercer": { "tr": "“Tayfanın önünde verilsin” dedi Mercer. “Ne için olduğu da söylensin.”", "en": "“In front of the hands,” said Mercer, “and say what it's for.”" },
+            "crew.shaw": { "tr": "Elini avucu yukarıda masaya koyup güldü. “O güne kadar burada dursun mu?”", "en": "He laid his hand on the table, palm up, and laughed. “I'll leave it there till then, shall I?”" },
+            "crew.baptiste": { "tr": "“İlaç sandığına koyun” dedi. “Orada benim önümden çok yer var.”", "en": "“Put it in the medicine chest,” he said. “There is more room there.”" },
+            "crew.cole": { "tr": "“Parayı ne yapayım” dedi. “Meşe alınır onunla, şu kadar.” İki elini açıp gösterdi.", "en": "“I've no use for money,” he said. “It'd buy oak, though.” He held his hands apart to show you how long a piece." },
+            "crew.rooke": { "tr": "“Niyet olarak yazıyorum” dedi Rooke. “Alacak yazmam için bir rakam gerekir.”", "en": "“I shall enter that as an intention,” said Rooke. “For it to be a debt I'd need a figure.”" }
+          }
+        }
+      ],
+      "refuse": {
+        "label": { "tr": "“Kendi payımdı. İstediğime veririm.”", "en": "“My own share. I give it where I like.”" },
+        "reply": {
+          "crew.mercer": { "tr": "“Pay sizindi” dedi Mercer. “Tayfa yalnız baktı.”", "en": "“The share was yours,” said Mercer. “The hands were only watching.”" },
+          "crew.shaw": { "tr": "“Eline sağlık!” diye bağırdı, başka bir şey söylemişsin gibi. Sonra kapıyı çarptı.", "en": "“Good for you!” he roared, as if you had told him something else. Then he slammed the door." },
+          "crew.baptiste": { "tr": "“Demek hediyeydi” dedi. “Ben ödül sanmıştım. Şimdi anlaşıldı, teşekkür ederim.”", "en": "“Then it was a present,” he said. “I had taken it for a reward. Thank you, that is clearer.”" },
+          "crew.cole": { "tr": "Başını salladı. Masanın oynayan ayağına baktı, eğilecek oldu, vazgeçti.", "en": "He nodded. He looked at the loose leg of your table, began to bend down, and changed his mind." },
+          "crew.rooke": { "tr": "“Kuşkusuz.” Satırı boş bıraktı. “Bir gün doldurmak isterseniz yeri belli.”", "en": "“Undoubtedly.” He left the line blank. “Should you ever wish to fill it in, you'll know where it is.”" }
+        }
+      }
+    }
+  ],
+  "cohort_petitions": {
+    "speaks_for": {
+      "crew.mercer": "cohort.deckhands",
+      "crew.shaw": "cohort.gunners",
+      "crew.baptiste": "cohort.deckhands",
+      "crew.cole": "cohort.artisans",
+      "crew.rooke": "cohort.deckhands"
+    },
+    "replies": {
+      "cohort.deckhands": {
+        "settled": { "tr": "Kâğıdı ikiye katladı, bir daha katladı. “Kazanın altını bununla tutuştururuz” dedi.", "en": "He folded the paper in half, and in half again. “It'll do to light the fire under the kettle,” he said." },
+        "waiting": { "tr": "“Dediğinizi aynen söylerim.” Unutmamak için dudaklarını kıpırdatarak çıktı.", "en": "“I'll tell them just what you said.” He went out moving his lips, so as not to lose any of it." },
+        "refused": { "tr": "Özür diledi, kâğıdı almayı unuttu. Dışarıda biri “ne dedi?” diye sordu. Cevabı duymadın.", "en": "He begged your pardon and forgot to take the paper with him. Outside somebody asked, “Well?” You didn't hear him answer." }
+      },
+      "cohort.gunners": {
+        "settled": { "tr": "Topçu sırıttı, kâğıdı buruşturup denize fırlattı. İyi bir atıştı, düştüğü yere kadar izledi.", "en": "The gunner grinned, screwed the paper into a ball and pitched it over the side. It was a good long throw, and he watched it all the way." },
+        "waiting": { "tr": "“Bekleriz” dedi. “Bu gemide en çok onu öğrendik.”", "en": "“We can wait,” he said. “We've had the practice.”" },
+        "refused": { "tr": "Kâğıdı gömleğine soktu. Merdiveni inerken her basamağa ayrı ayrı bastı.", "en": "He put the paper inside his shirt and went down the ladder one hard step at a time." }
+      },
+      "cohort.artisans": {
+        "settled": { "tr": "Arkasına bir ölçü yazdı, kulağının arkasına sıkıştırdı. “İyi kâğıtmış” dedi.", "en": "He wrote a measurement on the back of it and stuck it behind his ear. “Good paper, this,” he said." },
+        "waiting": { "tr": "Kâğıdı kapının iç yüzüne çiviledi, düz durmuş mu diye geri çekilip baktı.", "en": "He nailed it up on the inside of your door and stood back to see whether it was straight." },
+        "refused": { "tr": "“Peki” dedi. Masana dört çivi bırakmıştı, dördünü de geri aldı.", "en": "“Right,” he said. He had put four nails down on your table. He picked all four up again." }
+      }
+    }
+  },
+  "closed_by_deed": {
+    "crew.mercer": { "tr": "Kâğıdı direkten Mercer indirdi. Çivisini de söktü, düzeltti, cebine attı.", "en": "Mercer took the petition down himself. He drew the nail as well, straightened it and kept it." },
+    "crew.shaw": { "tr": "“O kâğıt nerede? Getirin, kartuş yapacağım!” Shaw dilekçenin içine barut sardı.", "en": "“Where's that paper? I want it for a cartridge!” Shaw rolled up the petition with powder inside." },
+    "crew.baptiste": { "tr": "Baptiste dilekçeyi sana geri verdi. “Cevabımı aldım” dedi. “Arkası boş, işinize yarar.”", "en": "Baptiste gave the petition back to you. “I have had my answer,” he said. “The back is blank. You may have a use for it.”" },
+    "crew.cole": { "tr": "Cole kâğıdı dürdü, bir armuza tokmakla sıkıştırdı, üstünü ziftledi. Artık su geçirmiyor.", "en": "Cole rolled up the petition, tamped it into a seam and tarred it over. It keeps the water out now." },
+    "crew.rooke": { "tr": "Rooke dilekçenin üstüne “alındı, karşılandı” yazdı, altına tarih koydu. Sonra dosyasına kaldırdı.", "en": "“Received and satisfied,” Rooke wrote across the petition, with the date. Then he filed it." },
+    "cohort.deckhands": { "tr": "Dilekçe kazanın altına girdi. O akşamki bezelye onunla pişti.", "en": "The petition went under the kettle, and they had their peas off it." },
+    "cohort.gunners": { "tr": "Topçular dilekçeyi bir fıçıya çakıp hedef yaptı. Üçüncü atışta kimsenin imzası kalmamıştı.", "en": "The gunners pinned the petition to a cask and shot at it. By the third round there was nobody's name left on it." },
+    "cohort.artisans": { "tr": "Marangoz tezgâhında tutkal kabı dilekçenin üstünde duruyor. İmzaların çevresine tam oturmuş.", "en": "The glue pot is standing on the petition now, on the carpenter's bench. It fits neatly inside the ring of names." }
+  },
+  "challenge": {
+    "warning": { "tr": "Bugün {name} herkesin yanına sırayla oturdu, hepsine aynı şeyi sordu. Oylamaya {watches} vardiya var.", "en": "All day {name} has been sitting down beside people, one after another, to ask each the same question. Watches until the vote: {watches}." },
+    "stood_down": { "tr": "Sayı yetmedi. {name} bir daha saydı, sonra direğin dibine çektikleri fıçıyı yerine yuvarladı. Oylama yok.", "en": "The count fell short. After trying it once more, {name} rolled the cask away from the mast. There will be no vote." },
+    "openings": {
+      "crew.mercer": { "tr": "Sizi ben önerdim, Kaptan. İlk kalkan el benimkiydi. Bugün yanılıp yanılmadığımı tayfa söylesin.", "en": "I put your name forward, Captain. Mine was the first hand up. Today the hands can say whether I was wrong." },
+      "crew.shaw": { "tr": "Arkandan konuşmadım, {captain_name}, yüzüne söylüyorum. Bu gemiyi istiyorum! Duymayan kaldı mı?", "en": "I never said it behind your back, {captain_name}, so here it is to your face. I want this ship! Did everyone hear that?" },
+      "crew.baptiste": { "tr": "Kaptan olmak istemiyorum. Bir listem var, uzamasın istiyorum. Başka bir yolu kaldıysa şimdi sizden duyayım.", "en": "I do not wish to be captain. I have a list, and I wish it to stop growing. If another way exists, tell me now." },
+      "crew.cole": { "tr": "Ben bu işin adamı değilim… Konuşma da bilmem. Ama kız bu gidişle dibe gider. Yekeyi istiyorum.", "en": "I'm no hand at this… I can't make a speech. But she'll go to the bottom the way we're going. I'm asking for the tiller." },
+      "crew.rooke": { "tr": "Kumpanyaya bir teklifim var. Rakamların hepsini biliyorum. Ne kadarını söyleyeceğim, oylamadan sonra konuşulabilir.", "en": "Allow me a proposal to the company. I know the figures, all of them. How many I mention might be discussed after the vote." },
+      "cohort": { "tr": "Çöp çektik, kısası bana geldi. Kaptanlıktan anlamam. Bu gidişe dur demek için bir ad lazımdı, benimkini yazdılar.", "en": "Straws were drawn and I got the short one. I know nothing about being captain. This can't go on, and somebody had to say it." }
+    },
+    "last_actions": [
+      {
+        "action": "stand_on_the_record",
+        "by_pillar": {
+          "fairness": {
+            "say": { "tr": "Her bölüşmede en son ben aldım. Eksik alan varsa şimdi söylesin.", "en": "Every time we divided, I was paid last. If anyone came up short, say so now." },
+            "answer": { "tr": "Kimse söylemedi. Bir güverteci kesesini dışından yokladı, içinde ne olduğunu biliyordu.", "en": "Nobody did. One of the deckhands felt his purse from the outside. He knew what was in it." }
+          },
+          "fortune": {
+            "say": { "tr": "Keselerinizi çıkarın. Harrow zamanında içlerinde ne vardı?", "en": "Take out your purses. What was in them under Harrow?" },
+            "answer": { "tr": "Keseler çıkmadı. Birkaç el, sahibinden önce kuşağa gitti.", "en": "The purses stayed where they were, but several hands had already gone to them." }
+          },
+          "courage": {
+            "say": { "tr": "Toplar ateşlenirken neredeydim? Gören varsa söylesin.", "en": "Where was I when the guns were going? If you saw me, say where." },
+            "answer": { "tr": "“Yekenin yanında” dedi topçulardan biri. “Şapkasız.”", "en": "“By the tiller,” said one of the gunners. “No hat on.”" }
+          },
+          "seamanship": {
+            "say": { "tr": "Bu gemide kaç gece rahat uyudunuz? O gecelerde rotayı kim tutuyordu?", "en": "How many nights have you slept sound in this ship? Who was minding the course?" },
+            "answer": { "tr": "Arkada biri esnedi, yanındaki güldü. Üç dört baş sallandı.", "en": "Somebody yawned at the back, and the man beside him laughed. Three or four heads nodded." }
+          }
+        }
+      },
+      {
+        "action": "settle_a_grievance",
+        "say": { "tr": "Kendi payımdan {amount} sekizlik. Bu dert burada bitsin, {name}.", "en": "That's {amount} pieces of eight from my own share, {name}, and an end of the matter." },
+        "answer": { "tr": "Para ırgatın başında iki kere sayıldı. Sonra {name} keseyi bağladı ve bir şey demeden kaldırdı.", "en": "They counted the money twice on the capstan. Then {name} tied up the purse and put it away without a word." }
+      },
+      {
+        "action": "give_your_word",
+        "say": { "tr": "{watches} vardiya içinde, {to}. Herkesin önünde söylüyorum.", "en": "Within {watches} Watches, {to}. I am saying it in front of everyone." },
+        "answer": { "tr": "“Duyduk!” dedi arkadan biri. Başka biri parmaklarıyla saymaya başlamıştı bile.", "en": "“We heard!” somebody called from the back. Another was already counting them off on his fingers." }
+      },
+      {
+        "action": "open_the_books",
+        "say": { "tr": "Defteri getir, Rooke. İlk sayfadan başla.", "en": "Bring the ledger, Rooke. Start from the first page." },
+        "answer": { "tr": "Rooke on bir sayfa okudu, hiç takılmadı. Sonra defteri çevirip ortaya koydu. Üç kişi gelip baktı.", "en": "Rooke read eleven pages without a stumble. Then he turned the book round for anyone who cared to look. Three of them did." },
+        "exposed": { "tr": "Dördüncü sayfada Rooke durdu. “Burada bir boşluk var” dedi. “Onu da okuyayım mı?” Okumasını istediler.", "en": "Rooke stopped at the fourth page. “There is a gap here,” he said. “Shall I read that too?” They wanted him to." }
+      },
+      {
+        "action": "buy_a_mess",
+        "say": { "tr": "Bu akşamki fıçı benden. Beklemeyin, şimdi açın.", "en": "Tonight's cask is on me. Don't wait for tonight." },
+        "answer": { "tr": "{name} fıçının tıpası çıkmadan maşrapalarını uzattı.", "en": "{name} had their mugs out before the bung was." },
+        "exposed": { "tr": "Rooke fıçının parasını sordu, kibarca, yemekte. Kimin kesesinden çıktığını ve neden o gün çıktığını.", "en": "Rooke asked about the money for that cask, very politely, at dinner. He wondered whose it had been, and why on that particular day." }
+      }
+    ],
+    "call": {
+      "crew.mercer": { "tr": "Irgatın bu yanı kaptanın, öbür yanı değil. Herkes yürüsün, sonra kıpırdamasın. Sayılacak.", "en": "This side of the capstan for the captain, that side against. Walk over, all of you, and then stand still. You'll be counted." },
+      "crew.cole": { "tr": "Ben sayarım öyleyse… tahtaya çizerek. Bu yan kaptanın, şu yan değil. Ağır yürüyün, kız hissediyor.", "en": "I'll keep count, then… on a bit of board. With the captain, here. Against, over there. Walk easy, she feels it." },
+      "log": { "tr": "Çan bir kere vuruldu. Güvertenin ortasına halat gerdiler. Seninle olan bir yanına geçecek, olmayan öbür yanına.", "en": "The bell was struck once. A rope has been stretched down the middle of the deck. Those who are for you go to one side, the rest to the other." }
+    },
+    "votes": {
+      "crew.mercer": {
+        "with": { "tr": "{value} oy ağırlığında yürünüyor, Kaptan, o da size doğru.", "en": "{value} votes' weight, Captain, and it's walking to you." },
+        "against": { "tr": "Karşıya geçerken yüzünüze bakılır, Kaptan. Bakıyorum. Karşıyım.", "en": "A man ought to look at you while he crosses, Captain. I'm looking. I'm against." }
+      },
+      "crew.shaw": {
+        "with": { "tr": "Söylediğinin yarısını kaçırdım, {captain_name}, ama söylerken yüzünü gördüm. Buradayım!", "en": "I missed half of what you said, {captain_name}, but I saw your face while you said it. I'm over here!" },
+        "against": { "tr": "Kin yok, {captain_name}! Akşama birlikte içeriz, bunu o zaman da söylerim.", "en": "No grudge, {captain_name}! I'd tell you the same over a drink, and tonight I will." }
+      },
+      "crew.baptiste": {
+        "with": { "tr": "Bana sayı yerine ad söylemeyi öğrendiniz, Kaptan. Yanınızda kalıyorum.", "en": "You have learned to give me names instead of numbers, Captain. I shall stay with you." },
+        "against": { "tr": "Ölmekte olana iyileşeceğini söylerim. Size söylemeyeceğim.", "en": "I tell dying men that they will recover. I am not going to tell you so." }
+      },
+      "crew.cole": {
+        "with": { "tr": "Senin elinde rahat gidiyor. O nereye, ben oraya… demek bu yan.", "en": "She goes easy under your hand. I go where she goes… so, here." },
+        "against": { "tr": "Sana kızmadım. Bir ona bakıyorum, bir sana… Öbür yana geçmem lazım.", "en": "I'm not angry with you. I look at her, and then I look at you… I'd best go over there." }
+      },
+      "crew.rooke": {
+        "with": { "tr": "Hesabı iki türlü yaptım, Kaptan. İkisinde de siz kalıyorsunuz. Şimdilik.", "en": "I worked it both ways, Captain, and you remain in each of them. For the present." },
+        "against": { "tr": "Bu sayfa karşı tarafta kapanıyor, Kaptan. İsterseniz işlemi gösteririm.", "en": "The page closes on the other side, Captain. I can show you the working, should you want it." }
+      },
+      "cohort.deckhands": {
+        "with": { "tr": "Kimimiz sizi sevdi, kimimiz alıştı, Kaptan. Sonuçta bu yandayız.", "en": "Some of us like you and some of us are used to you, Captain. Either way, here we are." },
+        "against": { "tr": "Çoğumuz yere bakarak geçti, Kaptan. Yarın yine tulumbada oluruz.", "en": "We're sorry about it, Captain, most of us. You'll still find us at the pump tomorrow." }
+      },
+      "cohort.gunners": {
+        "with": { "tr": "“Ateş” dedin, ettik. Yine sen söyle, Kaptan.", "en": "You say fire and we fire. Keep saying it, Captain." },
+        "against": { "tr": "Biz top başındayız. Emri başka bir ağızdan bekliyoruz.", "en": "We'll be at our guns. We'll be listening for somebody else." }
+      },
+      "cohort.artisans": {
+        "with": { "tr": "Yarım çakılmış bir tahta bıraktım. Kaptandan yanayım, dönebilir miyim?", "en": "I've left a plank half nailed. I'm for the captain. Can I get back to it?" },
+        "against": { "tr": "Kim olsa aynı çiviyi çakarım. Bu sefer başkası olsun.", "en": "I'd drive the same nails for anybody. Let it be somebody else, though." }
+      }
+    },
+    "results": {
+      "held": { "tr": "Sayım bitti, kamara senin. Dilekçe de direkte duruyor. İndirmeye kalkan olmadı.", "en": "Still your cabin, by the count. The petition is still on the mast, too. Nobody has moved to take it down." },
+      "lost": { "tr": "Öbür yanda daha çok kişi var. Yekenin başı açıldı, {name} gidip elini üstüne koydu.", "en": "Most of them are standing on the other side. They make room at the tiller, and {name} goes and lays a hand on it." },
+      "held_again": { "tr": "İki kere sayıldın, ikisinde de kaldın. Dönem bitmeden üçüncüsü yok. Direğin dibindeki fıçıyı kırıp odun yaptılar.", "en": "Twice they have counted, and twice you have stayed. There can't be a third before the term is out. They broke up the cask at the mast for firewood." }
+    },
+    "after_held": {
+      "crew.mercer": { "tr": "Tayfa konuştu, Kaptan. Çetele eskisi gibi burada tutulur, hâlâ isterseniz.", "en": "That's settled, then, Captain. The tally can go on being kept here, if you still want it." },
+      "crew.shaw": { "tr": "Sayım doğru! Top başındayım, {captain_name}. Bir şey istersen bağır.", "en": "The count's fair! I'll be at my guns, {captain_name}. If you want something, shout." },
+      "crew.baptiste": { "tr": "Kumpanya kararını verdi, Kaptan. Liste bende kalıyor, ben de sormaya devam edeceğim.", "en": "The company has decided, Captain. I shall keep the list, and I shall go on asking." },
+      "crew.cole": { "tr": "Omzumdan yük kalktı. Yekeyi nasıl tutacağımı bilmiyordum zaten…", "en": "Well, that's a weight off. I'd never have known where to put my hands…" },
+      "crew.rooke": { "tr": "Sonucu yazdım. Benim oyumu da, adımla. Günün birinde işinize yarayabilir.", "en": "The result is entered, and my own vote with it, by name. You may find a use for that some day." },
+      "cohort": { "tr": "Kısa çöp bana gelmişti, o kadar. Nöbetim başlıyor. Gidebilir miyim?", "en": "I drew the short straw, that's all. My watch is starting. May I go?" }
+    },
+    "after_lost": {
+      "crew.mercer": { "tr": "Eşyanız sayıldı, eksiği yok. Size artık ne diye seslenileceğini kimse bilmiyor.", "en": "Your things have been counted and they're all there. Nobody knows what to call you now." },
+      "crew.shaw": { "tr": "Sandığını ben taşırım, {captain_name}. Ceketi askıda bırak. Onu ben de giymem.", "en": "I'll carry your chest myself, {captain_name}. Leave the coat on its hook. I won't be wearing it either." },
+      "crew.baptiste": { "tr": "Sandalda ekmek ve temiz sargı var. Adınız listemde değil. Buna seviniyorum.", "en": "You will find bread in the boat, and clean linen. Your name is not on my list. I am glad of that." },
+      "crew.cole": { "tr": "Kamaranın kapısı içeriden iyi kapanmıyordu hiç. Bakarım ona… boşalınca.", "en": "That cabin door never did shut from the inside. I'll see to it… once it's empty." },
+      "crew.rooke": { "tr": "İlk emrim, payınızın eksiksiz ödenmesi. İkincisi, makbuzu imzalamanız.", "en": "My first order is that you be paid in full. My second is that you sign for it." },
+      "cohort": { "tr": "Şimdi ne emredeceğim? Yok, sakın sen söyleme.", "en": "What do I say to them now? No. Don't you tell me." }
+    }
+  },
+  "division": {
+    "reactions": [
+      {
+        "stances": ["by_the_book"],
+        "lines": {
+          "crew.mercer": { "tr": "Her düğüme bir el düştü, Kaptan. İpte boşta düğüm yok.", "en": "A hand for every knot, Captain, and no knot left over." },
+          "crew.shaw": { "tr": "Gece yarısına kadar benim, sonra zar kimi severse! Sağ ol, {captain_name}.", "en": "Mine till midnight, {captain_name}, and after that it belongs to whoever the dice like!" },
+          "crew.baptiste": { "tr": "Yazılı olanı aldım. Sayılırken kimsenin yüzüne bakmam gerekmedi.", "en": "What is written is what I was given. Nobody's face needed watching while it was counted." },
+          "crew.cole": { "tr": "Benimkini ambara koydum, kaburganın arkasına. Kız giderse o da gitsin.", "en": "I've put mine down in the hold, behind a rib. If she goes, it can go with her." },
+          "crew.rooke": { "tr": "Toplam doğru. Defteri bu gece açık bırakabilirim, bakmaya üşenmeyen olursa.", "en": "The total is correct. I could leave the book open tonight, if anybody could be bothered to look." },
+          "cohort.deckhands": { "tr": "Söylenen kadarmış. Birini dişledim, gümüş.", "en": "It's what they said it would be. I bit one, and it's silver." },
+          "cohort.gunners": { "tr": "İki kişiye borcum vardı, kapattım. Şimdi benden isteyen üç kişi var.", "en": "I've paid the two men I owed. Now there are three who'd like to owe me." },
+          "cohort.artisans": { "tr": "Kendi testeremi alacağım bununla. Ödünç testere hep eğri keser.", "en": "I'm buying my own saw out of this. A borrowed one never cuts straight." }
+        }
+      },
+      {
+        "stances": ["waive_half", "waive_all"],
+        "lines": {
+          "crew.mercer": { "tr": "Sizin yerinizde bir boşluk var, Kaptan. Tayfa nereye gittiğini görüyor.", "en": "There's a gap where yours should be, Captain. The hands can see where it went." },
+          "crew.shaw": { "tr": "Kendi payını mı dağıttın? Seninle zar atmam, {captain_name}. Sen kaybetmeyi seviyorsun!", "en": "You gave yours away? I'm never dicing with you, {captain_name}. You like losing!" },
+          "crew.baptiste": { "tr": "Bununla üç şişe afyon ruhu alınır, Kaptan, alacağım da. Etikete adınızı yazmam.", "en": "This will buy three bottles of laudanum, Captain, and I intend to buy them. I shall not put your name on the labels." },
+          "crew.cole": { "tr": "Bir gün sana da lazım olur o para. Ben olsam bir kenara… Neyse, koymadın.", "en": "You'll want that money some day. I'd have put a bit by… Well. You didn't." },
+          "crew.rooke": { "tr": "Hangi başlığa yazayım? Hediye sütunum yok. Bir tane çizmem gerekecek galiba.", "en": "Under what heading do I enter that? I have no column for gifts. I may be obliged to rule one." },
+          "cohort.deckhands": { "tr": "Fazla koydular sandım, geri ittim. “Kaptandan” dediler. Aldım.", "en": "I thought they'd given me too much and I pushed it back. They said it was from the captain. So I took it." },
+          "cohort.gunners": { "tr": "Kaptana bir maşrapa ısmarlayalım dedik. Kim ısmarlayacak diye kavga çıktı.", "en": "We thought we'd stand the captain a drink. It came to blows over who was paying." },
+          "cohort.artisans": { "tr": "Çivi parası bu, bir fıçı eder. İlkini senin kamarana çakarım, şapkanı asarsın.", "en": "That's a keg of nails, that is. I'll drive the first one in your cabin, so you've somewhere to hang a hat." }
+        }
+      },
+      {
+        "stances": ["conceal"],
+        "lines": {
+          "crew.mercer": { "tr": "Kâğıtta ne yazıyorsa ipe de o düğümlendi, Kaptan.", "en": "What's on the paper has gone on the cord, Captain." },
+          "crew.shaw": { "tr": "Hepsi bu mu? Ben hep gözümde büyütürüm zaten! Olsun, {captain_name}, zar az parayla da döner.", "en": "Is that the lot? I always see them bigger than they are! Never mind, {captain_name}, the dice don't care how much it is." },
+          "crew.baptiste": { "tr": "Az, ama temiz para. Aşağıdakilere de böyle söyledim.", "en": "It is a small sum and an honest one. I have told the men below as much." },
+          "crew.cole": { "tr": "Yelken bezine yeter bu, meşeye yetmez. İdare ederiz.", "en": "It'll stretch to canvas. It won't stretch to oak. We'll manage." },
+          "crew.rooke": { "tr": "Rakam budur. İtirazı olan, ki neden olsun, şimdi söylesin.", "en": "That is the figure. If anybody questions it, and I can't think why they should, now would be the time." },
+          "cohort.deckhands": { "tr": "Biri “az” diyecek oldu. “Harrow'u unuttun mu?” dedik. Sustu.", "en": "Somebody said it was thin. Somebody else said, remember Harrow, and that shut him up." },
+          "cohort.gunners": { "tr": "O kadar barut yandı… Demek mal ucuza gitmiş.", "en": "All that powder… I suppose prices were poor." },
+          "cohort.artisans": { "tr": "Buradan kancaların parası çıktı. Gerisini saymadım, kaptan saymış zaten.", "en": "That's my hooks paid for. I didn't count the rest. The captain had already done it." }
+        }
+      }
+    ],
+    "reward": {
+      "stances": ["reward_one"],
+      "receives": {
+        "crew.mercer": { "tr": "Çetelede böyle bir pay yok, Kaptan. Alınır, ama tayfanın göreceği yerde alınır.", "en": "That isn't on the tally, Captain. It'll be taken, but it'll be taken where the hands can see." },
+        "crew.shaw": { "tr": "Bana mı? Topçulara içki benden o zaman! Ben doldururum, {captain_name}, parası senden.", "en": "For me? Then the gunners drink tonight! I'm pouring, {captain_name}, and you're paying." },
+        "crew.baptiste": { "tr": "Teşekkür ederim, Kaptan. Sormak zorundayım: bana vermeseydiniz kime gidecekti?", "en": "Thank you, Captain. I am obliged to ask who would have had it otherwise." },
+        "crew.cole": { "tr": "Bu… bana mı? Kıza alayım öyleyse. Direğin ayağına demir bir çember istiyordu.", "en": "This is… mine? I'll take it for her, then. She's been wanting an iron band at the foot of the mast." },
+        "crew.rooke": { "tr": "Cömertsiniz, Kaptan. Neyin karşılığı olduğunu söylemediniz. Söyleyene kadar bekleyebilirim.", "en": "Generous of you, Captain. You haven't said what it is for. I can wait until you do." }
+      },
+      "passed_over": {
+        "crew.mercer": { "tr": "Topların başına fazladan bir avuç gitti. Tayfa gözüyle tarttı.", "en": "An extra handful went to the guns. The hands have weighed it, by eye." },
+        "crew.shaw": { "tr": "Ona mı? Ne güzel! Benim elim de burada, {captain_name}, topun sıcağı hâlâ üstünde.", "en": "Him? Lovely! Here's my own hand, {captain_name}, still warm from the gun." },
+        "crew.cole": { "tr": "Demek oturana da para var. Ben de… Neyse. Tulumba vakti geldi.", "en": "So there's money in sitting down. I'd have… Well. It's time for the pump." },
+        "crew.rooke": { "tr": "Marangoza. Elbette. Tahta konuşmaz, kâtip konuşabilir. Bunu da hesaba katmışsınızdır.", "en": "To the carpenter. Naturally. Timber can't talk, and a clerk might. I expect you took that into account." }
+      },
+      "looks_on": {
+        "cohort.deckhands": { "tr": "Yarısı kazana girer onun. Mercer'ı biliriz.", "en": "Half of that goes in the pot. We know Mercer." },
+        "cohort.gunners": { "tr": "Shaw'unkini akşama biz içeriz. Kendi fikri sanır.", "en": "We'll have drunk Shaw's for him by tonight. He'll think it was his idea." },
+        "cohort.artisans": { "tr": "Cole onunla gemiye bir şey alır, takması da bize düşer.", "en": "Cole will spend it on the ship, and we'll be the ones fitting it." }
+      }
+    },
+    "concealed": {
+      "rooke_silent": { "tr": "Rooke defteri kapatıp avucunu kapağa koydu. “Bu sayfa ıslak” dedi. “Açılmazsa kurur.”", "en": "Rooke closed the ledger and kept his palm on the cover. “That page is still wet,” he said. “It will dry, if nobody opens it.”" },
+      "rooke_names_price": { "tr": "“{amount} sekizlik” dedi Rooke, gözünü kaçırmadan. “{watches} vardiya içinde. Sonra o sayfayı açan biri çıkabilir.”", "en": "“{amount} pieces of eight,” said Rooke, looking straight at you, “within {watches} Watches. After that, somebody might open the page.”" },
+      "rooke_speaks": { "tr": "“Bir satırı eksik okudum” dedi Rooke direğin dibinde ve başa döndü. Keseyi okudu, gününü, kimin cebine girdiğini. Bunu okurken denize bakıyordu.", "en": "“I left out a line,” said Rooke at the foot of the mast. He read out the purse, and the day, and whose pocket. For that last he looked at the sea." },
+      "mercer_finds_it": { "tr": "“Bir kese fazla” dedi Mercer, Rooke'un ikinci defteri elinde. “Ya da bir kese eksik, Kaptan. Hangi defterden okunduğuna bağlı.”", "en": "“One purse over,” said Mercer, holding up Rooke's second book. “Or one short, Captain. It depends which of them you read.”" }
+    },
+    "concealed_answers": {
+      "pay": {
+        "label": { "tr": "Öde: {amount} sekizlik.", "en": "Pay him {amount} pieces of eight." },
+        "reply": { "tr": "Rooke parayı saymadı. Sayfaya kum serpti, üfledi. “Kurudu” dedi.", "en": "Rooke didn't count it. He shook sand over the page and blew it off. “Dry,” he said." }
+      },
+      "refuse": {
+        "label": { "tr": "Ödeme. “O sayfayı kim açacakmış?”", "en": "Refuse. “And who would open that page?”" },
+        "reply": { "tr": "“Ben yalnızca bir ihtimalden söz ettim” dedi Rooke. Çıkarken defteri masada açık bıraktı.", "en": "“I merely mentioned a possibility,” said Rooke. When he went out he left the ledger lying open on the table." }
+      }
+    }
+  },
+  "pressure": {
+    "rises": [
+      {
+        "stage": "whisper",
+        "speaker": "crew.mercer",
+        "text": { "tr": "İskelede iki kişi kaptanın boyunu sordu. İkisine de ayrı boy söylendi.", "en": "Two men on the landing wanted to know how tall the captain was. They were given two different answers." }
+      },
+      {
+        "stage": "notice",
+        "speaker": "crew.rooke",
+        "text": { "tr": "Matbaadan çıkmışsınız, Kaptan. Kâğıt iyi, mürekkep ucuz. Demek ki çok sayıda ısmarlamışlar.", "en": "You are in print, Captain. Decent paper, cheap ink. That means they ordered a great many." }
+      },
+      {
+        "stage": "patrol",
+        "speaker": "crew.shaw",
+        "text": { "tr": "Bir kraliyet gemisi balıkçıları tek tek durduruyormuş, {captain_name}! Hepsine bizi en son ne zaman gördüklerini soruyormuş.", "en": "A King's ship is stopping the fishing boats, {captain_name}, every last one! They all get asked when they saw us." }
+      },
+      {
+        "stage": "bounty",
+        "speaker": "crew.mercer",
+        "text": { "tr": "İki yüz sterlin, Kaptan. Tayfa onu kendi sayısına böldü bile. Adam başı ne ettiğini herkes biliyor.", "en": "Two hundred pounds, Captain. They've already divided it by the number of hands. Everyone knows what it comes to." }
+      },
+      {
+        "stage": "blockade",
+        "speaker": "crew.cole",
+        "text": { "tr": "Kızı yatıracak kumsal kalmadı. Her koyda birinin feneri var… Karnı ıslak kalacak.", "en": "There's no beach left to lay her on. Every cove's got somebody's lantern in it… She'll have to keep her belly wet." }
+      }
+    ],
+    "falls": [
+      {
+        "stage": "bounty",
+        "speaker": "crew.shaw",
+        "text": { "tr": "Kapımızdan çekildiler, {captain_name}! Başındaki para duruyor ama. Ona dokunan yok.", "en": "They've gone from the harbour mouth, {captain_name}! There's still a price on your head, mind. Nobody's touched that." }
+      },
+      {
+        "stage": "patrol",
+        "speaker": "crew.mercer",
+        "text": { "tr": "İlandaki ikinci rakam kesilmiş, Kaptan, makasla. Tayfa kesik yere bakıp duruyor.", "en": "Somebody's cut the second figure out of the notice, Captain, with scissors. The hands keep looking at the hole." }
+      },
+      {
+        "stage": "notice",
+        "speaker": "crew.cole",
+        "text": { "tr": "Kıçtaki yelken döndü, gitti. Kız da anladı… burnunu kaldırdı bak.", "en": "That sail astern has put about and gone. She's felt it too… look, she's lifting her head." }
+      },
+      {
+        "stage": "whisper",
+        "speaker": "crew.rooke",
+        "text": { "tr": "İlanınızın üstüne kiralık bir ev yapıştırmışlar. Bir köşeniz görünüyor, Kaptan, bakan olursa.", "en": "They have pasted a house to let over your notice. One corner of you still shows, Captain, if anybody looks." }
+      }
+    ]
+  },
+  "moments": [
+    {
+      "moment": "first_surrender",
+      "facts": ["fact.surrendered_first"],
+      "lines": {
+        "crew.mercer": { "tr": "Üç kilit de onlar için çevrildi, Kaptan. Sandık bize hiç bu kadar çabuk açılmamıştı.", "en": "All three locks were turned for them, Captain. The chest never opened that fast for us." },
+        "crew.shaw": { "tr": "Emri bekliyordum. Fitil elimdeydi. Herhâlde başka bir şey söyledin.", "en": "I was waiting for the order. I had the match in my hand. I suppose you said something else." },
+        "crew.baptiste": { "tr": "Daha uzun bir gece bekliyordum, Kaptan. Galiba tek memnun olan benim, o yüzden alçak sesle söylüyorum.", "en": "I expected a longer night, Captain. I seem to be the only one who is grateful, so I shall say it quietly." },
+        "crew.cole": { "tr": "Yabancı çizmeler gezdi üstünde. Bastıkları her yeri sildim, bir de elimle yokladım.", "en": "She's had strangers' boots all over her. I've been round with a cloth, every place they stood." },
+        "crew.rooke": { "tr": "Aldıkları için makbuz istedim, güldüler. Bir tane kendim yazdım.", "en": "I asked them for a receipt. They laughed. I made one out in any case." }
+      }
+    },
+    {
+      "moment": "retreat_saved",
+      "facts": ["fact.retreat_saved_ship", "fact.hunter_evaded", "fact.parted_in_the_dark"],
+      "lines": {
+        "crew.mercer": { "tr": "Arkada kimse kalmadı, Kaptan. İki kere sayıldı.", "en": "Nobody was left behind, Captain. It's been counted twice." },
+        "crew.baptiste": { "tr": "Hazırladığım yataklardan ikisi boş, Kaptan. Öyle kalsınlar, bozmayacağım.", "en": "Two of the beds I made up are empty, Captain. I am going to leave them made." },
+        "crew.cole": { "tr": "Güzel koştu. Bir yerini incitmiş ama, duyuyorum… İnip bakayım.", "en": "She ran well. She's strained something, I can hear it… I'll go and look." }
+      }
+    },
+    {
+      "moment": "retreat_early",
+      "facts": ["fact.retreat_early"],
+      "lines": {
+        "crew.shaw": { "tr": "Bir el atsaydık bari, {captain_name}! Gülle hâlâ namluda, çıkmıyor.", "en": "One shot, {captain_name}, we could have had one shot! The ball's still in there and I can't get it out." },
+        "crew.rooke": { "tr": "Sigortacısı bu gece rahat uyuyacak. Kendisini tanımam, ama bir kutlama yazabilirim.", "en": "Her insurers will sleep well tonight. I don't know them, but I could send a note." },
+        "cohort.gunners": { "tr": "Ellerimize bak, tertemiz. Kiliseden çıkmış gibiyiz, Kaptan.", "en": "Look at our hands, Captain. Clean. We might have been in church." }
+      }
+    },
+    {
+      "moment": "first_prize",
+      "facts": ["fact.soft_prize_taken", "fact.prize_taken", "fact.hard_prize_taken"],
+      "lines": {
+        "crew.mercer": { "tr": "Birincisi bu, Kaptan. Tayfa gemiden çok birbirine bakıyor. Nasıl bölüneceğini bekliyorlar.", "en": "That's the first one, Captain. The hands are looking at one another more than at her. They want to see how it's divided." },
+        "crew.shaw": { "tr": "Gördün mü yüzlerini? Bizi korsan sandılar, {captain_name}!", "en": "See their faces? They took us for pirates, {captain_name}!" },
+        "crew.baptiste": { "tr": "Karşıda cerrah var mı diye sordum, yokmuş. Onlarınkine de ben bakacağım.", "en": "Over there they have no surgeon. I asked. I shall be seeing to theirs as well." },
+        "crew.cole": { "tr": "İyi tekne. Yapan solakmış… çivilerden belli.", "en": "She's well built. Whoever did it was left-handed… you can tell by the nails." },
+        "crew.rooke": { "tr": "Evrakını getirdim. Kaptanı iki ayrı defter tutuyormuş. İkincisi oldukça özenli.", "en": "Her papers, Captain. The master kept two sets of books. I thought the second was rather well done." }
+      }
+    },
+    {
+      "moment": "first_death",
+      "facts": [],
+      "lines": {
+        "crew.mercer": { "tr": "Çeteleden bir düğüm eksildi. Payı ayrılacak. Kime gideceğini söylemişti.", "en": "One knot has come off the cord. His share will be put by. He'd said who it was for." },
+        "crew.shaw": { "tr": "Topu onun için ben ateşleyeceğim, kimse elini sürmesin! Duysun istiyorum.", "en": "I'll fire the gun for him myself, nobody else touch it! I want him to hear it." },
+        "crew.baptiste": { "tr": "Adını bana siz söyleyin, Kaptan. Ben yazdım. Bir de sizden duymak istiyorum.", "en": "Tell me his name, Captain. I have already written it down. I would like to hear you say it." },
+        "crew.cole": { "tr": "Tahtayı ben kestim. Boyunu sormam gerekmedi.", "en": "I cut the plank for him. I didn't have to ask how tall he was." },
+        "crew.rooke": { "tr": "Kasaya üç sekizlik borcu vardı. O satır kapandı. Rakamı değiştirmedim, ödedim.", "en": "He owed the chest three pieces of eight. That line is closed. I didn't alter it. I paid it." }
+      }
+    },
+    {
+      "moment": "promise_kept",
+      "facts": ["fact.promise_kept"],
+      "lines": {
+        "crew.mercer": { "tr": "O düğüm çözüldü, Kaptan. Bakın, ip düz geçiyor.", "en": "That knot's out, Captain. Look, the cord runs straight." },
+        "crew.shaw": { "tr": "Tuttun ha! Tutmazsın diye bahse girmiştim, {captain_name}. İki sekizlik borçluyum şimdi.", "en": "You did it! I had money against you, {captain_name}. That's two pieces I owe." },
+        "crew.baptiste": { "tr": "Söylediğiniz gün, söylediğiniz gibi. Bu gemide bunu ilk kez yazıyorum.", "en": "On the day you said, and in the way you said. I have not had occasion to write that before in this ship." },
+        "crew.cole": { "tr": "Tuttu. Üstüne bütün ağırlığımı verdim… tuttu.", "en": "It held. I put my whole weight on it, and… it held." },
+        "crew.rooke": { "tr": "Vadesinden önce. İtiraf edeyim, öbür ihtimale göre hazırlık yapmıştım.", "en": "Before it fell due. I confess I had made arrangements for the other case." },
+        "cohort.deckhands": { "tr": "Olacak dediniz, oldu. Aşçı bana inanmadı, çıkıp kendi baktı.", "en": "You said it would be done and it's done. The cook didn't believe me. He came up to see for himself." },
+        "cohort.gunners": { "tr": "Sözünde durdun, Kaptan. Şerefine bir el atacaktık, barutu saydıkları aklımıza geldi.", "en": "You kept it, Captain. We'd have fired a gun for you, only they're counting the powder." },
+        "cohort.artisans": { "tr": "Kirişteki sözünü sildik. Yenisi için yer var.", "en": "We've wiped your promise off the beam. There's room there for another." }
+      }
+    },
+    {
+      "moment": "promise_broken",
+      "facts": ["fact.promise_broken"],
+      "lines": {
+        "crew.mercer": { "tr": "Bugün olacaktı, Kaptan. Işık gidiyor.", "en": "It was to be today, Captain. That's the last of the light." },
+        "crew.shaw": { "tr": "Bana bir şey mi söz vermiştin, {captain_name}? Yanlış duymuşum demek. Kusur bende.", "en": "Something you promised me, was it, {captain_name}? I must have heard it wrong. My mistake." },
+        "crew.baptiste": { "tr": "Beklediğimi size bir kere hatırlattım. İkincisi ikimizi de utandırır.", "en": "I reminded you once. To do it a second time would embarrass us both." },
+        "crew.cole": { "tr": "Olsun. Takımları çıkarmıştım, o kadar… Yerine koyarım.", "en": "Never mind. I'd only got the tools out for it… I'll put them away." },
+        "crew.rooke": { "tr": "Günü geçti. Kimseye bir şey söylemedim. Bunun da bir değeri olabilir.", "en": "The date has gone by. I haven't remarked on it to anyone. That might be worth something in itself." },
+        "cohort.deckhands": { "tr": "Olur öyle şeyler, Kaptan. Harrow'dan alışığız.", "en": "These things happen, Captain. We had a lot of it from Harrow." },
+        "cohort.gunners": { "tr": "Üstüne bahis vardı. “Tutar” diyen iki kişi bu gece bizim nöbeti de alıyor.", "en": "There was a bet on it. The two who said you would are standing our watch tonight." },
+        "cohort.artisans": { "tr": "Senin sözüne göre ölçüp kesmiştik tahtayı. Takoz yaparız artık.", "en": "We'd cut the timber to fit what you told us. It'll do for wedges." }
+      }
+    }
+  ],
+  "tutorial": [
+    {
+      "at": "origin",
+      "notes": [
+        {
+          "opens": "choices and their exact effects",
+          "speaker": null,
+          "text": { "tr": "Her seçeneğin altında ne verip ne aldığı yazar. Gizli bir şey varsa gizli olduğu da yazar.", "en": "Under every choice is what it gives and what it costs. If something is hidden, the screen says so." }
+        },
+        {
+          "opens": "the five founding Articles, adopted without a menu",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Beş Madde var, Kaptan, bu gece olduğu gibi imzalanıyor. Değiştirmek dördüncü limanda, o da oyla.", "en": "Five Articles, Captain, signed tonight as they stand. Changing one comes later, at the fourth port, and by vote." }
+        }
+      ]
+    },
+    {
+      "at": "founding port",
+      "notes": [
+        {
+          "opens": "provisions",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Çuvalların yanındaki sayı ekmeğin kaç vardiya yeteceği, Kaptan. Sefer ondan uzunsa açılmayın.", "en": "The number by the sacks is Watches of bread, Captain. Don't sail if the voyage is longer." }
+        },
+        {
+          "opens": "powder",
+          "speaker": null,
+          "text": { "tr": "Bazı kartlar barut yakar, bedeli bu fıçılardan düşer. Barut yetmezse o kart oynanamaz.", "en": "Some cards burn powder, and it comes out of these kegs. Without enough powder, such a card can't be played." }
+        },
+        {
+          "opens": "one proposed voyage",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Masada tek sefer var, Kaptan. Getireceği para bir aralık, çünkü neyle karşılaşılacağı bilinmiyor.", "en": "One voyage on the table, Captain. The money is given as a range, because nobody knows what you'll meet." }
+        }
+      ]
+    },
+    {
+      "at": "voyage 1, Watch 2",
+      "notes": [
+        {
+          "opens": "contact orders",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Yelken var, Kaptan. Önce izlenirse ne taşıdığı öğrenilir. Tayfayı biraz yorar.", "en": "A sail, Captain. Shadow her first and you'll learn what she carries. It tires the hands a little." }
+        },
+        {
+          "opens": "combat: range, intent, queue, commit",
+          "speaker": null,
+          "text": { "tr": "Üç mesafe var: takip, ateş, borda. Hangisinde oynanabileceği her kartın üstünde yazar.", "en": "There are three ranges: chase, gun and alongside. Each card says at which of them it can be played." }
+        },
+        {
+          "opens": "combat: range, intent, queue, commit",
+          "speaker": null,
+          "text": { "tr": "Düşmanın bu tur ne yapacağı üstünde yazılı. Engellemezsen aynen olur. Atışlar ıskalamaz.", "en": "What the enemy will do this turn is written above her. Unless you prevent it, it happens. No shot misses." }
+        },
+        {
+          "opens": "combat: range, intent, queue, commit",
+          "speaker": null,
+          "text": { "tr": "Kartların sıraya dizilir. Önce yelken işler, sonra top, en son rampa. Aynı türün sırası senin.", "en": "Your cards wait in a row. Sails work first, then guns, then boarding. Within each kind the order is yours." }
+        },
+        {
+          "opens": "combat: range, intent, queue, commit",
+          "speaker": null,
+          "text": { "tr": "“Turu oyna” geri alınmaz. Basana kadar sonucu okuyabilir, her kartı geri çekebilirsin.", "en": "“Play the turn” can't be taken back. Until you press it, you may read the outcome and withdraw any card." }
+        }
+      ]
+    },
+    {
+      "at": "voyage 1, Watch 3",
+      "notes": [
+        {
+          "opens": "captain commands",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Sakin vardiya, Kaptan. Bir emir verilebilir, onarım ya da talim gibi. Verilmezse de vardiya geçer.", "en": "A quiet Watch, Captain. You may give one order, for repairs, say, or drill. Or let it go by." }
+        }
+      ]
+    },
+    {
+      "at": "port call 2",
+      "notes": [
+        {
+          "opens": "sale",
+          "speaker": null,
+          "text": { "tr": "Malın fiyatını liman belirler. Talep düşükse sonraki limana taşıyabilirsin, ama ambarda yer tutar.", "en": "The port sets the price. If demand is low you may carry the cargo on, but it takes up room." }
+        },
+        {
+          "opens": "account view",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Satış üstte, Kaptan. Masraf, borç, yaralı parası sırayla düşer. En altta kalan bölüşülür.", "en": "Sales at the top, Captain. Fees, debts and injury money come off. What's left at the foot is divided." }
+        },
+        {
+          "opens": "stances by_the_book and waive_half",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Payları Maddeler söyler, Kaptan. Kendi payınızın yarısını bırakmak size kalmış. Tayfa bakıyor olacak.", "en": "The Articles fix the shares, Captain. Whether half of yours goes to the hands is your affair. They'll be watching." }
+        },
+        {
+          "opens": "crew panel with trust and pillars",
+          "speaker": null,
+          "text": { "tr": "Yaptıkların dört sütunu oynatır. Herkes kendi değer verdiği sütuna bakar, güveni onun peşinden gider.", "en": "What you do moves four pillars. People watch the ones they value, and their trust follows." }
+        },
+        {
+          "opens": "three captain actions",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Limanda üç işe vakit var, Kaptan. Satış ve onarım sayılmaz. Görüşme, talim, karaya izin sayılır.", "en": "Time for three things in port, Captain. Selling and repairs don't count. Meetings, drill and shore leave do." }
+        }
+      ]
+    },
+    {
+      "at": "voyage 2 departure",
+      "notes": [
+        {
+          "opens": "three proposals",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Bu kez üç sefer var, Kaptan. Biri seçilir, öteki ikisi siz dönene kadar beklemez.", "en": "Three voyages this time, Captain, and you take one. The other two won't be here when you get back." }
+        },
+        {
+          "opens": "route variants",
+          "speaker": null,
+          "text": { "tr": "Aynı yere birkaç yoldan gidilir. Hızlısı armayı yorar, gizlisinde daha az gemiye rastlanır.", "en": "Several ways lead to the same port. The fast one strains the rigging. The concealed one meets fewer ships." }
+        },
+        {
+          "opens": "pressure panel",
+          "speaker": null,
+          "text": { "tr": "Kraliyet Baskısı 20'ye kadar çıkar, turu kendi başına bitirmez. Artmadan önce sebebi yazılır.", "en": "Crown Pressure runs to 20 and never ends the run by itself. Before it rises you are shown why." }
+        }
+      ]
+    },
+    {
+      "at": "port call 3",
+      "notes": [
+        {
+          "opens": "equipment",
+          "speaker": null,
+          "text": { "tr": "Gemide dört yer var, her birine bir donanım takılır. Her parça bir şey verir, bir şey alır.", "en": "Four places on the ship each take one fitting. Every fitting gives you something and takes something." }
+        },
+        {
+          "opens": "training",
+          "speaker": null,
+          "text": { "tr": "Talim puanıyla bir kartı geliştirir ya da desteden çıkarırsın. Kart azaldıkça iyi kart daha sık gelir.", "en": "Training improves a card or removes one. With fewer cards in the deck, the good ones come round more often." }
+        },
+        {
+          "opens": "every division stance",
+          "speaker": null,
+          "text": { "tr": "Artık birini ödüllendirebilir ya da bir kese saklayabilirsin. Ödülü rakibi görür, keseyi Rooke.", "en": "You may now reward one person or hide a purse. His rival sees the reward. Rooke sees the purse." }
+        },
+        {
+          "opens": "vote forecast",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Bugün oylansa kim nerede durur, burada görünüyor, Kaptan. Önce ortada duranlarla konuşun.", "en": "Here is where they'd stand if it came to a vote today, Captain. Start with the ones in the middle." }
+        },
+        {
+          "opens": "cohort panel",
+          "speaker": null,
+          "text": { "tr": "Güverteciler Mercer'a bakar, topçular Shaw'a, zanaatkârlar Cole'a. Grubun güveni lidere doğru kayar.", "en": "Deckhands follow Mercer, gunners Shaw, artisans Cole. Win the leader and his people drift after him." }
+        }
+      ]
+    },
+    {
+      "at": "port call 4",
+      "notes": [
+        {
+          "opens": "Article proposals",
+          "speaker": "crew.mercer",
+          "text": { "tr": "Artık bir Maddenin değişmesi önerilebilir, Kaptan. Eskisiyle yenisi yan yana okunur, sonra oylanır.", "en": "An Article can be changed from now on, Captain. Old and new are read together, and then they vote." }
+        }
+      ]
+    }
+  ]
+}

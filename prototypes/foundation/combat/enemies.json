@@ -1,0 +1,1196 @@
+{
+  "schema_version": 2,
+  "source_language": "en",
+  "vocabulary_document": "docs/foundation/03-savas.md",
+  "enemies": [
+    {
+      "schema_version": 2,
+      "id": "enemy.merchant_snow",
+      "name": {"tr": "Tüccar Snovu", "en": "Merchant Snow"},
+      "description": {
+        "tr": "Kaçmayı, yük atmayı ve can kurtarmayı bilen bir tüccar. Topu az, yelkeni çok.",
+        "en": "A trader who knows how to run, dump cargo and keep her people alive. Few guns, plenty of sail."
+      },
+      "tier": "easy",
+      "prize_weight_percent": 100,
+      "ship_class": "snow",
+      "behavior": "merchant_snow",
+      "start": {"range": "chase", "position": 0},
+      "stats": {"hull": 20, "rigging": 14, "crew": 24, "resolve": 9, "prize_integrity": 12},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": [
+          "enemy.merchant_snow.intent.crowd_on_sail",
+          "enemy.merchant_snow.intent.stern_chaser",
+          "enemy.merchant_snow.intent.cut_loose_cargo",
+          "enemy.merchant_snow.intent.stern_chaser"
+        ],
+        "branches": [
+          {
+            "id": "enemy.merchant_snow.branch.alongside",
+            "tell": {"tr": "Borda bordaya gelirsen çevirme topları kullanır.", "en": "If you come alongside she uses her swivels."},
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+            "intent": "enemy.merchant_snow.intent.swivel_guns",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.merchant_snow.branch.crippled",
+            "tell": {"tr": "Arması yarıya inerse kaçmayı bırakıp vuruşur.", "en": "With her rigging at half she stops running and fights."},
+            "when": [
+              {
+                "state": "enemy.rigging",
+                "operator": "scaled_less_than_or_equal_state",
+                "state_multiplier": 2,
+                "value_state": "enemy.rigging_max",
+                "value_state_multiplier": 1,
+                "class": "dynamic"
+              }
+            ],
+            "intent": "enemy.merchant_snow.intent.turn_and_fight",
+            "cooldown_turns": 1
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "pursue",
+        "sequence": ["enemy.merchant_snow.intent.crowd_on_sail", "enemy.merchant_snow.intent.stern_chaser", "enemy.merchant_snow.intent.cut_loose_cargo"]
+      },
+      "intents": [
+        {
+          "id": "enemy.merchant_snow.intent.crowd_on_sail",
+          "name": {"tr": "Yelken Bas", "en": "Crowd On Sail"},
+          "telegraph": {"tr": "Tüccar bütün yelkenleri açıp açık denize dönüyor.", "en": "She crowds on every sail and turns for open water."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "chase"}],
+          "effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}, {"op": "add", "target": "combat.position", "value": -1}],
+          "fallback_effects": [{"op": "change_range", "direction": "farther", "steps": 1, "forced": true}]
+        },
+        {
+          "id": "enemy.merchant_snow.intent.stern_chaser",
+          "name": {"tr": "Kıç Topu", "en": "Stern Chaser"},
+          "telegraph": {"tr": "Kıç kasarasında tek bir top sürülüyor; armana nişan almış.", "en": "A single gun is run out astern, laid on your rigging."},
+          "target_system": "player.rigging",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "alongside"}],
+          "effects": [{"op": "damage", "target": "player.rigging", "value": 3}, {"op": "add", "target": "player.readiness", "value": -1}],
+          "fallback_effects": [{"op": "damage", "target": "player.crew", "value": 2}]
+        },
+        {
+          "id": "enemy.merchant_snow.intent.cut_loose_cargo",
+          "name": {"tr": "Yükü At", "en": "Cut Loose Cargo"},
+          "telegraph": {"tr": "Tayfa fıçıları denize yuvarlıyor; gemi hafifliyor.", "en": "Hands roll casks over the side to lighten her."},
+          "target_system": "combat.prize_integrity",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.prize_integrity", "operator": "greater_than_or_equal", "value": 2}],
+          "effects": [{"op": "add", "target": "combat.prize_integrity", "value": -2}, {"op": "add", "target": "enemy.escape_progress", "value": 1}],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}]
+        },
+        {
+          "id": "enemy.merchant_snow.intent.swivel_guns",
+          "name": {"tr": "Çevirme Toplar", "en": "Swivel Guns"},
+          "telegraph": {"tr": "Küpeştedeki çevirme toplar güvertene dönüyor.", "en": "The swivels along her rail turn onto your deck."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+          "effects": [{"op": "damage", "target": "player.crew", "value": 4}, {"op": "damage", "target": "player.hull", "value": 1}],
+          "fallback_effects": [{"op": "add", "target": "player.readiness", "value": -1}]
+        },
+        {
+          "id": "enemy.merchant_snow.intent.turn_and_fight",
+          "name": {"tr": "Dön ve Vuruş", "en": "Turn and Fight"},
+          "telegraph": {"tr": "Kaçamayacağını anladı; bordasını sana çeviriyor.", "en": "She cannot run any more, so she swings her side to you."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 4}, {"op": "damage", "target": "player.crew", "value": 1}],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}]
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 3},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {
+          "enabled": true,
+          "at_or_below": 3,
+          "offer": {
+            "op": "create_surrender_offer",
+            "offer_id": "offer.merchant_snow_strikes",
+            "proposer": "enemy",
+            "recipient": "player",
+            "terms": {
+              "terms_id": "terms.merchant_snow_strikes",
+              "result": "enemy_surrender",
+              "material_effects": [
+                {"op": "set_control", "ship": "enemy", "controller": "player", "status": "submitted"},
+                {"op": "preserve_prize_integrity", "ship": "enemy"},
+                {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
+                {"op": "set_ship_disposition", "ship": "enemy", "disposition": "submitted"}
+              ],
+              "political_effects": [
+                {
+                  "op": "emit_fact",
+                  "fact_id": "combat.fact.merchant_struck_her_colours",
+                  "actor": "player",
+                  "subject": "crew",
+                  "severity": 1,
+                  "interpretation": "fairness"
+                }
+              ],
+              "postcombat_dispositions": {"player_ship": "disengaged", "enemy_ship": "submitted", "carried_prize": "preserved_in_place"}
+            },
+            "expires_after_turns": 1,
+            "expires_step": "end_resolution",
+            "rejection_expiry_fallback": [{"op": "add", "target": "combat.prize_integrity", "value": -1}],
+            "slot_occupied_fallback": []
+          },
+          "no_slot_fallback": []
+        }
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.armed_coaster",
+      "name": {"tr": "Silahlı Kıyı Gemisi", "en": "Armed Coaster"},
+      "description": {
+        "tr": "Sığlıkları avucunun içi gibi bilen, birkaç topu olan yerli bir gemi.",
+        "en": "A local trader with a few guns and every shoal in her head."
+      },
+      "tier": "easy",
+      "prize_weight_percent": 60,
+      "ship_class": "coaster",
+      "behavior": "armed_coaster",
+      "start": {"range": "gun", "position": 0},
+      "stats": {"hull": 24, "rigging": 12, "crew": 26, "resolve": 10, "prize_integrity": 12},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": ["enemy.armed_coaster.intent.broadside", "enemy.armed_coaster.intent.haul_inshore", "enemy.armed_coaster.intent.grapeshot"],
+        "branches": [
+          {
+            "id": "enemy.armed_coaster.branch.outsailed",
+            "tell": {
+              "tr": "Konumun +2 veya üstüne çıkarsa demirle dönüp üstünlüğünü siler.",
+              "en": "At Position +2 or better she club-hauls and wipes out your advantage."
+            },
+            "when": [{"class": "dynamic", "state": "combat.position", "operator": "greater_than_or_equal", "value": 2}],
+            "intent": "enemy.armed_coaster.intent.club_haul",
+            "cooldown_turns": 3
+          },
+          {
+            "id": "enemy.armed_coaster.branch.holed",
+            "tell": {"tr": "Gövdesi yarıya inerse sığlığa kaçar.", "en": "With her hull at half she runs for the shoals."},
+            "when": [
+              {
+                "state": "enemy.hull",
+                "operator": "scaled_less_than_or_equal_state",
+                "state_multiplier": 2,
+                "value_state": "enemy.hull_max",
+                "value_state_multiplier": 1,
+                "class": "dynamic"
+              }
+            ],
+            "intent": "enemy.armed_coaster.intent.run_for_shoals",
+            "cooldown_turns": 1
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "pursue",
+        "sequence": ["enemy.armed_coaster.intent.haul_inshore", "enemy.armed_coaster.intent.broadside", "enemy.armed_coaster.intent.grapeshot"]
+      },
+      "intents": [
+        {
+          "id": "enemy.armed_coaster.intent.broadside",
+          "name": {"tr": "Borda Ateşi", "en": "Broadside"},
+          "telegraph": {"tr": "Dört küçük topu birden sürülüyor.", "en": "Four small guns are run out together."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 4}],
+          "fallback_effects": [{"op": "add", "target": "combat.position", "value": -1}]
+        },
+        {
+          "id": "enemy.armed_coaster.intent.haul_inshore",
+          "name": {"tr": "Sığlığa Çek", "en": "Haul Inshore"},
+          "telegraph": {"tr": "Dümenci sığlıklara doğru kırıyor.", "en": "Her helmsman bears up for the shallows."},
+          "target_system": "combat.position",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [{"op": "add", "target": "combat.position", "value": -1}, {"op": "add", "target": "enemy.escape_progress", "value": 1}],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.armed_coaster.intent.grapeshot",
+          "name": {"tr": "Misket Ateşi", "en": "Grapeshot"},
+          "telegraph": {"tr": "Toplara torba torba misket basılıyor.", "en": "Bags of grape go down her guns."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.crew", "value": 4}],
+          "fallback_effects": [{"op": "add", "target": "player.readiness", "value": -1}]
+        },
+        {
+          "id": "enemy.armed_coaster.intent.club_haul",
+          "name": {"tr": "Demirle Dön", "en": "Club-Haul"},
+          "telegraph": {"tr": "Demir bırakıp olduğu yerde dönüyor; üstünlüğün gidiyor.", "en": "She drops an anchor and spins on it; your advantage is going."},
+          "target_system": "combat.position",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [{"op": "add", "target": "combat.position", "value": -2}, {"op": "change_range", "direction": "farther", "steps": 1, "forced": true}],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.armed_coaster.intent.run_for_shoals",
+          "name": {"tr": "Sığlığa Sığın", "en": "Run for the Shoals"},
+          "telegraph": {"tr": "Su alıyor; tek umudu sığlıklar.", "en": "She is holed and the shoals are her only hope."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [{"op": "add", "target": "enemy.escape_progress", "value": 2}],
+          "fallback_effects": []
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 4},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.privateer_sloop",
+      "name": {"tr": "Beratlı Şalopa", "en": "Privateer Sloop"},
+      "description": {
+        "tr": "Beratı var, sabrı yok. Önce topla yıpratır, arman yırtılınca bordana yapışır.",
+        "en": "She has a commission and no patience. Her guns wear you down, and once your rigging is cut she comes for your rail."
+      },
+      "tier": "normal",
+      "prize_weight_percent": 90,
+      "ship_class": "sloop",
+      "behavior": "privateer_sloop",
+      "start": {"range": "chase", "position": 0},
+      "stats": {"hull": 30, "rigging": 18, "crew": 42, "resolve": 15, "prize_integrity": 12},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": ["enemy.privateer_sloop.intent.press_sail", "enemy.privateer_sloop.intent.round_shot", "enemy.privateer_sloop.intent.chain_broadside"],
+        "branches": [
+          {
+            "id": "enemy.privateer_sloop.branch.alongside",
+            "tell": {"tr": "Borda bordaya gelince rampa eder.", "en": "Once alongside, she boards."},
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+            "intent": "enemy.privateer_sloop.intent.boarders_away",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.privateer_sloop.branch.your_rigging",
+            "tell": {"tr": "Arman 9 veya altına inerse yanaşır.", "en": "With your Rigging at 9 or less she closes."},
+            "when": [
+              {"class": "dynamic", "state": "player.rigging", "operator": "less_than_or_equal", "value": 9},
+              {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "alongside"}
+            ],
+            "intent": "enemy.privateer_sloop.intent.close_for_boarding",
+            "cooldown_turns": 3
+          },
+          {
+            "id": "enemy.privateer_sloop.branch.hurt",
+            "tell": {"tr": "Gövdesi 10 veya altına inerse açılıp onarır.", "en": "With her hull at 10 or less she hauls off to repair."},
+            "when": [{"class": "dynamic", "state": "enemy.hull", "operator": "less_than_or_equal", "value": 10}],
+            "intent": "enemy.privateer_sloop.intent.haul_off",
+            "cooldown_turns": 2
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "evade",
+        "sequence": ["enemy.privateer_sloop.intent.press_sail", "enemy.privateer_sloop.intent.chain_broadside", "enemy.privateer_sloop.intent.round_shot"]
+      },
+      "intents": [
+        {
+          "id": "enemy.privateer_sloop.intent.press_sail",
+          "name": {"tr": "Yelkene Yüklen", "en": "Press Sail"},
+          "telegraph": {"tr": "Şalopa rüzgârı arkasına alıp üstüne geliyor.", "en": "The sloop takes the wind behind her and comes on."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "chase"}],
+          "effects": [
+            {"op": "change_range", "direction": "closer", "steps": 1, "forced": true},
+            {"op": "add", "target": "combat.position", "value": -1},
+            {"op": "add", "target": "player.escape_progress", "value": -1}
+          ],
+          "fallback_effects": [{"op": "add", "target": "combat.position", "value": -2}, {"op": "add", "target": "player.escape_progress", "value": -1}]
+        },
+        {
+          "id": "enemy.privateer_sloop.intent.chain_broadside",
+          "name": {"tr": "Zincirli Borda", "en": "Chain Broadside"},
+          "telegraph": {"tr": "Toplara zincirli gülle basılıyor.", "en": "Chain shot goes down her guns."},
+          "target_system": "player.rigging",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.rigging", "value": 4}, {"op": "damage", "target": "player.hull", "value": 3}],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "damage", "target": "player.rigging", "value": 2}]
+        },
+        {
+          "id": "enemy.privateer_sloop.intent.round_shot",
+          "name": {"tr": "Gülle Bordası", "en": "Round Shot"},
+          "telegraph": {"tr": "Top kapakları açılıyor; gövdeni arıyorlar.", "en": "Her ports open; they are looking for your hull."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 7}],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "damage", "target": "player.hull", "value": 4}]
+        },
+        {
+          "id": "enemy.privateer_sloop.intent.close_for_boarding",
+          "name": {"tr": "Bordaya Gel", "en": "Close for Boarding"},
+          "telegraph": {"tr": "Tayfası küpeştede toplanmış, kancalar hazır.", "en": "Her people crowd the rail with hooks in hand."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "damage", "target": "player.crew", "value": 4}],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.privateer_sloop.intent.boarders_away",
+          "name": {"tr": "Rampa!", "en": "Boarders Away"},
+          "telegraph": {"tr": "Rampacılar güvertene atlıyor.", "en": "Her boarders are coming over your rail."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+          "effects": [{"op": "damage", "target": "player.crew", "value": 6}, {"op": "damage", "target": "player.hull", "value": 4}],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "add", "target": "combat.position", "value": -1}]
+        },
+        {
+          "id": "enemy.privateer_sloop.intent.haul_off",
+          "name": {"tr": "Uzaklaş ve Onar", "en": "Haul Off"},
+          "telegraph": {"tr": "Yara aldı; açılıp armasını toparlıyor.", "en": "She is hurt, and stands off to knot and splice."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [
+            {"op": "change_range", "direction": "farther", "steps": 1, "forced": true},
+            {"op": "add", "target": "enemy.rigging", "value": 3},
+            {"op": "add", "target": "enemy.escape_progress", "value": 1}
+          ],
+          "fallback_effects": []
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 3},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.rival_pirate",
+      "name": {"tr": "Rakip Korsan Şalopası", "en": "Rival Pirate Sloop"},
+      "description": {
+        "tr": "Senin ambarını istiyor. Kalabalık, gürültülü ve pahalıya mal olunca çabuk dağılır.",
+        "en": "She wants what is in your hold. Crowded, loud, and quick to scatter once it costs her."
+      },
+      "tier": "normal",
+      "prize_weight_percent": 120,
+      "ship_class": "sloop",
+      "behavior": "rival_pirate",
+      "start": {"range": "gun", "position": 0},
+      "stats": {"hull": 28, "rigging": 18, "crew": 54, "resolve": 14, "prize_integrity": 14},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": ["enemy.rival_pirate.intent.bear_down", "enemy.rival_pirate.intent.ragged_broadside", "enemy.rival_pirate.intent.fire_pots"],
+        "branches": [
+          {
+            "id": "enemy.rival_pirate.branch.alongside",
+            "tell": {"tr": "Borda bordaya gelince güverteye hücum eder.", "en": "Once alongside, she rushes your deck."},
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+            "intent": "enemy.rival_pirate.intent.rush_the_deck",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.rival_pirate.branch.bled",
+            "tell": {"tr": "Tayfası yarıya inerse yüreği gider.", "en": "With her crew at half she loses heart."},
+            "when": [
+              {
+                "state": "enemy.crew",
+                "operator": "scaled_less_than_or_equal_state",
+                "state_multiplier": 2,
+                "value_state": "enemy.crew_max",
+                "value_state_multiplier": 1,
+                "class": "dynamic"
+              }
+            ],
+            "intent": "enemy.rival_pirate.intent.scatter",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.rival_pirate.branch.you_are_weak",
+            "tell": {"tr": "Gövden 12 veya altına inerse ambarını ister.", "en": "With your Hull at 12 or less she demands your hold."},
+            "when": [{"class": "dynamic", "state": "player.hull", "operator": "less_than_or_equal", "value": 12}],
+            "intent": "enemy.rival_pirate.intent.demand_the_hold",
+            "cooldown_turns": 99
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "evade",
+        "sequence": ["enemy.rival_pirate.intent.bear_down", "enemy.rival_pirate.intent.ragged_broadside", "enemy.rival_pirate.intent.bear_down"]
+      },
+      "intents": [
+        {
+          "id": "enemy.rival_pirate.intent.bear_down",
+          "name": {"tr": "Üstüne Gel", "en": "Bear Down"},
+          "telegraph": {"tr": "Kara bayrağını çekip dosdoğru sana kırıyor.", "en": "Up goes her own black flag, and she steers straight for you."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [
+            {"op": "change_range", "direction": "closer", "steps": 1, "forced": true},
+            {"op": "add", "target": "combat.position", "value": -2},
+            {"op": "add", "target": "player.escape_progress", "value": -1},
+            {"op": "add", "target": "player.readiness", "value": -1}
+          ],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.rival_pirate.intent.fire_pots",
+          "name": {"tr": "Ateş Çömlekleri", "en": "Fire Pots"},
+          "telegraph": {"tr": "Serenlerde ateş çömlekleri sallanıyor.", "en": "Fire pots swing from her yardarms."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "apply_condition", "condition": "condition.fire_aboard", "turns": 2}, {"op": "damage", "target": "player.crew", "value": 2}],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}]
+        },
+        {
+          "id": "enemy.rival_pirate.intent.ragged_broadside",
+          "name": {"tr": "Düzensiz Borda", "en": "Ragged Broadside"},
+          "telegraph": {"tr": "Toplar rastgele ama arka arkaya patlıyor.", "en": "Her guns go off in no order, one after another."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 6}, {"op": "damage", "target": "player.crew", "value": 1}],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "damage", "target": "player.hull", "value": 2}]
+        },
+        {
+          "id": "enemy.rival_pirate.intent.rush_the_deck",
+          "name": {"tr": "Güverteye Hücum", "en": "Rush the Deck"},
+          "telegraph": {"tr": "Elli kişi aynı anda bağırarak atlıyor.", "en": "Fifty men come over at once, all of them shouting."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+          "effects": [
+            {"op": "damage", "target": "player.crew", "value": 7},
+            {"op": "damage", "target": "player.hull", "value": 4},
+            {"op": "add", "target": "combat.position", "value": -1}
+          ],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}]
+        },
+        {
+          "id": "enemy.rival_pirate.intent.demand_the_hold",
+          "name": {"tr": "Ambarı İste", "en": "Demand the Hold"},
+          "telegraph": {"tr": "Kaptanları huniyle sesleniyor: ambarı ver, yoluna git.", "en": "Her captain hails you: give up the hold and go."},
+          "target_system": "combat.surrender",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.pending_surrender_offer", "operator": "equals", "value": null}],
+          "effects": [
+            {
+              "op": "create_surrender_offer",
+              "offer_id": "offer.rival_pirate_takes_the_hold",
+              "proposer": "enemy",
+              "recipient": "player",
+              "terms": {
+                "terms_id": "terms.rival_pirate_takes_the_hold",
+                "result": "player_surrender",
+                "material_effects": [
+                  {"op": "transfer_all", "asset": "carried_prize", "from": "player", "to": "enemy"},
+                  {"op": "transfer_all", "asset": "carried_cargo", "from": "player", "to": "enemy"},
+                  {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
+                  {"op": "set_ship_disposition", "ship": "enemy", "disposition": "disengaged"}
+                ],
+                "political_effects": [
+                  {
+                    "op": "emit_fact",
+                    "fact_id": "combat.fact.player_yielded_hold_to_rival",
+                    "actor": "player",
+                    "subject": "crew",
+                    "severity": 2,
+                    "interpretation": "grievance"
+                  }
+                ],
+                "postcombat_dispositions": {"player_ship": "disengaged", "enemy_ship": "disengaged", "carried_prize": "forfeited_to_enemy_if_present"}
+              },
+              "expires_after_turns": 1,
+              "expires_step": "end_resolution",
+              "rejection_expiry_fallback": [],
+              "slot_occupied_fallback": []
+            }
+          ],
+          "fallback_effects": [{"op": "damage", "target": "player.crew", "value": 2}]
+        },
+        {
+          "id": "enemy.rival_pirate.intent.scatter",
+          "name": {"tr": "Dağılma", "en": "Losing Heart"},
+          "telegraph": {"tr": "Tayfası filikalara bakmaya başladı.", "en": "Her people have started looking at the boats."},
+          "target_system": "none",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [{"op": "add", "target": "enemy.resolve", "value": -2}, {"op": "add", "target": "enemy.escape_progress", "value": 1}],
+          "fallback_effects": []
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 3},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.armed_merchantman",
+      "name": {"tr": "Silahlı Tüccar Gemisi", "en": "Armed Merchantman"},
+      "description": {
+        "tr": "Ambarı dolu, kıçında uzun topları olan büyük bir tüccar. Dövüşmek istemez; ama peşine düşeni pişman edecek kadar demiri var.",
+        "en": "A big trader with a full hold and long guns in her stern. She has no wish to fight, but she carries enough iron to make you sorry you followed."
+      },
+      "tier": "normal",
+      "prize_weight_percent": 150,
+      "ship_class": "merchant_ship",
+      "behavior": "armed_merchantman",
+      "start": {"range": "chase", "position": 0},
+      "stats": {"hull": 32, "rigging": 16, "crew": 36, "resolve": 14, "prize_integrity": 14},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": [
+          "enemy.armed_merchantman.intent.run_before_the_wind",
+          "enemy.armed_merchantman.intent.stern_battery",
+          "enemy.armed_merchantman.intent.yaw_and_fire",
+          "enemy.armed_merchantman.intent.stern_battery"
+        ],
+        "branches": [
+          {
+            "id": "enemy.armed_merchantman.branch.alongside",
+            "tell": {
+              "tr": "Borda bordaya gelirsen tayfası kapalı sipere çekilip deliklerden ateş eder.",
+              "en": "If you come alongside, her people shut themselves in and fire through loopholes."
+            },
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+            "intent": "enemy.armed_merchantman.intent.close_quarters",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.armed_merchantman.branch.holed",
+            "tell": {"tr": "Gövdesi yarıya inerse yükünü atıp kaçmaya bakar.", "en": "With her hull at half she throws her cargo over to get away."},
+            "when": [
+              {
+                "state": "enemy.hull",
+                "operator": "scaled_less_than_or_equal_state",
+                "state_multiplier": 2,
+                "value_state": "enemy.hull_max",
+                "value_state_multiplier": 1,
+                "class": "dynamic"
+              }
+            ],
+            "intent": "enemy.armed_merchantman.intent.lighten_ship",
+            "cooldown_turns": 2
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "pursue",
+        "sequence": [
+          "enemy.armed_merchantman.intent.run_before_the_wind",
+          "enemy.armed_merchantman.intent.stern_battery",
+          "enemy.armed_merchantman.intent.run_before_the_wind"
+        ]
+      },
+      "intents": [
+        {
+          "id": "enemy.armed_merchantman.intent.run_before_the_wind",
+          "name": {"tr": "Pupa Yelken", "en": "Run Before the Wind"},
+          "telegraph": {"tr": "Dümeni kırdı, rüzgârı arkasına aldı, kaçıyor.", "en": "She puts her helm up, takes the wind astern and runs."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "chase"}],
+          "effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}, {"op": "add", "target": "combat.position", "value": -1}],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}]
+        },
+        {
+          "id": "enemy.armed_merchantman.intent.stern_battery",
+          "name": {"tr": "Kıç Bataryası", "en": "Stern Battery"},
+          "telegraph": {"tr": "Kıç kapakları açılıyor; iki uzun top sana bakıyor.", "en": "Her stern ports swing up, and two long guns look back at you."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "alongside"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 6}, {"op": "damage", "target": "player.rigging", "value": 2}],
+          "fallback_effects": [{"op": "damage", "target": "player.crew", "value": 3}]
+        },
+        {
+          "id": "enemy.armed_merchantman.intent.yaw_and_fire",
+          "name": {"tr": "Dönüp Bordadan Vur", "en": "Yaw and Fire"},
+          "telegraph": {"tr": "Bir an yolundan sapıp bütün bordasını gösteriyor.", "en": "She swings off her course just long enough to show you her whole side."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [
+            {"op": "damage", "target": "player.hull", "value": 10},
+            {"op": "damage", "target": "player.crew", "value": 2},
+            {"op": "add", "target": "combat.position", "value": -1}
+          ],
+          "fallback_effects": [{"op": "add", "target": "combat.position", "value": -1}]
+        },
+        {
+          "id": "enemy.armed_merchantman.intent.close_quarters",
+          "name": {"tr": "Kapalı Siper", "en": "Close Quarters"},
+          "telegraph": {
+            "tr": "Tayfası kasaraya kapandı; tahtalardaki deliklerden namlular çıkıyor.",
+            "en": "Her people have shut themselves in the steerage, and muzzles show at the loopholes."
+          },
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+          "effects": [
+            {"op": "damage", "target": "player.crew", "value": 7},
+            {"op": "damage", "target": "player.hull", "value": 2},
+            {"op": "add", "target": "combat.position", "value": -1}
+          ],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}]
+        },
+        {
+          "id": "enemy.armed_merchantman.intent.lighten_ship",
+          "name": {"tr": "Ambarı Boşalt", "en": "Lighten Ship"},
+          "telegraph": {"tr": "Balyalar küpeşteden denize gidiyor. Senin olacaktı onlar.", "en": "Bales are going over the rail, and they were going to be yours."},
+          "target_system": "combat.prize_integrity",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.prize_integrity", "operator": "greater_than_or_equal", "value": 3}],
+          "effects": [{"op": "add", "target": "combat.prize_integrity", "value": -3}, {"op": "add", "target": "enemy.escape_progress", "value": 1}],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}]
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 3},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.hired_sloop",
+      "name": {"tr": "Kiralık Donanma Şalopası", "en": "Navy Hired Sloop"},
+      "description": {
+        "tr": "Bir valinin kiralayıp donanma tayfasıyla doldurduğu bir şalopa. Hafif, hızlı ve inatçı; işi seni batırmak değil, kaçırmamak.",
+        "en": "A sloop some governor hired and the Navy manned. Light, quick and stubborn; her job is not to sink you but to keep you."
+      },
+      "tier": "hard",
+      "prize_weight_percent": 150,
+      "ship_class": "sloop",
+      "behavior": "hired_sloop",
+      "start": {"range": "chase", "position": 0},
+      "stats": {"hull": 34, "rigging": 24, "crew": 46, "resolve": 16, "prize_integrity": 12},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": ["enemy.hired_sloop.intent.run_down", "enemy.hired_sloop.intent.raking_fire", "enemy.hired_sloop.intent.musketmen_volley"],
+        "branches": [
+          {
+            "id": "enemy.hired_sloop.branch.you_are_slipping",
+            "tell": {"tr": "Kaçışın 2 veya üstüne çıkarsa yolunu keser.", "en": "At Escape 2 or more she cuts you off."},
+            "when": [{"class": "dynamic", "state": "player.escape_progress", "operator": "greater_than_or_equal", "value": 2}],
+            "intent": "enemy.hired_sloop.intent.hold_escape_line",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.hired_sloop.branch.you_are_weak",
+            "tell": {"tr": "Gövden 10 veya altına inerse teslim ol çağrısı yapar.", "en": "With your Hull at 10 or less she orders you to strike."},
+            "when": [{"class": "dynamic", "state": "player.hull", "operator": "less_than_or_equal", "value": 10}],
+            "intent": "enemy.hired_sloop.intent.demand_surrender",
+            "cooldown_turns": 99
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "evade",
+        "sequence": ["enemy.hired_sloop.intent.run_down", "enemy.hired_sloop.intent.raking_fire", "enemy.hired_sloop.intent.hold_escape_line"]
+      },
+      "intents": [
+        {
+          "id": "enemy.hired_sloop.intent.run_down",
+          "name": {"tr": "Kovala", "en": "Run Down"},
+          "telegraph": {"tr": "Şalopa aradaki suyu yiyip bitiriyor.", "en": "The sloop eats up the water between you."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [
+            {"op": "change_range", "direction": "closer", "steps": 1, "forced": true},
+            {"op": "add", "target": "combat.position", "value": -2},
+            {"op": "damage", "target": "player.hull", "value": 3}
+          ],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.hired_sloop.intent.raking_fire",
+          "name": {"tr": "Baştan Kıça Ateş", "en": "Raking Fire"},
+          "telegraph": {"tr": "Kıçını kesip bütün toplarını sürüyor.", "en": "She crosses your stern with every gun run out."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [
+            {"op": "damage", "target": "player.hull", "value": 12},
+            {
+              "op": "damage",
+              "target": "player.hull",
+              "value": 2,
+              "when": [{"state": "combat.position", "operator": "less_than_or_equal", "value": -2}]
+            },
+            {"op": "damage", "target": "player.crew", "value": 2}
+          ],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "damage", "target": "player.hull", "value": 2}]
+        },
+        {
+          "id": "enemy.hired_sloop.intent.hold_escape_line",
+          "name": {"tr": "Kaçış Yolunu Kes", "en": "Hold the Escape Line"},
+          "telegraph": {"tr": "Rüzgâr üstünde durup tek açık yolu kapatıyor.", "en": "She sits to windward across the only open water."},
+          "target_system": "player.escape_progress",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [
+            {"op": "add", "target": "combat.position", "value": -2},
+            {"op": "add", "target": "player.escape_progress", "value": -1},
+            {"op": "damage", "target": "player.hull", "value": 2}
+          ],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.hired_sloop.intent.musketmen_volley",
+          "name": {"tr": "Tüfekçi Yaylımı", "en": "Musketmen’s Volley"},
+          "telegraph": {"tr": "Küpeşte boyunca tüfekçiler nişan alıyor.", "en": "Musketmen take aim all along her rail."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [
+            {"op": "damage", "target": "player.crew", "value": 9},
+            {"op": "damage", "target": "player.hull", "value": 1},
+            {"op": "add", "target": "player.readiness", "value": -2}
+          ],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "add", "target": "player.readiness", "value": -1}]
+        },
+        {
+          "id": "enemy.hired_sloop.intent.demand_surrender",
+          "name": {"tr": "Teslim Çağrısı", "en": "Demand Surrender"},
+          "telegraph": {"tr": "Bir teğmen bayrağını indirmeni emrediyor.", "en": "A lieutenant orders you to strike your colours."},
+          "target_system": "combat.surrender",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.pending_surrender_offer", "operator": "equals", "value": null}],
+          "effects": [
+            {
+              "op": "create_surrender_offer",
+              "offer_id": "offer.hired_sloop_demand",
+              "proposer": "enemy",
+              "recipient": "player",
+              "terms": {
+                "terms_id": "terms.hired_sloop_demand",
+                "result": "player_surrender",
+                "material_effects": [
+                  {"op": "transfer_all", "asset": "carried_prize", "from": "player", "to": "enemy"},
+                  {"op": "add_company_debt", "company": "player", "value": 15},
+                  {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
+                  {"op": "set_ship_disposition", "ship": "enemy", "disposition": "disengaged"}
+                ],
+                "political_effects": [
+                  {
+                    "op": "emit_fact",
+                    "fact_id": "combat.fact.player_struck_to_the_crown",
+                    "actor": "player",
+                    "subject": "crew",
+                    "severity": 3,
+                    "interpretation": "grievance"
+                  }
+                ],
+                "postcombat_dispositions": {"player_ship": "disengaged", "enemy_ship": "disengaged", "carried_prize": "forfeited_to_enemy_if_present"}
+              },
+              "expires_after_turns": 1,
+              "expires_step": "end_resolution",
+              "rejection_expiry_fallback": [],
+              "slot_occupied_fallback": []
+            }
+          ],
+          "fallback_effects": [{"op": "damage", "target": "player.hull", "value": 2}]
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 3},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.naval_sloop_of_war",
+      "name": {"tr": "Donanma Korveti", "en": "Naval Sloop-of-War"},
+      "description": {
+        "tr": "Ağır, disiplinli ve yavaş. Yakalanırsan pahalı, erken kaçarsan çaresiz.",
+        "en": "Heavy, drilled and slow. Ruinous if she holds you, helpless if you leave early."
+      },
+      "tier": "hard",
+      "prize_weight_percent": 160,
+      "ship_class": "sloop_of_war",
+      "behavior": "naval_sloop_of_war",
+      "start": {"range": "gun", "position": 0},
+      "stats": {"hull": 50, "rigging": 24, "crew": 50, "resolve": 17, "prize_integrity": 16},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": [
+          "enemy.naval_sloop_of_war.intent.full_broadside",
+          "enemy.naval_sloop_of_war.intent.bar_shot",
+          "enemy.naval_sloop_of_war.intent.musketmen_in_the_tops"
+        ],
+        "branches": [
+          {
+            "id": "enemy.naval_sloop_of_war.branch.lost_touch",
+            "tell": {"tr": "Takip mesafesinde kalırsan boca edip peşine düşer.", "en": "At chase range she wears round after you."},
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "chase"}],
+            "intent": "enemy.naval_sloop_of_war.intent.wear_ship",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.naval_sloop_of_war.branch.alongside",
+            "tell": {"tr": "Borda bordaya gelince tüfekçiler rampayı püskürtür.", "en": "Once alongside, her musketmen repel boarders."},
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+            "intent": "enemy.naval_sloop_of_war.intent.repel_boarders",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.naval_sloop_of_war.branch.you_are_weak",
+            "tell": {"tr": "Gövden 10 veya altına inerse kılıcını ister.", "en": "With your Hull at 10 or less she asks for your sword."},
+            "when": [{"class": "dynamic", "state": "player.hull", "operator": "less_than_or_equal", "value": 10}],
+            "intent": "enemy.naval_sloop_of_war.intent.demand_surrender",
+            "cooldown_turns": 99
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "evade",
+        "sequence": ["enemy.naval_sloop_of_war.intent.wear_ship", "enemy.naval_sloop_of_war.intent.full_broadside", "enemy.naval_sloop_of_war.intent.wear_ship"]
+      },
+      "intents": [
+        {
+          "id": "enemy.naval_sloop_of_war.intent.full_broadside",
+          "name": {"tr": "Tam Borda", "en": "Full Broadside"},
+          "telegraph": {"tr": "On top aynı anda sürülüyor.", "en": "Ten guns run out as one."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 12}],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}]
+        },
+        {
+          "id": "enemy.naval_sloop_of_war.intent.bar_shot",
+          "name": {"tr": "Çubuklu Gülle", "en": "Bar Shot"},
+          "telegraph": {"tr": "Armanı biçecek çubuklu gülleler yükleniyor.", "en": "Bar shot goes in, meant for your masts."},
+          "target_system": "player.rigging",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [
+            {"op": "damage", "target": "player.rigging", "value": 6},
+            {"op": "damage", "target": "player.hull", "value": 3},
+            {"op": "add", "target": "combat.position", "value": -1}
+          ],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}]
+        },
+        {
+          "id": "enemy.naval_sloop_of_war.intent.musketmen_in_the_tops",
+          "name": {"tr": "Çanaklıkta Tüfekçiler", "en": "Musketmen in the Tops"},
+          "telegraph": {"tr": "Tüfekçiler çanaklıklara tırmanıyor.", "en": "Musketmen climb into her tops."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [
+            {"op": "damage", "target": "player.crew", "value": 6},
+            {"op": "damage", "target": "player.hull", "value": 3},
+            {"op": "add", "target": "player.readiness", "value": -2}
+          ],
+          "fallback_effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}]
+        },
+        {
+          "id": "enemy.naval_sloop_of_war.intent.wear_ship",
+          "name": {"tr": "Boca Et", "en": "Wear Ship"},
+          "telegraph": {"tr": "Ağır ağır boca edip peşine düşüyor.", "en": "She wears round, slowly, and comes after you."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [{"op": "change_range", "direction": "closer", "steps": 1, "forced": true}, {"op": "add", "target": "combat.position", "value": -1}],
+          "fallback_effects": []
+        },
+        {
+          "id": "enemy.naval_sloop_of_war.intent.repel_boarders",
+          "name": {"tr": "Rampayı Püskürt", "en": "Repel Boarders"},
+          "telegraph": {"tr": "Tüfekçiler küpeştede mızrakların arkasında bekliyor.", "en": "Musketmen wait along the rail behind a row of pikes."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+          "effects": [
+            {"op": "damage", "target": "player.crew", "value": 7},
+            {"op": "damage", "target": "player.hull", "value": 3},
+            {"op": "add", "target": "combat.position", "value": -2}
+          ],
+          "fallback_effects": [{"op": "damage", "target": "player.hull", "value": 5}]
+        },
+        {
+          "id": "enemy.naval_sloop_of_war.intent.demand_surrender",
+          "name": {"tr": "Teslim Çağrısı", "en": "Demand Surrender"},
+          "telegraph": {"tr": "Kaptanları kılıcını istiyor.", "en": "Her captain asks for your sword."},
+          "target_system": "combat.surrender",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.pending_surrender_offer", "operator": "equals", "value": null}],
+          "effects": [
+            {
+              "op": "create_surrender_offer",
+              "offer_id": "offer.sloop_of_war_demand",
+              "proposer": "enemy",
+              "recipient": "player",
+              "terms": {
+                "terms_id": "terms.sloop_of_war_demand",
+                "result": "player_surrender",
+                "material_effects": [
+                  {"op": "transfer_all", "asset": "carried_prize", "from": "player", "to": "enemy"},
+                  {"op": "add_company_debt", "company": "player", "value": 15},
+                  {"op": "set_ship_disposition", "ship": "player", "disposition": "disengaged"},
+                  {"op": "set_ship_disposition", "ship": "enemy", "disposition": "disengaged"}
+                ],
+                "political_effects": [
+                  {
+                    "op": "emit_fact",
+                    "fact_id": "combat.fact.player_struck_to_the_crown",
+                    "actor": "player",
+                    "subject": "crew",
+                    "severity": 3,
+                    "interpretation": "grievance"
+                  }
+                ],
+                "postcombat_dispositions": {"player_ship": "disengaged", "enemy_ship": "disengaged", "carried_prize": "forfeited_to_enemy_if_present"}
+              },
+              "expires_after_turns": 1,
+              "expires_step": "end_resolution",
+              "rejection_expiry_fallback": [],
+              "slot_occupied_fallback": []
+            }
+          ],
+          "fallback_effects": [{"op": "damage", "target": "player.hull", "value": 3}]
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 4},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    },
+    {
+      "schema_version": 2,
+      "id": "enemy.register_ship",
+      "name": {"tr": "Kayıtlı İspanyol Tüccarı", "en": "Spanish Register Ship"},
+      "description": {
+        "tr": "Cádiz’de deftere yazılmış, tek başına sefere izinli büyük bir İspanyol gemisi. Tayfası kalabalık, topu ağır. Kaçmayı seçer; yetişirsen canını pahalıya satar.",
+        "en": "A great Spanish trader, entered in the books at Cádiz and licensed to sail alone. Her crew is large and her guns are heavy. She would rather run, and will sell herself dear if she cannot."
+      },
+      "tier": "hard",
+      "prize_weight_percent": 200,
+      "ship_class": "merchant_ship",
+      "behavior": "register_ship",
+      "start": {"range": "chase", "position": 0},
+      "stats": {"hull": 42, "rigging": 20, "crew": 60, "resolve": 14, "prize_integrity": 18},
+      "selection_policy": {
+        "type": "plan",
+        "initial_cursor": 0,
+        "sequence": [
+          "enemy.register_ship.intent.bear_away",
+          "enemy.register_ship.intent.great_cabin_guns",
+          "enemy.register_ship.intent.lower_deck_broadside",
+          "enemy.register_ship.intent.great_cabin_guns"
+        ],
+        "branches": [
+          {
+            "id": "enemy.register_ship.branch.alongside",
+            "tell": {"tr": "Borda bordaya gelirsen askerleri küpeşteye dizer.", "en": "If you come alongside she lines her rail with soldiers."},
+            "when": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+            "intent": "enemy.register_ship.intent.soldiers_at_the_rail",
+            "cooldown_turns": 1
+          },
+          {
+            "id": "enemy.register_ship.branch.you_are_weak",
+            "tell": {
+              "tr": "Gövden 12 veya altına inerse kaçmayı bırakıp üstüne döner.",
+              "en": "With your Hull at 12 or less she stops running and turns on you."
+            },
+            "when": [{"class": "dynamic", "state": "player.hull", "operator": "less_than_or_equal", "value": 12}],
+            "intent": "enemy.register_ship.intent.turn_on_you",
+            "cooldown_turns": 1
+          }
+        ]
+      },
+      "chase_plan": {
+        "player_role": "pursue",
+        "sequence": ["enemy.register_ship.intent.bear_away", "enemy.register_ship.intent.great_cabin_guns", "enemy.register_ship.intent.bear_away"]
+      },
+      "intents": [
+        {
+          "id": "enemy.register_ship.intent.bear_away",
+          "name": {"tr": "Havana’ya Kır", "en": "Bear Away for Havana"},
+          "telegraph": {"tr": "Bütün yelkenlerini açtı, burnunu Havana’ya çevirdi.", "en": "Every sail is set and her head is round for Havana."},
+          "target_system": "combat.range",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "chase"}],
+          "effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}, {"op": "add", "target": "combat.position", "value": -1}],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}, {"op": "damage", "target": "player.hull", "value": 3}]
+        },
+        {
+          "id": "enemy.register_ship.intent.great_cabin_guns",
+          "name": {"tr": "Kıç Kamara Topları", "en": "Great-Cabin Guns"},
+          "telegraph": {
+            "tr": "Kaptan kamarasının camları söküldü; yerlerinde iki ağır top var.",
+            "en": "The windows are out of the great cabin, and two heavy guns stand where they were."
+          },
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "alongside"}],
+          "effects": [{"op": "damage", "target": "player.hull", "value": 8}, {"op": "damage", "target": "player.rigging", "value": 3}],
+          "fallback_effects": [{"op": "damage", "target": "player.crew", "value": 4}]
+        },
+        {
+          "id": "enemy.register_ship.intent.lower_deck_broadside",
+          "name": {"tr": "Alt Güverte Bordası", "en": "Lower-Deck Broadside"},
+          "telegraph": {"tr": "Alt güvertenin bütün kapakları birden kalkıyor.", "en": "All along her lower deck the ports come up together."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}],
+          "effects": [
+            {"op": "damage", "target": "player.hull", "value": 12},
+            {"op": "damage", "target": "player.crew", "value": 2},
+            {"op": "add", "target": "combat.position", "value": -1}
+          ],
+          "fallback_effects": [{"op": "add", "target": "combat.position", "value": -1}, {"op": "damage", "target": "player.hull", "value": 2}]
+        },
+        {
+          "id": "enemy.register_ship.intent.soldiers_at_the_rail",
+          "name": {"tr": "Küpeştede Askerler", "en": "Soldiers at the Rail"},
+          "telegraph": {"tr": "Yolcu askerler küpeşteye üç sıra dizildi.", "en": "The soldiers she carries as passengers line the rail three deep."},
+          "target_system": "player.crew",
+          "static_requirements": [],
+          "dynamic_requirements": [{"class": "dynamic", "state": "combat.range", "operator": "equals", "value": "alongside"}],
+          "effects": [{"op": "damage", "target": "player.crew", "value": 6}, {"op": "damage", "target": "player.hull", "value": 3}],
+          "fallback_effects": [{"op": "add", "target": "enemy.escape_progress", "value": 1}]
+        },
+        {
+          "id": "enemy.register_ship.intent.turn_on_you",
+          "name": {"tr": "Üstüne Dön", "en": "Turn on You"},
+          "telegraph": {"tr": "Kaçmayı bıraktı; ağır ağır sana dönüyor.", "en": "She has stopped running. Slowly, she is turning on you."},
+          "target_system": "player.hull",
+          "static_requirements": [],
+          "dynamic_requirements": [],
+          "effects": [
+            {"op": "damage", "target": "player.hull", "value": 6},
+            {"op": "damage", "target": "player.crew", "value": 2},
+            {"op": "add", "target": "player.escape_progress", "value": -1}
+          ],
+          "fallback_effects": []
+        }
+      ],
+      "surrender_policy": {
+        "player_offer_response": {"rules": [], "default_response": "accept"},
+        "player_demand_response": {
+          "rules": [
+            {
+              "requirements": [
+                {"class": "dynamic", "state": "enemy.resolve", "operator": "less_than_or_equal", "value": 3},
+                {"class": "dynamic", "state": "combat.range", "operator": "not_equals", "value": "chase"}
+              ],
+              "response": "accept"
+            }
+          ],
+          "default_response": "reject"
+        },
+        "resolve_threshold": {"enabled": false, "at_or_below": 0, "offer": null, "no_slot_fallback": []}
+      }
+    }
+  ]
+}

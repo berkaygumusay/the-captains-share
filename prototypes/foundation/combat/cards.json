@@ -1,0 +1,1724 @@
+{
+  "schema_version": 2,
+  "source_language": "en",
+  "vocabulary_document": "docs/foundation/03-savas.md",
+  "deck_rules": {"starter_size": 13, "healthy_min": 18, "healthy_max": 22, "hard_cap": 26},
+  "officer_card_rules": {
+    "in_deck_only_while_alive": true,
+    "extra_command_cost_when": {"state": "trust.<officer>", "operator": "less_than_or_equal", "value": -2},
+    "extra_command_cost": 1,
+    "copies_max": 1,
+    "source": "crew_scene"
+  },
+  "reward_rules": {
+    "battle_prize": {"offered": 3, "take_at_most": 1, "may_decline": true},
+    "chase_won": {"offered": 2, "take_at_most": 1, "may_decline": true},
+    "no_offer_outcomes": ["player_surrender", "enemy_escape", "enemy_sunk"],
+    "player_escape_offer": {"offered": 2, "take_at_most": 1, "may_decline": true, "pools": ["evasion", "support"], "only_first_time_per_voyage": true},
+    "pools": ["boarding", "gunnery", "intimidation", "evasion", "support"],
+    "rarity_weight_percent": {"common": 70, "uncommon": 30},
+    "copies_max": {"common": 2, "uncommon": 1},
+    "one_offer_matches_leading_archetype": {"counts": "cards_added_after_the_start", "tie": "lowest_archetype_id", "when_none": "no_guarantee"},
+    "port_services": {"remove_card": {"times_per_visit": 1}, "upgrade_card": {"times_per_visit": 1}},
+    "never_offer_above_deck_size": 22
+  },
+  "decks": {
+    "starter": {
+      "stage": "start_13",
+      "note": {"tr": "Başlangıç destesi", "en": "Starter deck"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1}
+      ]
+    },
+    "boarding": {
+      "stage": "archetype_18",
+      "note": {"tr": "Başlangıç + 5 kart", "en": "Starter plus 5 cards"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.grappling_hooks", "copies": 1},
+        {"card": "card.grenadoes", "copies": 1},
+        {"card": "card.mercers_first_wave", "copies": 1},
+        {"card": "card.over_the_rail", "copies": 1},
+        {"card": "card.musket_volley", "copies": 1}
+      ]
+    },
+    "gunnery": {
+      "stage": "archetype_18",
+      "note": {"tr": "Başlangıç + 5 kart", "en": "Starter plus 5 cards"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.full_broadside", "copies": 1},
+        {"card": "card.waterline_shot", "copies": 1},
+        {"card": "card.raking_fire", "copies": 1},
+        {"card": "card.grapeshot", "copies": 1},
+        {"card": "card.shaws_rolling_fire", "copies": 1}
+      ]
+    },
+    "intimidation": {
+      "stage": "archetype_18",
+      "note": {"tr": "Başlangıç + 5 kart", "en": "Starter plus 5 cards"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.raise_black_flag", "copies": 1},
+        {"card": "card.warning_shot", "copies": 1},
+        {"card": "card.vapouring", "copies": 1},
+        {"card": "card.promise_quarter", "copies": 1},
+        {"card": "card.rooke_reads_the_manifest", "copies": 1}
+      ]
+    },
+    "evasion": {
+      "stage": "archetype_18",
+      "note": {"tr": "Başlangıç + 5 kart", "en": "Starter plus 5 cards"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.catch_the_squall", "copies": 1},
+        {"card": "card.powder_smoke", "copies": 1},
+        {"card": "card.luff_up", "copies": 1},
+        {"card": "card.coles_fished_mast", "copies": 1},
+        {"card": "card.baptistes_sickbay", "copies": 1}
+      ]
+    },
+    "boarding_late": {
+      "stage": "late_21",
+      "note": {"tr": "Başlangıç + 8 kart, 2 kart geliştirilmiş", "en": "Starter plus 8 cards, 2 cards upgraded"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1, "upgraded": true},
+        {"card": "card.trim_sails", "copies": 2, "upgraded": true},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.grappling_hooks", "copies": 1},
+        {"card": "card.grenadoes", "copies": 1},
+        {"card": "card.mercers_first_wave", "copies": 1},
+        {"card": "card.over_the_rail", "copies": 1},
+        {"card": "card.musket_volley", "copies": 1},
+        {"card": "card.cutlass_drill", "copies": 1},
+        {"card": "card.baptistes_sickbay", "copies": 1},
+        {"card": "card.plug_the_shot_holes", "copies": 1}
+      ]
+    },
+    "gunnery_late": {
+      "stage": "late_21",
+      "note": {"tr": "Başlangıç + 8 kart, 2 kart geliştirilmiş", "en": "Starter plus 8 cards, 2 cards upgraded"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2, "upgraded": true},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.full_broadside", "copies": 1, "upgraded": true},
+        {"card": "card.waterline_shot", "copies": 1},
+        {"card": "card.raking_fire", "copies": 1},
+        {"card": "card.grapeshot", "copies": 1},
+        {"card": "card.shaws_rolling_fire", "copies": 1},
+        {"card": "card.lay_the_guns", "copies": 1},
+        {"card": "card.bow_chasers", "copies": 1},
+        {"card": "card.plug_the_shot_holes", "copies": 1}
+      ]
+    },
+    "intimidation_late": {
+      "stage": "late_21",
+      "note": {"tr": "Başlangıç + 8 kart, 2 kart geliştirilmiş", "en": "Starter plus 8 cards, 2 cards upgraded"},
+      "cards": [
+        {"card": "card.hold_course", "copies": 1},
+        {"card": "card.board_and_seize", "copies": 1},
+        {"card": "card.trim_sails", "copies": 2},
+        {"card": "card.come_about", "copies": 1},
+        {"card": "card.fire_round", "copies": 2},
+        {"card": "card.chain_shot", "copies": 1},
+        {"card": "card.brace", "copies": 2},
+        {"card": "card.rally_hands", "copies": 1},
+        {"card": "card.jury_rig", "copies": 1},
+        {"card": "card.break_off", "copies": 1},
+        {"card": "card.raise_black_flag", "copies": 1, "upgraded": true},
+        {"card": "card.warning_shot", "copies": 2, "upgraded": true},
+        {"card": "card.vapouring", "copies": 1},
+        {"card": "card.promise_quarter", "copies": 1},
+        {"card": "card.rooke_reads_the_manifest", "copies": 1},
+        {"card": "card.false_colours", "copies": 1},
+        {"card": "card.plug_the_shot_holes", "copies": 1}
+      ]
+    }
+  },
+  "cards": [
+    {
+      "id": "card.hold_course",
+      "name": {"tr": "Rotayı Koru", "en": "Hold Course"},
+      "text": {
+        "tr": "Takip mesafesindeyken: Kaçış +1. Bu tur düşman mesafeyi zorla değiştiremez.",
+        "en": "At chase range: Escape +1. The enemy cannot force a range change this turn."
+      },
+      "pool": "starter",
+      "archetype": "evasion",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "player.escape_progress", "value": 1, "when": [{"state": "combat.range", "operator": "equals", "value": "chase"}]},
+        {
+          "op": "create_prevention_pool",
+          "kind": "forced_range_change",
+          "targets": ["combat.range"],
+          "value": 1,
+          "priority": 100,
+          "duration": "until_end_of_turn",
+          "consumption": "next_forced_range_change"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["escape", "maneuver"],
+      "order_hint": 1,
+      "upgrade": {
+        "text": {
+          "tr": "Takip mesafesindeyken: Kaçış +1. Konum +1. Bu tur düşman mesafeyi zorla değiştiremez.",
+          "en": "At chase range: Escape +1. Position +1. The enemy cannot force a range change this turn."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "player.escape_progress", "value": 1, "when": [{"state": "combat.range", "operator": "equals", "value": "chase"}]},
+            {"op": "add", "target": "combat.position", "value": 1},
+            {
+              "op": "create_prevention_pool",
+              "kind": "forced_range_change",
+              "targets": ["combat.range"],
+              "value": 1,
+              "priority": 100,
+              "duration": "until_end_of_turn",
+              "consumption": "next_forced_range_change"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.board_and_seize",
+      "name": {"tr": "Rampala ve Zapt Et", "en": "Board and Seize"},
+      "text": {
+        "tr": "Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2.",
+        "en": "Needs Position +2 or better and enemy Rigging at half or less. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If it fails: Readiness −2."
+      },
+      "pool": "starter",
+      "archetype": "boarding",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 2,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["alongside"],
+      "requirements": [
+        {"class": "static", "state": "combat.position", "operator": "greater_than_or_equal", "value": 2},
+        {"class": "dynamic", "state": "combat.position", "operator": "greater_than_or_equal", "value": 2},
+        {
+          "class": "static",
+          "state": "enemy.rigging",
+          "operator": "scaled_less_than_or_equal_state",
+          "state_multiplier": 2,
+          "value_state": "enemy.rigging_max",
+          "value_state_multiplier": 1
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.rigging",
+          "operator": "scaled_less_than_or_equal_state",
+          "state_multiplier": 2,
+          "value_state": "enemy.rigging_max",
+          "value_state_multiplier": 1
+        },
+        {"class": "static", "state": "enemy.hull", "operator": "greater_than", "value": 0},
+        {"class": "dynamic", "state": "enemy.hull", "operator": "greater_than", "value": 0},
+        {"class": "static", "state": "enemy.sunk", "operator": "equals", "value": false},
+        {"class": "dynamic", "state": "enemy.sunk", "operator": "equals", "value": false},
+        {"class": "static", "state": "enemy.control.controller", "operator": "equals", "value": "enemy"},
+        {"class": "dynamic", "state": "enemy.control.controller", "operator": "equals", "value": "enemy"},
+        {"class": "static", "state": "enemy.control.status", "operator": "equals", "value": "free"},
+        {"class": "dynamic", "state": "enemy.control.status", "operator": "equals", "value": "free"}
+      ],
+      "effects": [
+        {"op": "boarding_toll", "from": "enemy.crew", "to": "player.crew", "divisor": 6, "rounding": "up", "preventable": false},
+        {
+          "op": "capture_ship",
+          "ship": "enemy",
+          "controller": "player",
+          "status": "captured",
+          "disposition": "prize",
+          "fact": {
+            "fact_id": "combat.fact.elias_mercer_boarded_and_seized",
+            "actor": "crew.mercer",
+            "subject": "enemy",
+            "severity": 1,
+            "interpretation": "officer_credit"
+          }
+        }
+      ],
+      "post_commit_fallback": [{"op": "add", "target": "player.readiness", "value": -2}],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["assault", "capture", "officer_method"],
+      "order_hint": 9,
+      "upgrade": {
+        "text": {
+          "tr": "Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2. Oynanana kadar elde kalır.",
+          "en": "Needs Position +2 or better and enemy Rigging at half or less. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If it fails: Readiness −2. Retain."
+        },
+        "changes": {"retain": true}
+      }
+    },
+    {
+      "id": "card.trim_sails",
+      "name": {"tr": "Yelken Ayarla", "en": "Trim Sails"},
+      "text": {
+        "tr": "Konum +1. Takip mesafesinden başladıysan Kaçış +1. Sonra bir kademe yaklaş.",
+        "en": "Position +1. If you started at chase range, Escape +1. Then close one band."
+      },
+      "pool": "starter",
+      "archetype": "maneuver",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "combat.position", "value": 1},
+        {
+          "op": "add",
+          "target": "player.escape_progress",
+          "value": 1,
+          "when": [{"state": "combat.range", "operator": "equals", "value": "chase", "read_at": "source_start"}]
+        },
+        {"op": "change_range", "direction": "closer", "steps": 1, "forced": false}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["escape", "maneuver"],
+      "order_hint": 3,
+      "upgrade": {
+        "text": {
+          "tr": "Konum +2. Takip mesafesinden başladıysan Kaçış +1. Sonra bir kademe yaklaş.",
+          "en": "Position +2. If you started at chase range, Escape +1. Then close one band."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "combat.position", "value": 2},
+            {
+              "op": "add",
+              "target": "player.escape_progress",
+              "value": 1,
+              "when": [{"state": "combat.range", "operator": "equals", "value": "chase", "read_at": "source_start"}]
+            },
+            {"op": "change_range", "direction": "closer", "steps": 1, "forced": false}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.come_about",
+      "name": {"tr": "Tramola", "en": "Come About"},
+      "text": {"tr": "Konum +2. Hazırlık −1.", "en": "Position +2. Readiness −1."},
+      "pool": "starter",
+      "archetype": "maneuver",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "add", "target": "combat.position", "value": 2}, {"op": "add", "target": "player.readiness", "value": -1}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["maneuver"],
+      "order_hint": 2,
+      "upgrade": {"text": {"tr": "Konum +3.", "en": "Position +3."}, "changes": {"effects": [{"op": "add", "target": "combat.position", "value": 3}]}}
+    },
+    {
+      "id": "card.fire_round",
+      "name": {"tr": "Gülle Ateşi", "en": "Fire Round"},
+      "text": {"tr": "Düşman gövdesine 4, armasına 4 hasar. Ganimet −2.", "en": "Deal 4 Hull and 4 Rigging damage. Prize −2."},
+      "pool": "starter",
+      "archetype": "gunnery",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "damage", "target": "enemy.hull", "value": 4},
+        {"op": "damage", "target": "enemy.rigging", "value": 4},
+        {"op": "add", "target": "combat.prize_integrity", "value": -2}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman gövdesine 5, armasına 5 hasar. Ganimet −1.", "en": "Deal 5 Hull and 5 Rigging damage. Prize −1."},
+        "changes": {
+          "effects": [
+            {"op": "damage", "target": "enemy.hull", "value": 5},
+            {"op": "damage", "target": "enemy.rigging", "value": 5},
+            {"op": "add", "target": "combat.prize_integrity", "value": -1}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.chain_shot",
+      "name": {"tr": "Zincirli Gülle", "en": "Chain Shot"},
+      "text": {"tr": "Düşman armasına 4 hasar. Konum +1.", "en": "Deal 4 Rigging damage. Position +1."},
+      "pool": "starter",
+      "archetype": "maneuver",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun"],
+      "requirements": [],
+      "effects": [{"op": "damage", "target": "enemy.rigging", "value": 4}, {"op": "add", "target": "combat.position", "value": 1}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire", "maneuver"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman armasına 7 hasar. Konum +1.", "en": "Deal 7 Rigging damage. Position +1."},
+        "changes": {"effects": [{"op": "damage", "target": "enemy.rigging", "value": 7}, {"op": "add", "target": "combat.position", "value": 1}]}
+      }
+    },
+    {
+      "id": "card.brace",
+      "name": {"tr": "Siper Al", "en": "Brace"},
+      "text": {"tr": "Bu tur gövdene veya tayfana gelecek ilk 4 hasarı önle.", "en": "Prevent the next 4 damage to your Hull or Crew this turn."},
+      "pool": "starter",
+      "archetype": "defense",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {
+          "op": "create_prevention_pool",
+          "kind": "damage",
+          "targets": ["player.hull", "player.crew"],
+          "value": 4,
+          "priority": 100,
+          "duration": "until_end_of_turn",
+          "consumption": "next_eligible_damage"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["defense"],
+      "order_hint": 1,
+      "upgrade": {
+        "text": {"tr": "Bu tur gövdene veya tayfana gelecek ilk 6 hasarı önle.", "en": "Prevent the next 6 damage to your Hull or Crew this turn."},
+        "changes": {
+          "effects": [
+            {
+              "op": "create_prevention_pool",
+              "kind": "damage",
+              "targets": ["player.hull", "player.crew"],
+              "value": 6,
+              "priority": 100,
+              "duration": "until_end_of_turn",
+              "consumption": "next_eligible_damage"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.rally_hands",
+      "name": {"tr": "Tayfayı Topla", "en": "Rally Hands"},
+      "text": {"tr": "Hazırlık +3. Mercer bunu hanesine yazar.", "en": "Readiness +3. Mercer takes the credit."},
+      "pool": "starter",
+      "archetype": "support",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "player.readiness", "value": 3},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.elias_mercer_rallied_hands",
+          "actor": "crew.mercer",
+          "subject": "crew",
+          "severity": 1,
+          "interpretation": "officer_credit"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["command", "officer_method"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Hazırlık +5. Mercer bunu hanesine yazar.", "en": "Readiness +5. Mercer takes the credit."},
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "player.readiness", "value": 5},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.elias_mercer_rallied_hands",
+              "actor": "crew.mercer",
+              "subject": "crew",
+              "severity": 1,
+              "interpretation": "officer_credit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.jury_rig",
+      "name": {"tr": "Eğreti Arma", "en": "Jury Rig"},
+      "text": {"tr": "Kendi armana +4. Güvertedeki yangını söndür. Hazırlık −1.", "en": "Restore 4 Rigging. Put out any fire aboard. Readiness −1."},
+      "pool": "starter",
+      "archetype": "support",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "player.rigging", "value": 4},
+        {"op": "clear_condition", "condition": "condition.fire_aboard"},
+        {"op": "add", "target": "player.readiness", "value": -1}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["damage_control"],
+      "order_hint": 3,
+      "upgrade": {
+        "text": {"tr": "Kendi armana +6. Güvertedeki yangını söndür.", "en": "Restore 6 Rigging. Put out any fire aboard."},
+        "changes": {"effects": [{"op": "add", "target": "player.rigging", "value": 6}, {"op": "clear_condition", "condition": "condition.fire_aboard"}]}
+      }
+    },
+    {
+      "id": "card.break_off",
+      "name": {"tr": "Teması Kes", "en": "Break Off"},
+      "text": {
+        "tr": "Mesafeyi bir kademe aç. Kaçış +1. Konum 0 veya üstündeyse Kaçış +1 daha.",
+        "en": "Open one band. Escape +1. If Position is 0 or better, Escape +1 more."
+      },
+      "pool": "starter",
+      "archetype": "evasion",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "change_range", "direction": "farther", "steps": 1, "forced": false},
+        {"op": "add", "target": "player.escape_progress", "value": 1},
+        {
+          "op": "add",
+          "target": "player.escape_progress",
+          "value": 1,
+          "when": [{"state": "combat.position", "operator": "greater_than_or_equal", "value": 0}]
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["escape", "maneuver"],
+      "order_hint": 4,
+      "upgrade": {
+        "text": {"tr": "Mesafeyi bir kademe aç. Kaçış +2.", "en": "Open one band. Escape +2."},
+        "changes": {
+          "effects": [{"op": "change_range", "direction": "farther", "steps": 1, "forced": false}, {"op": "add", "target": "player.escape_progress", "value": 2}]
+        }
+      }
+    },
+    {
+      "id": "card.grappling_hooks",
+      "name": {"tr": "Borda Kancaları", "en": "Grappling Hooks"},
+      "text": {
+        "tr": "Konum +2. İki gemi 2 tur kenetlenir: kimse mesafe açamaz, Kaçış kazanamaz.",
+        "en": "Position +2. The ships are grappled for 2 turns: nobody can open the range or gain Escape."
+      },
+      "pool": "boarding",
+      "archetype": "boarding",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["alongside"],
+      "requirements": [],
+      "effects": [{"op": "add", "target": "combat.position", "value": 2}, {"op": "apply_condition", "condition": "condition.grappled", "turns": 2}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["maneuver"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Konum +3. İki gemi 2 tur kenetlenir: kimse mesafe açamaz, Kaçış kazanamaz.",
+          "en": "Position +3. The ships are grappled for 2 turns: nobody can open the range or gain Escape."
+        },
+        "changes": {
+          "effects": [{"op": "add", "target": "combat.position", "value": 3}, {"op": "apply_condition", "condition": "condition.grappled", "turns": 2}]
+        }
+      }
+    },
+    {
+      "id": "card.musket_volley",
+      "name": {"tr": "Tüfek Yaylımı", "en": "Musket Volley"},
+      "text": {"tr": "Düşman tayfasına 5 hasar.", "en": "Deal 5 Crew damage."},
+      "pool": "boarding",
+      "archetype": "boarding",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "damage", "target": "enemy.crew", "value": 5}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["small_arms"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman tayfasına 7 hasar.", "en": "Deal 7 Crew damage."},
+        "changes": {"effects": [{"op": "damage", "target": "enemy.crew", "value": 7}]}
+      }
+    },
+    {
+      "id": "card.grenadoes",
+      "name": {"tr": "El Humbaraları", "en": "Grenadoes"},
+      "text": {"tr": "Düşman tayfasına 9 hasar. Konum +1. Ganimet −1.", "en": "Deal 9 Crew damage. Position +1. Prize −1."},
+      "pool": "boarding",
+      "archetype": "boarding",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "damage", "target": "enemy.crew", "value": 9},
+        {"op": "add", "target": "combat.position", "value": 1},
+        {"op": "add", "target": "combat.prize_integrity", "value": -1}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire", "small_arms"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman tayfasına 11 hasar. Konum +1.", "en": "Deal 11 Crew damage. Position +1."},
+        "changes": {"effects": [{"op": "damage", "target": "enemy.crew", "value": 11}, {"op": "add", "target": "combat.position", "value": 1}]}
+      }
+    },
+    {
+      "id": "card.over_the_rail",
+      "name": {"tr": "Küpeşteden Öteye", "en": "Over the Rail"},
+      "text": {
+        "tr": "Düşman tayfası yarı veya altında olmalı. Konum ve arma aranmaz. Gemiyi ele geçir. Düşman tayfasının dörtte biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2. Savaşta bir kez kullanılır.",
+        "en": "Needs enemy Crew at half or less; Position and Rigging do not matter. Capture the ship. Lose Crew equal to one quarter of the enemy Crew, rounded up. If it fails: Readiness −2. Exhaust."
+      },
+      "pool": "boarding",
+      "archetype": "boarding",
+      "rarity": "uncommon",
+      "officer": null,
+      "command_cost": 2,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["alongside"],
+      "requirements": [
+        {
+          "class": "static",
+          "state": "enemy.crew",
+          "operator": "scaled_less_than_or_equal_state",
+          "state_multiplier": 2,
+          "value_state": "enemy.crew_max",
+          "value_state_multiplier": 1
+        },
+        {
+          "class": "dynamic",
+          "state": "enemy.crew",
+          "operator": "scaled_less_than_or_equal_state",
+          "state_multiplier": 2,
+          "value_state": "enemy.crew_max",
+          "value_state_multiplier": 1
+        },
+        {"class": "static", "state": "enemy.hull", "operator": "greater_than", "value": 0},
+        {"class": "dynamic", "state": "enemy.hull", "operator": "greater_than", "value": 0},
+        {"class": "static", "state": "enemy.sunk", "operator": "equals", "value": false},
+        {"class": "dynamic", "state": "enemy.sunk", "operator": "equals", "value": false},
+        {"class": "static", "state": "enemy.control.controller", "operator": "equals", "value": "enemy"},
+        {"class": "dynamic", "state": "enemy.control.controller", "operator": "equals", "value": "enemy"},
+        {"class": "static", "state": "enemy.control.status", "operator": "equals", "value": "free"},
+        {"class": "dynamic", "state": "enemy.control.status", "operator": "equals", "value": "free"}
+      ],
+      "effects": [
+        {"op": "boarding_toll", "from": "enemy.crew", "to": "player.crew", "divisor": 4, "rounding": "up", "preventable": false},
+        {
+          "op": "capture_ship",
+          "ship": "enemy",
+          "controller": "player",
+          "status": "captured",
+          "disposition": "prize",
+          "fact": {"fact_id": "combat.fact.crew_stormed_the_prize", "actor": "crew", "subject": "enemy", "severity": 1, "interpretation": "courage"}
+        }
+      ],
+      "post_commit_fallback": [{"op": "add", "target": "player.readiness", "value": -2}],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["assault", "capture"],
+      "order_hint": 9,
+      "upgrade": {
+        "text": {
+          "tr": "Düşman tayfası yarı veya altında olmalı. Konum ve arma aranmaz. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2. Savaşta bir kez kullanılır.",
+          "en": "Needs enemy Crew at half or less; Position and Rigging do not matter. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If it fails: Readiness −2. Exhaust."
+        },
+        "changes": {
+          "effects": [
+            {"op": "boarding_toll", "from": "enemy.crew", "to": "player.crew", "divisor": 6, "rounding": "up", "preventable": false},
+            {
+              "op": "capture_ship",
+              "ship": "enemy",
+              "controller": "player",
+              "status": "captured",
+              "disposition": "prize",
+              "fact": {"fact_id": "combat.fact.crew_stormed_the_prize", "actor": "crew", "subject": "enemy", "severity": 1, "interpretation": "courage"}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.cutlass_drill",
+      "name": {"tr": "Pala Talimi", "en": "Cutlass Drill"},
+      "text": {
+        "tr": "Hazırlık +1. 2 tur içindeki ilk rampanda 4 daha az tayfa kaybedersin.",
+        "en": "Readiness +1. Your next boarding within 2 turns costs 4 fewer Crew."
+      },
+      "pool": "boarding",
+      "archetype": "boarding",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "add", "target": "player.readiness", "value": 1}, {"op": "apply_condition", "condition": "condition.cutlasses_ready", "turns": 2}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["command"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Hazırlık +2. 3 tur içindeki ilk rampanda 4 daha az tayfa kaybedersin.",
+          "en": "Readiness +2. Your next boarding within 3 turns costs 4 fewer Crew."
+        },
+        "changes": {
+          "effects": [{"op": "add", "target": "player.readiness", "value": 2}, {"op": "apply_condition", "condition": "condition.cutlasses_ready", "turns": 3}]
+        }
+      }
+    },
+    {
+      "id": "card.full_broadside",
+      "name": {"tr": "Tam Borda Ateşi", "en": "Full Broadside"},
+      "text": {"tr": "Düşman gövdesine 8, tayfasına 4 hasar. Ganimet −2.", "en": "Deal 8 Hull and 4 Crew damage. Prize −2."},
+      "pool": "gunnery",
+      "archetype": "gunnery",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 2,
+      "powder_cost": 2,
+      "timing": "fire_command",
+      "legal_ranges": ["gun"],
+      "requirements": [],
+      "effects": [
+        {"op": "damage", "target": "enemy.hull", "value": 8},
+        {"op": "damage", "target": "enemy.crew", "value": 4},
+        {"op": "add", "target": "combat.prize_integrity", "value": -2}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman gövdesine 10, tayfasına 5 hasar. Ganimet −2.", "en": "Deal 10 Hull and 5 Crew damage. Prize −2."},
+        "changes": {
+          "effects": [
+            {"op": "damage", "target": "enemy.hull", "value": 10},
+            {"op": "damage", "target": "enemy.crew", "value": 5},
+            {"op": "add", "target": "combat.prize_integrity", "value": -2}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.raking_fire",
+      "name": {"tr": "Baştan Kıça Ateş", "en": "Raking Fire"},
+      "text": {
+        "tr": "Konum en az +2 olmalı. Düşman gövdesine 5, tayfasına 6 hasar. Direnç −1. Tutmazsa: gövdeye 3 hasar.",
+        "en": "Needs Position +2 or better. Deal 5 Hull and 6 Crew damage. Resolve −1. If it fails: 3 Hull damage."
+      },
+      "pool": "gunnery",
+      "archetype": "gunnery",
+      "rarity": "uncommon",
+      "officer": null,
+      "command_cost": 2,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun"],
+      "requirements": [
+        {"class": "static", "state": "combat.position", "operator": "greater_than_or_equal", "value": 2},
+        {"class": "dynamic", "state": "combat.position", "operator": "greater_than_or_equal", "value": 2}
+      ],
+      "effects": [
+        {"op": "damage", "target": "enemy.hull", "value": 5},
+        {"op": "damage", "target": "enemy.crew", "value": 6},
+        {"op": "add", "target": "enemy.resolve", "value": -1}
+      ],
+      "post_commit_fallback": [{"op": "damage", "target": "enemy.hull", "value": 3}],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Konum en az +1 olmalı. Düşman gövdesine 6, tayfasına 7 hasar. Direnç −1. Tutmazsa: gövdeye 3 hasar.",
+          "en": "Needs Position +1 or better. Deal 6 Hull and 7 Crew damage. Resolve −1. If it fails: 3 Hull damage."
+        },
+        "changes": {
+          "requirements": [
+            {"class": "static", "state": "combat.position", "operator": "greater_than_or_equal", "value": 1},
+            {"class": "dynamic", "state": "combat.position", "operator": "greater_than_or_equal", "value": 1}
+          ],
+          "effects": [
+            {"op": "damage", "target": "enemy.hull", "value": 6},
+            {"op": "damage", "target": "enemy.crew", "value": 7},
+            {"op": "add", "target": "enemy.resolve", "value": -1}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.grapeshot",
+      "name": {"tr": "Misket Ateşi", "en": "Grapeshot"},
+      "text": {"tr": "Düşman tayfasına 7 hasar.", "en": "Deal 7 Crew damage."},
+      "pool": "gunnery",
+      "archetype": "gunnery",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "damage", "target": "enemy.crew", "value": 7}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman tayfasına 9 hasar.", "en": "Deal 9 Crew damage."},
+        "changes": {"effects": [{"op": "damage", "target": "enemy.crew", "value": 9}]}
+      }
+    },
+    {
+      "id": "card.waterline_shot",
+      "name": {"tr": "Su Kesimine Atış", "en": "Waterline Shot"},
+      "text": {"tr": "Düşman gövdesine 6 hasar. Ganimet −1.", "en": "Deal 6 Hull damage. Prize −1."},
+      "pool": "gunnery",
+      "archetype": "gunnery",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "damage", "target": "enemy.hull", "value": 6}, {"op": "add", "target": "combat.prize_integrity", "value": -1}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {"tr": "Düşman gövdesine 8 hasar. Ganimet −1.", "en": "Deal 8 Hull damage. Prize −1."},
+        "changes": {"effects": [{"op": "damage", "target": "enemy.hull", "value": 8}, {"op": "add", "target": "combat.prize_integrity", "value": -1}]}
+      }
+    },
+    {
+      "id": "card.bow_chasers",
+      "name": {"tr": "Baş Topları", "en": "Bow Chasers"},
+      "text": {
+        "tr": "Düşman gövdesine 2, armasına 3 hasar. Takip mesafesinden de atılır.",
+        "en": "Deal 2 Hull and 3 Rigging damage. Can be fired at chase range."
+      },
+      "pool": "gunnery",
+      "archetype": "gunnery",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun"],
+      "requirements": [],
+      "effects": [{"op": "damage", "target": "enemy.hull", "value": 2}, {"op": "damage", "target": "enemy.rigging", "value": 3}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Düşman gövdesine 3, armasına 4 hasar. Takip mesafesinden de atılır.",
+          "en": "Deal 3 Hull and 4 Rigging damage. Can be fired at chase range."
+        },
+        "changes": {"effects": [{"op": "damage", "target": "enemy.hull", "value": 3}, {"op": "damage", "target": "enemy.rigging", "value": 4}]}
+      }
+    },
+    {
+      "id": "card.lay_the_guns",
+      "name": {"tr": "Topları Nişanla", "en": "Lay the Guns"},
+      "text": {
+        "tr": "Hazırlık +1. 2 tur içinde düşman gövdesine vereceğin ilk hasar 5 artar.",
+        "en": "Readiness +1. Your next Hull damage within 2 turns deals 5 more."
+      },
+      "pool": "gunnery",
+      "archetype": "gunnery",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "add", "target": "player.readiness", "value": 1}, {"op": "apply_condition", "condition": "condition.guns_laid", "turns": 2}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["command"],
+      "order_hint": 1,
+      "upgrade": {
+        "text": {
+          "tr": "Hazırlık +2. 3 tur içinde düşman gövdesine vereceğin ilk hasar 5 artar.",
+          "en": "Readiness +2. Your next Hull damage within 3 turns deals 5 more."
+        },
+        "changes": {
+          "effects": [{"op": "add", "target": "player.readiness", "value": 2}, {"op": "apply_condition", "condition": "condition.guns_laid", "turns": 3}]
+        }
+      }
+    },
+    {
+      "id": "card.warning_shot",
+      "name": {"tr": "Uyarı Atışı", "en": "Warning Shot"},
+      "text": {
+        "tr": "Direnç −1. Takip mesafesindeyken Direnç −1 daha. Gemiye zarar vermez.",
+        "en": "Resolve −1. At chase range, Resolve −1 more. Does no damage to the ship."
+      },
+      "pool": "intimidation",
+      "archetype": "intimidation",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "enemy.resolve", "value": -1},
+        {"op": "add", "target": "enemy.resolve", "value": -1, "when": [{"state": "combat.range", "operator": "equals", "value": "chase"}]}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fear"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Direnç −2. Takip mesafesindeyken Direnç −1 daha. Gemiye zarar vermez.",
+          "en": "Resolve −2. At chase range, Resolve −1 more. Does no damage to the ship."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "enemy.resolve", "value": -2},
+            {"op": "add", "target": "enemy.resolve", "value": -1, "when": [{"state": "combat.range", "operator": "equals", "value": "chase"}]}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.raise_black_flag",
+      "name": {"tr": "Kara Bayrağı Çek", "en": "Raise the Black Flag"},
+      "text": {
+        "tr": "Direnç −2. Panikle yük atarlar: Ganimet −2. Tayfa bunu görür: Cesaret kaydı. Savaşta bir kez kullanılır.",
+        "en": "Resolve −2. In the panic they dump cargo: Prize −2. The crew sees it: a mark of Courage. Exhaust."
+      },
+      "pool": "intimidation",
+      "archetype": "intimidation",
+      "rarity": "uncommon",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "enemy.resolve", "value": -2},
+        {"op": "add", "target": "combat.prize_integrity", "value": -2},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.black_flag_raised",
+          "actor": "player",
+          "subject": "crew",
+          "severity": 1,
+          "interpretation": "courage"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["fear"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Direnç −4. Panikle yük atarlar: Ganimet −2. Tayfa bunu görür: Cesaret kaydı. Savaşta bir kez kullanılır.",
+          "en": "Resolve −4. In the panic they dump cargo: Prize −2. The crew sees it: a mark of Courage. Exhaust."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "enemy.resolve", "value": -4},
+            {"op": "add", "target": "combat.prize_integrity", "value": -2},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.black_flag_raised",
+              "actor": "player",
+              "subject": "crew",
+              "severity": 1,
+              "interpretation": "courage"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.vapouring",
+      "name": {"tr": "Güverteyi Ayağa Kaldır", "en": "Vapouring on Deck"},
+      "text": {
+        "tr": "Direnç −1. Düşman tayfası senden kalabalık değilse Direnç −1 daha. Ganimet −1.",
+        "en": "Resolve −1. If the enemy Crew does not outnumber yours, Resolve −1 more. Prize −1."
+      },
+      "pool": "intimidation",
+      "archetype": "intimidation",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "enemy.resolve", "value": -1},
+        {
+          "op": "add",
+          "target": "enemy.resolve",
+          "value": -1,
+          "when": [
+            {
+              "state": "enemy.crew",
+              "operator": "scaled_less_than_or_equal_state",
+              "state_multiplier": 1,
+              "value_state": "player.crew",
+              "value_state_multiplier": 1
+            }
+          ]
+        },
+        {"op": "add", "target": "combat.prize_integrity", "value": -1}
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fear"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Direnç −1. Düşman tayfası senden kalabalık değilse Direnç −2 daha. Ganimet −1.",
+          "en": "Resolve −1. If the enemy Crew does not outnumber yours, Resolve −2 more. Prize −1."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "enemy.resolve", "value": -1},
+            {
+              "op": "add",
+              "target": "enemy.resolve",
+              "value": -2,
+              "when": [
+                {
+                  "state": "enemy.crew",
+                  "operator": "scaled_less_than_or_equal_state",
+                  "state_multiplier": 1,
+                  "value_state": "player.crew",
+                  "value_state_multiplier": 1
+                }
+              ]
+            },
+            {"op": "add", "target": "combat.prize_integrity", "value": -1}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.promise_quarter",
+      "name": {"tr": "Aman Sözü", "en": "Promise Quarter"},
+      "text": {
+        "tr": "Direnç −1. Düşman gövdesi yarı veya altındaysa Direnç −2 daha. Söz verilmiş olur: gemiyi batırırsan sözün bozulur.",
+        "en": "Resolve −1. If enemy Hull is at half or less, Resolve −2 more. Your word is given: sinking her breaks it."
+      },
+      "pool": "intimidation",
+      "archetype": "intimidation",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "enemy.resolve", "value": -1},
+        {
+          "op": "add",
+          "target": "enemy.resolve",
+          "value": -2,
+          "when": [
+            {
+              "state": "enemy.hull",
+              "operator": "scaled_less_than_or_equal_state",
+              "state_multiplier": 2,
+              "value_state": "enemy.hull_max",
+              "value_state_multiplier": 1
+            }
+          ]
+        },
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.quarter_promised",
+          "actor": "player",
+          "subject": "enemy",
+          "severity": 1,
+          "interpretation": "fairness"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fear", "word_given"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Direnç −2. Düşman gövdesi yarı veya altındaysa Direnç −2 daha. Söz verilmiş olur: gemiyi batırırsan sözün bozulur.",
+          "en": "Resolve −2. If enemy Hull is at half or less, Resolve −2 more. Your word is given: sinking her breaks it."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "enemy.resolve", "value": -2},
+            {
+              "op": "add",
+              "target": "enemy.resolve",
+              "value": -2,
+              "when": [
+                {
+                  "state": "enemy.hull",
+                  "operator": "scaled_less_than_or_equal_state",
+                  "state_multiplier": 2,
+                  "value_state": "enemy.hull_max",
+                  "value_state_multiplier": 1
+                }
+              ]
+            },
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.quarter_promised",
+              "actor": "player",
+              "subject": "enemy",
+              "severity": 1,
+              "interpretation": "fairness"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.false_colours",
+      "name": {"tr": "Sahte Bayrak", "en": "False Colours"},
+      "text": {"tr": "Bir kademe yaklaş. Konum +2. Direnç −1. Savaşta bir kez kullanılır.", "en": "Close one band. Position +2. Resolve −1. Exhaust."},
+      "pool": "intimidation",
+      "archetype": "intimidation",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase"],
+      "requirements": [],
+      "effects": [
+        {"op": "change_range", "direction": "closer", "steps": 1, "forced": false},
+        {"op": "add", "target": "combat.position", "value": 2},
+        {"op": "add", "target": "enemy.resolve", "value": -1}
+      ],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["maneuver", "fear"],
+      "order_hint": 2,
+      "upgrade": {
+        "text": {"tr": "Bir kademe yaklaş. Konum +3. Direnç −2. Savaşta bir kez kullanılır.", "en": "Close one band. Position +3. Resolve −2. Exhaust."},
+        "changes": {
+          "effects": [
+            {"op": "change_range", "direction": "closer", "steps": 1, "forced": false},
+            {"op": "add", "target": "combat.position", "value": 3},
+            {"op": "add", "target": "enemy.resolve", "value": -2}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.catch_the_squall",
+      "name": {"tr": "Borayı Yakala", "en": "Catch the Squall"},
+      "text": {
+        "tr": "Konum +1. Kaçış +1. Konum artık +1 veya üstündeyse Kaçış +1 daha.",
+        "en": "Position +1. Escape +1. If Position is now +1 or better, Escape +1 more."
+      },
+      "pool": "evasion",
+      "archetype": "evasion",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "combat.position", "value": 1},
+        {"op": "add", "target": "player.escape_progress", "value": 1},
+        {
+          "op": "add",
+          "target": "player.escape_progress",
+          "value": 1,
+          "when": [{"state": "combat.position", "operator": "greater_than_or_equal", "value": 1}]
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["escape", "maneuver"],
+      "order_hint": 4,
+      "upgrade": {
+        "text": {"tr": "Konum +2. Kaçış +2.", "en": "Position +2. Escape +2."},
+        "changes": {"effects": [{"op": "add", "target": "combat.position", "value": 2}, {"op": "add", "target": "player.escape_progress", "value": 2}]}
+      }
+    },
+    {
+      "id": "card.powder_smoke",
+      "name": {"tr": "Barut Dumanı", "en": "Powder Smoke"},
+      "text": {
+        "tr": "Kaçış +1. Bu tur gövdene veya tayfana gelecek ilk 5 hasarı önle.",
+        "en": "Escape +1. Prevent the next 5 damage to your Hull or Crew this turn."
+      },
+      "pool": "evasion",
+      "archetype": "evasion",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 1,
+      "timing": "fire_command",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "player.escape_progress", "value": 1},
+        {
+          "op": "create_prevention_pool",
+          "kind": "damage",
+          "targets": ["player.hull", "player.crew"],
+          "value": 5,
+          "priority": 100,
+          "duration": "until_end_of_turn",
+          "consumption": "next_eligible_damage"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["escape", "defense"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Kaçış +1. Bu tur gövdene veya tayfana gelecek ilk 7 hasarı önle.",
+          "en": "Escape +1. Prevent the next 7 damage to your Hull or Crew this turn."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "player.escape_progress", "value": 1},
+            {
+              "op": "create_prevention_pool",
+              "kind": "damage",
+              "targets": ["player.hull", "player.crew"],
+              "value": 7,
+              "priority": 100,
+              "duration": "until_end_of_turn",
+              "consumption": "next_eligible_damage"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.cut_and_run",
+      "name": {"tr": "Kes ve Kaç", "en": "Cut and Run"},
+      "text": {"tr": "Mesafeyi iki kademe aç. Kaçış +2. Hazırlık −2. Savaşta bir kez kullanılır.", "en": "Open two bands. Escape +2. Readiness −2. Exhaust."},
+      "pool": "evasion",
+      "archetype": "evasion",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "change_range", "direction": "farther", "steps": 2, "forced": false},
+        {"op": "add", "target": "player.escape_progress", "value": 2},
+        {"op": "add", "target": "player.readiness", "value": -2}
+      ],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["escape", "maneuver"],
+      "order_hint": 4,
+      "upgrade": {
+        "text": {"tr": "Mesafeyi iki kademe aç. Kaçış +2. Konum +1. Savaşta bir kez kullanılır.", "en": "Open two bands. Escape +2. Position +1. Exhaust."},
+        "changes": {
+          "effects": [
+            {"op": "change_range", "direction": "farther", "steps": 2, "forced": false},
+            {"op": "add", "target": "player.escape_progress", "value": 2},
+            {"op": "add", "target": "combat.position", "value": 1}
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.luff_up",
+      "name": {"tr": "Orsaya Gel", "en": "Luff Up"},
+      "text": {"tr": "Mesafeyi bir kademe aç. Konum +1.", "en": "Open one band. Position +1."},
+      "pool": "evasion",
+      "archetype": "maneuver",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "movement",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "change_range", "direction": "farther", "steps": 1, "forced": false}, {"op": "add", "target": "combat.position", "value": 1}],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["maneuver"],
+      "order_hint": 2,
+      "upgrade": {
+        "text": {"tr": "Mesafeyi bir kademe aç. Konum +2.", "en": "Open one band. Position +2."},
+        "changes": {
+          "effects": [{"op": "change_range", "direction": "farther", "steps": 1, "forced": false}, {"op": "add", "target": "combat.position", "value": 2}]
+        }
+      }
+    },
+    {
+      "id": "card.plug_the_shot_holes",
+      "name": {"tr": "Delikleri Tıka", "en": "Plug the Shot Holes"},
+      "text": {"tr": "Kendi gövdene +4. Güvertedeki yangını söndür. Savaşta bir kez kullanılır.", "en": "Restore 4 Hull. Put out any fire aboard. Exhaust."},
+      "pool": "support",
+      "archetype": "support",
+      "rarity": "common",
+      "officer": null,
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [{"op": "add", "target": "player.hull", "value": 4}, {"op": "clear_condition", "condition": "condition.fire_aboard"}],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["damage_control"],
+      "order_hint": 3,
+      "upgrade": {
+        "text": {"tr": "Kendi gövdene +6. Güvertedeki yangını söndür. Savaşta bir kez kullanılır.", "en": "Restore 6 Hull. Put out any fire aboard. Exhaust."},
+        "changes": {"effects": [{"op": "add", "target": "player.hull", "value": 6}, {"op": "clear_condition", "condition": "condition.fire_aboard"}]}
+      }
+    },
+    {
+      "id": "card.mercers_first_wave",
+      "name": {"tr": "Mercer’ın İlk Dalgası", "en": "Mercer’s First Wave"},
+      "text": {
+        "tr": "Düşman tayfasına 8 hasar. Direnç −1. Kendi tayfan −2. Mercer bunu hanesine yazar.",
+        "en": "Deal 8 Crew damage. Resolve −1. Lose 2 Crew. Mercer takes the credit."
+      },
+      "pool": "officer",
+      "archetype": "boarding",
+      "rarity": "officer",
+      "officer": "crew.mercer",
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "damage", "target": "enemy.crew", "value": 8},
+        {"op": "add", "target": "enemy.resolve", "value": -1},
+        {"op": "damage", "target": "player.crew", "value": 2},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.elias_mercer_led_first_wave",
+          "actor": "crew.mercer",
+          "subject": "enemy",
+          "severity": 1,
+          "interpretation": "officer_credit"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["assault", "officer_method"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Düşman tayfasına 11 hasar. Direnç −1. Kendi tayfan −2. Mercer bunu hanesine yazar.",
+          "en": "Deal 11 Crew damage. Resolve −1. Lose 2 Crew. Mercer takes the credit."
+        },
+        "changes": {
+          "effects": [
+            {"op": "damage", "target": "enemy.crew", "value": 11},
+            {"op": "add", "target": "enemy.resolve", "value": -1},
+            {"op": "damage", "target": "player.crew", "value": 2},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.elias_mercer_led_first_wave",
+              "actor": "crew.mercer",
+              "subject": "enemy",
+              "severity": 1,
+              "interpretation": "officer_credit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.shaws_rolling_fire",
+      "name": {"tr": "Shaw’un Sıralı Ateşi", "en": "Shaw’s Rolling Fire"},
+      "text": {
+        "tr": "Düşman gövdesine üç kez 3 hasar. Hazırlık −1. Ganimet −2. Shaw bunu hanesine yazar.",
+        "en": "Deal 3 Hull damage three times. Readiness −1. Prize −2. Shaw takes the credit."
+      },
+      "pool": "officer",
+      "archetype": "gunnery",
+      "rarity": "officer",
+      "officer": "crew.shaw",
+      "command_cost": 2,
+      "powder_cost": 2,
+      "timing": "fire_command",
+      "legal_ranges": ["gun"],
+      "requirements": [],
+      "effects": [
+        {"op": "damage", "target": "enemy.hull", "value": 3},
+        {"op": "damage", "target": "enemy.hull", "value": 3},
+        {"op": "damage", "target": "enemy.hull", "value": 3},
+        {"op": "add", "target": "player.readiness", "value": -1},
+        {"op": "add", "target": "combat.prize_integrity", "value": -2},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.gideon_shaw_rolling_fire",
+          "actor": "crew.shaw",
+          "subject": "enemy",
+          "severity": 1,
+          "interpretation": "officer_credit"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "discard",
+      "retain": false,
+      "tags": ["fire", "officer_method"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Düşman gövdesine üç kez 4 hasar. Ganimet −2. Shaw bunu hanesine yazar.",
+          "en": "Deal 4 Hull damage three times. Prize −2. Shaw takes the credit."
+        },
+        "changes": {
+          "effects": [
+            {"op": "damage", "target": "enemy.hull", "value": 4},
+            {"op": "damage", "target": "enemy.hull", "value": 4},
+            {"op": "damage", "target": "enemy.hull", "value": 4},
+            {"op": "add", "target": "combat.prize_integrity", "value": -2},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.gideon_shaw_rolling_fire",
+              "actor": "crew.shaw",
+              "subject": "enemy",
+              "severity": 1,
+              "interpretation": "officer_credit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.baptistes_sickbay",
+      "name": {"tr": "Baptiste’in Masası", "en": "Baptiste’s Table"},
+      "text": {
+        "tr": "Kendi tayfana +6, Hazırlık +1. Baptiste bunu hanesine yazar. Savaşta bir kez kullanılır.",
+        "en": "Restore 6 Crew. Readiness +1. Baptiste takes the credit. Exhaust."
+      },
+      "pool": "officer",
+      "archetype": "support",
+      "rarity": "officer",
+      "officer": "crew.baptiste",
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "player.crew", "value": 6},
+        {"op": "add", "target": "player.readiness", "value": 1},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.isaac_baptiste_patched_hands",
+          "actor": "crew.baptiste",
+          "subject": "crew",
+          "severity": 1,
+          "interpretation": "officer_credit"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["medical", "officer_method"],
+      "order_hint": 3,
+      "upgrade": {
+        "text": {
+          "tr": "Kendi tayfana +9, Hazırlık +2. Baptiste bunu hanesine yazar. Savaşta bir kez kullanılır.",
+          "en": "Restore 9 Crew. Readiness +2. Baptiste takes the credit. Exhaust."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "player.crew", "value": 9},
+            {"op": "add", "target": "player.readiness", "value": 2},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.isaac_baptiste_patched_hands",
+              "actor": "crew.baptiste",
+              "subject": "crew",
+              "severity": 1,
+              "interpretation": "officer_credit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.coles_fished_mast",
+      "name": {"tr": "Cole’un Direk Sargısı", "en": "Cole’s Fished Mast"},
+      "text": {
+        "tr": "Kendi armana +5, gövdene +2. Güvertedeki yangını söndür. Cole bunu hanesine yazar. Savaşta bir kez kullanılır.",
+        "en": "Restore 5 Rigging and 2 Hull. Put out any fire aboard. Cole takes the credit. Exhaust."
+      },
+      "pool": "officer",
+      "archetype": "support",
+      "rarity": "officer",
+      "officer": "crew.cole",
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "boarding_damage_control",
+      "legal_ranges": ["chase", "gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "player.rigging", "value": 5},
+        {"op": "add", "target": "player.hull", "value": 2},
+        {"op": "clear_condition", "condition": "condition.fire_aboard"},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.ansel_cole_held_the_mast",
+          "actor": "crew.cole",
+          "subject": "crew",
+          "severity": 1,
+          "interpretation": "officer_credit"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["damage_control", "officer_method"],
+      "order_hint": 3,
+      "upgrade": {
+        "text": {
+          "tr": "Kendi armana +7, gövdene +4. Güvertedeki yangını söndür. Cole bunu hanesine yazar. Savaşta bir kez kullanılır.",
+          "en": "Restore 7 Rigging and 4 Hull. Put out any fire aboard. Cole takes the credit. Exhaust."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "player.rigging", "value": 7},
+            {"op": "add", "target": "player.hull", "value": 4},
+            {"op": "clear_condition", "condition": "condition.fire_aboard"},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.ansel_cole_held_the_mast",
+              "actor": "crew.cole",
+              "subject": "crew",
+              "severity": 1,
+              "interpretation": "officer_credit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "card.rooke_reads_the_manifest",
+      "name": {"tr": "Rooke Manifestoyu Okur", "en": "Rooke Reads the Manifest"},
+      "text": {
+        "tr": "Direnç −2. Ganimet +2 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır.",
+        "en": "Resolve −2. Prize +2, never above its starting value. Rooke takes the credit. Exhaust."
+      },
+      "pool": "officer",
+      "archetype": "intimidation",
+      "rarity": "officer",
+      "officer": "crew.rooke",
+      "command_cost": 1,
+      "powder_cost": 0,
+      "timing": "fire_command",
+      "legal_ranges": ["gun", "alongside"],
+      "requirements": [],
+      "effects": [
+        {"op": "add", "target": "enemy.resolve", "value": -2},
+        {"op": "add", "target": "combat.prize_integrity", "value": 2},
+        {
+          "op": "emit_fact",
+          "fact_id": "combat.fact.thomas_rooke_read_the_manifest",
+          "actor": "crew.rooke",
+          "subject": "enemy",
+          "severity": 1,
+          "interpretation": "officer_credit"
+        }
+      ],
+      "post_commit_fallback": [],
+      "destination": "exhaust",
+      "retain": false,
+      "tags": ["fear", "officer_method"],
+      "order_hint": 5,
+      "upgrade": {
+        "text": {
+          "tr": "Direnç −3. Ganimet +3 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır.",
+          "en": "Resolve −3. Prize +3, never above its starting value. Rooke takes the credit. Exhaust."
+        },
+        "changes": {
+          "effects": [
+            {"op": "add", "target": "enemy.resolve", "value": -3},
+            {"op": "add", "target": "combat.prize_integrity", "value": 3},
+            {
+              "op": "emit_fact",
+              "fact_id": "combat.fact.thomas_rooke_read_the_manifest",
+              "actor": "crew.rooke",
+              "subject": "enemy",
+              "severity": 1,
+              "interpretation": "officer_credit"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

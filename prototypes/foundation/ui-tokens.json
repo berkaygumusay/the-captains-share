@@ -1,0 +1,2422 @@
+{
+  "schema_version": 1,
+  "id": "foundation.ui_tokens",
+  "authority": "docs/foundation/00-omurga.md",
+  "explained_in": "docs/foundation/08-gorsel-ses-arayuz.md",
+  "unit": {
+    "name": "u",
+    "rule": "1 u is 1 px at a 1280x720 window with UI scale 100. Final px = round(u * min(window_w/1280, window_h/720) * ui_scale). Text is laid out at that size, never bitmap-scaled.",
+    "px_per_u": {
+      "1280x720": 1.0,
+      "1280x800": 1.0,
+      "1366x768": 1.0667,
+      "1920x1080": 1.5,
+      "2560x1440": 2.0,
+      "3840x2160": 3.0
+    },
+    "ui_scale_steps_percent": [
+      100,
+      115,
+      135,
+      150,
+      175,
+      200
+    ],
+    "default_percent": 100,
+    "distance_preset_percent": 135,
+    "distance_preset_note": "Offered at first launch as \"playing from across the room\". It lifts the 13 u caption to 26 px at 1080p."
+  },
+  "color": {
+    "ui": {
+      "tar": {
+        "hex": "#0C151B",
+        "name_tr": "Katran",
+        "role": "World frame, letterbox, deepest wells"
+      },
+      "ink": {
+        "hex": "#13222B",
+        "name_tr": "Mürekkep",
+        "role": "Default panel for live state and decisions"
+      },
+      "night": {
+        "hex": "#1C323E",
+        "name_tr": "Gece",
+        "role": "Raised panel, unselected option"
+      },
+      "storm": {
+        "hex": "#2A4654",
+        "name_tr": "Fırtına",
+        "role": "Selected or hovered option, tracks"
+      },
+      "line": {
+        "hex": "#5F8291",
+        "name_tr": "Sis hattı",
+        "role": "Non-text strokes and unselected option notch"
+      },
+      "fog": {
+        "hex": "#A8BCC0",
+        "name_tr": "Sis",
+        "role": "Secondary text on dark"
+      },
+      "salt": {
+        "hex": "#EAF0EA",
+        "name_tr": "Tuz",
+        "role": "Primary text on dark"
+      },
+      "light": {
+        "hex": "#FFF0BE",
+        "name_tr": "Işık yarığı",
+        "role": "Focus, current selection, primary action. Nothing else."
+      },
+      "brass": {
+        "hex": "#E8B04A",
+        "name_tr": "Pirinç",
+        "role": "Captain's Share and concealed hoard only"
+      },
+      "verdigris": {
+        "hex": "#74C4AB",
+        "name_tr": "Bakır pası",
+        "role": "Common stock and reserve only"
+      },
+      "foam": {
+        "hex": "#9CD2E2",
+        "name_tr": "Köpük",
+        "role": "Gain or in your favour, always with + or a word"
+      },
+      "madder": {
+        "hex": "#F4968A",
+        "name_tr": "Kökboya",
+        "role": "Loss, damage or against you, always with a minus sign or a word"
+      },
+      "logwood": {
+        "hex": "#C0ABE2",
+        "name_tr": "Bakkam",
+        "role": "Crown Pressure only"
+      },
+      "paper": {
+        "hex": "#D3DBD0",
+        "name_tr": "Tuzlu kâğıt",
+        "role": "Binding records: ledger, Articles, petition, log, chart"
+      },
+      "paper_dim": {
+        "hex": "#BCC7BB",
+        "name_tr": "Eski kâğıt",
+        "role": "Inset and options on paper"
+      },
+      "paper_ink": {
+        "hex": "#14222B",
+        "name_tr": "Kâğıt mürekkebi",
+        "role": "Primary text on paper and on light"
+      },
+      "paper_muted": {
+        "hex": "#3F5058",
+        "name_tr": "Soluk mürekkep",
+        "role": "Secondary text on paper"
+      },
+      "paper_brass": {
+        "hex": "#6B4300",
+        "name_tr": "Kâğıtta pirinç",
+        "role": "Captain's Share on paper"
+      },
+      "paper_verdigris": {
+        "hex": "#1B5647",
+        "name_tr": "Kâğıtta bakır pası",
+        "role": "Common stock on paper"
+      },
+      "paper_foam": {
+        "hex": "#164B63",
+        "name_tr": "Kâğıtta köpük",
+        "role": "Gain on paper"
+      },
+      "paper_madder": {
+        "hex": "#8E241C",
+        "name_tr": "Kâğıtta kökboya",
+        "role": "Loss on paper"
+      },
+      "paper_logwood": {
+        "hex": "#523785",
+        "name_tr": "Kâğıtta bakkam",
+        "role": "Crown Pressure on paper"
+      },
+      "madder_fill": {
+        "hex": "#B54A3D",
+        "name_tr": "Kökboya dolgu",
+        "role": "Filled vote blocks against the captain"
+      },
+      "madder_deep": {
+        "hex": "#5E1F1D",
+        "name_tr": "Kökboya koyu",
+        "role": "Lower edge and stripes of filled loss blocks"
+      }
+    },
+    "on_light": "#14222B",
+    "high_contrast_dark": {
+      "tar": "#000000",
+      "ink": "#000000",
+      "night": "#0C151B",
+      "storm": "#1C323E",
+      "line": "#A8BCC0",
+      "fog": "#DCE6E4",
+      "salt": "#FFFFFF",
+      "light": "#FFF0BE",
+      "brass": "#FFCB6B",
+      "verdigris": "#9BE3CC",
+      "foam": "#B9E6F3",
+      "madder": "#FFB3A8",
+      "logwood": "#D6C6F2",
+      "paper": "#FFFFFF",
+      "paper_dim": "#EDF2EC",
+      "paper_ink": "#14222B",
+      "paper_muted": "#26353C",
+      "paper_brass": "#4E3000",
+      "paper_verdigris": "#0B3F32",
+      "paper_foam": "#0A374B",
+      "paper_madder": "#701410",
+      "paper_logwood": "#3B2269"
+    },
+    "high_contrast_light": {
+      "tar": "#FFFFFF",
+      "ink": "#FFFFFF",
+      "night": "#EDF2EC",
+      "storm": "#D3DBD0",
+      "line": "#3F5058",
+      "fog": "#26353C",
+      "salt": "#0C151B",
+      "light": "#0C151B",
+      "brass": "#4E3000",
+      "verdigris": "#0B3F32",
+      "foam": "#0A374B",
+      "madder": "#701410",
+      "logwood": "#3B2269",
+      "paper": "#FFFFFF",
+      "paper_dim": "#EDF2EC",
+      "paper_ink": "#0C151B",
+      "paper_muted": "#26353C",
+      "paper_brass": "#4E3000",
+      "paper_verdigris": "#0B3F32",
+      "paper_foam": "#0A374B",
+      "paper_madder": "#701410",
+      "paper_logwood": "#3B2269",
+      "on_light": "#FFFFFF"
+    },
+    "colour_sets": {
+      "red_green_safe": {
+        "brass": "#F7F342",
+        "verdigris": "#92B89F",
+        "foam": "#C0F6F7",
+        "madder": "#F49F62",
+        "logwood": "#C5A9E7"
+      },
+      "blue_yellow_safe": {
+        "brass": "#CCAE4E",
+        "verdigris": "#45D4C7",
+        "foam": "#C1EDEE",
+        "madder": "#FA938C",
+        "logwood": "#B5A5F0"
+      },
+      "rule": "Replaces the five meaning colours on dark surfaces. Paper keeps its darker colours, where every value also carries a sign or a word.",
+      "smallest_distance_between_any_two": {
+        "red_green_safe": {
+          "normal": 26.3,
+          "protan": 26.3,
+          "deutan": 26.2
+        },
+        "blue_yellow_safe": {
+          "normal": 29.8,
+          "tritan": 26.7
+        }
+      }
+    },
+    "card_family": {
+      "sail": {
+        "hex": "#8DB4D9",
+        "used_for": "maneuver, evasion",
+        "rule": "Top strip and emblem of a combat card only"
+      },
+      "fire": {
+        "hex": "#E58F5B",
+        "used_for": "gunnery",
+        "rule": "Top strip and emblem of a combat card only"
+      },
+      "blade": {
+        "hex": "#DB8093",
+        "used_for": "boarding",
+        "rule": "Top strip and emblem of a combat card only"
+      },
+      "bone": {
+        "hex": "#E4E2C8",
+        "used_for": "intimidation",
+        "rule": "Top strip and emblem of a combat card only"
+      },
+      "hands": {
+        "hex": "#A9C66B",
+        "used_for": "support, defense",
+        "rule": "Top strip and emblem of a combat card only"
+      }
+    },
+    "rule": "Each semantic colour has one meaning. Colour is never the only signal: every coloured value also carries an icon, a sign or a word."
+  },
+  "world_ramps": {
+    "note": "640x360 world layer only. Dark to light. A pixel outside this list fails the palette check.",
+    "storm": [
+      "#0F1822",
+      "#1B2B3A",
+      "#2C4357",
+      "#476377",
+      "#7390A0",
+      "#A9BFC4"
+    ],
+    "light": [
+      "#8A6A3A",
+      "#C79A4B",
+      "#F0CC7A",
+      "#FFF1C2"
+    ],
+    "sea_bahama_banks": [
+      "#0D2630",
+      "#164049",
+      "#265F64",
+      "#478480",
+      "#7FB0A0",
+      "#BFDCC6"
+    ],
+    "sea_windward_passage": [
+      "#0A1526",
+      "#12243F",
+      "#1E3C5C",
+      "#345C7C",
+      "#5F87A0",
+      "#A3BECB"
+    ],
+    "sea_carolina_coast": [
+      "#141A1B",
+      "#25302E",
+      "#3B4941",
+      "#5D6A57",
+      "#8A9078",
+      "#BBBA9B"
+    ],
+    "wood": [
+      "#1A1412",
+      "#33231C",
+      "#543829",
+      "#7C563A",
+      "#A87E55",
+      "#D0AE82"
+    ],
+    "sail": [
+      "#3B3D3F",
+      "#6B6A64",
+      "#A69F8D",
+      "#CFC6AE",
+      "#EDE6D2"
+    ],
+    "iron": [
+      "#14181C",
+      "#2A3138",
+      "#47525A",
+      "#6F7B81"
+    ],
+    "sand": [
+      "#4A4034",
+      "#6E5E49",
+      "#A08C6C",
+      "#CDBB95"
+    ],
+    "leaf": [
+      "#10201A",
+      "#1E3827",
+      "#35573A",
+      "#5C7F49"
+    ],
+    "madder_cloth": [
+      "#2E1114",
+      "#4A1B1C",
+      "#7E2D2A",
+      "#B54A3D"
+    ],
+    "indigo_cloth": [
+      "#0F162B",
+      "#1B2A50",
+      "#34508A",
+      "#6D8DBE"
+    ],
+    "ochre_cloth": [
+      "#3A2B10",
+      "#6A4C1B",
+      "#A07A2C",
+      "#CDA550"
+    ],
+    "verdigris_cloth": [
+      "#122A27",
+      "#24524A",
+      "#478B7A",
+      "#8CC0AC"
+    ],
+    "skin_deep": [
+      "#2A1712",
+      "#4E2B1F",
+      "#7C4A33",
+      "#A66E4C"
+    ],
+    "skin_brown": [
+      "#3A1F18",
+      "#6E4030",
+      "#A8694C",
+      "#D69A74"
+    ],
+    "skin_olive": [
+      "#3C2A1C",
+      "#735238",
+      "#AC8058",
+      "#D9B184"
+    ],
+    "skin_weathered": [
+      "#4A2A22",
+      "#8A5644",
+      "#C48A6C",
+      "#EDBE9C"
+    ]
+  },
+  "type": {
+    "families": {
+      "voice": {
+        "family": "Libre Caslon Text",
+        "fallback": [
+          "Georgia",
+          "serif"
+        ],
+        "license": "OFL-1.1",
+        "use": "Titles, spoken lines, Article text, log prose",
+        "weights": [
+          400,
+          700
+        ]
+      },
+      "plain": {
+        "family": "Atkinson Hyperlegible Next",
+        "fallback": [
+          "Arial",
+          "sans-serif"
+        ],
+        "license": "OFL-1.1",
+        "use": "Numbers, rules, buttons, labels, settings",
+        "weights": [
+          400,
+          600,
+          700
+        ],
+        "features": [
+          "tnum",
+          "lnum"
+        ]
+      }
+    },
+    "plain_font_option": "Replaces the voice family with the plain family everywhere.",
+    "glyph_test": "ĞğİıŞşÇçÖöÜü ÂâÎîÛû Éé Êê àâçèéêëîïôùûüœ “”‘’ – − ≈ ×",
+    "scale_u": {
+      "caption": {
+        "size": 13,
+        "line": 1.35,
+        "family": "plain",
+        "weight": 400
+      },
+      "small": {
+        "size": 15,
+        "line": 1.35,
+        "family": "plain",
+        "weight": 400
+      },
+      "body": {
+        "size": 16,
+        "line": 1.5,
+        "family": "plain",
+        "weight": 400
+      },
+      "action": {
+        "size": 16,
+        "line": 1.3,
+        "family": "plain",
+        "weight": 600
+      },
+      "primary_action": {
+        "size": 17,
+        "line": 1.3,
+        "family": "plain",
+        "weight": 700
+      },
+      "speech": {
+        "size": 18,
+        "line": 1.5,
+        "family": "voice",
+        "weight": 400
+      },
+      "heading_3": {
+        "size": 17,
+        "line": 1.2,
+        "family": "voice",
+        "weight": 700
+      },
+      "heading_2": {
+        "size": 21,
+        "line": 1.2,
+        "family": "voice",
+        "weight": 700
+      },
+      "heading_1": {
+        "size": 26,
+        "line": 1.2,
+        "family": "voice",
+        "weight": 700
+      },
+      "result": {
+        "size": 34,
+        "line": 1.15,
+        "family": "voice",
+        "weight": 700
+      },
+      "number_large": {
+        "size": 24,
+        "line": 1.1,
+        "family": "plain",
+        "weight": 700
+      }
+    },
+    "minimum_u": 13,
+    "minimum_px_at_1080p": 19.5,
+    "line_length_max_characters": 70,
+    "case": "Sentence case everywhere. No all-caps labels.",
+    "alignment": "Left. Numbers in tables right-aligned with tabular figures."
+  },
+  "space_u": {
+    "xs": 4,
+    "s": 8,
+    "m": 12,
+    "l": 16,
+    "xl": 20,
+    "xxl": 32
+  },
+  "layout_u": {
+    "stage": [
+      1280,
+      720
+    ],
+    "margin_x": 32,
+    "hud_height": 54,
+    "hint_bar_height": 34,
+    "content_top": 72,
+    "content_bottom": 672,
+    "column_gap": 24,
+    "minimum_target": [
+      44,
+      36
+    ],
+    "touch_target_steam_deck": [
+      44,
+      44
+    ]
+  },
+  "shape": {
+    "panel": "Rectangle with the top-right corner cut 14 u. No radius, no shadow, no outline.",
+    "paper": "Rectangle with the bottom-right corner cut 18 u. No torn edges, no stains under text.",
+    "option": "Rectangle with a 5 u notch on the left; 10 u and light when selected or focused.",
+    "primary_action": "Solid light block. Exactly one per screen.",
+    "ring": "3 u ring in light on dark, in paper_ink on paper."
+  },
+  "certainty": {
+    "owner": "difficulty.json visibility",
+    "exact": {
+      "mark": "plain bold number",
+      "tr": "kesin",
+      "en": "exact"
+    },
+    "estimate": {
+      "mark": "the word, then a range with a dashed underline, never a single number",
+      "tr": "yaklaşık",
+      "en": "about"
+    },
+    "trend": {
+      "mark": "arrow and a word, no number",
+      "tr": "yaklaşır, uzaklaşır",
+      "en": "warms, cools"
+    },
+    "hidden": {
+      "mark": "hatched box with the word",
+      "tr": "bilinmiyor",
+      "en": "unknown"
+    },
+    "change": {
+      "mark": "old value, small filled triangle, new value",
+      "reader_text": {
+        "tr": "{old}, olacak {new}",
+        "en": "{old}, becomes {new}"
+      }
+    }
+  },
+  "motion_ms": {
+    "focus": 80,
+    "select": 120,
+    "panel_open": 180,
+    "number_change": 300,
+    "toast_note": "A message stays until the next press. Nothing disappears on its own.",
+    "coin_move": 350,
+    "card_play": 220,
+    "combat_event": 350,
+    "enemy_event": 500,
+    "vote_step": 600,
+    "screen_change": 240,
+    "hold_to_confirm": 700,
+    "easing": "ease_out",
+    "animation_speed": {
+      "normal": 1,
+      "fast": 2,
+      "skip": "results at once"
+    },
+    "skip": "Any confirm press finishes the running step; holding it finishes the whole sequence.",
+    "reduced_motion": {
+      "all_movement": 0,
+      "cross_fade": 80,
+      "screen_shake": 0,
+      "flash": 0,
+      "parallax": 0
+    }
+  },
+  "audio_buses": {
+    "Master": "master",
+    "Music": "music",
+    "Ambience": "sea",
+    "SFX": "effects",
+    "UI": "interface",
+    "Voice": "voices"
+  },
+  "contrast": {
+    "method": "WCAG 2.x relative luminance, floored to two decimals",
+    "standard": [
+      {
+        "foreground": "salt",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 15.93,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 9.32,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 16.21,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 9.43,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.98,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 11.17,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.4,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.92,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 14.05,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.22,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 14.29,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.31,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.91,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 9.85,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.41,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.87,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 11.52,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.74,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 11.71,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.81,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.49,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.08,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.07,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.45,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.63,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 5.05,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.77,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 5.1,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.86,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.05,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.55,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.83,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 11.45,
+        "pass": true
+      },
+      {
+        "foreground": "paper_muted",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 5.92,
+        "pass": true
+      },
+      {
+        "foreground": "paper_brass",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.1,
+        "pass": true
+      },
+      {
+        "foreground": "paper_verdigris",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.0,
+        "pass": true
+      },
+      {
+        "foreground": "paper_foam",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.67,
+        "pass": true
+      },
+      {
+        "foreground": "paper_madder",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.12,
+        "pass": true
+      },
+      {
+        "foreground": "paper_logwood",
+        "background": "paper",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.6,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 9.29,
+        "pass": true
+      },
+      {
+        "foreground": "paper_muted",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.81,
+        "pass": true
+      },
+      {
+        "foreground": "paper_brass",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.95,
+        "pass": true
+      },
+      {
+        "foreground": "paper_verdigris",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.87,
+        "pass": true
+      },
+      {
+        "foreground": "paper_foam",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 5.41,
+        "pass": true
+      },
+      {
+        "foreground": "paper_madder",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.97,
+        "pass": true
+      },
+      {
+        "foreground": "paper_logwood",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 5.35,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "light",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 14.27,
+        "pass": true
+      },
+      {
+        "foreground": "line",
+        "background": "ink",
+        "kind": "non_text",
+        "required": 3.0,
+        "ratio": 3.94,
+        "pass": true
+      },
+      {
+        "foreground": "line",
+        "background": "night",
+        "kind": "non_text",
+        "required": 3.0,
+        "ratio": 3.23,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "ink",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 14.29,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "night",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 11.71,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "storm",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 8.77,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "tar",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 16.21,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 11.45,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper_dim",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 9.29,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "madder_fill",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.52,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "disabled_stripe(ink/night)",
+        "kind": "text",
+        "required": 3.0,
+        "ratio": 6.74,
+        "pass": true
+      },
+      {
+        "foreground": "card.sail",
+        "background": "tar",
+        "kind": "icon",
+        "required": 3.0,
+        "ratio": 8.48,
+        "pass": true
+      },
+      {
+        "foreground": "card.fire",
+        "background": "tar",
+        "kind": "icon",
+        "required": 3.0,
+        "ratio": 7.38,
+        "pass": true
+      },
+      {
+        "foreground": "card.blade",
+        "background": "tar",
+        "kind": "icon",
+        "required": 3.0,
+        "ratio": 6.6,
+        "pass": true
+      },
+      {
+        "foreground": "card.bone",
+        "background": "tar",
+        "kind": "icon",
+        "required": 3.0,
+        "ratio": 14.06,
+        "pass": true
+      },
+      {
+        "foreground": "card.hands",
+        "background": "tar",
+        "kind": "icon",
+        "required": 3.0,
+        "ratio": 9.63,
+        "pass": true
+      }
+    ],
+    "high_contrast_dark": [
+      {
+        "foreground": "salt",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 21.0,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.48,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.45,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.0,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.25,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 15.67,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.26,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 13.21,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 21.0,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.48,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.45,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.0,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.25,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 15.67,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.26,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 13.21,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.47,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.21,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.3,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.51,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 13.76,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.77,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.6,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 13.33,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.46,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.71,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.89,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 9.04,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 9.95,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 7.78,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.39,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.23,
+        "pass": true
+      },
+      {
+        "foreground": "paper_muted",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.67,
+        "pass": true
+      },
+      {
+        "foreground": "paper_brass",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.02,
+        "pass": true
+      },
+      {
+        "foreground": "paper_verdigris",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.85,
+        "pass": true
+      },
+      {
+        "foreground": "paper_foam",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.64,
+        "pass": true
+      },
+      {
+        "foreground": "paper_madder",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.68,
+        "pass": true
+      },
+      {
+        "foreground": "paper_logwood",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.97,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.31,
+        "pass": true
+      },
+      {
+        "foreground": "paper_muted",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.17,
+        "pass": true
+      },
+      {
+        "foreground": "paper_brass",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.59,
+        "pass": true
+      },
+      {
+        "foreground": "paper_verdigris",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.45,
+        "pass": true
+      },
+      {
+        "foreground": "paper_foam",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.14,
+        "pass": true
+      },
+      {
+        "foreground": "paper_madder",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.3,
+        "pass": true
+      },
+      {
+        "foreground": "paper_logwood",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.43,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "light",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 14.27,
+        "pass": true
+      },
+      {
+        "foreground": "line",
+        "background": "ink",
+        "kind": "non_text",
+        "required": 3.0,
+        "ratio": 10.61,
+        "pass": true
+      },
+      {
+        "foreground": "line",
+        "background": "night",
+        "kind": "non_text",
+        "required": 3.0,
+        "ratio": 9.32,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "ink",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 18.45,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "night",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 16.21,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "storm",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 11.71,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "tar",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 18.45,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 16.23,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper_dim",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 14.31,
+        "pass": true
+      }
+    ],
+    "high_contrast_light": [
+      {
+        "foreground": "salt",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.67,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.02,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.85,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.64,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.68,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "tar",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.97,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.67,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.02,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.85,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.64,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.68,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "ink",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.97,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.25,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.17,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.25,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.59,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.45,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.14,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.3,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "night",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.43,
+        "pass": true
+      },
+      {
+        "foreground": "salt",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 13.0,
+        "pass": true
+      },
+      {
+        "foreground": "fog",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.94,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 13.0,
+        "pass": true
+      },
+      {
+        "foreground": "brass",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.48,
+        "pass": true
+      },
+      {
+        "foreground": "verdigris",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.36,
+        "pass": true
+      },
+      {
+        "foreground": "foam",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.91,
+        "pass": true
+      },
+      {
+        "foreground": "madder",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 8.24,
+        "pass": true
+      },
+      {
+        "foreground": "logwood",
+        "background": "storm",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 9.15,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "paper_muted",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.67,
+        "pass": true
+      },
+      {
+        "foreground": "paper_brass",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.02,
+        "pass": true
+      },
+      {
+        "foreground": "paper_verdigris",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.85,
+        "pass": true
+      },
+      {
+        "foreground": "paper_foam",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.64,
+        "pass": true
+      },
+      {
+        "foreground": "paper_madder",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.68,
+        "pass": true
+      },
+      {
+        "foreground": "paper_logwood",
+        "background": "paper",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 12.97,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 16.25,
+        "pass": true
+      },
+      {
+        "foreground": "paper_muted",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.17,
+        "pass": true
+      },
+      {
+        "foreground": "paper_brass",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.59,
+        "pass": true
+      },
+      {
+        "foreground": "paper_verdigris",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.45,
+        "pass": true
+      },
+      {
+        "foreground": "paper_foam",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.14,
+        "pass": true
+      },
+      {
+        "foreground": "paper_madder",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 10.3,
+        "pass": true
+      },
+      {
+        "foreground": "paper_logwood",
+        "background": "paper_dim",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 11.43,
+        "pass": true
+      },
+      {
+        "foreground": "line",
+        "background": "ink",
+        "kind": "non_text",
+        "required": 3.0,
+        "ratio": 8.4,
+        "pass": true
+      },
+      {
+        "foreground": "line",
+        "background": "night",
+        "kind": "non_text",
+        "required": 3.0,
+        "ratio": 7.4,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "ink",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "night",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 16.25,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "storm",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 13.0,
+        "pass": true
+      },
+      {
+        "foreground": "light",
+        "background": "tar",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 18.44,
+        "pass": true
+      },
+      {
+        "foreground": "paper_ink",
+        "background": "paper_dim",
+        "kind": "focus_ring",
+        "required": 3.0,
+        "ratio": 16.25,
+        "pass": true
+      },
+      {
+        "foreground": "on_light",
+        "background": "light",
+        "kind": "text",
+        "required": 7.0,
+        "ratio": 18.44,
+        "pass": true
+      }
+    ],
+    "colour_sets": [
+      {
+        "set": "red_green_safe",
+        "foreground": "brass",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 15.67,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "brass",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 13.82,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "brass",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 11.33,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "brass",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.49,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "verdigris",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.41,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "verdigris",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.41,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "verdigris",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.08,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "verdigris",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.55,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "foam",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 15.6,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "foam",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 13.75,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "foam",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 11.27,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "foam",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.45,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "madder",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.76,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "madder",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.72,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "madder",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.33,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "madder",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.74,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "logwood",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.96,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "logwood",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.9,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "logwood",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.47,
+        "pass": true
+      },
+      {
+        "set": "red_green_safe",
+        "foreground": "logwood",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.85,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "brass",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.54,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "brass",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.53,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "brass",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.17,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "brass",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.62,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "verdigris",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 10.09,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "verdigris",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.9,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "verdigris",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.29,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "verdigris",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 5.46,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "foam",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 14.59,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "foam",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 12.86,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "foam",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 10.54,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "foam",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.9,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "madder",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.44,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "madder",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.44,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "madder",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.1,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "madder",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.57,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "logwood",
+        "background": "tar",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 8.43,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "logwood",
+        "background": "ink",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 7.43,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "logwood",
+        "background": "night",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 6.09,
+        "pass": true
+      },
+      {
+        "set": "blue_yellow_safe",
+        "foreground": "logwood",
+        "background": "storm",
+        "kind": "text",
+        "required": 4.5,
+        "ratio": 4.56,
+        "pass": true
+      }
+    ]
+  },
+  "colour_vision": {
+    "method": "Machado et al. 2009 matrices, severity 1.0, linear RGB; CIE76 distance. A calculation, not a test with people.",
+    "pairs": [
+      {
+        "pair": [
+          "brass",
+          "verdigris"
+        ],
+        "delta_e76": {
+          "normal": 67.2,
+          "protan": 50.3,
+          "deutan": 56.2,
+          "tritan": 69.7
+        },
+        "also_separated_by": "seal icon versus chest icon, and the full name"
+      },
+      {
+        "pair": [
+          "foam",
+          "madder"
+        ],
+        "delta_e76": {
+          "normal": 59.8,
+          "protan": 30.5,
+          "deutan": 40.8,
+          "tritan": 75.4
+        },
+        "also_separated_by": "plus or minus sign, solid versus striped fill"
+      },
+      {
+        "pair": [
+          "brass",
+          "madder"
+        ],
+        "delta_e76": {
+          "normal": 44.0,
+          "protan": 44.7,
+          "deutan": 33.5,
+          "tritan": 13.2
+        },
+        "also_separated_by": "seal icon versus minus sign"
+      },
+      {
+        "pair": [
+          "logwood",
+          "foam"
+        ],
+        "delta_e76": {
+          "normal": 34.7,
+          "protan": 18.4,
+          "deutan": 11.0,
+          "tritan": 31.4
+        },
+        "also_separated_by": "crown icon versus plus sign"
+      },
+      {
+        "pair": [
+          "verdigris",
+          "foam"
+        ],
+        "delta_e76": {
+          "normal": 26.0,
+          "protan": 21.5,
+          "deutan": 19.3,
+          "tritan": 10.8
+        },
+        "also_separated_by": "chest icon versus plus sign"
+      },
+      {
+        "pair": [
+          "brass",
+          "light"
+        ],
+        "delta_e76": {
+          "normal": 39.8,
+          "protan": 39.5,
+          "deutan": 37.0,
+          "tritan": 34.5
+        },
+        "also_separated_by": "light is only ever a filled block or a ring, brass is only ever text or a coin"
+      }
+    ]
+  }
+}

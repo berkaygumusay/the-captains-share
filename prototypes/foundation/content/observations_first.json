@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.observations_first",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "observations": [
+    {
+      "id": "observation.bowl_pushed_away",
+      "reveals": "forming_grievance",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "{name} akşam yemeğinde kâsesini itti ve tek bir konudan söz etti: {value}. Yanındakiler başını salladı.",
+        "en": "At supper {name} pushed the bowl away and spoke of one thing only: {value}. There was nodding along the bench."
+      }
+    },
+    {
+      "id": "observation.talk_that_stops",
+      "reveals": "forming_grievance",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Sen yaklaşınca konuşma kesiliyor. {name} başlatmış, konu şu: {value}. Sana henüz kimse söylemedi.",
+        "en": "The talk stops when you come near. It was {name} who started it, and it is about this: {value}. Nobody has told you yet."
+      }
+    },
+    {
+      "id": "observation.same_words",
+      "reveals": "cohort_drift",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "{name} artık {to} ne derse onu tekrarlıyor. Sana bakışları da {watches} vardiya sonra onunkine bir adım daha yaklaşacak.",
+        "en": "By now {name} say whatever {to} says. Watches until they move one step nearer to that opinion of you: {watches}."
+      }
+    },
+    {
+      "id": "observation.places_at_the_kettle",
+      "reveals": "cohort_drift",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Kazanın başında yerler değişti. {name} şimdi {to} nereye oturursa oraya oturuyor. Ona bir adım daha yaklaşmalarına {watches} vardiya kaldı.",
+        "en": "Places have changed round the kettle, and {name} now sit wherever {to} sits. Watches until they come one step closer: {watches}."
+      }
+    },
+    {
+      "id": "observation.ear_to_the_deck",
+      "reveals": "ship_threshold",
+      "speaker": "crew.cole",
+      "eligible": [
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Cole kulağını güverteye dayadı, kalktı ve iki şey söyledi. Şimdi: {value}. Savaşta sınır: {threshold}.",
+        "en": "Cole put his ear to the deck and told you two things. How it stands: {value}. Where it hurts in a fight: {threshold}."
+      }
+    },
+    {
+      "id": "observation.two_lines_on_the_slate",
+      "reveals": "ship_threshold",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Yoklama tahtasında alt alta iki satır var. Üstte eldeki: {value}. Altta, savaşta altına düşmek istemeyeceğin çizgi: {threshold}.",
+        "en": "Two lines on the slate. The upper is what you have: {value}. The lower is where a fight starts to cost you: {threshold}."
+      }
+    },
+    {
+      "id": "observation.corks_on_sacks",
+      "reveals": "stores_margin",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Aşçı her çuvala bir tıpa koydu, sonra tıpaları topladı. Bu tayfayla yiyecek {watches} vardiya yeter. Gemiye binen her boğaz bunu kısaltır.",
+        "en": "The cook laid a cork on every sack, then gathered them up. Watches of food for this crew: {watches}. Every new mouth shortens it."
+      }
+    },
+    {
+      "id": "observation.so_much_bread",
+      "reveals": "stores_margin",
+      "speaker": "crew.mercer",
+      "eligible": [
+        {
+          "state": "alive.crew.mercer",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "“Tayfa belli, ekmek belli” dedi Mercer. “{watches} vardiya. Yol uzarsa ekmek uzamaz.”",
+        "en": "“So many hands, so much bread,” said Mercer. “In Watches, {watches}. If the passage runs long, the bread won't.”"
+      }
+    },
+    {
+      "id": "observation.fishermans_hands",
+      "reveals": "contact_ahead",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Karşıdan gelen bir balıkçı ileride gördüğü gemiyi elleriyle tarif etti: {value}. Rotası sizinkini kesiyor.",
+        "en": "A fisherman coming the other way described the ship he had seen ahead, mostly with his hands: {value}. Her course crosses yours."
+      }
+    },
+    {
+      "id": "observation.orange_peel",
+      "reveals": "contact_ahead",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Suda portakal kabukları yüzüyor, renkleri hâlâ canlı. Gözcü aşağı seslendi: {value}. Bu sefer bitmeden onunla karşılaşacaksınız.",
+        "en": "There is orange peel in the water, still bright. The lookout called down: {value}. You will meet her before this voyage is out."
+      }
+    },
+    {
+      "id": "observation.shouted_across",
+      "reveals": "port_market",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "{port} yönünden gelen bir tuz teknesi yanınızdan geçerken pazarın ne istediğini bağırdı: {value}.",
+        "en": "A salt boat out of {port} shouted across what the market there is asking for: {value}."
+      }
+    },
+    {
+      "id": "observation.supposing_you_sell",
+      "reveals": "port_market",
+      "speaker": "crew.rooke",
+      "eligible": [
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Rooke avucundaki kâğıdı açtı. “{port} pazarında talep şöyle: {value}. Satmaya niyetiniz varsa.”",
+        "en": "Rooke unfolded a slip of paper. “Demand at {port} is as follows: {value}. Supposing you mean to sell.”"
+      }
+    },
+    {
+      "id": "observation.names_at_the_landing",
+      "reveals": "port_watch",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "{port} ağzından dönen bir kayıkçı kıyıda herkese adının sorulduğunu söyledi. Varışta tutuklanma ihtimali yüzde {percent}. Kapalı hizmet: {services}.",
+        "en": "A boatman from {port} says they ask everyone's name at the landing. Chance of arrest on arrival: {percent} in a hundred. Closed there: {services}."
+      }
+    },
+    {
+      "id": "observation.worse_odds",
+      "reveals": "port_watch",
+      "speaker": "crew.shaw",
+      "eligible": [
+        {
+          "state": "alive.crew.shaw",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Shaw zarı havaya atıp tuttu. “{port} kapısında yüzde {percent} yakalanırsın. Kapalı olan: {services}. Daha kötüsüne de oynadım.”",
+        "en": "Shaw tossed a die and caught it. “At {port} it's {percent} in a hundred they take you. Shut there: {services}. I've played worse.”"
+      }
+    },
+    {
+      "id": "observation.two_figures_burned",
+      "reveals": "clerk_silence",
+      "speaker": "crew.rooke",
+      "eligible": [
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Rooke bir kâğıda iki rakam yazıp sana çevirdi. Susması için gereken güven {threshold}, bugünkü güveni {value}. Kâğıdı mumda yaktı.",
+        "en": "Rooke wrote down two figures and let you read them. Trust he needs to keep quiet: {threshold}. Trust he has: {value}. He burned the paper."
+      }
+    },
+    {
+      "id": "observation.rate_of_silence",
+      "reveals": "clerk_silence",
+      "speaker": "crew.rooke",
+      "eligible": [
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "“Susmanın da bir kuru var” dedi Rooke. “Gereken güven {threshold}. Size duyduğum {value}. Çıkarmayı siz yapın.”",
+        "en": "“Silence has its rate,” said Rooke. “It asks for a trust of {threshold}. Mine in you stands at {value}. You may do the subtraction.”"
+      }
+    },
+    {
+      "id": "observation.will_not_heal",
+      "reveals": "echo_of_choice",
+      "speaker": "crew.baptiste",
+      "eligible": [
+        {
+          "state": "alive.crew.baptiste",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "“Bu kendiliğinden kapanmaz, Kaptan” dedi Baptiste. Sözünü ettiği şey: {value}. En geç {watches} vardiya içinde yeniden açılır.",
+        "en": "“That will not close by itself, Captain,” said Baptiste. He meant this: {value}. Watches until it opens again, at most: {watches}."
+      }
+    },
+    {
+      "id": "observation.not_over_yet",
+      "reveals": "echo_of_choice",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Bitti sandığın bir iş güvertede yine konuşuluyor: {value}. En geç {watches} vardiya sonra karşına çıkacak.",
+        "en": "They are talking again about something you may have thought was over: {value}. Watches until it reaches you, at most: {watches}."
+      }
+    },
+    {
+      "id": "observation.echo_silence_landfall",
+      "reveals": "echo_remark",
+      "speaker": null,
+      "eligible": [
+        {
+          "state": "flag.echo_silence",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "“Harrow da kara görünmeden söylemezdi” dedi halat toplayan biri.",
+        "en": "“Harrow never told us till we'd raised land, either,” said a man coiling rope."
+      }
+    },
+    {
+      "id": "observation.echo_short_count_first",
+      "reveals": "echo_remark",
+      "speaker": null,
+      "eligible": [
+        {
+          "state": "flag.echo_short_count",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Irgatın başında biri mırıldandı: “Harrow da önce kendi saymıştı.”",
+        "en": "At the capstan somebody muttered, “Harrow used to count it first himself.”"
+      }
+    },
+    {
+      "id": "observation.echo_broken_word_hand",
+      "reveals": "echo_remark",
+      "speaker": null,
+      "eligible": [
+        {
+          "state": "flag.echo_broken_word",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Topçulardan biri avucuna baktı. “Harrow da elimi sıkmıştı” dedi.",
+        "en": "One of the gunners looked at his palm. “Harrow shook my hand too,” he said."
+      }
+    },
+    {
+      "id": "observation.echo_spent_lives_hammock",
+      "reveals": "echo_remark",
+      "speaker": null,
+      "eligible": [
+        {
+          "state": "flag.echo_spent_lives",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Boş bir hamak toplanıyordu. “Harrow zamanında da biz toplardık” dedi biri.",
+        "en": "They were taking down an empty hammock. “We did this for Harrow too,” somebody said."
+      }
+    },
+    {
+      "id": "observation.glass_turned",
+      "reveals": "next_watch_sign",
+      "speaker": null,
+      "eligible": [],
+      "text": {
+        "tr": "Kum saati çevrildi. Sıradaki vardiyanın ne getireceği şimdiden belli: {value}.",
+        "en": "The glass has been turned, and it is already plain what the next Watch will bring: {value}."
+      }
+    },
+    {
+      "id": "observation.hand_on_the_rail",
+      "reveals": "next_watch_sign",
+      "speaker": "crew.cole",
+      "eligible": [
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "text": {
+        "tr": "Cole elini küpeşteye koyup bekledi. “Sıradaki vardiyayı duydum” dedi. “{value}.”",
+        "en": "Cole laid a hand on the rail and waited. “I've heard the next Watch,” he said. “{value}.”"
+      }
+    }
+  ]
+}

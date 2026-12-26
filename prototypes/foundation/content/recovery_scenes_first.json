@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.recovery_scenes_first",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "recovery_scenes": [
+    {
+      "id": "recovery.starving_weevil_bowl",
+      "state": "recovery.starving",
+      "place": "sea",
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "bread_sack",
+          "knife"
+        ]
+      },
+      "title": {
+        "tr": "Böceklerin Tası",
+        "en": "A Bowl for the Weevils"
+      },
+      "body": {
+        "tr": "Son çuvalı bezin üstüne silkelediler. Bir avuç kırıntı düştü, yirmi üç de böcek. Böcekleri biri saydı, bir başkası ayrı bir tasa koydu. Tas hâlâ orada duruyor, kimse dökmüyor. En yakın kıyı iki gün ötede. Arada tek bir balıkçı teknesi var.",
+        "en": "They shook the last sack out over a cloth. A handful of crumbs fell, and twenty-three weevils. One man counted the weevils and another put them in a bowl of their own. The bowl is still there. Nobody has emptied it. The nearest shore is two days off, and there is one fishing boat in between."
+      },
+      "exit_results": {
+        "run_for_shore": {
+          "tr": "Su buldular, iki de yaban domuzu vurdular. Akşam yoklamasında üç ad cevapsız kaldı. Sandaldan ağaçlara, yürüyerek gitmiş üç kişinin ayak izi uzanıyordu.",
+          "en": "They found water and shot two wild pigs. At the evening roll three names went unanswered. Three lines of footprints led from the boat to the trees, at a walk."
+        },
+        "empty_a_fisherman": {
+          "tr": "Adam ağını topladı, siz fıçılarını. Büyük çocuk alınan her fıçı için bir parmağını büktü. Ayrılırken iki eli de yumruktu.",
+          "en": "He took in his net while you took his casks. For each cask the older child bent down a finger. When you cast off, both hands were fists."
+        }
+      }
+    },
+    {
+      "id": "recovery.starving_half_biscuit",
+      "state": "recovery.starving",
+      "place": "sea",
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "coin_pile",
+          "bread_sack",
+          "lantern"
+        ]
+      },
+      "title": {
+        "tr": "Yarım Peksimet",
+        "en": "Half a Biscuit"
+      },
+      "body": {
+        "tr": "Sabah yarım peksimet bir sekizliğe satıldı. Öğlen üç istediler. Akşama satan kalmadı, elinde parasıyla bekleyenler var. Baş tarafta iki güverteci eski bir çorba kemiğini sırayla emiyor, kum saatiyle. Sancakta kıyının çizgisi görünüyor, iskelede bir balıkçı feneri.",
+        "en": "In the morning half a biscuit went for one piece of eight. By noon they wanted three. By evening there were no sellers, only people standing about with money. Up forward two deckhands are taking turns at an old soup bone, by the sandglass. To starboard there is a line of shore, and to port a fisherman's lantern."
+      },
+      "exit_results": {
+        "run_for_shore": {
+          "tr": "Kıyıda yengeç vardı, bir de midede duran acı bir kök. Karanlık basınca üç kişi eksikti. Kumpanyanın tüfeklerini bir ağaca dayayıp bırakmışlardı, üçünü de.",
+          "en": "There were crabs ashore, and a bitter root that stayed down. By dark three men were missing. They had stood the company's muskets against a tree, all three of them, and gone."
+        },
+        "empty_a_fisherman": {
+          "tr": "Balıkçı iki çocuğunu son fıçının üstüne oturttu. Kimse onları kaldırmak istemedi, o fıçıyı bıraktınız. Siz uzaklaşırken küçüğü el salladı.",
+          "en": "The fisherman sat his two children on the last cask. Nobody would lift them off, so you left him that one. As you pulled away the little one waved."
+        }
+      }
+    },
+    {
+      "id": "recovery.starving_onions",
+      "state": "recovery.starving",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "harbour",
+        "props": [
+          "kettle",
+          "knife"
+        ]
+      },
+      "title": {
+        "tr": "Soğan Kokusu",
+        "en": "Onions"
+      },
+      "body": {
+        "tr": "Kıyıda biri soğan kızartıyor. Bütün tayfa küpeşteye dizilmiş, konuşmadan o yana dönük duruyor. Aşçı kazanı ovuyor; üç gündür içinde bir şey pişmedi. Bir güverteci bıçakla kemerine yeni bir delik açtı, sonra bıçağı yanındakine uzattı.",
+        "en": "Somebody ashore is frying onions. The whole crew is at the rail, facing that way, and nobody is talking. The cook is scrubbing the kettle. Nothing has been in it for three days. One of the deckhands cut a new hole in his belt with a knife, and passed the knife along."
+      },
+      "exit_results": {
+        "stores_on_credit": {
+          "tr": "Fıçılar kayıkla geldi. Birinin kapağında başka bir geminin adı vardı, üstü çizilmiş. İçindeki et iyiydi. Aşçı fiyatı öğrenince kazana bir kepçe daha su kattı.",
+          "en": "The casks came out by boat. One had another ship's name on the lid, crossed through. The pork in it was good. When the cook heard what it cost he added a ladle of water."
+        },
+        "beg_the_market": {
+          "tr": "Tezgâhlar kapanınca altlarını dolaştınız. Dış yapraklar, ezilmiş muzlar. Toparlanan bir kadın hiç konuşmadan lambasını sizden yana çevirdi.",
+          "en": "After the stalls had shut you went along underneath them. Outer leaves, split plantains. A woman who was packing up said nothing, and turned her lamp so that you could see."
+        }
+      }
+    },
+    {
+      "id": "recovery.crippled_sound_side",
+      "state": "recovery.crippled",
+      "place": "sea",
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "anchor",
+          "bell",
+          "broken_spar"
+        ]
+      },
+      "title": {
+        "tr": "Sağlam Taraf",
+        "en": "The Sound Side"
+      },
+      "body": {
+        "tr": "Marangoz yamağı güvertenin ortasına boydan boya bir halat uzattı. Sağlam olanlar bu yana, olmayanlar öbür yana konuyor. Sağlam tarafta bir çapa, iki kova, bir de çan var. Çan 1711'den beri çatlak. Kimse onu öbür yana taşımadı.",
+        "en": "The carpenter's mate has laid a rope down the middle of the deck. Whatever is sound goes on this side, and whatever isn't goes on that. On the sound side there are an anchor, two buckets and the bell. The bell has been cracked since 1711. Nobody has moved it across."
+      },
+      "exit_results": {
+        "careen_on_a_beach": {
+          "tr": "Gemi kumda yan yattı, siz de dokuz gün yokuşta yaşadınız. Onuncu gün burnun ardından bir yelken çıktı, yavaşladı, yoluna gitti.",
+          "en": "She lay over on the sand, and for nine days you all lived on a slope. On the tenth a sail came round the point, slowed, and went on."
+        },
+        "cut_up_the_boats": {
+          "tr": "Filikanın kaburgası deliklere, kürekleri serene gitti. Durduğu yerde, güvertenin üstünde kayık biçiminde açık renk bir iz kaldı.",
+          "en": "The longboat's ribs went into the holes and her oars into the yards. Where she used to stand the deck is paler, in the shape of a boat."
+        }
+      }
+    },
+    {
+      "id": "recovery.crippled_sounding_rod",
+      "state": "recovery.crippled",
+      "place": "sea",
+      "eligible": [
+        {
+          "state": "ship.hull",
+          "operator": "less_than",
+          "value": 6
+        }
+      ],
+      "art": {
+        "scene": "hold",
+        "props": [
+          "pump",
+          "lantern"
+        ]
+      },
+      "title": {
+        "tr": "Dizden Kemere",
+        "en": "From Knee to Belt"
+      },
+      "body": {
+        "tr": "Ambardaki suyu ölçen güverteci sayıyı bağırmayı bıraktı, kendi üstünde gösteriyor. Sabah dizini göstermişti, öğlen kemerini. Tulumbada dört kişi var. Sıradaki dört kişi ayakta uyuyor, biri uyurken de kollarını indirip kaldırıyor.",
+        "en": "The deckhand who measures the water in the hold has given up shouting the figure. He shows it on himself. This morning it was his knee, and by noon it was his belt. There are four on the pump. The next four are asleep on their feet, and one of them is pumping in his sleep."
+      },
+      "exit_results": {
+        "careen_on_a_beach": {
+          "tr": "Teknenin altı açılınca suyun girdiği yeri buldunuz; aralığa bir yengeç yerleşmişti. Kumulların üstünden üç kişi bir saat sizi seyretti, sonra koşarak gitti.",
+          "en": "With her bottom laid bare you found where the sea came in. A crab had moved into the gap. Three people watched from the dunes for an hour, and left at a run."
+        },
+        "cut_up_the_boats": {
+          "tr": "Bir saat boyunca balta tulumbadan çok ses çıkardı. Akşam filika yoktu. Ölçen güverteci yeniden dizini gösteriyordu.",
+          "en": "For an hour the axe was louder than the pump. By evening there was no longboat, and the man with the rod was pointing at his knee again."
+        }
+      }
+    },
+    {
+      "id": "recovery.crippled_right_angle",
+      "state": "recovery.crippled",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "harbour",
+        "props": [
+          "broken_spar",
+          "tools"
+        ]
+      },
+      "title": {
+        "tr": "Çömelen Adam",
+        "en": "A Man Crouching"
+      },
+      "body": {
+        "tr": "Kıyıda bir adam gemiyi seyrediyor. Önce bacaklarını ayırdı, sonra başını yana eğdi, sonunda çömeldi. Gemi ancak oradan düz görünüyor. Marangoz yamağı ona eliyle git dedi. Adam gitmedi. Yanına iki kişi daha geldi, onlar da çömeldi.",
+        "en": "A man ashore is looking at your ship. He set his feet apart, then he put his head on one side, and at last he crouched. It is the only place from which she looks level. The carpenter's mate waved him away. He didn't go. Two more have joined him, and they are crouching as well."
+      },
+      "exit_results": {
+        "careen_on_a_beach": {
+          "tr": "Burnu dönüp boş bir kumsalda yatırdınız. Gölgedeki erzak fıçıları gün gün hafifledi. Çıkışta tanımadığınız bir kayık size adınızla seslendi.",
+          "en": "You laid her over on an empty beach round the point. The casks in the shade grew lighter by the day. As you came out, a strange boat hailed you by name."
+        },
+        "cut_up_the_boats": {
+          "tr": "Filikayı güpegündüz, seyircilerin önünde kestiler. Çömelenlerden biri talaşı istedi. Çuvalını da yanında getirmişti.",
+          "en": "The longboat was cut up in broad daylight, with an audience. One of the crouching men asked for the shavings. He had brought a sack."
+        },
+        "yard_on_credit": {
+          "tr": "Usta önce imzanı istedi, sonra keserini eline aldı. Gemi suya yeniden indiğinde düz duruyordu. Usta yine de gidip o yere çömeldi ve baktı.",
+          "en": "The master of the yard took up your signature first and his adze second. When she floated again she sat level. He still went and crouched in that spot to check."
+        }
+      }
+    },
+    {
+      "id": "recovery.short_handed_empty_hooks",
+      "state": "recovery.short_handed",
+      "place": "port",
+      "eligible": [],
+      "content_tags": ["coercion"],
+      "art": {
+        "scene": "hold",
+        "props": [
+          "hammock",
+          "lantern"
+        ]
+      },
+      "title": {
+        "tr": "Boş Kancalar",
+        "en": "Empty Hooks"
+      },
+      "body": {
+        "tr": "Aşağıda kancaların çoğu boş. Kalanlar hamaklarını yine eski yerlerine asmış, kimse aradaki boşluğa kaymamış. Nöbet tahtasında her ad iki kere yazılı, bir gündüz için, bir gece için. Sabah ırgatı çevirdiler. Demir yerinden oynamadı.",
+        "en": "Below, most of the hooks are empty. The people who are left still sling their hammocks in the old places, and nobody has moved up into the gaps. On the watch board every name is written twice, once for the day and once for the night. This morning they manned the capstan, and the anchor stayed where it was."
+      },
+      "exit_results": {
+        "hire_on_advance": {
+          "tr": "On iki kişi geldi, hepsi önce parasını saydı. İçlerinden biri hamağını doğruca bir boşluğa astı. Eskiler baktı, sonra birer kanca yana kaydı.",
+          "en": "Twelve came aboard, and every one of them counted his money first. One slung his hammock straight into a gap. The old hands looked at it, and then moved up a hook."
+        },
+        "take_any_hand": {
+          "tr": "Aralarından iki keçi çobanı çıktı, bir de adını söylemeden önce düşünen biri. Irgatı ilk denemede ters yöne ittiler, var güçleriyle.",
+          "en": "Among them were two goatherds, and a man who had to think before he gave his name. At the first try they pushed the capstan the wrong way, with all their strength."
+        },
+        "press_men": {
+          "tr": "Alınan on dört kişiden biri çatı ustasıydı, Luke Hibbert. Her nöbet değişiminde aynı şeyi sordu: merdiveni hâlâ bir duvara dayalıydı, onu kim kaldıracaktı?",
+          "en": "One of the fourteen was a roofer, Luke Hibbert. At every change of the watch he asked the same thing. His ladder was still up against a wall. Who would take it in?"
+        }
+      }
+    },
+    {
+      "id": "recovery.penniless_makers_name",
+      "state": "recovery.penniless",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "captain_cabin",
+        "props": [
+          "chest"
+        ]
+      },
+      "title": {
+        "tr": "Ustanın Adı",
+        "en": "The Maker's Name"
+      },
+      "body": {
+        "tr": "Üç anahtar üç kilitte döndü, kapak kalktı. Sandığın dibi görünüyor. Üstünde birkaç sikke ve bir ceket düğmesi var, onların altında da sandığı yapan ustanın tahtaya kazıdığı ad. O adı bugüne kadar gemide kimse okumamıştı. Kıyıda erzak satan adam bekliyor.",
+        "en": "Three keys, three locks, and the lid came up. You can see the floor of the chest. There are a few coins on it and a coat button, and under them, cut in the wood, the name of the man who made it. Nobody aboard had ever read it before. Ashore the man with the provisions is waiting."
+      },
+      "exit_results": {
+        "carry_freight": {
+          "tr": "Tuz çuvallarını topların önüne dizdiler, başka yer yoktu. Demirli gemilerin arasından geçerken arkanızdan ıslık çaldılar.",
+          "en": "The salt had to be stacked in front of the guns, because there was nowhere else for it. The ships at anchor whistled after you as you went by."
+        },
+        "pawn_powder": {
+          "tr": "Rehinci fıçıları bodrumuna indirdi, üstlerine peynirlerini dizdi. Yazdığı makbuzda beş tekerlek peynir görünüyor.",
+          "en": "The broker had the kegs taken down to his cellar and stacked cheeses on top of them. The receipt he wrote you is for five cheeses."
+        },
+        "captain_pays": {
+          "tr": "Kendi keseni sandığın üstünde ters çevirdin. Sikkeler boş tahtada öyle bir ses çıkardı ki merdivenin başına insanlar toplandı.",
+          "en": "You turned your own purse upside down over the chest. The coins made such a noise on the bare boards that people came to the top of the ladder to look."
+        }
+      }
+    },
+    {
+      "id": "recovery.penniless_empty_scabbard",
+      "state": "recovery.penniless",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "quay",
+        "props": [
+          "bread_sack",
+          "crate"
+        ]
+      },
+      "title": {
+        "tr": "Kılıçsız Kın",
+        "en": "A Scabbard and No Sword"
+      },
+      "body": {
+        "tr": "Tayfa nesi varsa satıcının tezgâhına koydu: gümüş bir toka, işlemeli bir kın. Satıcı kını ışığa tuttu ve kılıcı sordu. Kılıç iki liman önce satıldı. Adam kını geri itti, sonra un çuvalının üstüne bir bez örttü.",
+        "en": "The hands have put what they own on the seller's table. There is a silver buckle, and a scabbard with some good work on it. He held the scabbard up to the light and asked for the sword. That was sold two ports ago. He pushed the scabbard back across the table and laid a cloth over the flour."
+      },
+      "exit_results": {
+        "carry_freight": {
+          "tr": "Tüccar tuzun yanına yeğenini de kattı. Delikanlı yol boyunca çuvalları saydı. Çuvallar bitince sizi saydı ve bir yere yazdı.",
+          "en": "The merchant sent his nephew along with the salt. The young man spent the passage counting sacks. When he had finished with the sacks he counted you, and made a note."
+        },
+        "pawn_powder": {
+          "tr": "Fıçıları alan kadın baruta parmağını batırıp dilinin ucuna değdirdi, sonra parayı saydı. Topçular o gün topların örtüsünü açmadı.",
+          "en": "The woman who took the kegs put a finger in the powder and touched it to her tongue. Then she counted out the money. The gunners left the covers on their guns that day."
+        },
+        "captain_pays": {
+          "tr": "Keseni tokanın yanına koydun. Satıcı önce tokayı sahibine geri uzattı, sonra bezi unun üstünden kaldırdı.",
+          "en": "You put your purse down next to the buckle. The seller slid the buckle back to its owner, and then he took the cloth off the flour."
+        }
+      }
+    },
+    {
+      "id": "recovery.in_debt_empty_chest",
+      "state": "recovery.in_debt",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "chest",
+          "ledger"
+        ]
+      },
+      "title": {
+        "tr": "Boş Sandık",
+        "en": "An Empty Chest"
+      },
+      "body": {
+        "tr": "Alacaklı gemiye boş bir sandıkla geldi. İki adamı onu ırgatın yanına indirdi. Kapağını açtı, içinde bir şey olmadığını herkese gösterdi, kapattı ve üstüne oturdu. Defteri dizinde. Acelesi olmadığını söylüyor. Adamları kürekleri sandaldan çıkarıp güverteye uzattı.",
+        "en": "The creditor has come aboard with an empty chest. His two men set it down by the capstan. He opened it to show everyone there was nothing inside, shut it, and sat on the lid with a ledger on his knee. He is in no hurry, he says. His men have laid their oars on your deck."
+      },
+      "exit_results": {
+        "work_it_off": {
+          "tr": "Rotayı parmağıyla gösterdi, haritaya dokunmadan. Giderken sandığı almadı. “Dönüşte dolu getirirsiniz” dedi.",
+          "en": "He showed you the course with one finger, not quite touching the chart. When he left he didn't take the chest. “You'll be bringing it back to me,” he said."
+        },
+        "surrender_the_stores": {
+          "tr": "Barut fıçıları sandala indi, sandığa yedek pusula kondu. Alacaklı kapağı kapatmadan pusulayı avucuna aldı ve kuzeyi bulana kadar olduğu yerde döndü.",
+          "en": "The kegs went down into his boat and the spare compass into the chest. Before he shut the lid he took the compass out again, and turned on the spot until he had found north."
+        },
+        "settle_from_share": {
+          "tr": "Yirmi beş sekizlik saydın. Alacaklı deftere kırk yazdı. Sonra sandığın içine baktı, vazgeçti ve parayı cebine koydu.",
+          "en": "You counted out twenty-five. He wrote down forty. Then he looked into the chest, thought better of it, and put the money in his pocket."
+        }
+      }
+    },
+    {
+      "id": "recovery.no_powder_hares_foot",
+      "state": "recovery.no_powder",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "hold",
+        "props": [
+          "powder_keg",
+          "lantern"
+        ]
+      },
+      "title": {
+        "tr": "Tavşan Ayağı",
+        "en": "The Hare's Foot"
+      },
+      "body": {
+        "tr": "Barutluğun kapısı açık. İçeride bir topçu dizlerinin üstünde, elinde bir tavşan ayağı, tahta aralarındaki karayı bir kâğıda süpürüyor. Yarım avuç topladı, bir kısmı toz. Ötekiler geçitten bakıyor. Feneri uzağa, merdivenin dibine bıraktılar.",
+        "en": "The door of the powder room is open. Inside, a gunner on his knees is brushing the black out of the seams with a hare's foot, onto a sheet of paper. He has half a handful, and some of that is dust. The others watch from the passage. They have left the lantern at the foot of the ladder."
+      },
+      "exit_results": {
+        "raid_a_battery": {
+          "tr": "Yedi fıçıyla döndüler, dizlerine kadar ıslak. İki kişi eksikti. Biri duvarın dibinde kalmıştı, öteki onu almaya dönmüştü.",
+          "en": "They came back with seven kegs, wet to the knees. Two were missing. One had been left at the foot of the wall. The other had gone back for him."
+        },
+        "powder_on_credit": {
+          "tr": "Altı fıçının altısında da kraliyet damgası vardı, üstüne balık resmi yapılmış. Topçular nemli olanı kurusun diye ocağın yanına koydu, sonra düşünüp geri aldı.",
+          "en": "All six kegs had the King's mark on them, with a fish painted over it. The gunners put the damp one by the galley fire to dry. Then they thought again and took it away."
+        },
+        "sail_without_it": {
+          "tr": "Topçular topları yine de sildi, ağızlarına tapalarını taktı. Tavşan ayağı barutluğun kapısında bir çiviye asıldı.",
+          "en": "The gunners wiped down the guns all the same and put the tompions in. The hare's foot was hung on a nail beside the powder-room door."
+        }
+      }
+    },
+    {
+      "id": "recovery.arrested_on_one_cord",
+      "state": "recovery.arrested",
+      "place": "port",
+      "eligible": [],
+      "art": {
+        "scene": "quay",
+        "props": [
+          "cask",
+          "rope_coil",
+          "flag_crown"
+        ]
+      },
+      "title": {
+        "tr": "Aynı İpte",
+        "en": "On One Cord"
+      },
+      "body": {
+        "tr": "Seni rıhtımda boş bir fıçının üstüne oturttular. İpin bir ucu senin bileğinde, öteki ucu bir çavuşun. Çavuş ekmek yiyor. Her lokmada senin elin de kalkıyor. Hâkim sabah gelecek. Açıkta, geminin küpeştesinde biri dürbünle size bakıyor.",
+        "en": "They have sat you on an empty cask on the quay. One end of the cord is round your wrist and the other round a sergeant's. He is eating bread. Every time he takes a bite your hand goes up too. The magistrate comes in the morning. Out at anchor, somebody at your ship's rail has a glass on you."
+      },
+      "exit_results": {
+        "pay_the_magistrate": {
+          "tr": "Hâkim gerekçeyi okudu: tanık bulunamamıştı. Tanık arka sırada oturuyordu ve başıyla onayladı.",
+          "en": "The magistrate read out his reasons. No witness could be found. The witness was sitting in the back row, and nodded."
+        },
+        "break_out": {
+          "tr": "İpi gece ikide kestiler. Çavuş uyanmadı, köpeği uyandı. Dönüş yolunda kayıkta yer boldu. Gelirken omuz omuza oturmuşlar.",
+          "en": "They cut the cord at two in the morning. The sergeant slept on and his dog didn't. There was plenty of room in the boat going back. Coming in they had sat shoulder to shoulder."
+        },
+        "inform_on_a_friend": {
+          "tr": "Memur adı temize çekti ve üstüne kum serpti. Çavuş düğümü çözdü, bileğin acıyor mu diye sordu. Adını verdiğin adam sana bir kış boyunca kendi paltosunu giydirmişti.",
+          "en": "The clerk made a fair copy and sanded it. The sergeant undid the knot and asked if your wrist was sore. The man you named had once lent you his coat for a winter."
+        }
+      }
+    }
+  ]
+}

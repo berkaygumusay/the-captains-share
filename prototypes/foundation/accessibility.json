@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "id": "foundation.accessibility",
+
+  "authority": "docs/foundation/00-omurga.md",
+
+  "explained_in": "docs/foundation/06-zorluk-erisilebilirlik-gorunurluk.md",
+
+  "principles": [
+    "Every setting is reachable before the first line of story, from the first screen.",
+    "Every setting can be changed during a run and applies at once.",
+    "No setting reduces rewards or blocks unlocks. The only trace a setting leaves is the archive note that rewind was used.",
+    "The first launch asks four questions: text size, contrast, motion, input device. It reads system settings where the platform offers them."
+  ],
+
+  "baseline": [
+    { "id": "base.text_size", "rule": "No text below 18 px at 1080p; body text at least 22 px by default. ui-tokens.json holds the chosen sizes.", "source": "XAG 101" },
+    { "id": "base.text_scale", "rule": "Every screen works at 200 percent text without loss; scrolling in one direction only.", "source": "XAG 101" },
+    { "id": "base.line", "rule": "At most 80 characters per line, 1.5 line spacing, left aligned, sentence case.", "source": "XAG 101" },
+    {
+      "id": "base.contrast",
+      "rule": "4.5:1 for ordinary text and important symbols, 3:1 for large text and inactive text, 7:1 in high contrast mode.",
+      "source": "XAG 102"
+    },
+    { "id": "base.no_colour_only", "rule": "No meaning by colour alone. Every state has an icon, a shape or a word as well.", "source": "XAG 103" },
+    {
+      "id": "base.one_input",
+      "rule": "Everything can be done with arrows or D-pad, confirm and back. No drag, no hold and no two keys at once is ever required: confirm_style replaces holding.",
+      "source": "XAG 107"
+    },
+    { "id": "base.no_time_limit", "rule": "No decision has a time limit. No text disappears on its own.", "source": "XAG 116" },
+    { "id": "base.sound", "rule": "Every sound that carries information also has a visible sign.", "source": "XAG 103" },
+    { "id": "base.flash", "rule": "Nothing flashes more than three times in one second, in any setting.", "source": "WCAG 2.3.1" },
+    { "id": "base.no_text_in_art", "rule": "No text inside pictures, except the logo.", "source": "XAG 102" },
+    { "id": "base.reason", "rule": "A closed option stays visible with its reason in words. One exception: an option closed by a flag.* or alive.* condition is not shown at all, because its reason would give away other content.", "source": "product decision" },
+    { "id": "base.plain_words", "rule": "Every sea or money term has a short glossary entry, opened from the word itself.", "source": "product decision" }
+  ],
+
+  "settings": [
+    {
+      "id": "accessibility.text_scale",
+      "name": { "tr": "Yazı boyutu", "en": "Text size" },
+      "group": "text",
+      "type": "percent",
+      "default": 100,
+      "values": [100, 115, 135, 150, 175, 200],
+      "rule": "Scales text, icons inside text and card faces.",
+      "source": "XAG 101"
+    },
+    {
+      "id": "accessibility.plain_font",
+      "name": { "tr": "Sade yazı tipi", "en": "Plain font" },
+      "group": "text",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "Replaces every decorative face with one sans serif family.",
+      "source": "XAG 101"
+    },
+    {
+      "id": "accessibility.spacing",
+      "name": { "tr": "Geniş aralık", "en": "Wide spacing" },
+      "group": "text",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "Letter spacing 0.12, word spacing 0.16 of the font size, paragraph spacing doubled.",
+      "source": "XAG 101"
+    },
+    {
+      "id": "accessibility.text_reveal",
+      "name": { "tr": "Yazının akışı", "en": "Text reveal" },
+      "group": "text",
+      "type": "choice",
+      "default": "instant",
+      "values": ["instant", "fast", "slow"],
+      "rule": "Any press shows the whole text at once.",
+      "source": "XAG 116"
+    },
+    {
+      "id": "accessibility.high_contrast",
+      "name": { "tr": "Yüksek karşıtlık", "en": "High contrast" },
+      "group": "vision",
+      "type": "choice",
+      "default": "off",
+      "values": ["off", "dark", "light"],
+      "rule": "Solid panels behind all text, 7:1 everywhere, scenery dimmed.",
+      "source": "XAG 102"
+    },
+    {
+      "id": "accessibility.colour_set",
+      "name": { "tr": "Renk takımı", "en": "Colour set" },
+      "group": "vision",
+      "type": "choice",
+      "default": "standard",
+      "values": ["standard", "red_green_safe", "blue_yellow_safe"],
+      "rule": "Changes state colours; icons and words stay.",
+      "source": "XAG 103"
+    },
+    {
+      "id": "accessibility.scenery_dim",
+      "name": { "tr": "Arka planı karart", "en": "Dim scenery" },
+      "group": "vision",
+      "type": "percent",
+      "default": 0,
+      "values": [0, 25, 50, 75, 100],
+      "rule": "Darkens the pixel world behind panels.",
+      "source": "XAG 102"
+    },
+    {
+      "id": "accessibility.screen_reader",
+      "name": { "tr": "Ekran okuma", "en": "Screen narration" },
+      "group": "vision",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "Reads the focused element, its state and its reason. Uses the engine's accessibility layer.",
+      "source": "XAG 106"
+    },
+    {
+      "id": "accessibility.reduced_motion",
+      "name": { "tr": "Az hareket", "en": "Reduced motion" },
+      "group": "motion",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "No parallax, no swaying ship, no sliding panels; plain cuts and fades.",
+      "source": "XAG 117"
+    },
+    {
+      "id": "accessibility.screen_shake",
+      "name": { "tr": "Sarsıntı", "en": "Screen shake" },
+      "group": "motion",
+      "type": "percent",
+      "default": 50,
+      "values": [0, 25, 50, 75, 100],
+      "rule": "0 removes it.",
+      "source": "XAG 117"
+    },
+    {
+      "id": "accessibility.flashes",
+      "name": { "tr": "Parlama", "en": "Flashes" },
+      "group": "motion",
+      "type": "percent",
+      "default": 50,
+      "values": [0, 50, 100],
+      "rule": "0 replaces muzzle flash and lightning with a still brighter frame.",
+      "source": "XAG 118"
+    },
+    {
+      "id": "accessibility.rain",
+      "name": { "tr": "Yağmur ve duman yoğunluğu", "en": "Rain and smoke density" },
+      "group": "motion",
+      "type": "percent",
+      "default": 100,
+      "values": [0, 50, 100],
+      "rule": "Lowers particle count over the scene, never over panels.",
+      "source": "XAG 117"
+    },
+    {
+      "id": "accessibility.animation_speed",
+      "name": { "tr": "Canlandırma hızı", "en": "Animation speed" },
+      "group": "motion",
+      "type": "choice",
+      "default": "normal",
+      "values": ["normal", "fast", "skip"],
+      "rule": "skip shows results at once; the log keeps every step.",
+      "source": "product decision"
+    },
+    {
+      "id": "accessibility.remap",
+      "name": { "tr": "Tuşları değiştir", "en": "Remap controls" },
+      "group": "input",
+      "type": "map",
+      "default": "default",
+      "values": ["any free key or button"],
+      "rule": "Every action, on keyboard and controller, with conflict warnings.",
+      "source": "XAG 107"
+    },
+    {
+      "id": "accessibility.confirm_choices",
+      "name": { "tr": "Kararlarda onay iste", "en": "Confirm choices" },
+      "group": "input",
+      "type": "choice",
+      "default": "important",
+      "values": ["never", "important", "always"],
+      "rule": "important covers votes, surrender, concealment, departure and the final voyage. never still confirms those listed under undo in difficulty.json.",
+      "source": "XAG 115"
+    },
+    {
+      "id": "accessibility.confirm_style",
+      "name": { "tr": "Onay biçimi", "en": "Confirm style" },
+      "group": "input",
+      "type": "choice",
+      "default": "hold",
+      "values": ["hold", "press_twice"],
+      "rule": "How the listed serious confirmations are given. press_twice has no time limit between the presses.",
+      "source": "XAG 107"
+    },
+    {
+      "id": "accessibility.repeat_delay",
+      "name": { "tr": "Tekrar gecikmesi", "en": "Repeat delay" },
+      "group": "input",
+      "type": "choice",
+      "default": "normal",
+      "values": ["off", "normal", "long"],
+      "rule": "Ignores a second press within 0.5 seconds on long.",
+      "source": "XAG 107"
+    },
+    {
+      "id": "accessibility.captions",
+      "name": { "tr": "Ses yazıları", "en": "Sound captions" },
+      "group": "sound",
+      "type": "choice",
+      "default": "important",
+      "values": ["off", "important", "all"],
+      "rule": "Names the sound and its direction in words.",
+      "source": "XAG 104"
+    },
+    {
+      "id": "accessibility.caption_background",
+      "name": { "tr": "Altyazı zemini", "en": "Caption background" },
+      "group": "sound",
+      "type": "percent",
+      "default": 80,
+      "values": [0, 50, 80, 100],
+      "rule": "Opacity of the panel behind captions.",
+      "source": "XAG 104"
+    },
+    {
+      "id": "accessibility.volumes",
+      "name": { "tr": "Ses düzeyleri", "en": "Volume levels" },
+      "group": "sound",
+      "type": "map",
+      "default": "80",
+      "values": ["master", "music", "sea", "effects", "interface", "voices"],
+      "rule": "Six separate sliders and a mono switch.",
+      "source": "XAG 105"
+    },
+    {
+      "id": "accessibility.glossary_hints",
+      "name": { "tr": "Sözlük ipuçları", "en": "Glossary hints" },
+      "group": "understanding",
+      "type": "toggle",
+      "default": true,
+      "values": [true, false],
+      "rule": "Underlines terms that have an entry.",
+      "source": "product decision"
+    },
+    {
+      "id": "accessibility.tutorial",
+      "name": { "tr": "Öğretici", "en": "Tutorial" },
+      "group": "understanding",
+      "type": "choice",
+      "default": "first_run",
+      "values": ["first_run", "always", "off"],
+      "rule": "always repeats the short explanations in every run.",
+      "source": "XAG 109"
+    },
+    {
+      "id": "accessibility.recap",
+      "name": { "tr": "Dönüş özeti", "en": "Return recap" },
+      "group": "understanding",
+      "type": "choice",
+      "default": "after_break",
+      "values": ["after_break", "always", "off"],
+      "rule": "after_break shows it when more than 12 hours have passed.",
+      "source": "XAG 109"
+    },
+    {
+      "id": "accessibility.event_log",
+      "name": { "tr": "Ayrıntılı günlük", "en": "Detailed log" },
+      "group": "understanding",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "Shows rule numbers next to every change.",
+      "source": "product decision"
+    },
+    {
+      "id": "accessibility.rewind",
+      "name": { "tr": "Kararı geri alma", "en": "Rewind" },
+      "group": "assist",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "See difficulty.json rewind_assist.",
+      "source": "XAG 108"
+    },
+    {
+      "id": "accessibility.unlock_all",
+      "name": { "tr": "Her şeyi aç", "en": "Open everything" },
+      "group": "assist",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "See progression.json between_runs.unlock_all.",
+      "source": "product decision"
+    }
+  ],
+
+  "first_launch_questions": ["accessibility.text_scale", "accessibility.high_contrast", "accessibility.reduced_motion", "accessibility.remap"],
+
+  "recap": {
+    "trigger_hours": 12,
+    "max_words": 80,
+    "lines": [
+      { "id": "where", "rule": "Place, voyage and Watch." },
+      { "id": "goal", "rule": "Captain's Share and threshold." },
+      { "id": "danger", "rule": "The nearest danger, first that holds: open vote, collapse state, grievance with the closest deadline, pressure stage." },
+      { "id": "word", "rule": "The open promise with the closest deadline, if any." },
+      { "id": "last_choice", "rule": "The last confirmed choice and its result, in one sentence." }
+    ],
+    "skip": "One press. It can be opened again from the log."
+  },
+
+  "not_promised": [
+    "Full voice acting",
+    "Play without any reading; screen narration is offered but has not been tested with blind players",
+    "One-handed or eye control layouts beyond remapping"
+  ],
+
+  "test_before_release": [
+    "Full run with keyboard only",
+    "Full run with controller only",
+    "Full run at 200 percent text on 1280 x 800 and 1920 x 1080",
+    "Full run in high contrast with reduced motion",
+    "Full run with sound off",
+    "Sessions with disabled players; none has happened yet"
+  ]
+}

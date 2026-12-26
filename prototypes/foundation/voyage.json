@@ -1,0 +1,1138 @@
+{
+  "schema_version": 1,
+  "id": "foundation.voyage",
+
+  "authority": "docs/foundation/00-omurga.md",
+
+  "mechanics": ["docs/design/game-flow-spec.md", "docs/design/run-pacing-contract.md"],
+
+  "explained_in": "docs/foundation/05-sefer-olay-ilerleme.md",
+
+  "run_shape": {
+    "target_voyages": 6,
+    "successful_voyages": { "min": 5, "max": 7 },
+    "target_watches": 24,
+    "watches_per_voyage": { "min": 3, "max": 5 },
+    "port_calls_in_six_voyage_run": 6,
+    "port_call_rule": "The founding port call at Nassau opens the run. Every ordinary voyage ends in a port call. The final voyage ends the run and has no port call.",
+    "contacts_per_run": { "min": 3, "max": 5, "target": 4 },
+    "full_combats_per_run": { "min": 2, "max": 4, "target": 3 },
+    "political_scenes_target": 10,
+    "note": "Numbers shared with run.json must stay equal; tools/verify_foundation.py compares them.",
+    "contact_count_rule": "contacts_per_run counts ordinary contacts and final hunters. The final temptation is an offer and is counted apart."
+  },
+
+  "watch_order": [
+    { "step": 1, "does": "Advance calendar and route progress." },
+    { "step": 2, "does": "Consume provisions: economy.consumption." },
+    { "step": 3, "does": "Advance wounds, promises, grievances and temporary route tags." },
+    { "step": 4, "does": "Deliver facts to eligible crew." },
+    { "step": 5, "does": "Select exactly one outcome: watch_scheduler." },
+    { "step": 6, "does": "Bind the content item, its participants and its variables." },
+    { "step": 7, "does": "Wait for the player's choice where one is required." },
+    { "step": 8, "does": "Validate and apply effects in authored order." },
+    { "step": 9, "does": "Crew react. New political work goes to the pending queue; it never opens here." },
+    { "step": 10, "does": "Record the Watch, save, then test arrival." }
+  ],
+
+  "watch_outcomes": [
+    { "id": "authored_event", "command_name": "AuthoredEvent", "class": "major", "name": { "tr": "Olay", "en": "Event" } },
+    { "id": "naval_contact", "command_name": "NavalContact", "class": "major", "name": { "tr": "Temas", "en": "Contact" } },
+    { "id": "crew_politics", "command_name": "CrewPolitics", "class": "major", "name": { "tr": "Mürettebat siyaseti", "en": "Crew politics" } },
+    { "id": "quiet_command", "command_name": "QuietCommand", "class": "light", "name": { "tr": "Sakin vardiya", "en": "Quiet Watch" } },
+    { "id": "systemic_observation", "command_name": "SystemicObservation", "class": "light", "name": { "tr": "Gözlem", "en": "Observation" } }
+  ],
+
+  "watch_scheduler": {
+    "rng_stream": "event_selection",
+    "idea": "A bag of 20 tokens holds the exact target mix. Five four-Watch voyages empty one bag. Drawing without replacement keeps the mix true in every single run, not only on average.",
+    "bag": { "event_or_contact": 9, "quiet_command": 4, "systemic_observation": 3, "crew_politics": 4 },
+    "draw_order": ["event_or_contact", "quiet_command", "systemic_observation", "crew_politics"],
+    "contact_plan": {
+      "when": "Once, at departure, on the world stream.",
+      "percent_source": "run.json objectives[].contact_percent; the objectives below give travel and lead",
+      "variant_percent": { "concealed": 50, "opportunistic": 150 },
+      "percent_max": 95,
+      "blockade": "At pressure stage 5 every voyage has one more planned contact, of tier patrol, on top of its own: pressure.farming_brake. The voyage's own contact still follows its percent. Each is placed by the rule below; when both wait, the patrol comes first. If only one Watch is left for both, the voyage's own contact is dropped.",
+      "lie_low": "The voyage's own contact is dropped. At stage 5 the extra patrol still comes.",
+      "place": "When event_or_contact is drawn and the planned contact has not come yet, it is a contact with 60 percent, otherwise an event. On the last Watch of the voyage an unplaced contact is forced. With two waiting contacts the second-to-last Watch is forced too.",
+      "contact_percent_when_drawn": 60
+    },
+    "priority": [
+      { "id": "pending_challenge", "rule": "A formal challenge or vote that is due takes the Watch." },
+      {
+        "id": "pending_politics",
+        "rule": "Any other due crew politics takes the Watch. After two crew politics Watches in a row the next item becomes eligible one Watch later."
+      },
+      { "id": "collapse_recovery", "rule": "An open collapse state takes the Watch as authored_event with a recovery scene." },
+      { "id": "final_slot", "rule": "In the final voyage final_voyage.slots decides." },
+      { "id": "overdue_schedule", "rule": "A scheduled event or contact whose latest Watch has come takes the Watch." },
+      { "id": "locked_next", "rule": "If an observation already revealed the next outcome type, that type is used." },
+      { "id": "last_watch_contact", "rule": "When no more Watches are left than unplaced planned contacts, a contact takes the Watch. With one planned contact that is the last Watch of the voyage." },
+      { "id": "bag_draw", "rule": "Otherwise draw one token from the bag among the types the filters allow." }
+    ],
+    "schedule_window_watches": 3,
+    "schedule_rule": "schedule.after_watches gives the earliest Watch. From then on the item is used whenever its type is drawn, and three Watches later it is forced. Port calls do not count as Watches. A due crew_scene may also fill the next port call's scene, whichever comes first.",
+    "filters": [
+      { "id": "no_triple", "rule": "No outcome type three times in a row." },
+      { "id": "no_dull_run", "rule": "After two light outcomes in a row only major types are allowed." },
+      { "id": "room_to_breathe", "rule": "After three major outcomes in a row only light types are allowed." },
+      { "id": "contacts_apart", "rule": "No contact directly after a contact." },
+      { "id": "minimum_majors", "rule": "A voyage has at least two major outcomes. When only that many Watches remain, light types are blocked." }
+    ],
+    "filter_values": { "same_type_in_a_row_max": 2, "light_in_a_row_max": 2, "major_in_a_row_max": 3, "majors_per_voyage_min": 2, "politics_in_a_row_max": 2 },
+    "filter_scope": "Counters restart at each departure, because the port call has broken the rhythm. Filters limit the bag draw only; forced outcomes ignore them. The final voyage ignores them.",
+    "refill": "When no allowed type has a token left, add one full bag to what remains, minus token debt.",
+    "token_debt": "A forced outcome takes its token. If none is left the type owes one, and the next refill pays the debt. Forced politics therefore delays other politics instead of adding to it without limit.",
+    "random_draw": "One integer below the number of allowed tokens, by rejection sampling, counted over draw_order. The same seed and the same choices give the same Watches."
+  },
+
+  "port_scene": {
+    "guaranteed_per_port_call": 1,
+    "selection": "The first item of crew_scene_selector.order whose place is port or any and whose ports_any, if it has one, names this port.",
+    "founding_port_rule": "The founding port call uses the officer election scene of the origin; it counts as that call's guaranteed scene."
+  },
+
+  "crew_scene_selector": {
+    "rng_stream": "crew",
+    "slots": "One per port call, one per crew_politics Watch, one in the final voyage.",
+    "order": [
+      { "id": "due_work", "rule": "Due votes, petitions and scheduled scenes, in this order: a formal vote, petitions by severity then age, scheduled scenes by oldest latest Watch then ID. A third arc step held by step_3_hold is not due yet." },
+      { "id": "clash", "rule": "The one clash scene between the two leads, when characters.json notes.clash_rule allows it." },
+      {
+        "id": "lead_arc",
+        "rule": "The next arc step of a lead whose requirements hold. Steps 2 and 3 are normally already due work, because a finished step schedules the next. The lead with fewer finished steps comes first."
+      },
+      { "id": "other_arc", "rule": "Step 1 of a crew member who is not a lead and has not been heard." },
+      {
+        "id": "ordinary",
+        "rule": "An ordinary scene. The speaker is the available named crew member with the fewest scenes in this run, then the longest silence, then the order Mercer, Shaw, Baptiste, Cole, Rooke. Among that person's eligible scenes draw by weight."
+      },
+      {
+        "id": "nothing_left",
+        "rule": "At sea the slot becomes a systemic_observation and the crew token returns to the bag. In port the slot stays empty. This needs every living person's scenes to be used up."
+      }
+    ],
+    "arc_names": { "1": "early", "2": "strain", "3": "turn" },
+    "arc_owner": "content/characters.json core_crew[].arc, clashes, notes.lead_rule, arc_scheduling, arc_closing and clash_rule",
+    "step_3_hold": {
+      "rule": "Step 3 of either lead waits until the clash between the two leads has been played or cancelled, even when it is due. Then it is due at once.",
+      "clash_cancelled_when": [
+        "one of the two leads is dead or missing",
+        "one of the two leads is crew.cole and flag.flagship_changed is true while his step 2 is not finished",
+        "SettleAccounts opens and the clash has not been played"
+      ],
+      "closed_by_clash": "A clash option that sets the flag of an arc's second outcome (content/characters.json core_crew[].arc.outcomes[1].flag) closes that arc: its step 3 never plays.",
+      "why": "The clash can change step 3. A step 3 that came first would contradict it."
+    },
+    "unavailable": "A scene does not play while its speaker or anyone in others is dead, missing or incapacitated; a scheduled one is tested again at every later slot until its latest Watch, then dropped. A trust effect on an unavailable person does nothing.",
+    "ports_any": "A scene with ports_any plays only in a port call at one of those ports. While it is due and the port is another one, it waits: port calls elsewhere do not use up its window.",
+    "outcome_text": "After step 3 the outcome text (content/characters.json core_crew[].arc.outcomes[].text) is shown on the same screen, directly after the reply of the chosen option.",
+    "never": ["A person who is dead, missing or incapacitated speaks.", "The same person speaks twice in a row, unless it is due work or nobody else has an eligible scene."],
+    "spacing": "An arc step needs at least 2 Watches or one port call after the step before it.",
+    "expected_per_run": "Six arc steps of two leads, three first steps of the others and one clash: ten scenes. Petitions and votes take slots from ordinary scenes first.",
+    "run_cap_per_scene": 1,
+    "scene_weight_default": 10,
+    "target_counts": { "arc": 15, "clash": 10, "ordinary": 10, "final": 5, "total": 40, "floor": 30 },
+    "final_voyage_scene": "Scenes with place final. The speaker is the available named crew member with the lowest trust; ties follow the same order.",
+    "officer_card": "After a scene whose speaker has trust 2 or more, that person's signature card is offered once per run: progression.json deck.sources officer.",
+    "lead_choice": "characters.json notes.lead_rule. The second lead is fixed when voyage 2 ends."
+  },
+
+  "event_selector": {
+    "rng_stream": "event_selection",
+    "steps": [
+      "Use a due scheduled event first, oldest latest Watch first, then ID order.",
+      "Take events whose eligible conditions, voyages, region_any and tags_any all hold, and whose ports_any, if it has one, names the port this voyage arrives at. Pools follow_up and first_run never enter this list.",
+      "Drop events over run_cap or inside cooldown_watches.",
+      "Drop events whose blocking participant is dead, missing or incapacitated.",
+      "Drop chain openers that break the chain rules.",
+      "Drop events whose family breaks the family quota.",
+      "Multiply weights, sort by ID, draw once.",
+      "If the list is empty, walk fallback_order."
+    ],
+    "families": [
+      { "id": "weather_sea", "name": { "tr": "Hava ve deniz", "en": "Weather and sea" } },
+      { "id": "ship_upkeep", "name": { "tr": "Gemi ve onarım", "en": "Ship and upkeep" } },
+      { "id": "stores_health", "name": { "tr": "Erzak ve sağlık", "en": "Stores and health" } },
+      { "id": "order_aboard", "name": { "tr": "Gemi içi düzen", "en": "Order aboard" } },
+      { "id": "rumour_fortune", "name": { "tr": "Söylenti ve kısmet", "en": "Rumour and fortune" } },
+      { "id": "coast_wreck", "name": { "tr": "Kıyı ve batık", "en": "Coast and wreck" } },
+      { "id": "crown_law", "name": { "tr": "Kraliyet ve kanun", "en": "Crown and law" } },
+      { "id": "strangers", "name": { "tr": "Yabancılar", "en": "Strangers" } },
+      { "id": "ledger_debt", "name": { "tr": "Defter ve borç", "en": "Ledger and debt" } }
+    ],
+    "family_quota": { "max_per_run": 2, "min_events_between_same_family": 2 },
+    "weight": { "default": 10, "min": 1, "max": 30 },
+    "percent_multipliers": {
+      "never_seen_by_this_profile": 150,
+      "seen_in_previous_run": 25,
+      "seen_two_or_three_runs_ago": 50,
+      "relevance_holds": 150,
+      "chain_opener_when_no_chain_is_active": 200
+    },
+    "cooldown_default": { "run_cap": 1, "cooldown_watches": 0 },
+    "evergreen_rule": { "run_cap": 2, "cooldown_watches": 8, "one_per_family": true },
+    "fallback_order": ["Ignore the family quota.", "Use evergreen events only.", "Turn the slot into a systemic_observation and return the event token to the bag."],
+    "participant_states": { "available": ["healthy", "wounded"], "unavailable": ["incapacitated", "missing", "dead"] },
+    "if_absent": {
+      "block": "The item is not eligible.",
+      "substitute": "The named stand-in takes the role. {speaker} follows the stand-in.",
+      "drop": "The role is optional. Options that need it are hidden."
+    },
+    "scheduled_rule": "A scheduled item tests its eligible conditions when it is delivered. If they fail it is dropped; if it belonged to a chain, the chain closes with if_broken.",
+    "harrow_return": {
+      "rule": "Josiah Harrow comes back exactly once in every run. The origin sets one of the three flags; its event belongs to that flag. Until the due voyage the event is drawn like any other. From the departure of the due voyage it is a scheduled event: earliest Watch 1, latest the last Watch but one. It then ignores voyages, weight and the family quota.",
+      "by_flag": [
+        { "flag": "flag.harrow_aboard", "event": "event.harrow_under_the_hatch", "due_voyage": 2 },
+        { "flag": "flag.harrow_lost", "event": "event.six_receipts", "due_voyage": 5 },
+        { "flag": "flag.harrow_ashore", "event": "event.harrow_on_the_jetty", "due_voyage": 5 }
+      ],
+      "voyage_cut_short": "If the due voyage ends before the event came, it stays scheduled and is forced in the first Watch of the next voyage.",
+      "final_voyage_first": "If the final voyage starts while the event is still owed, it takes the first authored_event slot. If the slot list has none, one is added before the hunters.",
+      "place": "Authored events happen at sea. The return is a stop at a shore or a jetty, never a port call."
+    }
+  },
+
+  "promise_resolution": "A promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). A fact in broken_by_facts breaks it at once. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call.",
+
+  "participant_names": {
+    "rule": "{speaker}, {other} and {third} show the name of the person in that role. A cohort in a role appears as one unnamed hand.",
+    "cohort.deckhands": { "tr": "yaşlı bir güverteci", "en": "an old deckhand" },
+    "cohort.gunners": { "tr": "topçulardan biri", "en": "one of the gunners" },
+    "cohort.artisans": { "tr": "marangoz yamağı", "en": "the carpenter's mate" }
+  },
+
+  "promise_rules": [
+    { "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "note": "Given in content/origin.json." },
+    {
+      "id": "promise.missing_purse",
+      "kept_by_facts": ["fact.waived_half_share", "fact.waived_whole_share"],
+      "broken_by_facts": ["fact.divided_by_book", "fact.rewarded_one"],
+      "note": "Given in content/origin.json. The first division decides."
+    }
+  ],
+
+  "chains": {
+    "active_at_once_max": 2,
+    "steps": { "min": 2, "max": 4 },
+    "opener_guarantee": "If no chain has opened by the last Watch of voyage 2, the next authored_event is drawn from eligible openers only.",
+    "last_opening_voyage": 4,
+    "room_rule": "An opener needs at least the chain's min_watches_to_finish Watches left in a six-voyage plan.",
+    "step_guarantee": "Each next step is scheduled by the option that leads to it, so the schedule window delivers it.",
+    "if_key_person_lost": "The chain's if_broken closing is shown as the next observation, its effects apply once and the chain ends."
+  },
+
+  "event_art": {
+    "owner": "docs/foundation/08-gorsel-ses-arayuz.md section 7.3",
+    "rule": "Every event, crew scene and recovery scene names one base scene and up to three props. The closed lists below are the whole set: a writer who needs another picture changes the text, not the list. Weather, light and pressure tint come from the game state, never from the content file.",
+    "props_max": 3,
+    "scenes": [
+      { "id": "open_sea", "assets": ["env_sky_base", "env_sea_bahama", "env_far_sail"] },
+      { "id": "storm_sea", "assets": ["env_sky_base", "env_rain", "env_sea_bahama"] },
+      { "id": "shoal_water", "assets": ["env_shoal", "env_cay_silhouette"] },
+      { "id": "wreck_ground", "assets": ["env_wreck", "env_shoal"] },
+      { "id": "harbour", "assets": ["port_harbour_back"] },
+      { "id": "quay", "assets": ["port_kit_quay", "port_kit_goods"] },
+      { "id": "main_deck", "assets": ["int_main_deck"] },
+      { "id": "hold", "assets": ["int_hold"] },
+      { "id": "captain_cabin", "assets": ["int_captain_cabin"] },
+      { "id": "surgeon_corner", "assets": ["int_surgeon_corner"] },
+      { "id": "chart_table", "assets": ["top_chart_table"] },
+      { "id": "capstan_head", "assets": ["top_capstan_head"] }
+    ],
+    "props": ["anchor", "bandage", "bell", "bird", "block_and_line", "boat", "bread_sack", "broken_spar", "burial_canvas", "candle", "cask", "chart", "chest", "cloth_bale", "coin_pile", "crate", "cutlass", "dice", "fiddle", "fire", "fish_catch", "flag_crown", "flag_plain", "fog_bank", "gun", "hammock", "kettle", "knife", "lantern", "ledger", "letter", "medicine_box", "musket", "net", "notice_board", "petition", "powder_keg", "pump", "purse", "rope_coil", "sail_torn", "sea_coat", "spyglass", "surgeon_tools", "tally_cord", "tools", "water_cask", "wet_plank"]
+  },
+
+  "observations": {
+    "rule": "An observation always carries one true piece of information that matters within the next few Watches. It never asks for a decision and never changes a resource, a relation or a vote.",
+    "selection": "Take the eligible kind with the lowest relevance number that was not used in the last cooldown_watches Watches; next_watch_sign is always eligible. Then draw one eligible text of that kind by weight on the event_selection stream; a text already used in this run comes again only when every text of its kind has been used.",
+    "cooldown_watches": 6,
+    "kinds": [
+      {
+        "id": "echo_remark",
+        "relevance": 0,
+        "eligible": "echo_remark below holds a mark that has not been answered yet.",
+        "reveals": "That the company has seen the captain repeat one of Harrow's four deeds.",
+        "placeholders": [],
+        "formats": {}
+      },
+      {
+        "id": "forming_grievance",
+        "relevance": 1,
+        "eligible": "A grievance is forming and the player has not seen it.",
+        "reveals": "Owner and subject of the grievance, before it is presented.",
+        "placeholders": ["name", "value"],
+        "formats": {
+          "name": "The owner's name: \"Mercer\". For a cohort its name: \"Güverteciler\", \"the deckhands\".",
+          "value": "politics.json grievances.definitions[].name, first letter small: \"tükenen erzak\", \"empty stores\"."
+        }
+      },
+      {
+        "id": "cohort_drift",
+        "relevance": 2,
+        "eligible": "A cohort is two or more steps from its leader's trust.",
+        "reveals": "The cohort, its direction and the exact Watch of its next step.",
+        "placeholders": ["name", "to", "watches"],
+        "formats": {
+          "name": "The cohort's name: \"Topçular\", \"the gunners\".",
+          "to": "The name of the cohort's leader, toward whose trust it moves: \"Shaw\".",
+          "watches": "Whole Watches until its next step, at least 1."
+        }
+      },
+      {
+        "id": "ship_threshold",
+        "relevance": 3,
+        "eligible": "A ship value is within three points of a combat threshold.",
+        "reveals": "The value, the threshold and the exact rule it would switch on.",
+        "placeholders": ["value", "threshold"],
+        "formats": {
+          "value": "The value's name and its present number: \"Arma 8\", \"Rigging 8\".",
+          "threshold": "The threshold number and the rule it switches on: \"6 ve altında turda en çok 1 kaçış ilerlemesi\", \"at 6 or less, 1 Escape a turn at most\". The rule text is that of combat/conditions.json."
+        }
+      },
+      {
+        "id": "stores_margin",
+        "relevance": 4,
+        "eligible": "Provisions cover fewer than two Watches beyond the planned route.",
+        "reveals": "Watches of food left at the present crew.",
+        "placeholders": ["watches"],
+        "formats": { "watches": "floor(ship.provisions / provisions used per Watch), bare integer." }
+      },
+      {
+        "id": "contact_ahead",
+        "relevance": 5,
+        "eligible": "This voyage has a planned contact that has not come yet.",
+        "reveals": "Tier and flag of the next contact, fixed from this moment.",
+        "placeholders": ["value"],
+        "formats": { "value": "Tier name, comma, flag_shown of the contact: \"yumuşak hedef, bayrak yok\", \"soft target, no flag\". Both with a small first letter, except proper names." }
+      },
+      { "id": "port_market", "relevance": 6, "eligible": "Cargo is aboard.", "reveals": "Exact cargo demand of the destination port.", "placeholders": ["port", "value"],
+        "formats": { "port": "The port's name.", "value": "Every cargo class aboard with its demand, separated by commas: \"şeker ve rom yüksek, kumaş düşük\", \"sugar and rum high, cloth low\"." } },
+      {
+        "id": "port_watch",
+        "relevance": 7,
+        "eligible": "Pressure stage is 3 or more.",
+        "reveals": "Exact arrest risk and closed services at the destination port on arrival.",
+        "placeholders": ["port", "percent", "services"],
+        "formats": {
+          "port": "The port's name.",
+          "percent": "The arrest risk as a bare integer without a sign: 8.",
+          "services": "Names of the services that stand at level 0 there now, separated by commas: \"karina, donanım\", \"careening, equipment\". \"yok\" / \"none\" when nothing is closed. Names: port.service_levels[].name."
+        }
+      },
+      {
+        "id": "clerk_silence",
+        "relevance": 8,
+        "eligible": "A concealment is on record.",
+        "reveals": "Trust Rooke needs to stay silent and the trust he has.",
+        "placeholders": ["value", "threshold"],
+        "formats": {
+          "value": "Rooke's present trust, bare integer.",
+          "threshold": "The trust he needs to stay silent, bare integer: economy.concealment.silence_trust_required."
+        }
+      },
+      {
+        "id": "echo_of_choice",
+        "relevance": 9,
+        "eligible": "A scheduled item from an earlier choice is waiting.",
+        "reveals": "Which earlier choice will come back and in how many Watches at the latest. Not what it will ask.",
+        "placeholders": ["value", "watches"],
+        "formats": {
+          "value": "The title of the event or crew scene where the choice was made, in quotation marks. For a choice in a contact, the enemy's name.",
+          "watches": "Watches until its latest Watch, bare integer, at least 1."
+        }
+      },
+      {
+        "id": "next_watch_sign",
+        "relevance": 10,
+        "eligible": "Always.",
+        "reveals": "The outcome type of the next Watch, drawn now and locked.",
+        "placeholders": ["value"],
+        "formats": { "value": "watch_outcomes[].name of the next Watch: \"Temas\", \"Contact\"." }
+      }
+    ],
+    "format_rule": "{value}, {services} and the threshold of ship_threshold are noun phrases that can stand after a colon; they are never the subject of the sentence. Numbers are bare integers: the text itself writes the word for percent or Watches.",
+    "echo_remark": {
+      "when": "A flag.echo_* flag becomes true for the first time in the run. That marks one remark.",
+      "plays": "At the next systemic_observation Watch, before every other kind. With two marks the older one comes first and the other waits for the next such Watch.",
+      "which": "The observation of kind echo_remark whose eligible list names that flag.",
+      "cap": "Once per flag per run. cooldown_watches does not apply.",
+      "owner": "docs/foundation/01-dunya-ve-hikaye.md section 7.2"
+    },
+    "placeholder_rule": "The text must contain every listed placeholder, in both languages. That is how the information reaches the player."
+  },
+
+  "captain_commands": {
+    "rule": "A quiet Watch allows one command or EndWatch. Costs and effects are shown exactly before the choice. A command that cannot be paid is shown closed with its reason.",
+    "commands": [
+      {
+        "id": "command.end_watch",
+        "name": { "tr": "Vardiyayı bitir", "en": "End the Watch" },
+        "line": { "tr": "Rüzgâr iyi, iş yolunda. Kimseyi yormadan geçsin.", "en": "Fair wind, work in hand. Let it pass without wearing anyone out." },
+        "limit": "none",
+        "requires": [],
+        "effects": [{ "op": "resource", "target": "ship.readiness", "delta": 1 }]
+      },
+      {
+        "id": "command.repair_at_sea",
+        "name": { "tr": "Denizde onar", "en": "Repair at sea" },
+        "line": { "tr": "Cole yedek keresteyi ve gözünün tuttuğu iki kişiyi ister.", "en": "Cole wants the spare timber and two hands he trusts." },
+        "line_person": "crew.cole",
+        "line_without": { "tr": "Marangoz yok. Yamalar halatla ve iyi niyetle tutar.", "en": "There is no carpenter. It gets done with rope and goodwill." },
+        "limit": "none",
+        "requires": [],
+        "effects": [{ "op": "resource", "target": "ship.hull", "delta": 2 }, { "op": "resource", "target": "ship.rigging", "delta": 2 }],
+        "system": [
+          "Hull rises only up to economy.sea_repair.hull_ceiling_percent of its maximum",
+          "an open grievance.neglected_ship loses 1 severity",
+          "without crew.cole only Rigging is repaired"
+        ]
+      },
+      {
+        "id": "command.rest_hands",
+        "name": { "tr": "Tayfayı dinlendir", "en": "Rest the hands" },
+        "line": { "tr": "Yarım vardiya. Uyuyan uyusun.", "en": "Half watches. Let those who can sleep, sleep." },
+        "limit": "once_per_voyage",
+        "requires": [],
+        "effects": [{ "op": "resource", "target": "ship.readiness", "delta": 4 }]
+      },
+      {
+        "id": "command.extra_ration",
+        "name": { "tr": "Fazladan tayın dağıt", "en": "Give an extra ration" },
+        "line": { "tr": "Bir fıçı açılır. Yarının hesabını yarın yaparsınız.", "en": "A cask is broached. Tomorrow can do its own sums." },
+        "limit": "once_per_voyage",
+        "requires": [{ "state": "ship.provisions", "operator": "greater_than_or_equal", "value": 9 }],
+        "effects": [{ "op": "resource", "target": "ship.provisions", "delta": -5 }, { "op": "fact", "id": "fact.extra_ration", "visibility": "public" }]
+      },
+      {
+        "id": "command.search_for_sail",
+        "name": { "tr": "Yelken ara", "en": "Search for a sail" },
+        "line": { "tr": "Direğe iki gözcü çıkar, rota genişler.", "en": "Two lookouts go aloft and the course widens." },
+        "limit": "once_per_voyage",
+        "requires": [{ "state": "ship.provisions", "operator": "greater_than_or_equal", "value": 4 }],
+        "effects": [{ "op": "resource", "target": "ship.provisions", "delta": -2 }],
+        "system": [
+          "if a contact is planned for this voyage it comes in the next Watch",
+          "if none is planned, 50 percent chance that one is added; the percent is shown, the plan is not"
+        ],
+        "system_requires": "no contact has happened in this voyage"
+      },
+      {
+        "id": "command.shadow_lane",
+        "name": { "tr": "Ticaret yolunu izle", "en": "Shadow the trade lane" },
+        "line": { "tr": "Kimseye görünmeden kim geçiyor diye bakarsın.", "en": "You watch who passes, and take care not to be watched." },
+        "limit": "once_per_voyage",
+        "requires": [{ "state": "route.tag", "operator": "equals", "value": "merchant_lane" }],
+        "effects": [{ "op": "resource", "target": "ship.readiness", "delta": -1 }],
+        "system": ["the next contact of this voyage starts at identification level 2"],
+        "system_requires": "no contact has happened in this voyage"
+      },
+      {
+        "id": "command.search_coast",
+        "name": { "tr": "Kıyıyı ara", "en": "Search the coast" },
+        "line": { "tr": "Filika iner. Kumsalda bir şey parlıyor.", "en": "The boat goes down. Something is shining on the sand." },
+        "limit": "once_per_voyage",
+        "requires": [],
+        "requires_any": [{ "state": "route.tag", "operator": "equals", "value": "coastal" }, { "state": "route.tag", "operator": "equals", "value": "wreck_ground" }],
+        "effects": [{ "op": "resource", "target": "ship.readiness", "delta": -2 }],
+        "system": ["the next authored_event of this voyage comes from family coast_wreck"]
+      },
+      {
+        "id": "command.press_on",
+        "name": { "tr": "Yelken bas", "en": "Press on" },
+        "line": { "tr": "Ne kadar bez varsa açılır. Direkler şikâyet eder.", "en": "Every scrap of canvas goes up. The masts complain." },
+        "limit": "once_per_voyage",
+        "requires": [{ "state": "ship.rigging", "operator": "greater_than_or_equal", "value": 5 }],
+        "effects": [{ "op": "resource", "target": "ship.rigging", "delta": -2 }, { "op": "resource", "target": "ship.readiness", "delta": -2 }],
+        "system": ["the voyage is 1 Watch shorter; at least 1 Watch must remain after this one"]
+      },
+      {
+        "id": "command.change_heading",
+        "name": { "tr": "Rotayı değiştir", "en": "Change heading" },
+        "line": { "tr": "Uzun yoldan gidilir. Uzun yolda bekleyen de az olur.", "en": "You take the long way round. Fewer people wait on the long way." },
+        "limit": "once_per_voyage",
+        "requires": [],
+        "effects": [],
+        "system": ["remove one of navy_patrol or storm from the route for the rest of the voyage", "the voyage is 1 Watch longer, up to 5 Watches"]
+      },
+      {
+        "id": "command.drill_guns",
+        "name": { "tr": "Top talimi yaptır", "en": "Drill the guns" },
+        "line": { "tr": "Shaw'un sesi güvertenin öbür ucundan duyulur.", "en": "You can hear Shaw from the far end of the deck." },
+        "line_person": "crew.shaw",
+        "line_without": { "tr": "Emirleri en yaşlı topçu verir. Sesi titrer, elleri titremez.", "en": "The oldest gunner calls the drill. His voice shakes. His hands don't." },
+        "limit": "once_per_voyage",
+        "requires": [{ "state": "ship.powder", "operator": "greater_than_or_equal", "value": 2 }],
+        "effects": [{ "op": "resource", "target": "ship.powder", "delta": -1 }, { "op": "resource", "target": "ship.readiness", "delta": -1 }],
+        "system": ["training +1"]
+      },
+      {
+        "id": "command.send_for_officer",
+        "name": { "tr": "Birini kamarana çağır", "en": "Send for an officer" },
+        "line": { "tr": "Kapı kapanır. Konu bir sonraki vardiyada açılır.", "en": "The door closes. The matter opens next Watch." },
+        "limit": "once_per_voyage",
+        "requires": [],
+        "effects": [],
+        "system": ["schedule one eligible crew scene led by the chosen named crew member, after 1 Watch"]
+      },
+      {
+        "id": "command.answer_grievance",
+        "name": { "tr": "Bir derde cevap ver", "en": "Answer a grievance" },
+        "line": { "tr": "Çağrılmayı beklemezsin. Derdi olanın yanına sen gidersin.", "en": "You do not wait to be asked. You go to whoever holds the grievance." },
+        "limit": "once_per_voyage",
+        "requires": [],
+        "system_requires": "an open grievance the player knows about",
+        "effects": [],
+        "system": ["schedule that grievance's answer scene after 1 Watch; its deadline is frozen until then"]
+      }
+    ]
+  },
+
+  "route_tags": [
+    "open_sea",
+    "coastal",
+    "shoals",
+    "storm",
+    "calm",
+    "fog",
+    "merchant_lane",
+    "navy_patrol",
+    "wreck_ground",
+    "protected",
+    "variant_fast",
+    "variant_direct",
+    "variant_cautious",
+    "variant_concealed",
+    "variant_opportunistic",
+    "objective_hunt",
+    "objective_lead",
+    "objective_escort",
+    "objective_salvage",
+    "objective_travel",
+    "objective_errand",
+    "objective_final"
+  ],
+
+  "route_tag_rule": "route.tag is a set. equals means the set contains the tag; not_equals means it does not. No other operator is legal.",
+
+  "route_generation": {
+    "rng_stream": "world",
+    "proposals_per_port_call": 3,
+    "base_watches": { "same_region": 4, "neighbour_region": 4, "far_region": 5 },
+    "neighbours": [["region.bahama_banks", "region.carolina_coast"], ["region.bahama_banks", "region.windward_passage"]],
+    "neighbour_rule": "The Bahama Banks lie between the other two regions. Carolina and the Windward Passage are far from each other.",
+    "first_voyage": "Voyage 1 always lasts 4 Watches and offers no far region.",
+    "slots": [
+      {
+        "slot": 1,
+        "draw_percent": { "hunt": 100 },
+        "rule": "A hunt in a region drawn evenly from those with an open port. With flag.lead_known this slot is a lead instead."
+      },
+      {
+        "slot": 2,
+        "draw_percent": { "escort": 40, "salvage": 40, "travel": 20 },
+        "rule": "One earning choice with less fighting. After recovery exit work_it_off this slot is an errand."
+      },
+      { "slot": 3, "draw_percent": { "hunt": 100 }, "rule": "A hunt in another region than slot 1, so that the risk of the waters is always a choice." }
+    ],
+    "guarantees": [
+      "Every proposal names a region to sail in and a port to arrive at: an open port of that region, or the nearest open port when that region has none.",
+      "No two proposals share both objective and region.",
+      "At least two different arrival ports while two or more are open.",
+      "If the company cannot afford provisions for any proposal, slot 3 becomes a passage to the nearest open port with 3 Watches.",
+      "Ports closed by the pressure stage are never destinations; recovery and the refuge port follow pressure.refuge_rule."
+    ],
+    "tag_draw": {
+      "count": { "min": 1, "max": 2 },
+      "weights_percent": { "open_sea": 18, "coastal": 18, "merchant_lane": 20, "shoals": 10, "storm": 10, "fog": 7, "calm": 7, "wreck_ground": 10 }
+    },
+    "tag_rules": [
+      "hunt and lead always carry merchant_lane; salvage always carries wreck_ground.",
+      "navy_patrol is added with a chance of twice pressure.stages[].patrol_percent_of_contacts, at most 90 percent.",
+      "storm and calm never appear together.",
+      "protected is added to a hunt with a 20 percent chance."
+    ],
+    "always_shown": [
+      "region",
+      "arrival port",
+      "objective",
+      "Watches",
+      "provisions needed and held",
+      "every tag",
+      "contact percent",
+      "tier percents of a hunt",
+      "income band",
+      "port services at the destination"
+    ],
+    "hidden": ["the order of Watches", "the content of events", "whether a contact is really planned"]
+  },
+
+  "route_variants": [
+    {
+      "id": "fast",
+      "name": { "tr": "Hızlı", "en": "Fast" },
+      "watches": -1,
+      "available": "base_watches 4 or more",
+      "effects": [{ "op": "resource", "target": "ship.rigging", "delta": -1 }, { "op": "resource", "target": "ship.readiness", "delta": -1 }],
+      "note": "The strain is paid at departure."
+    },
+    { "id": "direct", "name": { "tr": "Doğrudan", "en": "Direct" }, "watches": 0, "available": "always", "effects": [] },
+    {
+      "id": "cautious",
+      "name": { "tr": "Temkinli", "en": "Cautious" },
+      "watches": 1,
+      "available": "base_watches 4 or less and storm or shoals on the route",
+      "effects": [],
+      "note": "Removes storm and shoals."
+    },
+    {
+      "id": "concealed",
+      "name": { "tr": "Gizli", "en": "Concealed" },
+      "watches": 0,
+      "available": "coastal, shoals or fog on the route",
+      "effects": [{ "op": "resource", "target": "ship.readiness", "delta": -1 }],
+      "note": "Removes navy_patrol; contact percent is halved."
+    },
+    {
+      "id": "opportunistic",
+      "name": { "tr": "Fırsatçı", "en": "Opportunistic" },
+      "watches": 0,
+      "available": "merchant_lane on the route and not a hunt or lead",
+      "effects": [],
+      "note": "Contact percent times 1.5; adds navy_patrol from stage 3 on."
+    }
+  ],
+
+  "route_variant_rule": "Direct is always offered, plus the first two others in this order that are available. A voyage lasts 3 to 5 Watches.",
+
+  "objectives": {
+    "values_owner": "run.json objectives for hunt, escort, salvage and errand. travel and lead are defined here.",
+    "list": [
+      {
+        "id": "hunt",
+        "tag": "objective_hunt",
+        "source": "run.json",
+        "tier_table": "run.json hunt_plans by the region's economy_profile",
+        "rule": "The contact is a quarry or a wary ship of the drawn tier."
+      },
+      {
+        "id": "lead",
+        "tag": "objective_lead",
+        "name": { "tr": "İz sürme", "en": "Follow a lead" },
+        "contact_percent": 100,
+        "income": null,
+        "rule": "Needs flag.lead_known and uses it up. Tier is drawn now and shown exactly; the contact starts at identification level 2 and position +1."
+      },
+      {
+        "id": "escort",
+        "tag": "objective_escort",
+        "source": "run.json",
+        "rule": "If the contact comes it is a hunter that wants the client. The fee is lost when the player escapes, surrenders or declines; losing the client also fires fact.poor_seamanship."
+      },
+      {
+        "id": "salvage",
+        "tag": "objective_salvage",
+        "source": "run.json",
+        "rule": "The first authored_event of the voyage comes from family coast_wreck. The income arrives as cargo."
+      },
+      {
+        "id": "travel",
+        "tag": "objective_travel",
+        "name": { "tr": "Geçiş", "en": "Passage" },
+        "contact_percent": 30,
+        "income": { "min": 10, "max": 25 },
+        "rule": "Light freight and a rested crew: one more captain action at the destination port."
+      },
+      { "id": "errand", "tag": "objective_errand", "source": "run.json", "rule": "Only after the debt recovery exit work_it_off." },
+      {
+        "id": "final",
+        "tag": "objective_final",
+        "name": { "tr": "Son sefer", "en": "Final voyage" },
+        "contact_percent": null,
+        "income": null,
+        "rule": "See final_voyage."
+      }
+    ]
+  },
+
+  "departure_choices": {
+    "lie_low": "pressure.sinks lie_low, offered with every objective except hunt and lead, where the port's lie_low level is 1 or more. It blocks the planned contact and adds one Watch, up to 5.",
+    "contract": "recovery.departure_contract must hold."
+  },
+
+  "contact_tiers": {
+    "note": "Tier names are those of economy.targets and describe worth. Danger comes from the enemy profile the contact names.",
+    "tier_source": "run.json hunt_plans by the region's economy_profile, for every contact that is not a patrol.",
+    "patrol_rule": "Every planned contact outside hunts and leads is first tested against pressure.stages[].patrol_percent_of_contacts. If it hits, the tier is patrol. On a hunt the test uses half that percent.",
+    "first_voyage_rule": "run.json learning_voyage: no hard or patrol tier in voyage 1.",
+    "combat_tier": { "soft": ["easy"], "normal": ["easy", "normal"], "hard": ["normal", "hard"], "patrol": ["hard"] },
+    "patrol_enemy_rule": "A patrol uses only enemies whose chase_plan.player_role is evade. A hard ship that runs from you, such as the register ship, is never a patrol.",
+    "run_cap_per_contact": 1
+  },
+
+  "contact_flow": {
+    "chase_rules_owner": "prototypes/foundation/combat/conditions.json, chase_mode",
+    "stances": [
+      { "id": "quarry", "name": { "tr": "Av", "en": "Quarry" }, "meaning": "Runs when it recognises you." },
+      { "id": "wary", "name": { "tr": "Tetikte", "en": "Wary" }, "meaning": "Keeps its distance; fights if attacked." },
+      { "id": "hunter", "name": { "tr": "Avcı", "en": "Hunter" }, "meaning": "Has come for you." }
+    ],
+    "identification": [
+      { "level": 1, "exact": ["flag shown", "size class", "tier"], "range": ["Hull", "Crew"], "unknown": ["cargo class", "Resolve"] },
+      { "level": 2, "exact": ["enemy profile", "all combat maxima", "cargo class", "surrender threshold"], "range": ["prize value"], "unknown": [] }
+    ],
+    "start_level": 1,
+    "orders": [
+      {
+        "id": "avoid",
+        "name": { "tr": "Uzak dur", "en": "Keep clear" },
+        "quarry": "Contact ends. fact.prey_let_go for soft or normal, fact.great_prey_declined for hard.",
+        "wary": "Contact ends. Same facts as for a quarry.",
+        "hunter": "Short chase; the player flees and always gets away. Enough Escape ends the contact cleanly with fact.hunter_evaded; every point short costs Hull and Rigging as chase_mode.cornered_price says, and the contact still ends with fact.hunter_evaded. A failed evasion never opens a full combat. Closed in the final voyage: run.json final_voyage.short_chase_allowed."
+      },
+      {
+        "id": "shadow",
+        "name": { "tr": "İzle", "en": "Shadow" },
+        "quarry": "Identification level 2 for Readiness -1, then choose again. Once per contact.",
+        "wary": "Same as for a quarry.",
+        "hunter": "Closed: she has already turned toward you."
+      },
+      {
+        "id": "signal",
+        "name": { "tr": "İşaret ver", "en": "Signal" },
+        "quarry": "False colours: the chase starts at position +1. From pressure stage 4 on your ship is known and it starts at position -1.",
+        "wary": "Speak her: her parley effects apply and the contact ends.",
+        "hunter": "Bluff: up to pressure stage 2 the chase starts at position +1; later it changes nothing. Then choose avoid or engage. Once per contact."
+      },
+      {
+        "id": "pursue",
+        "name": { "tr": "Peşine düş", "en": "Give chase" },
+        "quarry": "Short chase; the player pursues. Catching her opens full combat at gun range with the position kept, or takes the ship at once for the tiers in chase_mode.submits_when_caught_tiers. Losing her ends the contact with fact.enemy_escaped.",
+        "wary": "Closed: she is not running.",
+        "hunter": "Closed: she is coming to you."
+      },
+      {
+        "id": "engage",
+        "name": { "tr": "Doğrudan saldır", "en": "Engage at once" },
+        "quarry": "Full combat from chase range; she starts with 1 Escape.",
+        "wary": "Full combat from her start range at position +1.",
+        "hunter": "Full combat from her start range at position +1."
+      },
+      {
+        "id": "buy_off",
+        "name": { "tr": "Satın al", "en": "Buy them off" },
+        "hunter": "Patrols only: pressure.patrol_choice.buy_off. The contact ends. Paid from company.cash it writes fact.bribe_from_chest; paid from personal share it writes nothing.",
+        "quarry": "Closed.",
+        "wary": "Closed."
+      }
+    ],
+    "always_legal_order": { "quarry": "avoid", "wary": "avoid", "hunter": "engage" },
+    "always_legal_rule": "This order is open whatever the Articles, the ship and the pressure stage say, so a contact can never lock. Against a quarry or a wary ship engage and pursue may need an officer's consent (articles-contract 8.1); against a hunter no consent is ever asked.",
+    "after": [
+      "Aftermath and prize handling belong to the same Watch.",
+      "Everything spent or lost in the chase carries into the full combat; hand and queue are discarded and the deck is reshuffled.",
+      "Escape progress returns to 0 when a chase becomes a full combat."
+    ],
+    "deck_rule": "Every contact the captain does not decline uses the combat deck: either a short chase, a full combat, or one after the other."
+  },
+
+  "port": {
+    "captain_actions": 3,
+    "extra_day": {
+      "id": "port_action.stay_a_day",
+      "name": { "tr": "Bir gün daha kal", "en": "Stay another day" },
+      "adds_captain_actions": 1,
+      "limit": "once_per_port_call",
+      "effects": [{ "op": "pressure", "delta": 1 }],
+      "system": ["one Watch of provisions is consumed"]
+    },
+    "order": [
+      "Arrival consequences and arrest risk",
+      "Sell cargo and prizes",
+      "Pay fees, debts and wounds",
+      "Outfitting hold and division stance",
+      "Guaranteed crew scene",
+      "Crew Article proposal, if one is due (articles-contract 5.3)",
+      "Captain actions in any order",
+      "Voyage choice, supplies and departure"
+    ],
+    "actions": [
+      {
+        "id": "port_action.sell",
+        "name": { "tr": "Yük ve ganimet sat", "en": "Sell cargo and prizes" },
+        "captain_actions": 0,
+        "service": "sell_cargo",
+        "price": "economy.cargo_demand",
+        "limit": "service_level",
+        "requires": [],
+        "effects": []
+      },
+      {
+        "id": "port_action.divide",
+        "name": { "tr": "Hesabı kapat ve bölüş", "en": "Close the account and divide" },
+        "captain_actions": 0,
+        "service": null,
+        "price": "economy.division_stances",
+        "limit": "once_per_account",
+        "requires": [],
+        "effects": []
+      },
+      {
+        "id": "port_action.repair",
+        "name": { "tr": "Gövdeyi ve armayı onart", "en": "Repair hull and rigging" },
+        "captain_actions": 0,
+        "service": "repair",
+        "price": "economy.port_prices.hull_point",
+        "limit": "service_level",
+        "requires": [],
+        "effects": []
+      },
+      {
+        "id": "port_action.buy_stores",
+        "name": { "tr": "Erzak al", "en": "Buy provisions" },
+        "captain_actions": 0,
+        "service": "provisions",
+        "price": "economy.port_prices.provision_unit",
+        "limit": "service_level",
+        "requires": [],
+        "effects": []
+      },
+      {
+        "id": "port_action.buy_powder",
+        "name": { "tr": "Barut al", "en": "Buy powder" },
+        "captain_actions": 0,
+        "service": "powder",
+        "price": "economy.port_prices.powder_unit",
+        "limit": "service_level",
+        "requires": [],
+        "effects": []
+      },
+      {
+        "id": "port_action.recruit",
+        "name": { "tr": "Tayfa topla", "en": "Sign on hands" },
+        "captain_actions": 0,
+        "service": "recruit",
+        "price": "economy.port_prices.ordinary_hand",
+        "limit": "service_level",
+        "requires": [],
+        "effects": []
+      },
+      {
+        "id": "port_action.treat_wounded",
+        "name": { "tr": "Yaralıları tedavi ettir", "en": "Have the wounded treated" },
+        "captain_actions": 0,
+        "service": "surgeon",
+        "price": "economy.port_prices.treat_wounded_hand",
+        "limit": "service_level",
+        "requires": [],
+        "effects": [],
+        "system": ["while Baptiste is available he treats 2 wounded hands free at every port call, whatever the service level"]
+      },
+      {
+        "id": "port_action.spend_training",
+        "name": { "tr": "Talim puanı harca", "en": "Spend training" },
+        "captain_actions": 0,
+        "service": null,
+        "price": "progression.training",
+        "limit": "free",
+        "requires": [],
+        "effects": [],
+        "system": ["at most one card removal per port call"]
+      },
+      {
+        "id": "port_action.careen",
+        "name": { "tr": "Karina et ve yenile", "en": "Careen and refit" },
+        "captain_actions": 1,
+        "service": "careen",
+        "price": "economy.port_prices.careen_and_refit",
+        "limit": "once_per_port_call",
+        "requires": [],
+        "effects": [],
+        "system": ["Hull and Rigging return to maximum", "pressure source long_refit"]
+      },
+      {
+        "id": "port_action.intelligence",
+        "name": { "tr": "Haber topla", "en": "Gather intelligence" },
+        "captain_actions": 1,
+        "service": "intelligence",
+        "price": "economy.port_prices.intelligence",
+        "limit": "once_per_port_call",
+        "requires": [],
+        "effects": [],
+        "system": ["the result follows the service level"]
+      },
+      {
+        "id": "port_action.armourer",
+        "name": { "tr": "Donanıma bak", "en": "Look over the equipment" },
+        "captain_actions": 1,
+        "service": "equipment",
+        "price": "economy.equipment_prices",
+        "limit": "once_per_port_call",
+        "requires": [],
+        "effects": [],
+        "system": ["offers follow the service level; buy any number and install at once"]
+      },
+      {
+        "id": "port_action.shore_drill",
+        "name": { "tr": "Karada talim yaptır", "en": "Drill ashore" },
+        "captain_actions": 1,
+        "service": null,
+        "price": null,
+        "limit": "once_per_port_call",
+        "requires": [{ "state": "ship.readiness", "operator": "greater_than_or_equal", "value": 3 }],
+        "effects": [{ "op": "resource", "target": "ship.readiness", "delta": -1 }],
+        "system": ["training +2"]
+      },
+      {
+        "id": "port_action.meet_officer",
+        "name": { "tr": "Biriyle baş başa konuş", "en": "Speak with one person alone" },
+        "captain_actions": 1,
+        "service": null,
+        "price": null,
+        "limit": "once_per_port_call",
+        "requires": [],
+        "effects": [],
+        "system": ["opens one eligible crew scene of the chosen named crew member, besides the guaranteed one"]
+      },
+      {
+        "id": "port_action.shore_leave",
+        "name": { "tr": "Karaya izin ver", "en": "Grant shore leave" },
+        "captain_actions": 1,
+        "service": null,
+        "price": "economy.port_prices.shore_leave",
+        "limit": "once_per_port_call",
+        "requires": [],
+        "effects": [{ "op": "fact", "id": "fact.shore_leave", "visibility": "public" }, { "op": "resource", "target": "ship.readiness", "delta": 3 }]
+      },
+      {
+        "id": "port_action.bribe_official",
+        "name": { "tr": "Memura rüşvet ver", "en": "Bribe an official" },
+        "captain_actions": 1,
+        "service": "bribe",
+        "price": "pressure.sinks.bribe_official",
+        "limit": "pressure_stage",
+        "requires": [],
+        "effects": [{ "op": "pressure", "delta": -2 }],
+        "system": ["one source pays the whole bribe: company.cash writes fact.bribe_from_chest (witnesses_only), personal share writes nothing"]
+      },
+      {
+        "id": "port_action.silence_witness",
+        "name": { "tr": "Tanığı sustur", "en": "Buy a witness's silence" },
+        "captain_actions": 1,
+        "service": null,
+        "price": "pressure.sinks.silence_witness",
+        "limit": "once_per_loose_witness",
+        "requires": [],
+        "effects": [{ "op": "pressure", "delta": -1 }]
+      },
+      {
+        "id": "port_action.seek_pardon",
+        "name": { "tr": "Af iste", "en": "Seek a pardon" },
+        "captain_actions": 1,
+        "service": null,
+        "price": "pressure.sinks.seek_pardon",
+        "limit": "once_per_run",
+        "requires": [],
+        "effects": [{ "op": "pressure", "delta": -6 }],
+        "system": ["cost, stage limits and side effects: pressure.sinks.seek_pardon"]
+      },
+      {
+        "id": "port_action.propose_article",
+        "name": { "tr": "Madde değişikliği öner", "en": "Propose an Article change" },
+        "captain_actions": 1,
+        "service": null,
+        "price": null,
+        "limit": "one_resolved_ballot_per_port_call",
+        "requires": [],
+        "effects": [],
+        "system": ["the vote follows articles-contract", "a withdrawn proposal does not use up the ballot, but the captain action it took is spent", "closed when a crew proposal was already voted on in this port call"]
+      }
+    ],
+    "action_rule": "Trade costs money and is limited by service level. Captain actions pay for the captain's own presence. Looking at any screen is free.",
+    "service_levels": {
+      "note": "Levels 0 to 3 come from content/ports.json services. Here is what each level allows in one port call. Prices stay in economy.json.",
+      "repair": { "name": { "tr": "onarım", "en": "repairs" }, "unit": "Hull and Rigging points", "levels": [0, 10, 20, null] },
+      "careen": { "name": { "tr": "karina", "en": "careening" }, "unit": "careen_and_refit", "levels": ["closed", "closed", "open", "open"] },
+      "equipment": { "name": { "tr": "donanım", "en": "equipment" }, "unit": "offers shown, tier up to the level", "levels": [0, 1, 2, 3] },
+      "provisions": { "name": { "tr": "erzak", "en": "provisions" }, "unit": "units", "levels": [0, 12, 24, null] },
+      "powder": { "name": { "tr": "barut", "en": "powder" }, "unit": "units", "levels": [0, 4, 8, null] },
+      "sell_cargo": { "name": { "tr": "yük alımı", "en": "cargo buyers" }, "unit": "cargo units", "levels": [0, 4, 8, null] },
+      "sell_vessel": { "name": { "tr": "gemi alımı", "en": "ship buyers" }, "unit": "captured vessels", "levels": [0, 1, 1, null] },
+      "recruit": { "name": { "tr": "tayfa", "en": "hands" }, "unit": "hands", "levels": [0, 8, 14, null] },
+      "surgeon": { "name": { "tr": "cerrah", "en": "surgeon" }, "unit": "wounded hands", "levels": [0, 4, 8, null] },
+      "intelligence": {
+        "name": { "tr": "haber", "en": "news" },
+        "unit": "result",
+        "levels": ["closed", "one proposal read: contact tier or wreck value exact", "level 1 and flag.lead_known", "level 2 and exact cargo demand of every open port"]
+      },
+      "bribe": { "name": { "tr": "rüşvet", "en": "bribes" }, "unit": "bribe_official", "levels": ["closed", "open", "open", "open"] },
+      "lie_low": { "name": { "tr": "saklanacak yer", "en": "a place to lie low" }, "unit": "lie_low at departure", "levels": ["closed", "open", "open", "open"] },
+      "null_means": "no limit",
+      "unsold_rule": "What cannot be sold stays aboard and keeps its capacity. A port without a buyer is marked before the voyage is chosen."
+    }
+  },
+
+  "flagship_change": {
+    "milestone": "M4",
+    "in_run_simulator": false,
+    "command": "ReplaceFlagship",
+    "name": { "tr": "Gemiyi değiştir", "en": "Change ships" },
+    "line": { "tr": "Çan söküldü, sandık taşındı. Yeni kıça eski ad yazılıyor.", "en": "The bell comes down and the chest goes across. The old name goes on the new stern." },
+    "when": "In a port call, among the captain actions. The player keeps the captured sloop out of the sale at step 2 of port.order; an unsold vessel stays in the prize account.",
+    "captain_actions": 1,
+    "price": "economy.port_prices.careen_and_refit",
+    "price_rule": "Paid from company.cash with the usual multipliers. No service level is needed: the company does the work itself.",
+    "limit": "once_per_run",
+    "requires": [
+      "an unsold captured vessel in the prize account whose enemy profile is in eligible_enemies",
+      "company.cash covers the price",
+      "the active command Article allows it: command.flagship_change_authority is captain, or one available officer with trust 0 or more agrees (articles-contract 8.1, action flagship_change)",
+      "crew.cole is unavailable, or his arc has not started, or it is finished: flag.arc_cole_1 is false, or flag.arc_cole_mended or flag.arc_cole_unmended is true"
+    ],
+    "ship_class": "sloop",
+    "ship_class_rule": "Only a captured vessel of ship_class sloop is eligible. The art, the save data and the combat rules of the player's ship stay those of one sloop.",
+    "eligible_enemies": [
+      {
+        "enemy": "enemy.privateer_sloop",
+        "maximum_change": { "ship.rigging": 3, "ship.hull": -2 },
+        "text": { "tr": "Daha çok yelken taşır, tahtası incedir.", "en": "She carries more sail on lighter planking." }
+      },
+      {
+        "enemy": "enemy.rival_pirate",
+        "maximum_change": { "ship.powder": 3, "ship.rigging": -2 },
+        "text": { "tr": "Barutluğu geniş, direkleri yorgundur.", "en": "Her magazine is deep and her masts are tired." }
+      },
+      {
+        "enemy": "enemy.hired_sloop",
+        "maximum_change": { "ship.hull": 4, "ship.rigging": -2 },
+        "text": { "tr": "Kaburgası kalın, yelkeni ağırdır.", "en": "She is stout in the frame and slow to answer." }
+      }
+    ],
+    "maximum_change_rule": "Added to economy.ship_limits for the rest of the run, beside the equipment changes. Shown before the player confirms.",
+    "vessel_value": "The company gives up her whole appraised value. The lot is consumed: liquidate x loss, ship.carried_prize -X, external.sea_loss +X. The old sloop stays with the yard and brings nothing.",
+    "carried_over": ["equipment", "cargo", "provisions", "powder", "crew and wounded", "readiness", "company and personal money", "flags, facts, grievances and promises", "combat deck"],
+    "carried_over_rule": "Everything in the list moves over unchanged. A value above a new, lower maximum is cut to it.",
+    "starts_full": ["ship.hull", "ship.rigging"],
+    "story": "The bell, the chest, the coat, the ledger and the name Good Intent move over (docs/foundation/01-dunya-ve-hikaye.md section 6). No text needs a second version.",
+    "sets_flags": [{ "id": "flag.flagship_changed", "value": true }],
+    "cole": "After a change his unplayed arc steps do not play and he uses his short ending. If he was a lead, the clash between the leads is cancelled."
+  },
+
+  "final_voyage": {
+    "values_owner": "run.json final_voyage and settlement: watches, exit costs, hunters, confidence test, surrender, victory. Texts: content/ports.json final_exits.",
+    "slots": {
+      "build": ["temptation", "fill x max(0, Watches - 2 - hunters)", "hunter x hunters", "confidence"],
+      "fill_order": ["authored_event", "light", "authored_event"],
+      "minimum_length": "If the list is longer than the Watches of the chosen exit, the voyage lasts as long as the list."
+    },
+    "hunters": "pressure.stages[].final_voyage.hunters at departure + the exit's hunters_delta, at least run.json final_voyage.hunters_minimum. The first hunter is preceded by the opening fire of that pressure stage (run.json final_voyage.opening_fire_rule). Final hunters open as full combat: no short chase and no buying off.",
+    "slot_content": {
+      "temptation": "naval_contact with pool final_temptation, tier hard, stance quarry or wary. Declining fires fact.temptation_refused instead of the usual fact.",
+      "authored_event": "a due chain step first, otherwise the event selector",
+      "light": "quiet_command or systemic_observation, one integer draw below 2",
+      "hunter": "naval_contact with pool final_hunter, stance hunter",
+      "confidence": "crew_politics. If the count allows a challenge it is the formal vote; otherwise a crew scene with place final."
+    },
+    "exit_offer_rule": "Every exit whose requirements hold is offered. If none holds, long_water is offered without its requirements and pressure rises by 2, so the run can always be ended.",
+    "open_promises": "A promise whose follow-up cannot fit before landfall is released at settlement step answer: no broken fact, trust -1 with the beneficiary.",
+    "open_chains": "A chain whose next step cannot fit closes with if_broken at settlement step answer."
+  },
+
+  "text_time_budget": {
+    "note": "Working estimates for planning, not measurements. Reading speed is set below the 238 words per minute average of adult silent reading, because game text is read while deciding.",
+    "reading_words_per_minute": 180,
+    "units": {
+      "origin_and_articles": { "low": 8.0, "typical": 10.0, "high": 12.0 },
+      "port_business": { "low": 2.25, "typical": 2.75, "high": 3.0 },
+      "port_crew_scene": { "low": 1.0, "typical": 1.25, "high": 1.5 },
+      "division": { "low": 0.75, "typical": 1.0, "high": 1.25 },
+      "authored_event": { "low": 1.0, "typical": 1.25, "high": 1.5 },
+      "crew_politics": { "low": 1.25, "typical": 1.5, "high": 1.75 },
+      "quiet_command": { "low": 0.4, "typical": 0.5, "high": 0.6 },
+      "systemic_observation": { "low": 0.2, "typical": 0.3, "high": 0.4 },
+      "contact_approach": { "low": 0.5, "typical": 0.75, "high": 1.0 },
+      "short_chase": { "low": 2.0, "typical": 2.5, "high": 3.0 },
+      "full_combat": { "low": 6.5, "typical": 8.0, "high": 8.5 },
+      "aftermath": { "low": 0.75, "typical": 1.0, "high": 1.25 },
+      "watch_transition": { "low": 0.1, "typical": 0.15, "high": 0.15 },
+      "settle_accounts": { "low": 2.0, "typical": 3.0, "high": 3.5 }
+    },
+    "profiles": {
+      "five_voyages": {
+        "origin_and_articles": 1,
+        "port_business": 5,
+        "port_crew_scene": 5,
+        "division": 3,
+        "authored_event": 6,
+        "crew_politics": 4,
+        "quiet_command": 4,
+        "systemic_observation": 3,
+        "contact_approach": 4,
+        "short_chase": 2,
+        "full_combat": 3,
+        "aftermath": 3,
+        "watch_transition": 20,
+        "settle_accounts": 1
+      },
+      "six_voyages": {
+        "origin_and_articles": 1,
+        "port_business": 6,
+        "port_crew_scene": 6,
+        "division": 4,
+        "authored_event": 6,
+        "crew_politics": 5,
+        "quiet_command": 5,
+        "systemic_observation": 3,
+        "contact_approach": 5,
+        "short_chase": 2,
+        "full_combat": 3,
+        "aftermath": 3,
+        "watch_transition": 24,
+        "settle_accounts": 1
+      },
+      "seven_voyages": {
+        "origin_and_articles": 1,
+        "port_business": 7,
+        "port_crew_scene": 7,
+        "division": 4,
+        "authored_event": 8,
+        "crew_politics": 6,
+        "quiet_command": 6,
+        "systemic_observation": 4,
+        "contact_approach": 5,
+        "short_chase": 2,
+        "full_combat": 3,
+        "aftermath": 3,
+        "watch_transition": 28,
+        "settle_accounts": 1
+      }
+    },
+    "target_minutes": { "min": 75, "max": 110 },
+    "cross_check": "The budget above must stay inside target_minutes; tools/verify_foundation.py checks it. run.json simulation.minutes is a second, rougher and more cautious estimate: it is reported, not tested, and may stand a few minutes higher. The measure that decides is the median of real players at M4."
+  },
+
+  "first_run": {
+    "applies": "Only the first run of a new profile, and only while the tutorial is on.",
+    "voyage_1": {
+      "watches": 4,
+      "objective": "hunt",
+      "outcomes": ["authored_event", "naval_contact", "quiet_command", "systemic_observation"],
+      "event_pool": "first_run",
+      "contact_pool": "first_run",
+      "tokens": "The four outcomes take their tokens from the bag as usual.",
+      "income_note": "The tutorial contact is of tier soft. Voyage 2 proposals then follow the normal rules."
+    },
+    "disclosure": [
+      { "at": "origin", "opens": ["choices and their exact effects", "the five founding Articles, adopted without a menu"] },
+      { "at": "founding port", "opens": ["provisions", "powder", "one proposed voyage"], "later": ["pressure panel", "equipment", "Article proposals", "cohort panel"] },
+      { "at": "voyage 1, Watch 2", "opens": ["contact orders", "combat: range, intent, queue, commit"] },
+      { "at": "voyage 1, Watch 3", "opens": ["captain commands"] },
+      { "at": "port call 2", "opens": ["sale", "account view", "stances by_the_book and waive_half", "crew panel with trust and pillars", "three captain actions"] },
+      { "at": "voyage 2 departure", "opens": ["three proposals", "route variants", "pressure panel"] },
+      { "at": "port call 3", "opens": ["equipment", "training", "every division stance", "vote forecast", "cohort panel"] },
+      { "at": "port call 4", "opens": ["Article proposals"] }
+    ],
+    "rule": "A panel that opens later only postpones its explanation. No rule is switched off and no number differs from a normal run, except voyage 1's fixed outcomes. If a hidden system becomes urgent earlier, its panel opens at that moment."
+  }
+}

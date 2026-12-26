@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.epilogues_first",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "epilogues": [
+    {
+      "id": "epilogue.names_cut_out",
+      "slot": "company",
+      "results": ["victory"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Maddelerin altındaki imzaları tek tek kestiler, isteyen adını yanında götürsün diye. Seninkini de kesip uzattı biri. Kâğıttan geriye kenarları tırtıklı bir çerçeve kaldı.", "en": "They cut the signatures out of the Articles, so that anyone could take their own name away. Somebody cut out yours and handed it to you. What was left of the sheet was mostly edges." }
+    },
+    {
+      "id": "epilogue.watch_at_the_inn",
+      "slot": "crew",
+      "results": ["victory"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Karaya inen güverteciler ilk gece bir handa yattı. Gece yarısı dördü birden kalktı, giyindi, kapıya kadar yürüdü. Nöbet sırası onlardaydı.", "en": "The deckhands who went ashore took beds at an inn. At midnight four of them got up, dressed and were halfway to the door. It was their watch." }
+    },
+    {
+      "id": "epilogue.seen_twice",
+      "slot": "world",
+      "results": ["victory"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Bir balıkçı o kış Good Intent'i aynı sabah iki ayrı yerde gördüğüne yemin ediyor. Dinleyenler ikiye ayrıldı. Bu yüzden en az bir sandalye kırıldı.", "en": "One fisherman swears that he saw the Good Intent that winter in two places on the same morning. Both places have their supporters. It has come to blows at least once." }
+    },
+    {
+      "id": "epilogue.one_key",
+      "slot": "company",
+      "results": ["sunk_in_combat"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Sandık bulunmadı. Üç anahtarından biri bir ağa takılıp çıktı. Ağın sahibinin karısı onu evdeki bütün kilitlerde denedi.", "en": "Nobody found the chest. One of its three keys came up in a net, and the fisherman's wife has tried it in every lock she owns." }
+    },
+    {
+      "id": "epilogue.strokes_on_the_door",
+      "slot": "crew",
+      "results": ["sunk_in_combat"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Nassau'da bir meyhane kapısına bütün kumpanyanın adı tebeşirle yazıldı. Sağ görülenin yanına bir çizgi çekiliyor. Şimdiden birkaç çizgi var.", "en": "In Nassau the names of the whole company are chalked on a tavern door. Whoever has seen one of them alive since may put a stroke beside the name. There are some strokes." }
+    },
+    {
+      "id": "epilogue.two_lines_in_boston",
+      "slot": "world",
+      "results": ["sunk_in_combat"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Boston gazetesi haberi iki satırda verdi, kaybolan bir atla satılık kirecin arasında. Geminin adı yanlış yazılmış.", "en": "The Boston newspaper gave it two lines, between a strayed horse and some lime for sale. They had the ship's name wrong." }
+    },
+    {
+      "id": "epilogue.worn_place_on_the_tiller",
+      "slot": "company",
+      "results": ["deposed_by_vote"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Good Intent ertesi sabah aynı rüzgârla açıldı. Yekede elinin aşındırdığı yere artık başka bir el oturuyor.", "en": "The Good Intent sailed next morning on the same wind. There is a place on the tiller that your hand wore smooth, and another hand is on it now." }
+    },
+    {
+      "id": "epilogue.one_bowl_over",
+      "slot": "crew",
+      "results": ["deposed_by_vote"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Aşçı o akşam alışkanlıkla bir kâse fazla doldurdu. Kâse kazanın yanında soğudu. Kimse almadı, kimse de dökmedi.", "en": "That evening the cook filled one bowl too many, out of habit. It went cold beside the kettle. Nobody took it and nobody threw it out." }
+    },
+    {
+      "id": "epilogue.pen_in_the_air",
+      "slot": "world",
+      "results": ["deposed_by_vote"],
+      "eligible": [],
+      "priority": 1,
+      "fallback": true,
+      "text": { "tr": "Sıradaki limanda kâtip geminin kaptanını sordu. Birisi cevap verene kadar kalemi havada bekledi, ucundaki damla kâğıda düştü.", "en": "At their next port the harbour clerk asked who was captain. His pen hung in the air so long before anyone answered that it dripped on the page." }
+    },
+    {
+      "id": "epilogue.tight_scarf",
+      "slot": "company",
+      "results": ["sunk_in_combat"],
+      "eligible": [
+        {
+          "state": "flag.arc_cole_mended",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "flag.flagship_changed",
+          "operator": "equals",
+          "value": false
+        }
+      ],
+      "priority": 50,
+      "fallback": false,
+      "text": { "tr": "Enkazı gören bir dalgıç kaburgaların hepsinin açıldığını söylüyor. Omurganın eki ise kapalıymış, meşesi yeniymiş. Üstüne bir ad kazınmış. Okuyacak kadar nefesi kalmamış.", "en": "A diver says every rib in the wreck had opened, but the joint in the keel was tight. The oak was new. A name was cut in it. He hadn't the breath to read it." }
+    },
+    {
+      "id": "epilogue.pardon_for_one",
+      "slot": "company",
+      "results": ["deposed_by_vote"],
+      "eligible": [
+        {
+          "state": "flag.pardon_held",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "priority": 50,
+      "fallback": false,
+      "text": { "tr": "Kralın af kâğıdı hâlâ gömleğinin içinde, üstünde tek ad yazılı. Yeni kaptan onu görmek istedi, okudu, geri verdi. Yalnız kaça aldığını sordu.", "en": "You still have the King's pardon inside your shirt, with one name on it. The new captain asked to see it, read it, and wanted to know only what you had paid." }
+    },
+    {
+      "id": "epilogue.nine_packets",
+      "slot": "crew",
+      "results": ["victory"],
+      "eligible": [
+        {
+          "state": "flag.harrow_signed_on",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "priority": 50,
+      "fallback": false,
+      "text": { "tr": "Harrow'a da bir güverteci payı düştü. Parayı dokuza böldü, dokuz kâğıda sardı, her birine bir ad yazdı. Sonra kuzeye kimin gideceğini sordu.", "en": "Harrow drew a deckhand's share like the rest. He divided it into nine, wrapped each part in paper and wrote a name on it. Then he asked who was going north." }
+    },
+    {
+      "id": "epilogue.hands_in_his_coat",
+      "slot": "crew",
+      "results": ["deposed_by_vote"],
+      "eligible": [
+        {
+          "state": "flag.stott_unpaid",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "priority": 50,
+      "fallback": false,
+      "text": { "tr": "Seni uğurlamaya Nathan Stott da geldi, elleri cebinde. Uzaktan bakan, elini sıkmak istemediğini sanırdı. Sandal açılana kadar bekledi.", "en": "Nathan Stott came up to see you off, with both hands in his coat. Anyone watching would have thought he didn't care to shake yours. He stayed until the boat had pushed off." }
+    },
+    {
+      "id": "epilogue.so_it_was_true",
+      "slot": "world",
+      "results": ["deposed_by_vote"],
+      "eligible": [
+        {
+          "state": "flag.vail_answered",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "priority": 60,
+      "fallback": false,
+      "text": { "tr": "HMS Warden'ın seyir defterinde yeni bir satır var: Good Intent'in kaptanı oyla indirilmiş. Komutan Vail kenarına kendi eliyle eklemiş: “Demek doğruymuş.”", "en": "There is a new entry in the log of HMS Warden: the captain of the Good Intent has been removed by a vote. In the margin Commander Vail has written, “So it was true.”" }
+    },
+    {
+      "id": "epilogue.brothers_name_the_price",
+      "slot": "world",
+      "results": ["victory", "sunk_in_combat", "deposed_by_vote"],
+      "eligible": [
+        {
+          "state": "flag.divers_ashore",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "priority": 40,
+      "fallback": false,
+      "text": { "tr": "Batıklarda çalışmak isteyen artık iki kardeşe gidiyor. Fiyatı Kwaku söylüyor, ipi Kofi tutuyor. Kendilerinden başka kimseyi suya indirdikleri görülmedi.", "en": "Anyone who wants to work the wrecks these days has to go to two brothers with a boat. Kwaku names the price and Kofi holds the line. They have never sent anybody down but themselves." }
+    }
+  ]
+}

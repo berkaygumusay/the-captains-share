@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "id": "foundation.difficulty",
+
+  "authority": "docs/foundation/00-omurga.md",
+
+  "explained_in": "docs/foundation/06-zorluk-erisilebilirlik-gorunurluk.md",
+
+  "values_owner": "run.json difficulties and victory.threshold_by_difficulty hold the starting values and thresholds of calm, normal and hard. This file adds combat, unlocking and the oaths.",
+
+  "principles": [
+    "Difficulty never hides information. The visibility table is the same on every level.",
+    "Difficulty never changes a rule the player has learned; it changes numbers.",
+    "Every level keeps both losses and every recovery exit.",
+    "Only normal has balance targets that the simulations check. The other levels are planned bands until people have played them."
+  ],
+
+  "levels": [
+    {
+      "id": "calm",
+      "order": 1,
+      "name": { "tr": "Sakin Sular", "en": "Calm Waters" },
+      "line": { "tr": "Hikâyeyi görmek ve kuralları tanımak için.", "en": "For seeing the story and learning the rules." },
+      "unlock": "start",
+      "enemy_hull_percent": 90,
+      "undecided_votes": "always_captain",
+      "planned_win_percent": { "min": 65, "max": 80 }
+    },
+    {
+      "id": "normal",
+      "order": 2,
+      "name": { "tr": "Açık Deniz", "en": "Open Sea" },
+      "line": { "tr": "Oyunun düşünüldüğü hâli.", "en": "The game as it was meant to be." },
+      "unlock": "start",
+      "enemy_hull_percent": 100,
+      "undecided_votes": "margin",
+      "planned_win_percent": { "min": 45, "max": 55 }
+    },
+    {
+      "id": "hard",
+      "order": 3,
+      "name": { "tr": "Sert Hava", "en": "Hard Weather" },
+      "line": { "tr": "Adın daha erken duyulur, para daha geç yeter.", "en": "They hear your name sooner, and the money is enough later." },
+      "unlock": "one victory on normal",
+      "enemy_hull_percent": 100,
+      "undecided_votes": "margin",
+      "planned_win_percent": { "min": 30, "max": 45 }
+    }
+  ],
+
+  "oaths": {
+    "name": { "tr": "Yeminler", "en": "Oaths" },
+    "rule": "After a victory on hard, oaths open one by one. Oath n contains every oath before it. Each victory with the newest oath opens the next.",
+    "base_level": "hard",
+    "list": [
+      {
+        "order": 1,
+        "id": "oath.stout_hulls",
+        "name": { "tr": "Kalın Tekneler", "en": "Stout Hulls" },
+        "text": { "tr": "Düşman Gövdesi yüzde 10 artar, yukarı yuvarlanır.", "en": "Enemy Hull is 10 percent higher, rounded up." },
+        "change": { "target": "enemy profile stats.hull", "percent": 110 }
+      },
+      {
+        "order": 2,
+        "id": "oath.long_memory",
+        "name": { "tr": "Uzun Hafıza", "en": "Long Memory" },
+        "text": {
+          "tr": "Kraliyet unutmaz: her ikinci liman varışında Baskı 1 fazla artar.",
+          "en": "The Crown does not forget: at every second port arrival Pressure rises by 1 more."
+        },
+        "change": { "target": "pressure.json sources calendar", "delta": 1, "every_port_arrivals": 2 }
+      },
+      {
+        "order": 3,
+        "id": "oath.short_patience",
+        "name": { "tr": "Kısa Sabır", "en": "Short Patience" },
+        "text": { "tr": "Dertlerin süresi 1 vardiya kısalır, en az 2 kalır.", "en": "Grievance deadlines are 1 Watch shorter, never below 2." },
+        "change": { "target": "politics.json grievances deadline_watches", "delta": -1, "minimum": 2 }
+      },
+      {
+        "order": 4,
+        "id": "oath.deep_pockets",
+        "name": { "tr": "Derin Cep", "en": "Deep Pockets" },
+        "text": { "tr": "Kazanma eşiği 10 sekizlik artar.", "en": "The victory threshold is 10 pieces of eight higher." },
+        "change": { "target": "run.json victory threshold", "delta": 10 }
+      }
+    ]
+  },
+
+  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run: thresholds and enemy Hull follow at the next port call. The run is then recorded as calm.",
+
+  "save": {
+    "file_format_owner": "docs/foundation/07-teknik-temel.md TK-09",
+    "active_runs_per_profile": 1,
+    "profiles": 3,
+    "backups_kept": 2,
+    "written": "After every accepted command, except combat planning commands. The outcome of a Watch is saved the moment it is shown.",
+    "same_choice_same_result": "Random state is part of the save. Loading and repeating a choice gives the same result.",
+    "quit_anywhere": "Quitting inside a decision returns to that same decision with everything already shown.",
+    "ended_run": "The active save becomes an archive record when the run ends.",
+    "abandoned_run": "The player may abandon a run at any time. It is archived as abandoned, is not a loss and gives no pages."
+  },
+
+  "undo": [
+    { "where": "combat queue", "free": true, "until": "CommitCombatTurn" },
+    { "where": "purchases, repairs, equipment and training in port", "free": true, "until": "the player leaves that screen" },
+    { "where": "outfitting hold and division stance", "free": true, "until": "ChooseDivisionStance" },
+    { "where": "voyage, variant and supplies on the departure screen", "free": true, "until": "DepartPort" },
+    { "where": "event, scene, command and contact choice", "free": false, "until": "the press that confirms; confirm_choices adds a second press" },
+    {
+      "where": "vote, surrender, concealment, Article vote, final voyage commit",
+      "free": false,
+      "until": "a separate confirmation lists the consequences, in every setting"
+    }
+  ],
+
+  "rewind_assist": {
+    "setting": "accessibility.rewind",
+    "default": "off",
+    "steps": 3,
+    "rule": "Returns to one of the last three saved boundaries of the present voyage or port call. It never crosses a departure, an arrival, a vote result or the end of a run.",
+    "may_be_changed": "At any time, except in an ironman run.",
+    "cost": "None. Unlocks and victories count as usual; the archive notes that rewind was used.",
+    "why_off": "Product pillar 1 says a voyage holds an irreversible tradeoff. The assist exists for players who misread, misclick or tire easily, not as a way to search for the best answer: the same choice gives the same result."
+  },
+
+  "ironman": {
+    "default_run": "One autosave, forward only, unless the rewind setting is on.",
+    "option": "ironman",
+    "name": { "tr": "Geri Dönüş Yok", "en": "No Way Back" },
+    "rule": "Chosen at the start. Rewind and lowering the difficulty are locked for the run. The archive shows a small mark. Nothing is unlocked by it.",
+    "accessibility": "Every other accessibility setting stays available."
+  },
+
+  "visibility": {
+    "levels": {
+      "exact": "The true number.",
+      "range": "Lowest and highest true value.",
+      "trend": "Direction and cause, without the number.",
+      "hidden": "Not shown; the player knows that something is hidden only where the row says so."
+    },
+    "rule": "When a value is not exact the screen says so with words, never only with colour.",
+    "rows": [
+      {
+        "area": "ship",
+        "value": "ship.hull, rigging, crew, readiness, powder, provisions",
+        "level": "exact",
+        "how": {
+          "tr": "Değer / en yüksek değer. Eşiğe yaklaşınca eşiğin ne yapacağı yazılır.",
+          "en": "Value / maximum. Near a threshold, what the threshold does is written out."
+        }
+      },
+      {
+        "area": "ship",
+        "value": "provision Watches left",
+        "level": "exact",
+        "how": { "tr": "Bugünkü tayfayla kaç vardiya yeteceği.", "en": "How many Watches the stores last with the present crew." }
+      },
+      {
+        "area": "money",
+        "value": "company.cash, company.reserve, company.debt",
+        "level": "exact",
+        "how": { "tr": "Üç ayrı satır. Borcun vadesi liman sayısıyla yazılır.", "en": "Three separate lines. Debt shows its due date in port calls." }
+      },
+      {
+        "area": "money",
+        "value": "captain.share and threshold",
+        "level": "exact",
+        "how": {
+          "tr": "Pay / eşik. Deftere girmeyen kese yalnız kaptanın kendi hesabında görünür.",
+          "en": "Share / threshold. A concealed purse appears only in the captain's own account."
+        }
+      },
+      {
+        "area": "money",
+        "value": "carried prize and cargo value",
+        "level": "range",
+        "how": { "tr": "En düşük ve en yüksek satış geliri.", "en": "Lowest and highest sale proceeds." },
+        "becomes_exact": "at the port of sale, or by the port_market observation"
+      },
+      {
+        "area": "money",
+        "value": "division result for each stance",
+        "level": "exact",
+        "how": { "tr": "Onaydan önce herkesin payı satır satır yazılır.", "en": "Before confirming, every share is listed line by line." }
+      },
+      {
+        "area": "politics",
+        "value": "four pillars",
+        "level": "exact",
+        "how": { "tr": "−5 ile +5 arası sayı ve son üç neden.", "en": "A number from −5 to +5 and its last three causes." }
+      },
+      {
+        "area": "politics",
+        "value": "trust",
+        "level": "exact",
+        "words": [
+          { "min": -5, "max": -3, "tr": "Düşman", "en": "Hostile" },
+          { "min": -2, "max": -1, "tr": "Soğuk", "en": "Cold" },
+          { "min": 0, "max": 0, "tr": "Kararsız", "en": "Undecided" },
+          { "min": 1, "max": 2, "tr": "Yakın", "en": "Warm" },
+          { "min": 3, "max": 5, "tr": "Sadık", "en": "Loyal" }
+        ],
+        "how": {
+          "tr": "Önce bir söz: Düşman, Soğuk, Kararsız, Yakın, Sadık. Üzerine gelince sayı ve son üç neden.",
+          "en": "First a word: Hostile, Cold, Undecided, Warm, Loyal. On inspection the number and its last three causes."
+        }
+      },
+      {
+        "area": "politics",
+        "value": "next cohort step",
+        "level": "trend",
+        "how": { "tr": "Yukarı veya aşağı ok ve kime doğru kaydığı.", "en": "An arrow up or down and whom they are drifting toward." },
+        "becomes_exact": "by the cohort_drift observation"
+      },
+      {
+        "area": "politics",
+        "value": "presented grievance",
+        "level": "exact",
+        "how": { "tr": "Sahibi, nedeni, şiddeti, son vardiyası ve çözüm yolları.", "en": "Owner, cause, severity, last Watch and ways to settle it." }
+      },
+      {
+        "area": "politics",
+        "value": "forming grievance",
+        "level": "trend",
+        "how": { "tr": "Kişinin yanında bir ünlem: aklında bir şey var.", "en": "A mark beside the person: something is on their mind." },
+        "becomes_exact": "by the forming_grievance observation or when it is presented"
+      },
+      { "area": "politics", "value": "promises", "level": "exact", "how": { "tr": "Kime, ne, kaç vardiya kaldı.", "en": "To whom, what, how many Watches are left." } },
+      {
+        "area": "politics",
+        "value": "vote forecast",
+        "level": "exact",
+        "how": {
+          "tr": "Seninle, karşında, kararsız blok sayısı; her oyun toplamı satır satır açılır.",
+          "en": "Blocks for you, against you and undecided; every ballot opens into its parts."
+        }
+      },
+      {
+        "area": "politics",
+        "value": "margin of an undecided vote",
+        "level": "hidden",
+        "how": {
+          "tr": "Kararsızların payı oylama anında açılır. Gizli olduğu yazılır.",
+          "en": "The margin of undecided voters opens at the count. The screen says that it is hidden."
+        },
+        "becomes_exact": "at the count"
+      },
+      {
+        "area": "politics",
+        "value": "what others say about you in private",
+        "level": "hidden",
+        "how": { "tr": "Yalnız sana ulaşan söz gösterilir. Görmediğin bir olay güveni değiştirdiyse neden satırında \"Nedeni sana ulaşmadı\" yazar; kimin ne yaptığı yazılmaz.", "en": "Only words that reached you are shown. If something you did not see changed trust, its cause line reads \"The reason has not reached you\" and says nothing about who did what." }
+      },
+      {
+        "area": "politics",
+        "value": "Rooke's silence",
+        "level": "trend",
+        "how": { "tr": "Güvende, sallantıda, kırılmak üzere.", "en": "Safe, wavering, about to break." },
+        "becomes_exact": "on the stance button before concealing and by the clerk_silence observation"
+      },
+      {
+        "area": "pressure",
+        "value": "pressure.value, stage and next threshold",
+        "level": "exact",
+        "how": { "tr": "Sayı, aşama adı, sonraki aşamaya kalan.", "en": "The number, the stage name and the distance to the next stage." }
+      },
+      {
+        "area": "pressure",
+        "value": "coming pressure changes",
+        "level": "exact",
+        "how": { "tr": "Her kararın Baskıya etkisi karardan önce yazılır.", "en": "The effect of each choice on Pressure is written before you choose." }
+      },
+      {
+        "area": "pressure",
+        "value": "arrest risk",
+        "level": "exact",
+        "how": { "tr": "Yüzde olarak, limana girmeden önce.", "en": "As a percent, before you enter the port." }
+      },
+      { "area": "route", "value": "Watches, tags, contact percent, tier percents", "level": "exact", "how": { "tr": "Sefer kartında.", "en": "On the voyage card." } },
+      {
+        "area": "route",
+        "value": "outcome type of the coming Watches",
+        "level": "hidden",
+        "how": { "tr": "Sıra bilinmez.", "en": "The order is not known." },
+        "becomes_exact": "by the next_watch_sign observation, one Watch ahead"
+      },
+      {
+        "area": "route",
+        "value": "whether a contact is planned",
+        "level": "hidden",
+        "how": { "tr": "Yalnız yüzdesi bilinir.", "en": "Only its percent is known." },
+        "becomes_exact": "by the contact_ahead observation or when it comes"
+      },
+      {
+        "area": "event",
+        "value": "costs and gains in ship and money",
+        "level": "exact",
+        "how": { "tr": "Seçeneğin altında sayı olarak.", "en": "As numbers under the option." }
+      },
+      { "area": "event", "value": "pillar effects", "level": "exact", "how": { "tr": "Sütunun simgesi, adı ve sayısı.", "en": "The pillar's icon, name and number." } },
+      {
+        "area": "event",
+        "value": "trust effects",
+        "level": "trend",
+        "how": {
+          "tr": "Kimin sevineceği veya darılacağı ok ile. Sayı seçimden sonra yazılır.",
+          "en": "Who will be pleased or hurt, with an arrow. The number is written after the choice."
+        },
+        "becomes_exact": "after the choice"
+      },
+      {
+        "area": "event",
+        "value": "risk of an option",
+        "level": "exact",
+        "how": { "tr": "Yüzde ve kötü sonucun sayıları.", "en": "The percent and the numbers of the bad result." }
+      },
+      {
+        "area": "event",
+        "value": "later consequence",
+        "level": "trend",
+        "how": { "tr": "“Bunun devamı olabilir” yazısı. Ne zaman ve ne olduğu yazmaz.", "en": "The words “this may come back”. Not when, nor what." }
+      },
+      {
+        "area": "event",
+        "value": "a flag that switches on a rule",
+        "level": "exact",
+        "how": { "tr": "Yalnız kural açan bayrak yazılır: `flag.lead_known` için “sıradaki limanda bir iz”. Hikâye bayrağı gösterilmez.", "en": "Only a flag that opens a rule is written out: for `flag.lead_known`, “a lead for the next port”. Story flags are not shown." }
+      },
+      { "area": "event", "value": "who saw it", "level": "exact", "how": { "tr": "Tanıkların adları.", "en": "The names of the witnesses." } },
+      { "area": "contact", "value": "flag, size class, tier", "level": "exact", "how": { "tr": "İlk bakışta.", "en": "At first sight." } },
+      {
+        "area": "contact",
+        "value": "enemy Hull and Crew before identification",
+        "level": "range",
+        "how": { "tr": "En düşük ve en yüksek değer.", "en": "Lowest and highest value." },
+        "becomes_exact": "at identification level 2 or when combat starts"
+      },
+      {
+        "area": "contact",
+        "value": "prize value",
+        "level": "range",
+        "how": { "tr": "Kademenin alt ve üst sınırı.", "en": "The lower and upper bound of the tier." },
+        "becomes_exact": "after the sale"
+      },
+      {
+        "area": "combat",
+        "value": "enemy intent of this turn, its effects and fallback",
+        "level": "exact",
+        "how": { "tr": "Kural kitabı 12. bölüm.", "en": "Rulebook section 12." }
+      },
+      {
+        "area": "combat",
+        "value": "everything on both ships, range, position, escape",
+        "level": "exact",
+        "how": { "tr": "Kural kitabı 12. bölüm.", "en": "Rulebook section 12." }
+      },
+      {
+        "area": "combat",
+        "value": "enemy intent of later turns",
+        "level": "hidden",
+        "how": { "tr": "Yalnız bu turun niyeti görünür.", "en": "Only this turn's intent is shown." },
+        "becomes_exact": "when its turn comes"
+      },
+      {
+        "area": "combat",
+        "value": "order of the draw pile",
+        "level": "hidden",
+        "how": { "tr": "İçindeki kartlar görünür, sırası görünmez.", "en": "The cards in it are shown, their order is not." }
+      },
+      {
+        "area": "progression",
+        "value": "unlock order and pages",
+        "level": "exact",
+        "how": { "tr": "Sonraki paketin ne açtığı baştan yazılıdır.", "en": "What the next package opens is written from the start." }
+      }
+    ]
+  }
+}

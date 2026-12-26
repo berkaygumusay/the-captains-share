@@ -1,0 +1,1695 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.scenes_ordinary",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "memory_facts": [
+    {
+      "id": "fact.pistols_without_ball",
+      "name": {
+        "tr": "Kurşunsuz tabancalar",
+        "en": "Pistols without a ball"
+      }
+    }
+  ],
+  "promise_rules": [
+    {
+      "id": "promise.hull_before_all",
+      "kept_when": [
+        {
+          "state": "ship.hull",
+          "operator": "greater_than_or_equal",
+          "value": 28
+        }
+      ],
+      "broken_by_facts": [
+        "fact.sailed_broken"
+      ],
+      "note": "Given in scene.cole_split_tiller, only while Hull is 24 or less."
+    }
+  ],
+  "crew_scenes": [
+    {
+      "id": "scene.mercer_bosuns_pipe",
+      "type": "ordinary",
+      "speaker": "crew.mercer",
+      "place": "sea",
+      "chain": null,
+      "eligible": [
+        {
+          "state": "flag.arc_mercer_told",
+          "operator": "not_equals",
+          "value": true
+        }
+      ],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "rope_coil",
+          "bell"
+        ]
+      },
+      "title": {
+        "tr": "Düdük",
+        "en": "The Bosun's Pipe"
+      },
+      "setting": {
+        "tr": "Dün gece rüzgârda emir baş tarafa ulaşmadı, iki kişi yanlış halatı çekti. Donanmadan gelenler düdük istiyor. Mercer'ın düdüğü boynunda asılı. Onu çaldığını gemide duyan olmadı.",
+        "en": "Last night the wind took an order before it reached the bow, and two men hauled the wrong rope. The navy hands want a pipe. Mercer wears one. Nobody aboard has heard it."
+      },
+      "lines": [
+        {
+          "who": "crew.mercer",
+          "text": {
+            "tr": "On bir yıl çaldım. Aynı düdük adamı yemeğe de çağırır, kırbaca da.",
+            "en": "Eleven years I blew it. The same pipe calls a man to his dinner and to the lash."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Bir emir daha kaybolursa denize adam düşer.",
+            "en": "Lose one more order and we'll have a man over the side."
+          }
+        },
+        {
+          "who": "crew.mercer",
+          "text": {
+            "tr": "Düşer. Altı kişi o sesi başka gemilerde duydu, Kaptan. Duyunca çekerler. Ama önce bir dururlar.",
+            "en": "We will. Six of the hands have heard that pipe in other ships, Captain. They'll haul to it. But first they'll stop."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "another_pipe",
+          "intent": "threaten",
+          "label": {
+            "tr": "Sen çalmıyorsan başka bir düdük, başka bir adam bulunur.",
+            "en": "If you won't blow yours, we'll find another pipe and another man."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 2
+            },
+            {
+              "op": "pillar",
+              "pillar": "seamanship",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "crew.mercer",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Marangoz yamağı kamıştan bir düdük oydu. Sesi inceydi ama her emir baş tarafa ulaştı. Altı kişi ilk seste yine de durdu, sonra çekti.",
+            "en": "The carpenter's mate cut a whistle out of cane. It had a thin sound, but every order reached the bow. At the first note six men stopped all the same, then hauled."
+          }
+        },
+        {
+          "id": "use_the_bell",
+          "intent": "concede",
+          "label": {
+            "tr": "Çanı kullanın. Bir vuruş çek, iki vuruş bırak.",
+            "en": "Use the bell. One stroke to haul, two to let go."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            },
+            {
+              "op": "pressure",
+              "delta": 1
+            }
+          ],
+          "reply": {
+            "tr": "Çatlak çan kısa ve yassı çaldı, baş taraf duydu. Bir mil ötedeki yelken de duymuş olmalı, ışığını söndürdü.",
+            "en": "The cracked bell went short and flat, and the bow heard it. So, it seems, did a sail about a mile off. She put out her light."
+          }
+        },
+        {
+          "id": "pass_the_word",
+          "intent": "reassure",
+          "label": {
+            "tr": "Düdük kalsın. Ortaya emri tekrarlayacak birini koy.",
+            "en": "Let it hang. Put a man amidships to pass the word."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "trust",
+              "who": "crew.mercer",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Ortadaki güverteci her emri bağırarak tekrarladı, beğenmediklerini düzelterek. Mercer düdüğünü ceketinin içine soktu.",
+            "en": "Amidships a deckhand shouted every order on, and improved the ones he didn't care for. Mercer tucked the pipe inside his jacket."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.mercer_nineteen_dinners",
+      "type": "ordinary",
+      "speaker": "crew.mercer",
+      "place": "port",
+      "chain": null,
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "kettle",
+          "tally_cord"
+        ]
+      },
+      "title": {
+        "tr": "On Dokuz Öğün",
+        "en": "Nineteen Dinners"
+      },
+      "setting": {
+        "tr": "Enoch Crane kâsesini doldurttu, iki adım attı ve genç bir güvertecinin önüne koydu. Sonra küpeştenin dibine oturdu, ellerini dizlerine bıraktı. Senin yanında Mercer sayı sayıyor.",
+        "en": "Enoch Crane had his bowl filled, took two steps and set it down in front of a young deckhand. Then he sat by the rail, hands on his knees. Beside you Mercer is counting."
+      },
+      "lines": [
+        {
+          "who": "crew.mercer",
+          "text": {
+            "tr": "On dokuz öğün. Altmış bir yaşında, iki aydır direğe çıkmıyor. Sırası gelince yemeğini veriyor, gençler çıkıyor.",
+            "en": "Nineteen dinners. He's sixty-one and hasn't been aloft in two months. When his turn comes he gives up his dinner and a young one goes."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Tayfa biliyor mu?",
+            "en": "Do the hands know?"
+          }
+        },
+        {
+          "who": "crew.mercer",
+          "text": {
+            "tr": "Yiyenler biliyor. Ötekiler üç gencin neden şişmanladığını merak ediyor.",
+            "en": "The ones who eat it know. The rest are wondering why three lads are getting fat."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "ashore_with_ten_over",
+          "intent": "concede",
+          "label": {
+            "tr": "Payını ver, üstüne 10 sekizlik koy. Burada insin.",
+            "en": "Give him his share and ten over. He can go ashore here."
+          },
+          "requires": [
+            {
+              "state": "company.cash",
+              "operator": "greater_than_or_equal",
+              "value": 10
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "company.cash",
+              "delta": -10
+            },
+            {
+              "op": "resource",
+              "target": "ship.crew",
+              "delta": -1
+            },
+            {
+              "op": "pillar",
+              "pillar": "fairness",
+              "delta": 1
+            }
+          ],
+          "reply": {
+            "tr": "Crane parayı aldı ve sandala bindi. Üç kürek açılmışlardı ki geri döndürdü. Kâsesini unutmuş.",
+            "en": "Crane took the money and got into the boat. They were three strokes off when he made them turn round. He had forgotten his bowl."
+          }
+        },
+        {
+          "id": "give_him_to_the_cook",
+          "intent": "reassure",
+          "label": {
+            "tr": "Direğe çıkmayacak. Aşçının yanına verin.",
+            "en": "No more climbing. Give him to the cook."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.provisions",
+              "delta": -2
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": -1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.deckhands",
+              "delta": 1
+            }
+          ],
+          "reply": {
+            "tr": "Kepçeyi ona verdiler. İlk akşam her kâseyi ağzına kadar doldurdu. İkinci akşam aşçı kepçeyi geri aldı, onu soğan soymaya oturttu.",
+            "en": "They gave him the ladle. The first evening he filled every bowl to the brim. The second evening the cook took the ladle back and sat him down to peel onions."
+          }
+        },
+        {
+          "id": "his_own_turn",
+          "intent": "refuse",
+          "label": {
+            "tr": "Sırası gelince kendi çıkacak, yemeğini de kendi yiyecek.",
+            "en": "He takes his own turn aloft, and he eats his own dinner."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "fairness",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            }
+          ],
+          "risk": {
+            "percent": 35,
+            "effects": [
+              {
+                "op": "injury",
+                "count": 1,
+                "grade": "incapacitation"
+              },
+              {
+                "op": "trust",
+                "who": "cohort.deckhands",
+                "delta": -1
+              }
+            ],
+            "result": {
+              "tr": "Yarı yolda Crane ne çıkabildi ne inebildi. İki kişi onu iple indirirken omzu çıktı. “Sıram gelmişti, çıktım” dedi.",
+              "en": "Halfway, Crane could go neither up nor down. His shoulder went while two men were lowering him on a rope. “I took my turn,” he said."
+            }
+          },
+          "reply": {
+            "tr": "Ertesi sabah Crane çıktı, indi ve iki kâse yedi. İkincisini o üç gençten biri getirmişti.",
+            "en": "Next morning Crane went up, came down and ate two bowls. One of the three lads had brought him the second."
+          }
+        },
+        {
+          "id": "keeper_of_the_admiral",
+          "intent": "defer",
+          "label": {
+            "tr": "Horoza o baksın. Geceleri sussun, yeter.",
+            "en": "Let him look after the cockerel. He need only keep it quiet."
+          },
+          "requires": [
+            {
+              "state": "flag.cockerel_aboard",
+              "operator": "equals",
+              "value": true
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.deckhands",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.gunners",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Horoz geceyi Crane'in ceketinin içinde geçiriyor; sıcakta susuyormuş. Topçular sabahları onu görmek için Crane'den izin alıyor.",
+            "en": "The cockerel spends the night inside Crane's coat. It turns out he is quiet when he's warm. In the mornings the gunners have to ask Crane if they may see him."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.shaw_cockerel",
+      "type": "ordinary",
+      "speaker": "crew.shaw",
+      "others": [
+        "cohort.deckhands"
+      ],
+      "place": "sea",
+      "chain": null,
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "bird",
+          "cask",
+          "dice"
+        ]
+      },
+      "title": {
+        "tr": "Amiral",
+        "en": "The Admiral"
+      },
+      "setting": {
+        "tr": "Kıç tarafta, ters çevrilmiş bir fıçının üstünde kırmızı bir horoz duruyor, ayağından fitille bağlı. Shaw onu son limanda zarla kazandı. Dört gecedir karanlıkta ötüyor.",
+        "en": "A red cockerel stands on an upturned cask by the stern, tied up with slow match. Shaw won him at dice in the last port. Four nights running he has crowed in the dark."
+      },
+      "lines": [
+        {
+          "who": "cohort.deckhands",
+          "text": {
+            "tr": "Dün gece yabancı bir fener gördük. Işıkları söndürdük, sustuk. O susmadı.",
+            "en": "Last night we saw a strange lantern. We put out our lights and held our tongues. He didn't hold his."
+          }
+        },
+        {
+          "who": "crew.shaw",
+          "text": {
+            "tr": "Ben bir şey duymadım, mışıl mışıl uyudum. Adı Amiral. Topçular sabahı ondan öğreniyor.",
+            "en": "I never heard a thing. Slept like a shot in a locker. His name's the Admiral, and my gunners tell the morning by him."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Öttüğünde sabah olmuyor.",
+            "en": "It isn't morning when he does it."
+          }
+        },
+        {
+          "who": "crew.shaw",
+          "text": {
+            "tr": "Ne güzel işte, erken kalkıyoruz! Kesmek istersen kes, {captain_name}. Ama topçulara çorbayı sen dağıtırsın.",
+            "en": "So we're early, all the better! Kill him if you like, {captain_name}. But you'll be the one ladling him out to my gunners."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "bucket_at_night",
+          "intent": "reassure",
+          "label": {
+            "tr": "Kalsın. Geceleri üstüne bir kova kapatın.",
+            "en": "He can stay. Put a bucket over him at night."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "flag",
+              "id": "flag.cockerel_aboard",
+              "value": true
+            },
+            {
+              "op": "trust",
+              "who": "cohort.gunners",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": -1
+            }
+          ],
+          "risk": {
+            "percent": 20,
+            "effects": [
+              {
+                "op": "pressure",
+                "delta": 1
+              }
+            ],
+            "result": {
+              "tr": "Üçüncü gece kova devrildi ve Amiral öttü. Karanlığın içinden bir köpek ona cevap verdi. Gün ağardığında ufuk boştu.",
+              "en": "The third night the bucket tipped over and the Admiral crowed. Somewhere in the dark a dog answered him. At daybreak the horizon was empty."
+            }
+          },
+          "reply": {
+            "tr": "“Kovanın içinden de öter o” dedi Shaw. Topçular kovaya üç delik açtı, Amiral nefes alsın diye.",
+            "en": "“He'll crow in the bucket,” said Shaw. The gunners bored three holes in it so that the Admiral could breathe."
+          }
+        },
+        {
+          "id": "into_the_pot",
+          "intent": "refuse",
+          "label": {
+            "tr": "Bu akşam kazana giriyor. Çorbayı da ben dağıtırım.",
+            "en": "He goes in the pot tonight, and I'll do the ladling."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.provisions",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.gunners",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Herkese bir kaşık düştü. Topçular da sıraya girdi, kâselerini uzatırken gözlerini senden ayırmadılar. O gece bütün gemi uyudu.",
+            "en": "There was a spoonful each. The gunners lined up with the rest and looked you in the face while you served them. That night the whole ship slept."
+          }
+        },
+        {
+          "id": "roll_for_him",
+          "intent": "defer",
+          "label": {
+            "tr": "Zar atalım. Kazanırsam horoz gider.",
+            "en": "Roll me for him. If I win, he goes."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "fortune",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.deckhands",
+              "delta": -1
+            }
+          ],
+          "risk": {
+            "percent": 50,
+            "effects": [
+              {
+                "op": "flag",
+                "id": "flag.cockerel_aboard",
+                "value": true
+              },
+              {
+                "op": "resource",
+                "target": "ship.readiness",
+                "delta": -1
+              }
+            ],
+            "result": {
+              "tr": "Shaw altı beş attı, sen dört üç. Amiral o gece iki kere öttü. İkincisinde karanlıkta biri sana günaydın dedi.",
+              "en": "Shaw threw six and five. You threw four and three. The Admiral crowed twice that night, and the second time somebody in the dark wished you good morning."
+            }
+          },
+          "reply": {
+            "tr": "Altı altı attın. Shaw horozu geçen bir balıkçıya kendi eliyle uzattı. “Amiral dersen bakar” dedi adama.",
+            "en": "You threw two sixes. Shaw handed the bird down to a passing fisherman himself. “He answers to Admiral,” he told the man."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.shaw_two_pistols",
+      "type": "ordinary",
+      "speaker": "crew.shaw",
+      "place": "port",
+      "chain": null,
+      "eligible": [],
+      "art": {
+        "scene": "captain_cabin",
+        "props": [
+          "powder_keg",
+          "candle"
+        ]
+      },
+      "title": {
+        "tr": "Boynuz Kaşık",
+        "en": "The Horn Spoon"
+      },
+      "setting": {
+        "tr": "Shaw masana iki tabanca koydu, namluları birbirine dönük. Aralarında boynuz bir kaşık var. Topçulardan Hob Lacey de Jem Rudd da ona benim diyor. Gün doğarken kıyıda karşılıklı ateş edecekler.",
+        "en": "Shaw has laid two pistols on your table, muzzle to muzzle, and a horn spoon between them. Hob Lacey and Jem Rudd, gunners, both claim it. They will settle it ashore at sunrise."
+      },
+      "lines": [
+        {
+          "who": "crew.shaw",
+          "text": {
+            "tr": "Gemide dövüşülmez, kavga karada biter. Eski usul, karışmam. Ama ikisi de en iyi nişancım, {captain_name}.",
+            "en": "Nobody fights aboard. You finish it ashore. That's the old way and I'll not meddle. But those are my two best shots, {captain_name}."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Tabancaları kim dolduruyor?",
+            "en": "Who loads the pistols?"
+          }
+        },
+        {
+          "who": "crew.shaw",
+          "text": {
+            "tr": "Ben. Barutu bol koyarım, gürültüsü de dumanı da yerinde olur. Kurşunu unutursam bunu bir sen bilirsin.",
+            "en": "I do. Plenty of powder, for the bang and the smoke. If I forgot the ball, you'd be the only one who knew."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "hold_back_the_balls",
+          "intent": "lie",
+          "label": {
+            "tr": "Kurşunları bana ver. Barutu dediğin gibi koy.",
+            "en": "Give me the two balls. Load the powder as you said."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "trust",
+              "who": "crew.shaw",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.powder",
+              "delta": -1
+            },
+            {
+              "op": "fact",
+              "id": "fact.pistols_without_ball",
+              "visibility": "private"
+            }
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {
+                "op": "trust",
+                "who": "cohort.gunners",
+                "delta": -2
+              }
+            ],
+            "result": {
+              "tr": "Jem serçe parmağını namluya sokup kokladı. “Bize oyuncak vermişler” dedi, bütün kıyının duyacağı bir sesle.",
+              "en": "Jem put his little finger down the barrel and smelled it. “They've given us toys,” he said, loud enough for the whole shore."
+            }
+          },
+          "reply": {
+            "tr": "Gün doğarken iki el ateş edildi. Duman dağılınca ikisi de ayaktaydı ve birbirinin gömleğine bakıyordu. Kaşık şimdi Hob'da. Jem'e ödünç veriyor.",
+            "en": "Two shots at sunrise. When the smoke blew off they were both on their feet, each looking at the other's shirt. Hob has the spoon now. He lends it to Jem."
+          }
+        },
+        {
+          "id": "spoon_overboard",
+          "intent": "refuse",
+          "label": {
+            "tr": "Kaşık denize. Barut boynuzlarını da fıçıya boşaltsınlar.",
+            "en": "The spoon goes in the sea, and their powder back in the keg."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.powder",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            },
+            {
+              "op": "pillar",
+              "pillar": "courage",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Kaşık battı. Hob ile Jem küpeştede yan yana durup arkasından baktılar. O gece ikisi de elleriyle yedi.",
+            "en": "The spoon sank. Hob and Jem stood side by side at the rail and watched it go. They both ate with their fingers that night."
+          }
+        },
+        {
+          "id": "load_with_ball",
+          "intent": "concede",
+          "label": {
+            "tr": "Usul usuldür. Kurşunla doldur.",
+            "en": "If that's the custom, load them properly."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "courage",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.gunners",
+              "delta": 1
+            },
+            {
+              "op": "injury",
+              "count": 1,
+              "grade": "incapacitation"
+            }
+          ],
+          "reply": {
+            "tr": "Jem'in kurşunu kuma gitti, Hob'unki Jem'in omzuna. Hob onu sandala kendi sırtında taşıdı. Kaşığı almak için kimse eğilmedi.",
+            "en": "Jem's ball went into the sand and Hob's into Jem's shoulder. Hob carried him back to the boat. Neither of them bent down for the spoon."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.baptiste_full_glass",
+      "type": "ordinary",
+      "speaker": "crew.baptiste",
+      "place": "sea",
+      "chain": null,
+      "eligible": [],
+      "content_tags": [
+        "medical"
+      ],
+      "art": {
+        "scene": "captain_cabin",
+        "props": [
+          "surgeon_tools",
+          "bandage"
+        ]
+      },
+      "title": {
+        "tr": "Dolu Bardak",
+        "en": "A Full Glass"
+      },
+      "setting": {
+        "tr": "Baptiste masana ağzına kadar dolu bir bardak su koydu ve bekledi. Su önce bir yana döküldü, sonra öbür yana. Güverteci Owen Tripp kapıda duruyor, bir gözü bağlı.",
+        "en": "Baptiste set a brimming glass of water on your table and waited. It spilled to one side, then to the other. Owen Tripp is in the doorway with a cloth over one eye."
+      },
+      "lines": [
+        {
+          "who": "crew.baptiste",
+          "text": {
+            "tr": "Owen'ın gözünde saç teli kadar bir demir parçası var. Çıkarabilirim, su bardakta durduğu sürece.",
+            "en": "Owen has a splinter of iron in his eye, fine as a hair. I can take it out if the water stays in the glass."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Ne kadar sürer?",
+            "en": "How long do you need?"
+          }
+        },
+        {
+          "who": "crew.baptiste",
+          "text": {
+            "tr": "Yarım saat. Bugün olmalı, Kaptan. Yarına kurtaracak bir göz kalmaz.",
+            "en": "Half an hour. It must be today, Captain. By tomorrow there will be no eye to save."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "run_before_the_wind",
+          "intent": "concede",
+          "label": {
+            "tr": "Rüzgârı arkaya alın. İş bitene kadar düz gitsin.",
+            "en": "Put her before the wind, and let her run level till it's done."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": 1
+            },
+            {
+              "op": "pillar",
+              "pillar": "fairness",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.provisions",
+              "delta": -3
+            }
+          ],
+          "reply": {
+            "tr": "Gemi ters yöne gitti, bardak dolu kaldı. Baptiste kıymığı bir mıknatıs taşıyla çekip Owen'ın avucuna koydu. Owen ona iki gözüyle baktı.",
+            "en": "The ship went the wrong way and the glass stayed full. Baptiste drew the splinter with a lodestone and laid it in Owen's palm. Owen looked at it with both eyes."
+          }
+        },
+        {
+          "id": "close_in_under_land",
+          "intent": "investigate",
+          "label": {
+            "tr": "Kıyının dibine sokulun. Orada su düz.",
+            "en": "Take her close in under the land. It's flat water there."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": -1
+            }
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {
+                "op": "resource",
+                "target": "ship.hull",
+                "delta": -3
+              },
+              {
+                "op": "fact",
+                "id": "fact.poor_seamanship",
+                "visibility": "public"
+              }
+            ],
+            "result": {
+              "tr": "İskandilci “iki” diye bağırdı ve omurga kuma değdi. Bardak düştü. Baptiste'in eli kıpırdamamıştı, kıymık parmaklarının arasındaydı.",
+              "en": "“Two,” called the man with the lead, and the keel touched. The glass went over. Baptiste's hand hadn't moved, and the splinter was in it."
+            }
+          },
+          "reply": {
+            "tr": "Karanın dibinde su cam gibiydi. Owen yatarken iskandilcinin sesini dinledi: üç kulaç, üç buçuk, dört. Dörtte kıymık çıktı.",
+            "en": "Under the land the water was like a pane. Owen lay and listened to the man with the lead. Three fathoms, three and a half, four. At four the splinter was out."
+          }
+        },
+        {
+          "id": "as_she_rolls",
+          "intent": "refuse",
+          "label": {
+            "tr": "Rota değişmiyor. Gemi böyle yatarken yap.",
+            "en": "We hold our course. Do it as she rolls."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 2
+            },
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": -1
+            }
+          ],
+          "risk": {
+            "percent": 25,
+            "effects": [
+              {
+                "op": "injury",
+                "count": 1,
+                "grade": "permanent_loss"
+              },
+              {
+                "op": "trust",
+                "who": "cohort.deckhands",
+                "delta": -1
+              }
+            ],
+            "result": {
+              "tr": "Dokuzuncu yalpada Baptiste'in eli kaydı. Owen artık bir şeye bakmak için bütün başını çeviriyor. Adını gözcü listesinden sildiler.",
+              "en": "On the ninth roll Baptiste's hand slipped. Owen turns his whole head to look at things now. They have taken his name off the lookout list."
+            }
+          },
+          "reply": {
+            "tr": "Dirseğini masaya dayadı ve geminin yatışlarını saydı. Dokuzuncuda kıymığı çıkardı. Bardakta bir parmak su kalmıştı.",
+            "en": "He braced his elbow on the table and counted the rolls. On the ninth he had it out. There was a finger of water left in the glass."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.baptiste_kings_sailor",
+      "type": "ordinary",
+      "speaker": "crew.baptiste",
+      "place": "port",
+      "chain": null,
+      "eligible": [],
+      "content_tags": [
+        "medical"
+      ],
+      "art": {
+        "scene": "quay",
+        "props": [
+          "surgeon_tools",
+          "bandage",
+          "boat"
+        ]
+      },
+      "title": {
+        "tr": "Webb'in Kolu",
+        "en": "Webb's Arm"
+      },
+      "setting": {
+        "tr": "Palto giyilmiş, aletler toplanmış; Baptiste izin bekliyor. Kıyıda Silas Webb adında bir donanma gemicisi yatıyor. Kolu kırık. Gemisi onu bırakıp gitmiş.",
+        "en": "Coat on, instruments packed, Baptiste is waiting for your leave. Ashore lies a navy sailor by the name of Silas Webb. His arm is broken. His ship has sailed without him."
+      },
+      "lines": [
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "O kralın adamı.",
+            "en": "He's the King's man."
+          }
+        },
+        {
+          "who": "crew.baptiste",
+          "text": {
+            "tr": "Kolu kimsenin adamı değil. İki saat isterim, Kaptan. Hangi gemiden geldiğimi sorarsa söylemem.",
+            "en": "His arm is nobody's man. I want two hours, Captain. If he asks what ship I come from, I shan't tell him."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Sandalı görür.",
+            "en": "He'll see the boat."
+          }
+        },
+        {
+          "who": "crew.baptiste",
+          "text": {
+            "tr": "Görür. Size bu yüzden soruyorum.",
+            "en": "He will. That is why I am asking you."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "two_hours",
+          "intent": "concede",
+          "label": {
+            "tr": "Git. İki saatin var.",
+            "en": "Go. You have two hours."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": 1
+            },
+            {
+              "op": "pillar",
+              "pillar": "fairness",
+              "delta": 1
+            }
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {
+                "op": "pressure",
+                "delta": 2
+              }
+            ],
+            "result": {
+              "tr": "Kol yerine oturdu. Ertesi sabah bir subay Webb'in yanına çömelip kâğıt çıkardı ve önce sandalın rengini sordu.",
+              "en": "The arm was set. Next morning an officer squatted down beside Webb with a sheet of paper, and began by asking the colour of the boat."
+            }
+          },
+          "reply": {
+            "tr": "Silas Webb kolu çekilirken bir denizci türküsünü baştan sona söyledi. Baptiste dönüşte aynı türküyü mırıldanıyordu.",
+            "en": "Silas Webb sang the whole of a sea song while the arm was being pulled straight. Baptiste came back humming it."
+          }
+        },
+        {
+          "id": "bring_him_blindfold",
+          "intent": "reassure",
+          "label": {
+            "tr": "Karanlıkta buraya getirin, gözü bağlı.",
+            "en": "Bring him aboard after dark, with his eyes covered."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": -2
+            }
+          ],
+          "reply": {
+            "tr": "Çanı bir gömlekle sardınız, kimse sabaha kadar yatmadı. Webb üç kere hangi gemide olduğunu sordu. Baptiste üçünde de ona derin nefes aldırdı.",
+            "en": "You had the bell wrapped in a shirt, and nobody slept. Three times Webb asked what ship he was in. Each time Baptiste told him to take a deep breath."
+          }
+        },
+        {
+          "id": "ask_where_she_went",
+          "intent": "investigate",
+          "label": {
+            "tr": "Git, ama gemisinin nereye gittiğini de öğren.",
+            "en": "Go, and while you're there find out where his ship is bound."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pressure",
+              "delta": -1
+            },
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "“Güneye” dedi Baptiste döndüğünde, “Kaptan” demeden. “Kolunu tutarken söyledi. Bunu da bilin.”",
+            "en": "“South,” said Baptiste when he came back, and left out the “Captain”. “He told me while I had hold of his arm. You should know that as well.”"
+          }
+        },
+        {
+          "id": "send_splints",
+          "intent": "refuse",
+          "label": {
+            "tr": "Kıyıya tahta ve sargı yolla. Sen kal.",
+            "en": "Send him splints and bandages. You stay here."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "crew.baptiste",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Baptiste paltosuyla oturdu ve bir kol resmi çizdi. Nereden çekileceğini okla gösterdi. Kâğıt, tahtalarla birlikte kıyıya gitti.",
+            "en": "Baptiste sat down in his coat and drew an arm, with an arrow to show where it should be pulled. The drawing went ashore with the splints."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.cole_split_tiller",
+      "type": "ordinary",
+      "speaker": "crew.cole",
+      "place": "sea",
+      "chain": null,
+      "eligible": [],
+      "art": {
+        "scene": "captain_cabin",
+        "props": [
+          "tools",
+          "rope_coil"
+        ]
+      },
+      "title": {
+        "tr": "Kapıya Vuran",
+        "en": "A Knock at the Door"
+      },
+      "setting": {
+        "tr": "Cole kapına vuruyor. Kapı açık. Yine vuruyor, bu kez daha aşağıdan, kulağını tahtaya vererek. Arkasında dümenci, çatlamış yekeyi iki koluyla bir arada tutuyor.",
+        "en": "Cole is knocking on your door, which is open. He knocks again, lower down, with his ear to the wood. Behind him the helmsman is holding a split tiller together in his arms."
+      },
+      "lines": [
+        {
+          "who": "crew.cole",
+          "text": {
+            "tr": "Yedek yekeyi kurt yemiş. Bu boyda kuru meşe iki yerde var. Biri topçuların sofrası.",
+            "en": "The worm's been in the spare. There's dry oak that length in two places. One's the gunners' table."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Öteki nerede?",
+            "en": "And the other?"
+          }
+        },
+        {
+          "who": "crew.cole",
+          "text": {
+            "tr": "Ötekine vuruyorum işte.",
+            "en": "I'm knocking on it."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "take_my_door",
+          "intent": "concede",
+          "label": {
+            "tr": "Kapıyı al. Zaten hiç iyi kapanmadı.",
+            "en": "Take the door. It never did shut properly."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "seamanship",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.provisions",
+              "delta": -2
+            }
+          ],
+          "reply": {
+            "tr": "Yeni yekenin bir ucunda menteşe yeri duruyor. Cole iki gece sonra senin kapına ekmek dolabının kapağını taktı. O da iyi kapanmıyor.",
+            "en": "You can see where the hinge was, at one end of the new tiller. Two nights later Cole hung the door of the bread locker in your doorway. It doesn't shut properly either."
+          }
+        },
+        {
+          "id": "cut_up_the_table",
+          "intent": "refuse",
+          "label": {
+            "tr": "Kapıya dokunma. Sofrayı kesin.",
+            "en": "Leave my door alone. Cut up the table."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "seamanship",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.gunners",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Topçular akşam yemeğini bir topun üstüne dizdi. Gemi yalpaladıkça kâseler kaydı, kâseler kaydıkça adın geçti.",
+            "en": "The gunners laid their supper out along the top of a gun. Each time she rolled the bowls slid, and each time the bowls slid somebody mentioned your name."
+          }
+        },
+        {
+          "id": "beam_from_the_hold",
+          "intent": "investigate",
+          "label": {
+            "tr": "İkisi de kalsın. Ambardan bir kiriş sök.",
+            "en": "Leave them both. Take a beam out of the hold."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.hull",
+              "delta": -3
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": 1
+            }
+          ],
+          "reply": {
+            "tr": "Kiriş tek parça çıktı ve iyi bir yeke oldu. Ambarda artık üstünden atlanması gereken bir boşluk var. Karanlıkta iki kişi unuttu.",
+            "en": "It came out in one piece and made a good tiller. There is now a gap in the hold that has to be stepped over. In the dark two people have forgotten."
+          }
+        },
+        {
+          "id": "hull_first_in_port",
+          "intent": "promise",
+          "label": {
+            "tr": "Bu gece iple idare et. Limanda önce gövde. Söz.",
+            "en": "Cord will do tonight. In port the hull is paid for first. I promise."
+          },
+          "requires": [
+            {
+              "state": "ship.hull",
+              "operator": "less_than_or_equal",
+              "value": 24
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.rigging",
+              "delta": -2
+            },
+            {
+              "op": "promise",
+              "id": "promise.hull_before_all",
+              "to": "crew.cole",
+              "due_watches": 8,
+              "text": {
+                "tr": "Limanda önce gövdeyi onar: Gövde en az 28 olsun.",
+                "en": "Repair the hull before anything else. Bring it to 28 or more."
+              }
+            }
+          ],
+          "reply": {
+            "tr": "“Duydu” dedi Cole ve küpeşteyi sıvazladı. Çatlağa bir kat ip daha sardı, dümenciye de yavaş tutmasını söyledi.",
+            "en": "“She heard that,” said Cole, and patted the rail. He put another turn of cord round the split and told the helmsman to go gently."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.cole_lent_mallet",
+      "type": "ordinary",
+      "speaker": "crew.cole",
+      "place": "port",
+      "chain": null,
+      "eligible": [
+        {
+          "state": "ship.hull",
+          "operator": "less_than_or_equal",
+          "value": 26
+        }
+      ],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "tools",
+          "wet_plank"
+        ]
+      },
+      "title": {
+        "tr": "Tokmak",
+        "en": "The Mallet"
+      },
+      "setting": {
+        "tr": "Kıyıda bir istif kereste görünüyor. Cole küpeşteden ona bakıyor, bir eli ırgatta, bıraksa gemi gidecekmiş gibi. Öteki elinde tokmağı var, sapı sana dönük.",
+        "en": "There is a stack of timber ashore. Cole looks at it over the rail, one hand on the capstan as if she might leave without him. In the other is his mallet, handle toward you."
+      },
+      "lines": [
+        {
+          "who": "crew.cole",
+          "text": {
+            "tr": "Satan adam kuru diyor. Hepsi der. Sen vur ve dinle. İyi tahta... nasıl desem, cevap verir.",
+            "en": "The man says it's seasoned. They all say so. You knock, and you listen. Good timber... well, it answers."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Sen neden gelmiyorsun?",
+            "en": "Why aren't you coming?"
+          }
+        },
+        {
+          "who": "crew.cole",
+          "text": {
+            "tr": "Birinin kızla kalması lazım.",
+            "en": "Somebody had best stay with her."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "knock_on_every_plank",
+          "intent": "concede",
+          "label": {
+            "tr": "Ver tokmağı. Hepsine tek tek vuracağım.",
+            "en": "Give me the mallet. I'll knock on every one of them."
+          },
+          "requires": [
+            {
+              "state": "company.cash",
+              "operator": "greater_than_or_equal",
+              "value": 10
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "company.cash",
+              "delta": -10
+            },
+            {
+              "op": "resource",
+              "target": "ship.hull",
+              "delta": 4
+            },
+            {
+              "op": "trust",
+              "who": "crew.cole",
+              "delta": 1
+            },
+            {
+              "op": "pillar",
+              "pillar": "fortune",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "On dördüncü tahta cevap verdi. Satıcı yüzünü ekşitti; onu kendine ayırmış. Döndüğünde Cole önce tokmağına, sonra tahtaya baktı.",
+            "en": "The fourteenth plank answered. The seller pulled a face, since he had been keeping that one back. When you returned, Cole looked over the mallet first and the plank second."
+          }
+        },
+        {
+          "id": "cole_goes_ashore",
+          "intent": "threaten",
+          "label": {
+            "tr": "Sandala bin, Cole. Sen seç, veresiye alıyoruz.",
+            "en": "Into the boat, Cole. You choose, and we'll owe them for it."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "company.debt",
+              "delta": 12
+            },
+            {
+              "op": "resource",
+              "target": "ship.hull",
+              "delta": 6
+            },
+            {
+              "op": "trust",
+              "who": "crew.cole",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Karada on yedi adım attı, her birinde önce yeri yokladı. Keresteyi ilk vuruşta seçti. Güverteye dönünce çıplak ayaklarını tahtaya bastırıp uzun süre öyle durdu.",
+            "en": "He took seventeen steps on dry land and tested each before he trusted it. He chose the timber at the first knock. Back aboard he stood a long while, bare feet flat on the deck."
+          }
+        },
+        {
+          "id": "strip_dead_boats",
+          "intent": "refuse",
+          "label": {
+            "tr": "Kereste almıyoruz. Kıyıdaki ölü kayıkları sökün.",
+            "en": "We're not buying. Strip the dead boats on the shore."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "ship.hull",
+              "delta": 2
+            },
+            {
+              "op": "resource",
+              "target": "ship.rigging",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.crew",
+              "delta": 1
+            },
+            {
+              "op": "resource",
+              "target": "ship.readiness",
+              "delta": -2
+            },
+            {
+              "op": "pillar",
+              "pillar": "seamanship",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Kayıkların birinin altında bir adam uyuyormuş, tahtalarla o da geldi. Küpeştenin üstüne vaktiyle bir çocuk balık kazımış. Cole tahtayı balık içeride kalacak şekilde çaktı.",
+            "en": "A man had been asleep under one of the boats, and he came along with the planks. Some child had once cut a fish in the gunwale. Cole nailed it up fish side in."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.rooke_shoes_aloft",
+      "type": "ordinary",
+      "speaker": "crew.rooke",
+      "place": "any",
+      "chain": null,
+      "eligible": [],
+      "art": {
+        "scene": "main_deck",
+        "props": [
+          "sea_coat",
+          "ledger"
+        ]
+      },
+      "title": {
+        "tr": "Direkteki Ayakkabılar",
+        "en": "Shoes at the Masthead"
+      },
+      "setting": {
+        "tr": "Rooke iyi ceketiyle ve çoraplarıyla karşında duruyor. Ayakkabıları direğin tepesinde, tokalarından birbirine bağlı, sallanıyor. Güverteciler gülmemek için öksürüyor.",
+        "en": "Rooke stands before you in his good coat and his stockings. His shoes are at the masthead, buckled together, swinging. All round the deck people are coughing so as not to laugh."
+      },
+      "lines": [
+        {
+          "who": "crew.rooke",
+          "text": {
+            "tr": "Gemide herkes direğe bir kere çıkarmış, çıkmayan bir şişe borçlanırmış. Bunu bana ayakkabılarım bildirdi.",
+            "en": "It appears that everyone aboard climbs the mast once, or else owes a bottle. I was informed of this by my shoes."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "Çık, al öyleyse.",
+            "en": "Then go up and get them."
+          }
+        },
+        {
+          "who": "crew.rooke",
+          "text": {
+            "tr": "Yetmiş ayak. Ölçtüm. Ayakkabının fiyatını biliyorum, ötekinin fiyatını henüz çıkaramadım.",
+            "en": "Seventy feet. I measured it. I know what the shoes are worth. I haven't been able to put a figure on the rest."
+          }
+        },
+        {
+          "who": "crew.rooke",
+          "text": {
+            "tr": "Babamınkiler gardiyana kalmıştı. Bunu niye söyledim, bilmiyorum. Siz de unutun, mümkünse.",
+            "en": "The gaoler had my father's. I don't know why I mention it. Do forget it, if that can be arranged."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "fetch_them_and_pay",
+          "intent": "threaten",
+          "label": {
+            "tr": "Asan indirsin, kasaya da dört sekizlik ödesin.",
+            "en": "Whoever hung them up fetches them down, and pays the chest four."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "company.cash",
+              "delta": 4
+            },
+            {
+              "op": "trust",
+              "who": "crew.rooke",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.deckhands",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "İki güverteci birbirini göstererek tırmandı. Ayakkabıların içinden birer midye kabuğu çıktı. Rooke parayı deftere yazdı, kabukları cebine koydu.",
+            "en": "Two deckhands went up, each pointing at the other. There was a mussel shell in either shoe. Rooke entered the money in the ledger and kept the shells."
+          }
+        },
+        {
+          "id": "climb_behind_him",
+          "intent": "reassure",
+          "label": {
+            "tr": "Çıkacaksın. Ben de hemen arkandayım.",
+            "en": "You're going up, and I'll be right behind you."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "courage",
+              "delta": 1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.deckhands",
+              "delta": 1
+            }
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {
+                "op": "injury",
+                "count": 1,
+                "grade": "treatment"
+              },
+              {
+                "op": "trust",
+                "who": "crew.rooke",
+                "delta": -1
+              }
+            ],
+            "result": {
+              "tr": "İnerken Rooke'un ayağı halat basamağın arasından geçti. İki hafta topalladı, kendi ayakkabılarıyla.",
+              "en": "Coming down, Rooke put a foot through the ratlines. He limped for a fortnight, in his own shoes."
+            }
+          },
+          "reply": {
+            "tr": "Yolun yarısını gözleri kapalı çıktı. Tepede ayakkabılarını boynuna asıp çevresine baktı. “Buradan her şey daha ucuz görünüyor” dedi.",
+            "en": "He did the first half with his eyes shut. At the top he hung the shoes round his neck and looked about him. “Everything seems cheaper from here,” he said."
+          }
+        },
+        {
+          "id": "stand_the_bottle",
+          "intent": "concede",
+          "label": {
+            "tr": "Şişe benden. Ayakkabıları indirin.",
+            "en": "I'll stand the bottle. Get his shoes down."
+          },
+          "requires": [
+            {
+              "state": "captain.share",
+              "operator": "greater_than_or_equal",
+              "value": 5
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "captain.share",
+              "delta": -5
+            },
+            {
+              "op": "pillar",
+              "pillar": "fortune",
+              "delta": 1
+            }
+          ],
+          "reply": {
+            "tr": "Şişe boşaldığında ayakkabılar inmişti, üstelik biri onları silmişti. Rooke deftere “bir şişe, kaptandan” yazdı ve karşı sütunu boş bıraktı.",
+            "en": "By the time the bottle was empty the shoes were down, and somebody had wiped them. Rooke wrote “one bottle, from the Captain” and left the opposite column blank."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene.rooke_left_gloves",
+      "type": "ordinary",
+      "speaker": "crew.rooke",
+      "place": "port",
+      "chain": null,
+      "eligible": [],
+      "art": {
+        "scene": "quay",
+        "props": [
+          "crate",
+          "purse"
+        ]
+      },
+      "title": {
+        "tr": "Yalnız Sol El",
+        "en": "Left Hands Only"
+      },
+      "setting": {
+        "tr": "Açık sandıkta yüz kırk deri eldiven var, hepsi sol el. Rooke sandığın başında duruyor, neredeyse gülümsüyor.",
+        "en": "In the open crate there are a hundred and forty kid gloves, every one of them for the left hand. Rooke stands over it and very nearly smiles."
+      },
+      "lines": [
+        {
+          "who": "crew.rooke",
+          "text": {
+            "tr": "On iki sekizliğe veriyorlar, çünkü kimse tek eldiven takmaz. Sağ tekler başka bir sandıkta.",
+            "en": "They're asking twelve for it, since nobody wears one glove. The right hands are in another crate."
+          }
+        },
+        {
+          "who": "captain.player",
+          "text": {
+            "tr": "O sandık nerede?",
+            "en": "And where is that?"
+          }
+        },
+        {
+          "who": "crew.rooke",
+          "text": {
+            "tr": "Bilen adam on iki istiyor. Akşama kadar beklersem altıya iner, benden başka soran olmazsa.",
+            "en": "The man who knows wants twelve. He'll take six if I keep him waiting until evening, provided nobody else asks."
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "buy_both_now",
+          "intent": "concede",
+          "label": {
+            "tr": "İki sandığı da hemen al.",
+            "en": "Buy both crates, and buy them now."
+          },
+          "requires": [
+            {
+              "state": "company.cash",
+              "operator": "greater_than_or_equal",
+              "value": 24
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "company.cash",
+              "delta": -24
+            },
+            {
+              "op": "cargo",
+              "units": 2,
+              "value": 48
+            }
+          ],
+          "reply": {
+            "tr": "Rooke eldivenleri ambarda kendi elleriyle eşleştirdi. Yüz otuz dokuz çift çıktı. Artan iki tek birbirine uymadı.",
+            "en": "Rooke matched them himself in the hold. It came to a hundred and thirty-nine pairs, and two gloves that wouldn't match each other."
+          }
+        },
+        {
+          "id": "make_him_wait",
+          "intent": "defer",
+          "label": {
+            "tr": "Solları al. Sağlar için akşamı bekle.",
+            "en": "Buy the left hands. Make him wait for the rest."
+          },
+          "requires": [
+            {
+              "state": "company.cash",
+              "operator": "greater_than_or_equal",
+              "value": 24
+            }
+          ],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "company.cash",
+              "delta": -18
+            },
+            {
+              "op": "cargo",
+              "units": 2,
+              "value": 48
+            }
+          ],
+          "risk": {
+            "percent": 40,
+            "effects": [
+              {
+                "op": "resource",
+                "target": "company.cash",
+                "delta": -6
+              },
+              {
+                "op": "pillar",
+                "pillar": "fortune",
+                "delta": -1
+              }
+            ],
+            "result": {
+              "tr": "İkindi vakti bir soran daha çıktı ve fiyat on ikiye döndü. Rooke ödedi. Akşam yemeğinde eldivenin adı geçmedi.",
+              "en": "Towards four o'clock somebody else asked, and the price went back to twelve. Rooke paid it. Gloves were not mentioned at supper."
+            }
+          },
+          "reply": {
+            "tr": "Adam gün batımına kadar dayandı, sonra altıya razı oldu. Rooke pazarlığı el sıkışarak kapattı, sol eliyle.",
+            "en": "The man held out until sunset and then took six. Rooke shook hands on it with his left."
+          }
+        },
+        {
+          "id": "his_money_my_leave",
+          "intent": "concede",
+          "label": {
+            "tr": "Kendi paranla al. İznimin fiyatı beş sekizlik.",
+            "en": "Buy them with your own money. My leave costs five."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "resource",
+              "target": "captain.share",
+              "delta": 5
+            },
+            {
+              "op": "pillar",
+              "pillar": "fairness",
+              "delta": -1
+            },
+            {
+              "op": "trust",
+              "who": "cohort.deckhands",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "Ceketinin astarını çakıyla söktü ve önce senin beşini saydı. Irgatın başındaki güverteciler o astarı bir süre konuştu.",
+            "en": "He slit the lining of his coat with a penknife and counted out your five before anything else. The hands at the capstan discussed that lining for some time."
+          }
+        },
+        {
+          "id": "not_with_the_chest",
+          "intent": "refuse",
+          "label": {
+            "tr": "Ortak kasayla eldiven almıyoruz.",
+            "en": "The common chest doesn't buy gloves."
+          },
+          "requires": [],
+          "effects": [
+            {
+              "op": "pillar",
+              "pillar": "fairness",
+              "delta": 1
+            },
+            {
+              "op": "pillar",
+              "pillar": "fortune",
+              "delta": -1
+            }
+          ],
+          "reply": {
+            "tr": "“Öyle olsun” dedi Rooke ve kapağı indirdi. Eldivenlerden biri cebinde kalmıştı.",
+            "en": "“As you like,” said Rooke, and shut the lid. One of the gloves had found its way into his pocket."
+          }
+        }
+      ]
+    }
+  ]
+}

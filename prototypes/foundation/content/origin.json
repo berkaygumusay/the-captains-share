@@ -1,0 +1,1847 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.origin",
+  "authority": "docs/foundation/01-dunya-ve-hikaye.md",
+  "notes": {
+    "flow": "Pick one template by weight, play its decisions in order, apply on_complete, then play election at the founding port call in Nassau. Total 3 or 4 decisions.",
+    "selection": "The template of the previous run has weight 0. A new profile's first run always uses event.origin_short_count.",
+    "opening_state": "Effects are applied on top of economy.json opening and politics.json starting values.",
+    "facts": "Facts named here that politics.json does not define are memory only: they are recorded, shown in 'why?' and used by endings. They move no pillar by themselves.",
+    "harrow": "Every path sets exactly one of flag.harrow_ashore, flag.harrow_aboard, flag.harrow_lost.",
+    "divers": "No path in event.origin_divers_share returns, sells or keeps the brothers. The player chooses how the ship refuses, never whether.",
+    "content_tags": "slavery: shown in the optional content notice before a run and logged for sensitivity review."
+  },
+  "templates": [
+    {
+      "id": "event.origin_recalled_commission",
+      "weight": 10,
+      "lead": "crew.rooke",
+      "title": {
+        "tr": "Geri Çağrılan Berat",
+        "en": "The Recalled Commission"
+      },
+      "why_harrow_falls": {
+        "tr": "Beratın yedi ay önce geri çağrıldığını sakladı. Herkes bilmeden korsan oldu.",
+        "en": "He hid that the commission had been recalled seven months ago. The whole crew turned pirate without being told."
+      },
+      "why_you": {
+        "tr": "Mektup önce sana geldi ve onunla ne yaptığını herkes gördü.",
+        "en": "The letter came to you first, and everyone saw what you did with it."
+      },
+      "on_start": [
+        {
+          "op": "flag",
+          "id": "flag.arc_lead_rooke",
+          "value": true
+        }
+      ],
+      "decisions": [
+        {
+          "id": "letter_on_the_table",
+          "title": {
+            "tr": "Masadaki Mektup",
+            "en": "The Letter on the Table"
+          },
+          "situation": {
+            "tr": "Gece yarısı. Rooke lambayı masaya koyuyor, yanına da bir mektup. Mühür valinin, tarih nisan. “Beratımız yedi aydır geçersiz, uzatılmadı da” diyor. “O günden beri ne aldıysak korsanlık.” Mektubun geldiği güne defterde sen “kayda değer bir şey yok” yazmıştın.",
+            "en": "Midnight. Rooke sets a lamp on your table, and beside it a letter. The seal is the governor's and the date is April. “Our commission was called back seven months ago, and it was never renewed,” he says. “Whatever we've taken since then is piracy.” On the day that letter came, you wrote in the log: nothing to report."
+          },
+          "options": [
+            {
+              "id": "read_at_mast",
+              "requires": [],
+              "text": {
+                "tr": "Herkesi kaldır. Direğin dibinde oku.",
+                "en": "Wake everyone. Read it at the mast."
+              },
+              "result": {
+                "tr": "Okuman bitince uzun bir sessizlik oldu. Sonra biri “nisan mı?” dedi ve parmaklarıyla saydı.",
+                "en": "When you had finished nobody spoke for a while. Then somebody said “April?” and counted on his fingers."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.rooke",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.commission_void",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "ask_harrow_first",
+              "requires": [],
+              "text": {
+                "tr": "Önce Harrow'a sor. Kapıyı kapat.",
+                "en": "Ask Harrow first. Shut the door."
+              },
+              "result": {
+                "tr": "Harrow inkâr etmedi. Sen dinlerken bir keseyi ceketine koydu, gördüğünü bilerek.",
+                "en": "Harrow didn't deny it. While you listened he put a purse in his coat, knowing that you saw."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": -1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.rooke",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": -5
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.commission_void",
+                  "visibility": "witnesses_only"
+                }
+              ]
+            },
+            {
+              "id": "wait_for_land",
+              "requires": [],
+              "text": {
+                "tr": "Sus. Kara görünmeden kimse bilmesin.",
+                "en": "Say nothing until there is land in sight."
+              },
+              "result": {
+                "tr": "Rooke mektubu katladı. “Demek öyle” dedi. Harrow'a da tam bunu demişti.",
+                "en": "Rooke folded the letter. “I see,” he said. It was exactly what he had said to Harrow."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.echo_silence",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": -1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.rooke",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.rigging",
+                  "delta": 1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.commission_void",
+                  "visibility": "private"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quarterdeck",
+          "title": {
+            "tr": "Harrow'un Cevabı",
+            "en": "Harrow's Answer"
+          },
+          "situation": {
+            "tr": "Harrow kıç güvertede, sesi sakin. “Bir gemi daha. Payımızı yeni valiye götürürüz, yeni berat alırız. Bu hep böyle yapılır.” Haklı olabilir. Anahtarlar hâlâ onun kemerinde.",
+            "en": "Harrow is on the quarterdeck and his voice is calm. “One more ship. We take the new governor his share and he writes us a new commission. That is how it is always done.” He may even be right. The keys are still on his belt."
+          },
+          "options": [
+            {
+              "id": "show_of_hands",
+              "requires": [],
+              "text": {
+                "tr": "Ellerle oylansın. Gitmek isteyen sandala.",
+                "en": "Put it to a show of hands. Anyone who wants to leave may take the boat."
+              },
+              "result": {
+                "tr": "Eller kalktı. Üç kişi sandala bindi ve kimse onlara korkak demedi.",
+                "en": "The hands went up. Three men got into the boat, and nobody called them cowards."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.deckhands",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.crew",
+                  "delta": -3
+                }
+              ]
+            },
+            {
+              "id": "take_the_keys",
+              "requires": [],
+              "text": {
+                "tr": "Shaw'u yanına al, anahtarları iste.",
+                "en": "Take Shaw with you and ask for the keys."
+              },
+              "result": {
+                "tr": "Harrow vermedi. Shaw aldı. Bir bilek burkuldu, bir kapı kırıldı.",
+                "en": "Harrow would not give them up. Shaw took them. There was a sprained wrist and a broken door."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "injury",
+                  "count": 1,
+                  "grade": "treatment"
+                }
+              ]
+            },
+            {
+              "id": "take_over_debt",
+              "requires": [],
+              "text": {
+                "tr": "Borcunun bir kısmını kumpanya üstlensin, anahtarları versin.",
+                "en": "Let the company take on part of his debt, if he hands over the keys."
+              },
+              "result": {
+                "tr": "Harrow anahtarları masaya koydu, borç kâğıdını da yanına. Kâğıt anahtardan ağırdı.",
+                "en": "Harrow put the keys on the table and the note of hand beside them. The paper was the heavier."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.cole",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.debt",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "harrow_goes",
+          "title": {
+            "tr": "Harrow Nereye?",
+            "en": "What Becomes of Harrow"
+          },
+          "situation": {
+            "tr": "Tayfa sana bakıyor. Harrow da.",
+            "en": "The crew are looking at you. So is Harrow."
+          },
+          "options": [
+            {
+              "id": "set_ashore",
+              "requires": [],
+              "text": {
+                "tr": "Sandığıyla, insan yaşayan bir kıyıya bırak.",
+                "en": "Set him ashore with his sea-chest, somewhere with people."
+              },
+              "result": {
+                "tr": "Sandaldan inerken ayakkabılarını eline aldı. Arkasına bakmadı. Konuşacak, bunu hepiniz biliyorsunuz.",
+                "en": "He carried his shoes as he stepped out of the boat. He didn't look back. He will talk. You all know that."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_ashore",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "pressure",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "keep_aboard",
+              "requires": [],
+              "text": {
+                "tr": "İlk limana kadar gemide kalsın.",
+                "en": "Keep him aboard until the first port."
+              },
+              "result": {
+                "tr": "Ona bir hamak verildi. O gece kimse onun yanında yüksek sesle konuşmadı.",
+                "en": "They gave him a hammock. That night nobody raised his voice near it."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_aboard",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "op": "grievance",
+          "definition": "grievance.passed_over",
+          "owner": "crew.shaw",
+          "severity": 1
+        }
+      ]
+    },
+    {
+      "id": "event.origin_short_count",
+      "weight": 10,
+      "lead": "crew.mercer",
+      "title": {
+        "tr": "Eksik Sayım",
+        "en": "The Short Count"
+      },
+      "why_harrow_falls": {
+        "tr": "Bölüşmede 40 sekizlik eksik söyledi ve Mercer sayıyordu.",
+        "en": "He gave the count forty pieces short, and Mercer had been keeping tally."
+      },
+      "why_you": {
+        "tr": "Sandığı sandaldan sen taşıdın. Kaç kese olduğunu biliyordun.",
+        "en": "You carried the chest up from the boat. You knew how many purses were in it."
+      },
+      "on_start": [
+        {
+          "op": "flag",
+          "id": "flag.arc_lead_mercer",
+          "value": true
+        }
+      ],
+      "decisions": [
+        {
+          "id": "four_purses",
+          "title": {
+            "tr": "Dört Kese",
+            "en": "Four Purses"
+          },
+          "situation": {
+            "tr": "Batık gümüşü ırgatın başında bölünüyor. Mercer'ın çetelesi yüz seksen diyor, Harrow'un kâğıdı yüz kırk. Sandığı sen taşımıştın. Herkes önce Mercer'a baktı, sonra Harrow'a, şimdi sana bakıyor.",
+            "en": "The wreck silver is being shared out at the capstan. Mercer's tally says a hundred and eighty. Harrow's paper says a hundred and forty. You carried that chest. They looked at Mercer, then at Harrow, and now they are looking at you."
+          },
+          "options": [
+            {
+              "id": "speak_up",
+              "requires": [],
+              "text": {
+                "tr": "“Dört kese taşıdım. Kâğıtta üç var.”",
+                "en": "“I carried four purses. The paper says three.”"
+              },
+              "result": {
+                "tr": "Bölüşme durdu, o gece kimse pay almadı. Rooke kalemi bıraktı. O da dört yazmıştı, ama başka bir kâğıda.",
+                "en": "The share-out stopped, and nobody was paid that night. Rooke put down his pen. He had written four as well, on a different sheet."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fortune",
+                  "delta": -1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.rooke",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.four_purses",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "whisper_to_mercer",
+              "requires": [],
+              "text": {
+                "tr": "Sayıyı yalnız Mercer'a söyle.",
+                "en": "Tell Mercer the number, and nobody else."
+              },
+              "result": {
+                "tr": "Mercer başını salladı ve sayımı durdurdu. Shaw fısıldadığını gördü.",
+                "en": "Mercer nodded and stopped the count. Shaw saw you whisper."
+              },
+              "effects": [
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": 1
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.four_purses",
+                  "visibility": "witnesses_only"
+                }
+              ]
+            },
+            {
+              "id": "take_the_purse",
+              "requires": [],
+              "text": {
+                "tr": "Harrow'un masanın altından uzattığı keseyi al.",
+                "en": "Take the purse Harrow is passing you under the table."
+              },
+              "result": {
+                "tr": "Kese hafifti. Elin cebinden çıkınca Rooke başka tarafa baktı, biraz geç.",
+                "en": "It was a light purse. When your hand came out of your pocket Rooke looked away, a little late."
+              },
+              "effects": [
+                {
+                  "op": "resource",
+                  "target": "captain.share",
+                  "delta": 5
+                },
+                {
+                  "op": "flag",
+                  "id": "flag.echo_short_count",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.purse_taken",
+                  "visibility": "record_only"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "count_again",
+          "title": {
+            "tr": "Kaç Kere Sayılır",
+            "en": "How Many Times to Count"
+          },
+          "situation": {
+            "tr": "Harrow sandalyesini itti. “Saymak kaptanlığa yetiyorsa buyurun, oturun.” Kimse gülmedi. Sandalye boş duruyor.",
+            "en": "Harrow pushed his chair back. “If counting makes a captain, then sit down, somebody.” Nobody laughed. The chair is still empty."
+          },
+          "options": [
+            {
+              "id": "count_by_hands",
+              "requires": [],
+              "text": {
+                "tr": "Herkes bir avuç tutsun. Baştan sayalım.",
+                "en": "Everyone holds a handful. We count again from the start."
+              },
+              "result": {
+                "tr": "Bir vardiya sürdü. Sonunda herkes sayıyı kendi elinden biliyordu.",
+                "en": "It took a whole watch. By the end every one of them knew the number from his own hand."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.deckhands",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -3
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -2
+                }
+              ]
+            },
+            {
+              "id": "break_the_locker",
+              "requires": [],
+              "text": {
+                "tr": "Shaw'a söyle, kamara dolabını açsın.",
+                "en": "Tell Shaw to open the locker in the cabin."
+              },
+              "result": {
+                "tr": "Dolapta dördüncü keseden altı sekizlik kalmıştı. Gerisinin nereye gittiğini Harrow söylemedi.",
+                "en": "Six pieces of the fourth purse were still in the locker. Harrow would not say where the rest had gone."
+              },
+              "effects": [
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": 6
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "injury",
+                  "count": 1,
+                  "grade": "treatment"
+                }
+              ]
+            },
+            {
+              "id": "pledge_the_missing",
+              "requires": [],
+              "text": {
+                "tr": "Eksik payı ilk bölüşmeden önce sen tamamla. Söz ver.",
+                "en": "Promise to make up what is missing before the next share-out."
+              },
+              "result": {
+                "tr": "Mercer sözünü çetelesine düğüm yaptı. Çözülecek bir düğüm, dedi.",
+                "en": "Mercer tied your promise into his cord. A knot that comes undone, he said."
+              },
+              "effects": [
+                {
+                  "op": "promise",
+                  "id": "promise.missing_purse",
+                  "to": "crew.mercer",
+                  "due_watches": 8,
+                  "text": {
+                    "tr": "İlk bölüşmede eksik kesenin payını önce tayfaya öde.",
+                    "en": "At the first share-out, pay the hands for the missing purse before anything else."
+                  }
+                },
+                {
+                  "op": "flag",
+                  "id": "flag.missing_purse_pledged",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.deckhands",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "harrow_goes",
+          "title": {
+            "tr": "Harrow Nereye?",
+            "en": "What Becomes of Harrow"
+          },
+          "situation": {
+            "tr": "Kamara boşaldı. Sandığın iki kilidine üçüncüsü takılıyor.",
+            "en": "The cabin is empty. They are fitting a third lock to the chest."
+          },
+          "options": [
+            {
+              "id": "set_ashore",
+              "requires": [],
+              "text": {
+                "tr": "Payını da ver, kıyıya bırak.",
+                "en": "Give him his share and set him ashore."
+              },
+              "result": {
+                "tr": "Mercer onun payını da saydı, tam. Harrow saymadan aldı.",
+                "en": "Mercer counted out his share too, and it was exact. Harrow took it without counting."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_ashore",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": -5
+                }
+              ]
+            },
+            {
+              "id": "keep_aboard",
+              "requires": [],
+              "text": {
+                "tr": "Kalsın. Çalıştığı kadar yesin.",
+                "en": "He stays, and eats what he works for."
+              },
+              "result": {
+                "tr": "Ertesi sabah tulumbanın başındaydı. İşi iyi biliyordu.",
+                "en": "Next morning he was at the pump. He knew the work well."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_aboard",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.cole",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "op": "grievance",
+          "definition": "grievance.empty_chest",
+          "owner": "crew.shaw",
+          "severity": 1
+        }
+      ]
+    },
+    {
+      "id": "event.origin_men_on_the_sand",
+      "weight": 10,
+      "lead": "crew.shaw",
+      "title": {
+        "tr": "Kumda Kalanlar",
+        "en": "The Men on the Sand"
+      },
+      "why_harrow_falls": {
+        "tr": "Gümüş gemideyken adamlar kıyıdaydı. Demir halatını kestirdi.",
+        "en": "The silver was aboard and the men were not. He had the cable cut."
+      },
+      "why_you": {
+        "tr": "Dümende sen vardın. O an ne yaptığını kırk kişi gördü.",
+        "en": "You were at the helm. Forty people saw what you did with it."
+      },
+      "on_start": [
+        {
+          "op": "flag",
+          "id": "flag.arc_lead_shaw",
+          "value": true
+        }
+      ],
+      "decisions": [
+        {
+          "id": "the_cable",
+          "title": {
+            "tr": "Demir Halatı",
+            "en": "The Cable"
+          },
+          "situation": {
+            "tr": "Florida kıyısı, batıkların önü. Gümüş sandalla geldi, on bir adam daha kumda. Kumulların üstünde İspanyol askerleri göründü. Harrow “kesin” dedi ve demir halatı suya düştü. Dümen senin elinde.",
+            "en": "The Florida shore, off the wrecks. The silver has come out in the boat and eleven men are still on the sand. Spanish soldiers have appeared on the dunes. “Cut,” says Harrow, and the cable drops into the water. The helm is in your hands."
+          },
+          "options": [
+            {
+              "id": "turn_back",
+              "requires": [],
+              "text": {
+                "tr": "Dön. Sığlığa kadar gir, onları al.",
+                "en": "Turn back. Take her in as far as she'll float."
+              },
+              "result": {
+                "tr": "Gemi iki kere kuma sürttü. Sekiz adam yüzerek geldi, biri taşınarak. İkisi gelmedi. Shaw topları suya değecek kadar alçaktan ateşledi.",
+                "en": "She touched twice. Eight men swam out to her and one was carried. Two never came. Shaw fired so low that the shot skipped off the water."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 2
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.hull",
+                  "delta": -2
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.crew",
+                  "delta": -2
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.powder",
+                  "delta": -2
+                },
+                {
+                  "op": "injury",
+                  "count": 1,
+                  "grade": "treatment"
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.went_back_for_them",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "boat_after_dark",
+              "requires": [],
+              "text": {
+                "tr": "Açıkta bekle. Hava kararınca sandal gönder.",
+                "en": "Stand off and wait. Send a boat in after dark."
+              },
+              "result": {
+                "tr": "Sandal sekiz kişiyle döndü. Ötekileri esir almışlardı ya da kimse sormadı.",
+                "en": "The boat came back with eight. The others had been taken, or else nobody liked to ask."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.crew",
+                  "delta": -3
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.went_back_for_them",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "hold_course",
+              "requires": [],
+              "text": {
+                "tr": "Rotayı koru. Gümüş gemide.",
+                "en": "Hold your course. The silver is aboard."
+              },
+              "result": {
+                "tr": "Kıyı küçüldü. Yedisi yüzerek yetişti. Kalan dördünden biri gömleğini sallıyordu, uzun süre salladı.",
+                "en": "The shore grew small. Seven of them swam and caught you up. One of the other four was waving a shirt, and he went on waving it for a long time."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fortune",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": 15
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.crew",
+                  "delta": -4
+                },
+                {
+                  "op": "flag",
+                  "id": "flag.echo_spent_lives",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.men_left_behind",
+                  "visibility": "public"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "roll_call",
+          "title": {
+            "tr": "Yoklama",
+            "en": "The Roll"
+          },
+          "situation": {
+            "tr": "Mercer adları okuyor. Cevap gelmeyince aynı sesle bir sonrakine geçiyor. Sonra başını kaldırdı: “Bunların payı ne olacak?”",
+            "en": "Mercer is reading out the names. When there is no answer he goes on to the next in the same voice. Then he looks up. “What happens to their shares?”"
+          },
+          "options": [
+            {
+              "id": "set_shares_aside",
+              "requires": [],
+              "text": {
+                "tr": "Ayır. Evlerine gidecek.",
+                "en": "Set them aside. They go to their families."
+              },
+              "result": {
+                "tr": "Rooke ayrı bir sayfa açtı. Başlığını sen yazdın.",
+                "en": "Rooke started a separate page. You wrote the heading."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.deckhands",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": -8
+                }
+              ]
+            },
+            {
+              "id": "write_the_names",
+              "requires": [],
+              "text": {
+                "tr": "Adları deftere yaz. Hepsini, bugünün tarihiyle.",
+                "en": "Write their names in the log, all of them, with today's date."
+              },
+              "result": {
+                "tr": "Baptiste yanında durdu ve adlardan birinin yazımını düzeltti.",
+                "en": "Baptiste stood beside you and corrected the spelling of one of them."
+              },
+              "effects": [
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                }
+              ]
+            },
+            {
+              "id": "share_among_the_living",
+              "requires": [],
+              "text": {
+                "tr": "Payları burada olanlara dağıt.",
+                "en": "Divide them among those who are here."
+              },
+              "result": {
+                "tr": "Topçular aldı. Birkaç güverteci almadı, keseyi yerde bıraktı.",
+                "en": "The gunners took theirs. A few of the deckhands left the money lying where it was."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fortune",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.gunners",
+                  "delta": 1
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "harrow_goes",
+          "title": {
+            "tr": "Harrow Nereye?",
+            "en": "What Becomes of Harrow"
+          },
+          "situation": {
+            "tr": "Harrow artık emir vermiyor. Sandala bakıyor.",
+            "en": "Harrow has stopped giving orders. He is looking at the boat."
+          },
+          "options": [
+            {
+              "id": "give_him_the_boat",
+              "requires": [],
+              "text": {
+                "tr": "Geri dönmek istiyor, tek başına. Sandalı ver.",
+                "en": "He wants to go back for them, alone. Let him have the boat."
+              },
+              "result": {
+                "tr": "Kürek çekmesini bilen bir adamdı. Karanlıkta küreğin sesi bir süre duyuldu.",
+                "en": "He knew how to row. For a while you could hear the oars in the dark."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_lost",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -2
+                }
+              ]
+            },
+            {
+              "id": "set_ashore",
+              "requires": [],
+              "text": {
+                "tr": "Kuzeyde, insan yaşayan bir kıyıya bırak.",
+                "en": "Set him ashore up the coast, where there are people."
+              },
+              "result": {
+                "tr": "Shaw onu sandala kendi bindirdi ve elini sıkmadı.",
+                "en": "Shaw put him in the boat himself and did not shake his hand."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_ashore",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": 1
+                },
+                {
+                  "op": "pressure",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "op": "grievance",
+          "definition": "grievance.wasted_lives",
+          "owner": "crew.baptiste",
+          "severity": 1
+        }
+      ]
+    },
+    {
+      "id": "event.origin_divers_share",
+      "weight": 10,
+      "lead": "crew.baptiste",
+      "title": {
+        "tr": "Dalgıçların Payı",
+        "en": "The Divers' Share"
+      },
+      "content_tags": [
+        "slavery"
+      ],
+      "why_harrow_falls": {
+        "tr": "İki dalgıca tam pay ve özgürlük söz verdi, sonra onları borcuna karşılık geri götürmeye kalktı.",
+        "en": "He promised two divers full shares and their freedom, and then set a course to hand them back against his debt."
+      },
+      "why_you": {
+        "tr": "Rotayı çizen sendin. Pusulaya bakan herkes sana sordu.",
+        "en": "You laid the course. Everyone who could read a compass came to you."
+      },
+      "on_start": [
+        {
+          "op": "flag",
+          "id": "flag.arc_lead_baptiste",
+          "value": true
+        }
+      ],
+      "decisions": [
+        {
+          "id": "where_are_we_going",
+          "title": {
+            "tr": "Bu Rota Nereye?",
+            "en": "Where Does This Course Go?"
+          },
+          "situation": {
+            "tr": "Gümüşün çoğunu iki kardeş çıkardı: Kwaku ve Kofi. Kira kâğıdında adları yanlış yazılı ve “Penhallow Evi'nin malı” deniyor. Harrow onlara iki tam pay ve istedikleri kıyıyı söz vermişti. Baptiste, Kofi'nin kanayan kulağını sararken sana soruyor: “Bu rota nereye, Port Royal'a mı?” Evet, oraya.",
+            "en": "Two brothers brought up most of the silver. Their names are Kwaku and Kofi. The hire paper spells both names wrong and calls them the property of Penhallow House. Harrow had promised them two full shares and whatever shore they liked. Baptiste is binding Kofi's bleeding ear when he asks you: “This course. Is it for Port Royal?” It is."
+          },
+          "options": [
+            {
+              "id": "ask_them",
+              "requires": [],
+              "text": {
+                "tr": "Kwaku'ya sor: nereye gitmek istiyorsunuz?",
+                "en": "Ask Kwaku where they want to go."
+              },
+              "result": {
+                "tr": "Kwaku haritaya baktı ve bir yer göstermedi. “Sana söylerim” dedi. “Kâğıda değil.”",
+                "en": "Kwaku looked at the chart and didn't point. “I'll tell you,” he said. “Not the paper.”"
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -2
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.divers_were_asked",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "read_the_promise",
+              "requires": [],
+              "text": {
+                "tr": "Harrow'un sözünü direğin dibinde tekrar ettir.",
+                "en": "Make Harrow repeat his promise at the mast."
+              },
+              "result": {
+                "tr": "Harrow sözü hatırlıyordu, kelimesi kelimesine. Güçlük de buydu zaten.",
+                "en": "Harrow remembered it, word for word. That was the trouble with it."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.rooke",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.divers_were_promised",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "wait_for_the_silver",
+              "requires": [],
+              "text": {
+                "tr": "Son sandal gelene kadar sus.",
+                "en": "Say nothing until the last boatload is aboard."
+              },
+              "result": {
+                "tr": "Son sandal da geldi. Kwaku ile Kofi onu da çıkarmıştı. Baptiste o gün seninle bir daha konuşmadı.",
+                "en": "The last boatload came. Kwaku and Kofi had raised that one too. Baptiste did not speak to you again that day."
+              },
+              "effects": [
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": 12
+                },
+                {
+                  "op": "flag",
+                  "id": "flag.echo_silence",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": -1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.divers_kept_waiting",
+                  "visibility": "witnesses_only"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "the_paper",
+          "title": {
+            "tr": "Kâğıt Ne Diyor",
+            "en": "What the Paper Says"
+          },
+          "situation": {
+            "tr": "“Ben demiyorum” dedi Harrow. “Kâğıt diyor.” Kwaku iki adım ötede durmuş, dinliyor. Ne olursa olsun Port Royal'a gitmeyeceğini söyledi, sakin bir sesle. Nasıl gitmeyeceğinizi sen seçeceksin.",
+            "en": "“I don't say so,” says Harrow. “The paper does.” Kwaku is standing two paces off, listening. He has already said, quite calmly, that they are not going to Port Royal. How the ship goes about it is up to you."
+          },
+          "options": [
+            {
+              "id": "tear_the_paper",
+              "requires": [],
+              "text": {
+                "tr": "Kâğıdı yırt.",
+                "en": "Tear up the paper."
+              },
+              "result": {
+                "tr": "Penhallow Evi buna karşılık borç defterine bir rakam yazacak. O rakam bu gemide yüksek sesle okunmayacak.",
+                "en": "Penhallow House will answer with a figure in its book of debts. That figure will not be read aloud in this ship."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.debt",
+                  "delta": 10
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.hire_paper_torn",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "change_course",
+              "requires": [],
+              "text": {
+                "tr": "Gece rotayı değiştir. Sabah başka bir kıyı olsun.",
+                "en": "Change course in the night. Let there be another coast in the morning."
+              },
+              "result": {
+                "tr": "Güneş yanlış taraftan doğdu. Harrow anladığında kara görünmüştü ve Kwaku küreğin başındaydı.",
+                "en": "The sun came up on the wrong side. By the time Harrow understood, there was land in sight and Kwaku was at an oar."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -3
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.course_changed_for_divers",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "pay_them_first",
+              "requires": [],
+              "text": {
+                "tr": "Önce paylar. İki tam pay, herkesin önünde.",
+                "en": "Shares first. Two full shares, in front of everyone."
+              },
+              "result": {
+                "tr": "Mercer ikisinin de payını saydı. Kofi yeniden saydı. Doğruydu.",
+                "en": "Mercer counted out both shares. Kofi counted them again. They were right."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.deckhands",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": -10
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.divers_paid",
+                  "visibility": "public"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "harrow_goes",
+          "title": {
+            "tr": "Harrow Nereye?",
+            "en": "What Becomes of Harrow"
+          },
+          "situation": {
+            "tr": "Kardeşler kendi seçtikleri kıyıda, paylarıyla indi. Nereye indiklerini deftere yazmadın; bu sefer sebebini herkes biliyordu. Sandal boş döndü. Harrow ona bakıyor.",
+            "en": "The brothers have gone ashore where they chose, with their shares. You left the place out of the log. This time everybody knew why. The boat has come back empty, and Harrow is looking at it."
+          },
+          "options": [
+            {
+              "id": "set_ashore",
+              "requires": [],
+              "text": {
+                "tr": "Onu da indir. Başka bir kıyıya.",
+                "en": "Put him ashore too. On a different shore."
+              },
+              "result": {
+                "tr": "“Onlara bir söz vermiştim” dedi sandaldan. Kimse “hangisini” diye sormadı.",
+                "en": "“I gave them my word,” he said from the boat. Nobody asked which time."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_ashore",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "cohort.deckhands",
+                  "delta": 1
+                },
+                {
+                  "op": "pressure",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "id": "keep_aboard",
+              "requires": [],
+              "text": {
+                "tr": "Gemide kalsın. Nassau'da konuşulur.",
+                "en": "Keep him aboard. It will be settled at Nassau."
+              },
+              "result": {
+                "tr": "Baptiste ona da herkes gibi baktı. Ellerini gördü ve bir şey demedi.",
+                "en": "Baptiste looked him over like anyone else. He looked at his hands and made no remark."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_aboard",
+                  "value": true
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "op": "flag",
+          "id": "flag.divers_ashore",
+          "value": true
+        },
+        {
+          "op": "grievance",
+          "definition": "grievance.passed_over",
+          "owner": "crew.shaw",
+          "severity": 1
+        }
+      ]
+    },
+    {
+      "id": "event.origin_widow_opens",
+      "weight": 10,
+      "lead": "crew.cole",
+      "title": {
+        "tr": "Dul Açıldı",
+        "en": "The Widow Opens"
+      },
+      "why_harrow_falls": {
+        "tr": "Gemi su alırken limana girmedi, çünkü limanda alacaklıları vardı.",
+        "en": "The ship was filling and he would not make for port, because his creditors were in it."
+      },
+      "why_you": {
+        "tr": "Dümeni sen aldın ve gemi hâlâ yüzüyor.",
+        "en": "You took the helm, and she is still afloat."
+      },
+      "on_start": [
+        {
+          "op": "flag",
+          "id": "flag.arc_lead_cole",
+          "value": true
+        }
+      ],
+      "decisions": [
+        {
+          "id": "water_in_the_hold",
+          "title": {
+            "tr": "Ambarda Su",
+            "en": "Water in the Hold"
+          },
+          "situation": {
+            "tr": "Rüzgârüstü Geçidi, ikinci gece. Ambarda su bele kadar. Cole merdivenin başında: “Dul açıldı.” En yakın tersane Port Royal'da, Harrow'un alacaklıları da orada. “Rotayı koru” diyor Harrow. “Çeksinler.”",
+            "en": "The Windward Passage, the second night of it. There is water to the waist in the hold. Cole is at the head of the ladder. “The Widow's open.” The nearest yard is at Port Royal, and so are the people Harrow owes. “Hold your course,” says Harrow. “Let them pump.”"
+          },
+          "options": [
+            {
+              "id": "beach_her",
+              "requires": [],
+              "text": {
+                "tr": "Dümeni al. Rüzgâr altındaki kuma oturt.",
+                "en": "Take the helm. Put her on the sand in the lee."
+              },
+              "result": {
+                "tr": "Kum onu yumuşak aldı. Yumuşak dediğin de budur: iki kaburga, bir dümen iğnesi.",
+                "en": "The sand took her gently. Gently meant two ribs and a rudder pin."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 2
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.cole",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.hull",
+                  "delta": -4
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -3
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.ship_beached_in_storm",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "lighten_her",
+              "requires": [],
+              "text": {
+                "tr": "Ağır ne varsa denize. Barut da.",
+                "en": "Everything heavy goes over the side. Powder too."
+              },
+              "result": {
+                "tr": "Shaw ilk fıçıyı kendisi attı, bağırarak. İkincisini atarken bağırmadı.",
+                "en": "Shaw threw the first keg himself, shouting. He threw the second one without a word."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "seamanship",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.cole",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.powder",
+                  "delta": -3
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.powder_jettisoned",
+                  "visibility": "public"
+                }
+              ]
+            },
+            {
+              "id": "pump_through",
+              "requires": [],
+              "text": {
+                "tr": "Rotayı koru. Tulumbaya herkes.",
+                "en": "Hold the course. All hands to the pump."
+              },
+              "result": {
+                "tr": "Sabaha kadar çektiler. Gün ışığında gemi yüzüyordu. Bir adamın kolu tulumbada kalmıştı; Baptiste onu saatlerce sardı.",
+                "en": "They pumped until morning. In daylight she was afloat. One man had caught his arm in the pump, and Baptiste was hours over it."
+              },
+              "effects": [
+                {
+                  "op": "pillar",
+                  "pillar": "fortune",
+                  "delta": 1
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "injury",
+                  "count": 1,
+                  "grade": "treatment"
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.readiness",
+                  "delta": -1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.hull",
+                  "delta": -1
+                },
+                {
+                  "op": "fact",
+                  "id": "fact.pumped_till_dawn",
+                  "visibility": "public"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "the_locked_cabin",
+          "title": {
+            "tr": "Kilitli Kamara",
+            "en": "The Locked Cabin"
+          },
+          "situation": {
+            "tr": "Sabah. Harrow sandığı içeri alıp kamarayı kilitledi. Kapının önünde kırk ıslak adam duruyor. İçeriden kumpasın masaya konduğu duyuluyor, tık, sonra yine tık.",
+            "en": "Morning. Harrow has taken the chest into the cabin and locked the door. Forty wet men are standing outside it. From within you can hear a pair of dividers being set down on a table. Click. Then again, click."
+          },
+          "options": [
+            {
+              "id": "wait_him_out",
+              "requires": [],
+              "text": {
+                "tr": "Bekleyin. Kapının önüne ekmek koyun.",
+                "en": "Wait. Leave some bread by the door."
+              },
+              "result": {
+                "tr": "Öğleden sonra çıktı. Ekmeği yemişti. Anahtarı ekmeğin yerine koydu ve kıyıya bırakılmak istedi.",
+                "en": "He came out in the afternoon. He had eaten the bread. He left the key where it had been and asked to be put ashore."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_ashore",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.mercer",
+                  "delta": 1
+                },
+                {
+                  "op": "resource",
+                  "target": "ship.provisions",
+                  "delta": -3
+                }
+              ]
+            },
+            {
+              "id": "break_the_door",
+              "requires": [],
+              "text": {
+                "tr": "Shaw, kapı.",
+                "en": "Shaw. The door."
+              },
+              "result": {
+                "tr": "Kapı ikinci omuzda açıldı. Harrow oturuyordu. “İçeriden iyi kapanmaz” dedi, “söylemiştim.”",
+                "en": "The door went at the second shoulder. Harrow was sitting down. “It never did shut properly,” he said. “I told you that.”"
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_aboard",
+                  "value": true
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "courage",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.shaw",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.baptiste",
+                  "delta": -1
+                },
+                {
+                  "op": "injury",
+                  "count": 1,
+                  "grade": "treatment"
+                }
+              ]
+            },
+            {
+              "id": "strike_a_bargain",
+              "requires": [],
+              "text": {
+                "tr": "Kapıdan konuş: borcunu tayfaya söylemezsen çıkar.",
+                "en": "Talk through the door. He'll come out if you keep his debts to yourself."
+              },
+              "result": {
+                "tr": "Sandıkla birlikte çıktı ve sana teşekkür etti. Bunu duyan herkes neye teşekkür ettiğini merak etti.",
+                "en": "He came out with the chest and thanked you. Everyone who heard it wondered what for."
+              },
+              "effects": [
+                {
+                  "op": "flag",
+                  "id": "flag.harrow_ashore",
+                  "value": true
+                },
+                {
+                  "op": "flag",
+                  "id": "flag.echo_silence",
+                  "value": true
+                },
+                {
+                  "op": "resource",
+                  "target": "company.cash",
+                  "delta": 8
+                },
+                {
+                  "op": "trust",
+                  "who": "crew.rooke",
+                  "delta": 1
+                },
+                {
+                  "op": "pillar",
+                  "pillar": "fairness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "on_complete": [
+        {
+          "op": "grievance",
+          "definition": "grievance.neglected_ship",
+          "owner": "crew.cole",
+          "severity": 2
+        }
+      ]
+    }
+  ],
+  "election": {
+    "id": "scene.founding_election",
+    "place": "founding_port",
+    "title": {
+      "tr": "Kim Konuşacak",
+      "en": "Who Will Speak"
+    },
+    "situation": {
+      "tr": "Nassau. Demir attınız ve sandığı güverteye çıkardınız. İçinden geri çağırma mektubu, dokuz ad yazılı bir kâğıt ve seyir defteri çıktı. Mercer seni önerdi, topçular Shaw'u. Oylamadan önce herkes bir şey söyler. Sıra sende.",
+      "en": "Nassau. You have anchored and brought the chest up on deck. In it are the letter of recall, a sheet with nine names on it, and the log. Mercer has put your name forward. The gunners have put forward Shaw's. Before the vote everybody gets to speak. It is your turn."
+    },
+    "options": [
+      {
+        "id": "open_page_41",
+        "requires": [],
+        "text": {
+          "tr": "41. sayfayı aç. Mektubun geldiği gün ne yazmadığını söyle.",
+          "en": "Open the log at page 41. Tell them what you left out."
+        },
+        "result": {
+          "tr": "Bir süre kimse konuşmadı. Sonra yaşlı bir güverteci “hiç değilse sayfasını biliyor” dedi.",
+          "en": "Nobody spoke for a time. Then an old deckhand said, “At least this one knows what page it's on.”"
+        },
+        "effects": [
+          {
+            "op": "flag",
+            "id": "flag.page_41_told",
+            "value": true
+          },
+          {
+            "op": "pillar",
+            "pillar": "fairness",
+            "delta": 1
+          },
+          {
+            "op": "trust",
+            "who": "crew.mercer",
+            "delta": 1
+          },
+          {
+            "op": "trust",
+            "who": "crew.shaw",
+            "delta": -1
+          },
+          {
+            "op": "fact",
+            "id": "fact.page_41_told",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "promise_the_first_chase",
+        "requires": [],
+        "text": {
+          "tr": "Topçulara söz ver: ilk iyi avda ateş emri onların.",
+          "en": "Promise the gunners the first good chase."
+        },
+        "result": {
+          "tr": "Shaw güldü ve kendi adaylığından üç oy eksildi. Saydı da.",
+          "en": "Shaw laughed, and lost three votes by it. He counted them, too."
+        },
+        "effects": [
+          {
+            "op": "promise",
+            "id": "promise.first_chase",
+            "to": "crew.shaw",
+            "due_watches": 10,
+            "text": {
+              "tr": "Olağan ya da daha büyük bir gemiyle dövüş ve kazan.",
+              "en": "Fight a fair target or better, and beat her."
+            }
+          },
+          {
+            "op": "trust",
+            "who": "cohort.gunners",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "id": "let_the_course_speak",
+        "requires": [],
+        "text": {
+          "tr": "“Dört yıl rotayı ben çizdim. Oturttuğum oldu mu?”",
+          "en": "“I laid the course for four years. Did I ever put her aground?”"
+        },
+        "result": {
+          "tr": "Cole güverteye iki kere vurdu. Güverteciler bunu cevap saydı.",
+          "en": "Cole knocked twice on the deck. The deckhands took that for an answer."
+        },
+        "effects": [
+          {
+            "op": "pillar",
+            "pillar": "seamanship",
+            "delta": 1
+          },
+          {
+            "op": "trust",
+            "who": "crew.cole",
+            "delta": 1
+          },
+          {
+            "op": "trust",
+            "who": "crew.rooke",
+            "delta": -1
+          }
+        ]
+      }
+    ],
+    "after_text": {
+      "tr": "Mercer elleri saydı. Az farkla sen. Shaw omuz silkti ve toplarının başına döndü. Mercer serdümen seçildi. Beş Madde yüksek sesle okundu, herkes adını ya da işaretini bıraktı. Sandığın üç anahtarı dağıtıldı: biri sende, biri Mercer'da, biri Rooke'ta.",
+      "en": "Mercer counted the hands. It was you, by a little. Shaw shrugged and went back to his guns. Mercer was chosen quartermaster. The five Articles were read aloud and everyone left a name or a mark. The three keys of the chest were given out: one to you, one to Mercer, one to Rooke."
+    },
+    "after_effects": [
+      {
+        "op": "flag",
+        "id": "flag.quartermaster_mercer",
+        "value": true
+      },
+      {
+        "op": "fact",
+        "id": "fact.captain_elected",
+        "visibility": "public"
+      }
+    ]
+  }
+}

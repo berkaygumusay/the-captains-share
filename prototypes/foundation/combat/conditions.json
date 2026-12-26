@@ -1,0 +1,422 @@
+{
+  "schema_version": 2,
+  "source_language": "en",
+  "vocabulary_document": "docs/foundation/03-savas.md",
+  "player_defaults": {"hull": 30, "rigging": 18, "crew": 48, "readiness": 10, "powder": 12, "command_refresh": 3, "hand_size": 5, "escape_progress_required": 4},
+  "system_conditions": [
+    {
+      "id": "condition.system.nightfall",
+      "name": {"tr": "Hava Kararıyor", "en": "Night Is Falling"},
+      "text": {
+        "tr": "8. turdan başlayarak her tur iki taraf da Kaçış +1 kazanır. Karanlıkta kimsenin Kaçışı düşürülemez.",
+        "en": "From turn 8 both sides gain Escape +1 every turn. Nobody's Escape can be reduced in the dark."
+      },
+      "priority": 10,
+      "timing": "start_turn",
+      "state": "combat.turn",
+      "operator": "greater_than_or_equal",
+      "threshold": 8
+    },
+    {
+      "id": "condition.system.ragged_crew",
+      "name": {"tr": "Dağınık Güverte", "en": "Ragged Crew"},
+      "text": {"tr": "Hazırlık 3 veya altında: bu tur Komuta 3 yerine 2.", "en": "Readiness 3 or less: Command is 2 this turn instead of 3."},
+      "priority": 20,
+      "timing": "start_turn",
+      "state": "player.readiness",
+      "operator": "less_than_or_equal",
+      "threshold": 3,
+      "command_refresh": 2
+    },
+    {
+      "id": "condition.system.torn_rigging",
+      "name": {"tr": "Parçalanmış Arma", "en": "Torn Rigging"},
+      "text": {
+        "tr": "Arma 6 veya altında: bu tur kartlardan en çok 1 Kaçış kazanırsın.",
+        "en": "Rigging 6 or less: gain at most 1 Escape from cards this turn."
+      },
+      "priority": 30,
+      "timing": "start_turn",
+      "state": "player.rigging",
+      "operator": "less_than_or_equal",
+      "threshold": 6,
+      "escape_gain_cap": 1
+    },
+    {
+      "id": "condition.system.dismasted",
+      "name": {"tr": "Direksiz", "en": "Dismasted"},
+      "text": {"tr": "Arma 0: bu tur kartlardan Kaçış kazanamazsın.", "en": "Rigging 0: no Escape from cards this turn."},
+      "priority": 31,
+      "timing": "start_turn",
+      "state": "player.rigging",
+      "operator": "equals",
+      "threshold": 0,
+      "escape_gain_cap": 0
+    },
+    {
+      "id": "condition.system.enemy_crippled",
+      "name": {"tr": "Düşman Arması Kırık", "en": "Enemy Crippled"},
+      "text": {
+        "tr": "Düşman arması yarı veya altında: bu tur en çok 1 Kaçış kazanır. Arması 0 ise hiç kazanamaz.",
+        "en": "Enemy Rigging at half or less: she gains at most 1 Escape this turn. At 0 she gains none."
+      },
+      "priority": 32,
+      "timing": "start_turn",
+      "state": "enemy.rigging",
+      "operator": "scaled_less_than_or_equal_state",
+      "state_multiplier": 2,
+      "value_state": "enemy.rigging_max",
+      "value_state_multiplier": 1,
+      "escape_gain_cap": 1,
+      "escape_gain_cap_at_zero": 0
+    },
+    {
+      "id": "condition.system.enemy_short_handed",
+      "name": {"tr": "Düşman Topları Boş", "en": "Her Guns Undermanned"},
+      "text": {
+        "tr": "Düşman tayfası yarı veya altında: niyetlerindeki her gövde ve tayfa hasarı 2 azalır.",
+        "en": "Enemy Crew at half or less: every line of Hull or Crew damage in her intents is reduced by 2."
+      },
+      "priority": 33,
+      "timing": "continuous",
+      "state": "enemy.crew",
+      "operator": "scaled_less_than_or_equal_state",
+      "state_multiplier": 2,
+      "value_state": "enemy.crew_max",
+      "value_state_multiplier": 1,
+      "damage_reduction": 2
+    },
+    {
+      "id": "condition.system.short_handed",
+      "name": {"tr": "Eksik Tayfa", "en": "Short-Handed"},
+      "text": {"tr": "Tayfa 24 veya altında: bu tur rampa kartları oynanamaz.", "en": "Crew 24 or less: boarding cards cannot be played this turn."},
+      "priority": 40,
+      "timing": "start_turn",
+      "state": "player.crew",
+      "operator": "less_than_or_equal",
+      "threshold": 24,
+      "forbids_card_tag": "assault"
+    },
+    {
+      "id": "condition.system.skeleton_crew",
+      "name": {"tr": "Bir Avuç Tayfa", "en": "Skeleton Crew"},
+      "text": {"tr": "Tayfa 12 veya altında: el 5 yerine 4 kart.", "en": "Crew 12 or less: draw to 4 cards instead of 5."},
+      "priority": 41,
+      "timing": "start_turn",
+      "state": "player.crew",
+      "operator": "less_than_or_equal",
+      "threshold": 12,
+      "hand_size": 4
+    }
+  ],
+  "escape_rules": {
+    "progress_required": 4,
+    "card_gain_cap_per_turn": 2,
+    "intent_gain_cap_per_turn": 2,
+    "text": {
+      "tr": "Bir turda kartlardan veya niyetlerden en çok 2 Kaçış kazanılır. Hava kararması bu sınıra girmez.",
+      "en": "At most 2 Escape per turn from cards or intents. Nightfall does not count toward the limit."
+    }
+  },
+  "nightfall": {
+    "first_turn": 8,
+    "player_escape_gain": 1,
+    "enemy_escape_gain": 1,
+    "ignores_escape_gain_caps": true,
+    "escape_reduction_forbidden": true,
+    "last_possible_turn": 11
+  },
+  "resolve_shock": {
+    "minimum_applied_damage": 1,
+    "resolve_loss": 1,
+    "resolve_loss_when_enemy_hull_at_half": 2,
+    "damage_targets": ["enemy.hull", "enemy.crew"],
+    "source_side": "player",
+    "text": {
+      "tr": "Düşman gövdesine veya tayfasına işleyen her hasar satırı Direnci 1 düşürür. Gövdesi yarı veya altındaysa 2 düşürür.",
+      "en": "Every line of damage that reaches the enemy Hull or Crew lowers Resolve by 1, or by 2 once her Hull is at half or less."
+    }
+  },
+  "authored_conditions": [
+    {
+      "id": "condition.fire_aboard",
+      "name": {"tr": "Güvertede Yangın", "en": "Fire Aboard"},
+      "text": {"tr": "Her tur başında gövdene 2 hasar.", "en": "2 Hull damage at the start of each turn."},
+      "side": "player",
+      "ticks_at": "start_turn",
+      "priority": 50,
+      "effects": [{"op": "damage", "target": "player.hull", "value": 2}],
+      "modifies": {}
+    },
+    {
+      "id": "condition.grappled",
+      "name": {"tr": "Kenetlenme", "en": "Grappled"},
+      "text": {
+        "tr": "Kimse mesafe açamaz, kartlardan veya niyetlerden Kaçış kazanamaz.",
+        "en": "Nobody can open the range or gain Escape from cards or intents."
+      },
+      "side": "both",
+      "ticks_at": "end_resolution",
+      "priority": 60,
+      "effects": [],
+      "modifies": {"blocks_opening_range": true, "blocks_escape_gain": true}
+    },
+    {
+      "id": "condition.guns_laid",
+      "name": {"tr": "Toplar Nişanlı", "en": "Guns Laid"},
+      "text": {"tr": "Düşman gövdesine vereceğin ilk hasar 5 artar.", "en": "Your next Hull damage deals 5 more."},
+      "side": "player",
+      "ticks_at": "end_resolution",
+      "priority": 70,
+      "effects": [],
+      "modifies": {"next_player_hull_damage": 5}
+    },
+    {
+      "id": "condition.cutlasses_ready",
+      "name": {"tr": "Palalar Hazır", "en": "Cutlasses Ready"},
+      "text": {"tr": "İlk rampanda 4 daha az tayfa kaybedersin.", "en": "Your next boarding costs 4 fewer Crew."},
+      "side": "player",
+      "ticks_at": "end_resolution",
+      "priority": 80,
+      "effects": [],
+      "modifies": {"boarding_toll": -4}
+    }
+  ],
+  "chase_mode": {
+    "turns": 3,
+    "start": {"range": "chase", "position": 0},
+    "escape_progress_required": 3,
+    "nightfall_applies": false,
+    "pursue": {
+      "player_escape_counts": false,
+      "text": {
+        "tr": "3 tur içinde bir tur sonunda ateş mesafesinde veya daha yakında ve Konum +2 veya üstünde ol. Olamazsan av kaçar. Kovalarken kendi Kaçışın sayılmaz.",
+        "en": "Within 3 turns, end a turn at gun range or closer with Position +2 or better. If you cannot, the quarry is gone. Your own Escape does not count while you give chase."
+      }
+    },
+    "evade": {
+      "text": {
+        "tr": "3 tur içinde 3 Kaçış topla. Eksik kalan her puan için gövden 3, arman 2 kaybeder; yine de kurtulursun.",
+        "en": "Gather 3 Escape within 3 turns. Each point you fall short costs 3 Hull and 2 Rigging; you still get away."
+      }
+    },
+    "catch_range": ["gun", "alongside"],
+    "catch_position": 2,
+    "submits_when_caught_tiers": ["easy"],
+    "when_caught_and_not_submitting": "A new full combat opens at gun range on turn 1: Position, losses and spent Powder are kept, both Escape tracks return to 0, every card returns to the deck and it is shuffled again.",
+    "prize_value_percent": 40,
+    "cornered_price": {"player.hull": 3, "player.rigging": 2, "hull_floor": 1}
+  },
+  "aftermath": {
+    "owner_of_numbers": "politics.json facts hold every pillar, trust and grievance number; economy.json holds money, salvage, condition bands and wounds. Combat only says which fact happened.",
+    "extra_operator": {"in": "true when the state equals one entry of the list; used only in this section"},
+    "state_paths": {
+      "aftermath.outcome": "terminal combat outcome",
+      "aftermath.mode": "battle or chase, as it stood when the combat ended",
+      "aftermath.contact_tier": "soft, normal, hard or patrol, from the contact",
+      "aftermath.contact_stance": "quarry, wary or hunter, from the contact",
+      "aftermath.prize_percent": "prize integrity left, percent of its start, rounded down",
+      "aftermath.parted_at_nightfall": "true when a nightfall point completed the player's Escape",
+      "aftermath.enemy_was_hurt": "true when the enemy lost at least 1 Hull or Crew",
+      "aftermath.ship_was_in_danger": "true when the combat ended with Hull 15 or less or Crew 24 or less",
+      "aftermath.quarter_was_promised": "true when combat.fact.quarter_promised was emitted",
+      "aftermath.surrender_count": "player surrenders this run, this one included",
+      "aftermath.previous_battle_escaped": "true when the full battle before this one ended in player_escape",
+      "aftermath.crew_lost": "Crew at setup minus Crew at the end, never below 0",
+      "aftermath.powder_spent": "Powder paid in this combat",
+      "aftermath.powder_reached_zero": "true when Powder was 0 at any step 13",
+      "aftermath.refused_to_strike_at_sink_risk": "true when a revealed intent could sink the ship, the captain did not strike, and the ship survived"
+    },
+    "ship_state_copied_back": {
+      "ship.hull": "player.hull",
+      "ship.rigging": "player.rigging",
+      "ship.crew": "player.crew",
+      "ship.readiness": "player.readiness",
+      "ship.powder": "player.powder"
+    },
+    "rules": [
+      {
+        "id": "aftermath.soft_prize_taken",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["capture", "enemy_surrender"]},
+          {"state": "aftermath.contact_tier", "operator": "equals", "value": "soft"}
+        ],
+        "effects": [{"op": "fact", "id": "fact.soft_prize_taken", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.prize_taken",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["capture", "enemy_surrender"]},
+          {"state": "aftermath.contact_tier", "operator": "equals", "value": "normal"}
+        ],
+        "effects": [{"op": "fact", "id": "fact.prize_taken", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.hard_prize_taken",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["capture", "enemy_surrender"]},
+          {"state": "aftermath.contact_tier", "operator": "equals", "value": "hard"}
+        ],
+        "effects": [{"op": "fact", "id": "fact.hard_prize_taken", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.hunter_beaten",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["capture", "enemy_surrender", "enemy_sunk"]},
+          {"state": "aftermath.contact_tier", "operator": "equals", "value": "patrol"}
+        ],
+        "effects": [{"op": "fact", "id": "fact.hunter_beaten", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.prize_battered",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["capture", "enemy_surrender"]},
+          {"state": "aftermath.prize_percent", "operator": "less_than", "value": 40}
+        ],
+        "effects": [{"op": "fact", "id": "fact.prize_battered", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.enemy_sunk_no_prize",
+        "when": [{"state": "aftermath.outcome", "operator": "equals", "value": "enemy_sunk"}],
+        "effects": [{"op": "fact", "id": "fact.enemy_sunk_no_prize", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.enemy_escaped",
+        "when": [{"state": "aftermath.outcome", "operator": "equals", "value": "enemy_escape"}],
+        "effects": [{"op": "fact", "id": "fact.enemy_escaped", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.retreat_saved_ship",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_escape"},
+          {"state": "aftermath.mode", "operator": "equals", "value": "battle"},
+          {"state": "aftermath.parted_at_nightfall", "operator": "equals", "value": false},
+          {"state": "aftermath.contact_stance", "operator": "not_equals", "value": "hunter"},
+          {"state": "aftermath.ship_was_in_danger", "operator": "equals", "value": true}
+        ],
+        "effects": [{"op": "fact", "id": "fact.retreat_saved_ship", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.retreat_early",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_escape"},
+          {"state": "aftermath.mode", "operator": "equals", "value": "battle"},
+          {"state": "aftermath.parted_at_nightfall", "operator": "equals", "value": false},
+          {"state": "aftermath.contact_stance", "operator": "not_equals", "value": "hunter"},
+          {"state": "aftermath.ship_was_in_danger", "operator": "equals", "value": false}
+        ],
+        "effects": [{"op": "fact", "id": "fact.retreat_early", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.retreat_again",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_escape"},
+          {"state": "aftermath.mode", "operator": "equals", "value": "battle"},
+          {"state": "aftermath.parted_at_nightfall", "operator": "equals", "value": false},
+          {"state": "aftermath.contact_stance", "operator": "not_equals", "value": "hunter"},
+          {"state": "aftermath.previous_battle_escaped", "operator": "equals", "value": true}
+        ],
+        "effects": [{"op": "fact", "id": "fact.retreat_again", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.parted_in_the_dark",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_escape"},
+          {"state": "aftermath.mode", "operator": "equals", "value": "battle"},
+          {"state": "aftermath.parted_at_nightfall", "operator": "equals", "value": true},
+          {"state": "aftermath.enemy_was_hurt", "operator": "equals", "value": true}
+        ],
+        "effects": [{"op": "fact", "id": "fact.parted_in_the_dark", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.waited_for_dark",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_escape"},
+          {"state": "aftermath.mode", "operator": "equals", "value": "battle"},
+          {"state": "aftermath.parted_at_nightfall", "operator": "equals", "value": true},
+          {"state": "aftermath.enemy_was_hurt", "operator": "equals", "value": false}
+        ],
+        "effects": [{"op": "fact", "id": "fact.waited_for_dark", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.hunter_evaded",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_escape"},
+          {"state": "aftermath.parted_at_nightfall", "operator": "equals", "value": false},
+          {"state": "aftermath.contact_stance", "operator": "equals", "value": "hunter"}
+        ],
+        "effects": [{"op": "fact", "id": "fact.hunter_evaded", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.quarter_kept",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "enemy_surrender"},
+          {"state": "aftermath.quarter_was_promised", "operator": "equals", "value": true}
+        ],
+        "effects": [{"op": "fact", "id": "fact.quarter_kept", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.quarter_broken",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "enemy_sunk"},
+          {"state": "aftermath.quarter_was_promised", "operator": "equals", "value": true}
+        ],
+        "effects": [{"op": "fact", "id": "fact.quarter_broken", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.surrendered_first",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_surrender"},
+          {"state": "aftermath.surrender_count", "operator": "equals", "value": 1}
+        ],
+        "effects": [{"op": "fact", "id": "fact.surrendered_first", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.surrendered_again",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "equals", "value": "player_surrender"},
+          {"state": "aftermath.surrender_count", "operator": "greater_than_or_equal", "value": 2}
+        ],
+        "effects": [{"op": "fact", "id": "fact.surrendered_again", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.fought_on_and_lived",
+        "when": [
+          {"state": "aftermath.refused_to_strike_at_sink_risk", "operator": "equals", "value": true},
+          {"state": "aftermath.outcome", "operator": "not_equals", "value": "player_surrender"}
+        ],
+        "effects": [{"op": "fact", "id": "fact.fought_on_and_lived", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.heavy_casualties",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["capture", "enemy_surrender"]},
+          {"state": "aftermath.crew_lost", "operator": "greater_than_or_equal", "value": 16}
+        ],
+        "effects": [{"op": "fact", "id": "fact.heavy_casualties", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.wasted_lives",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["enemy_sunk", "player_surrender", "player_escape", "enemy_escape"]},
+          {"state": "aftermath.crew_lost", "operator": "greater_than_or_equal", "value": 12}
+        ],
+        "effects": [{"op": "fact", "id": "fact.wasted_lives", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.powder_wasted",
+        "when": [
+          {"state": "aftermath.outcome", "operator": "in", "value": ["enemy_sunk", "player_surrender", "player_escape", "enemy_escape"]},
+          {"state": "aftermath.powder_spent", "operator": "greater_than_or_equal", "value": 7}
+        ],
+        "effects": [{"op": "fact", "id": "fact.powder_wasted", "visibility": "public"}]
+      },
+      {
+        "id": "aftermath.powder_ran_dry",
+        "when": [{"state": "aftermath.powder_reached_zero", "operator": "equals", "value": true}],
+        "effects": [{"op": "fact", "id": "fact.powder_ran_dry", "visibility": "public"}]
+      }
+    ],
+    "officer_credit": {"trust_delta": 1, "at_most_once_per_officer_per_battle": true}
+  }
+}

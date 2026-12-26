@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "id": "foundation.pressure",
+  "authority": "docs/foundation/00-omurga.md",
+  "explained_in": "docs/foundation/04-ekonomi-siyaset-baski.md",
+  "bounds": { "min": 0, "max": 20 },
+  "start": 1,
+  "never_ends_the_run": true,
+  "visibility": "The number, the stage, every coming change and its cause are always visible.",
+
+  "stages": [
+    {
+      "id": "whisper",
+      "index": 1,
+      "from": 0,
+      "to": 3,
+      "name": { "tr": "Fısıltı", "en": "Whisper" },
+      "line": { "tr": "Adın meyhanede geçiyor. Kimse yüzünü tarif edemiyor.", "en": "Your name is heard in taverns. Nobody can describe your face." },
+      "patrol_percent_of_contacts": 4,
+      "supply_price_percent": 100,
+      "sale_price_percent": 100,
+      "bribe_cost": 8,
+      "bribes_per_port_call": 1,
+      "service_level_shift": { "crown_ports": 0, "free_ports": 0 },
+      "closed_services": [],
+      "arrest_risk_percent": 0,
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 8, "rigging": 3 } }
+    },
+    {
+      "id": "notice",
+      "index": 2,
+      "from": 4,
+      "to": 7,
+      "name": { "tr": "İlan", "en": "Notice" },
+      "line": { "tr": "Duvarlarda bir ilan var. Resim sana pek benzemiyor.", "en": "A notice hangs on the wall. The likeness is poor, but it is meant to be you." },
+      "patrol_percent_of_contacts": 10,
+      "supply_price_percent": 105,
+      "sale_price_percent": 100,
+      "bribe_cost": 12,
+      "bribes_per_port_call": 1,
+      "service_level_shift": { "crown_ports": 0, "free_ports": 0 },
+      "closed_services": [],
+      "arrest_risk_percent": 0,
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 13, "rigging": 5 } }
+    },
+    {
+      "id": "patrol",
+      "index": 3,
+      "from": 8,
+      "to": 12,
+      "name": { "tr": "Devriye", "en": "Patrol" },
+      "line": { "tr": "Artık seni arıyorlar. Rastlantı değil.", "en": "They are looking for you now. It is no longer chance." },
+      "patrol_percent_of_contacts": 22,
+      "supply_price_percent": 115,
+      "sale_price_percent": 95,
+      "bribe_cost": 16,
+      "bribes_per_port_call": 1,
+      "service_level_shift": { "crown_ports": -1, "free_ports": 0 },
+      "closed_services": [],
+      "arrest_risk_percent": 4,
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 14, "rigging": 5 } }
+    },
+    {
+      "id": "bounty",
+      "index": 4,
+      "from": 13,
+      "to": 16,
+      "name": { "tr": "Ödül", "en": "Bounty" },
+      "line": { "tr": "Başına para kondu. Dostların hesap yapmaya başladı.", "en": "There is a price on you. Your friends have begun to count." },
+      "patrol_percent_of_contacts": 38,
+      "supply_price_percent": 130,
+      "sale_price_percent": 85,
+      "bribe_cost": 22,
+      "bribes_per_port_call": 1,
+      "service_level_shift": { "crown_ports": -1, "free_ports": 0 },
+      "closed_services": ["careen"],
+      "arrest_risk_percent": 8,
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 16, "rigging": 6 } }
+    },
+    {
+      "id": "blockade",
+      "index": 5,
+      "from": 17,
+      "to": 20,
+      "name": { "tr": "Abluka", "en": "Blockade" },
+      "line": { "tr": "Ufukta üç yelken. Üçü de seni bekliyor.", "en": "Three sails on the horizon, and all three are waiting for you." },
+      "patrol_percent_of_contacts": 65,
+      "supply_price_percent": 150,
+      "sale_price_percent": 75,
+      "bribe_cost": 30,
+      "bribes_per_port_call": 1,
+      "service_level_shift": { "crown_ports": -2, "free_ports": -1 },
+      "closed_services": ["careen", "equipment"],
+      "arrest_risk_percent": 12,
+      "final_voyage": { "hunters": 2, "opening_fire": { "hull": 17, "rigging": 6 } }
+    }
+  ],
+  "crown_ports": ["port.port_royal", "port.charles_town"],
+  "service_shift_rule": "A port never shuts its harbour. Pressure lowers its service levels (content/ports.json) by the shown number. closed_services names services that stop in crown ports at that stage. In crown ports a level may fall to 0.",
+  "refuge_rule": "In free ports a service that exists never falls below level 1. So Nassau always repairs, feeds, recruits and buys, and the run can always go on.",
+
+  "sources": [
+    { "id": "calendar", "delta": 1, "when": "Each port arrival.", "name": { "tr": "Zaman geçti", "en": "Time passed" } },
+    { "id": "soft_prize", "delta": 1, "when": "A soft target is taken.", "name": { "tr": "Küçük gemi soyuldu", "en": "A small vessel robbed" } },
+    { "id": "normal_prize", "delta": 2, "when": "A fair target is taken or sunk.", "name": { "tr": "Tüccar gemisi alındı", "en": "A merchantman taken" } },
+    { "id": "hard_prize", "delta": 3, "when": "A hard target is taken or sunk.", "name": { "tr": "Büyük gemi alındı", "en": "A great ship taken" } },
+    { "id": "patrol_beaten", "delta": 3, "when": "A Crown patrol is taken or sunk.", "name": { "tr": "Kraliyet gemisi yenildi", "en": "A Crown ship beaten" } },
+    { "id": "protected_target", "delta": 1, "when": "The target carries route.tag protected. Added to the prize source.", "name": { "tr": "Korunan bayrağa saldırıldı", "en": "A protected flag attacked" } },
+    { "id": "loose_witness", "delta": 1, "when": "A fair, hard or patrol enemy escapes, or captives are released near a Crown port.", "name": { "tr": "Tanık serbest kaldı", "en": "A witness got away" } },
+    { "id": "long_refit", "delta": 1, "when": "careen_and_refit is bought.", "name": { "tr": "Limanda uzun kaldın", "en": "You lingered in port" } },
+    { "id": "port_plundered", "delta": 2, "when": "fact.port_plundered.", "name": { "tr": "Liman soyuldu", "en": "A port plundered" } },
+    { "id": "pardon_broken", "delta": 4, "when": "A prize is taken while flag.pardon_held is true. The pardon is lost.", "sets_flags": [{ "id": "flag.pardon_held", "value": false }], "name": { "tr": "Af bozuldu", "en": "A pardon broken" } }
+  ],
+
+  "sinks": [
+    { "id": "bribe_official", "delta": -2, "cost": { "captain_share_or_cash": "stage.bribe_cost" }, "limit": "stage.bribes_per_port_call", "side_effects": ["fact.bribe_from_chest (witnesses_only) when paid from company.cash"], "name": { "tr": "Memura rüşvet", "en": "Bribe an official" } },
+    { "id": "lie_low", "delta": -3, "cost": { "watches": 1, "provisions": "one Watch of use" }, "limit": "once per voyage, only before a voyage with no hunt", "side_effects": ["The voyage has no naval contact unless stage is blockade"], "name": { "tr": "Gözden kaybol", "en": "Lie low" } },
+    { "id": "silence_witness", "delta": -1, "cost": { "captain_share_or_cash": 6 }, "limit": "once per loose_witness, at the next port call", "side_effects": [], "name": { "tr": "Tanığı sustur", "en": "Buy a witness's silence" } },
+    { "id": "seek_pardon", "delta": -6, "cost": { "captain_share": 40 }, "limit": "once per run, from voyage 4 (the proclamation), stages whisper to patrol", "conditions": { "voyage_at_least": 4, "stage_at_most": 3 }, "side_effects": ["fact.pardon_talks", "flag.pardon_held = true"], "name": { "tr": "Af iste", "en": "Seek a pardon" } }
+  ],
+
+  "farming_brake": {
+    "rule": "Once the captain could settle, every further ordinary voyage adds extra_voyage_delta on departure and fires fact.overlong_cruise. A captain who is still below the threshold pays in Pressure first: from late_voyage_from on each departure adds late_voyage_delta. The crew only turns against him from late_voyage_fact_from on, when the paper they signed has run out.",
+    "extra_voyage_delta": [3, 4, 5],
+    "beyond_list": 5,
+    "late_voyage_from": 7,
+    "late_voyage_fact_from": 9,
+    "late_voyage_delta": 9,
+    "unavoidable_hunter_from_stage": 5,
+    "unavoidable_hunter_is_extra": true,
+    "unavoidable_hunter_rule": "In the blockade stage every voyage meets one Crown patrol on top of its own planned contact. It can be fought or fled, but not skipped. The planned contact still follows its own percent, so a hunted captain can still earn and is never locked into empty voyages."
+  },
+
+  "arrest": {
+    "rule": "At port arrival the stage's arrest risk is shown on the port card before the player enters. Bribing first removes the risk for that call. If it fires, recovery.arrested opens.",
+    "bribe_first_removes_risk": true
+  },
+
+  "patrol_choice": {
+    "fight": "Normal battle flow.",
+    "evade": "A two or three turn chase. Outcomes come from the combat table.",
+    "buy_off": { "cost_multiplier_of_bribe": 2, "allowed_stages": ["whisper", "notice", "patrol"], "paid_from": "captain.personal_share or company.cash, one source for the whole price", "fact_when_company_pays": "fact.bribe_from_chest" }
+  }
+}

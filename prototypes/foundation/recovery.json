@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "foundation.recovery",
+  "authority": "docs/foundation/00-omurga.md",
+  "explained_in": "docs/foundation/04-ekonomi-siyaset-baski.md",
+  "rule": "A collapse is never a loss. It opens one recovery decision with every legal exit listed. At least one exit with no requirement is legal in each place where the state can occur.",
+  "resolution_order": ["recovery.arrested", "recovery.crippled", "recovery.starving", "recovery.short_handed", "recovery.no_powder", "recovery.in_debt", "recovery.penniless"],
+  "order_rule": "When several states are open they are answered one at a time in this order. An exit may open a later state; it may not reopen an earlier one.",
+  "line_rule": "An exit whose line names one of the five carries line_person and line_without. line_without is shown while that person is dead, missing or incapacitated.",
+  "repeat_cost": {
+    "rule": "Using the same exit again in one run adds this Fortune loss. It never becomes illegal.",
+    "fortune_by_previous_uses": [0, -1, -2]
+  },
+  "floors": {
+    "hull_outside_combat": 1,
+    "crew": 8,
+    "rule": "Hunger, desertion and exit costs stop at these floors."
+  },
+  "departure_contract": {
+    "crew_at_least": 16,
+    "hull_at_least": 6,
+    "rigging_at_least": 1,
+    "provision_watches_at_least": 1,
+    "not_arrested": true
+  },
+  "states": [
+    {
+      "id": "recovery.starving",
+      "name": { "tr": "Açlık", "en": "Starvation" },
+      "places": ["sea", "port"],
+      "trigger": { "state": "ship.provisions", "operator": "less_than_or_equal", "value": 0 },
+      "while_open": [
+        { "op": "resource", "target": "ship.readiness", "delta": -2, "every_watches": 1 },
+        { "op": "resource", "target": "ship.crew", "delta": -1, "every_watches": 2 },
+        { "op": "fact", "id": "fact.hunger", "every_watches": 3 }
+      ],
+      "exits": [
+        { "id": "run_for_shore", "place": "sea", "requires": [], "ends_voyage": true, "name": { "tr": "En yakın kıyıya dön", "en": "Run for the nearest shore" }, "line": { "tr": "Kıyıda su var, av var. Dönmek istemeyen adamlar da var.", "en": "There is water ashore, and game. There are also men who will not come back." }, "effects": [ { "op": "resource", "target": "ship.provisions", "delta": 6 }, { "op": "resource", "target": "ship.crew", "delta": -3 } ] },
+        { "id": "empty_a_fisherman", "place": "sea", "requires": [], "name": { "tr": "Bir balıkçının ambarını boşalt", "en": "Empty a fisherman's hold" }, "line": { "tr": "Adamın iki çocuğu teknede. Hepsi size bakıyor.", "en": "His two children are in the boat. All three of them watch you." }, "effects": [ { "op": "resource", "target": "ship.provisions", "delta": 8 }, { "op": "pillar", "pillar": "fairness", "delta": -2 }, { "op": "pressure", "delta": 1 } ] },
+        { "id": "stores_on_credit", "place": "port", "requires": [ { "state": "company.debt", "operator": "less_than_or_equal", "value": 100 } ], "name": { "tr": "Veresiye kumanya", "en": "Stores on credit" }, "line": { "tr": "Tüccar tartmadan yazıyor. Fazla yazıyor.", "en": "The merchant writes it down without weighing it. He writes too much." }, "effects": [ { "op": "resource", "target": "ship.provisions", "delta": 16 }, { "op": "resource", "target": "company.debt", "delta": 20 } ] },
+        { "id": "beg_the_market", "place": "port", "requires": [], "name": { "tr": "Pazar artıklarını topla", "en": "Take what the market throws away" }, "line": { "tr": "Bir kaptan tezgâhın arkasında eğilmez. Sen eğiliyorsun.", "en": "A captain does not stoop behind a stall. You do." }, "effects": [ { "op": "resource", "target": "ship.provisions", "delta": 8 }, { "op": "pillar", "pillar": "fortune", "delta": -2 } ] }
+      ]
+    },
+    {
+      "id": "recovery.short_handed",
+      "name": { "tr": "Tayfa kıtlığı", "en": "Short-handed" },
+      "places": ["port"],
+      "trigger": { "state": "ship.crew", "operator": "less_than", "value": 16 },
+      "while_open": [],
+      "exits": [
+        { "id": "hire_on_advance", "place": "port", "requires": [ { "state": "company.debt", "operator": "less_than_or_equal", "value": 90 } ], "name": { "tr": "Avansla adam tut", "en": "Hire on advance" }, "line": { "tr": "Paranın yarısını şimdi istiyorlar. Sende o yarı yok.", "en": "They want half the money now. You do not have that half." }, "effects": [ { "op": "resource", "target": "ship.crew", "delta": 12 }, { "op": "resource", "target": "company.debt", "delta": 30 } ] },
+        { "id": "take_any_hand", "place": "port", "requires": [], "name": { "tr": "Kim gelirse al", "en": "Take whoever comes" }, "line": { "tr": "Kimi hiç denize çıkmamış. Kimi bunu söylemiyor.", "en": "Some have never been to sea. Some do not mention it." }, "effects": [ { "op": "resource", "target": "ship.crew", "delta": 12 }, { "op": "resource", "target": "ship.readiness", "delta": -4 }, { "op": "trust", "who": "cohort.deckhands", "delta": -1 } ] },
+        { "id": "press_men", "place": "port", "requires": [], "name": { "tr": "Zorla adam al", "en": "Press men" }, "line": { "tr": "Kapıyı kırarken içeriden bir çocuk sesi geliyor.", "en": "As the door gives, a child calls out inside." }, "effects": [ { "op": "resource", "target": "ship.crew", "delta": 14 }, { "op": "fact", "id": "fact.pressed_hands", "visibility": "public" }, { "op": "pressure", "delta": 1 } ] }
+      ]
+    },
+    {
+      "id": "recovery.penniless",
+      "name": { "tr": "Beş parasız", "en": "Penniless" },
+      "places": ["port"],
+      "trigger": { "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and stores for three Watches, 60 percent repair or a working crew still cannot be bought" },
+      "while_open": [],
+      "exits": [
+        { "id": "carry_freight", "place": "port", "requires": [], "name": { "tr": "Bir tüccarın yükünü taşı", "en": "Carry a merchant's freight" }, "line": { "tr": "Korsan gemisi, tuz çuvalı. Topçular gülmüyor.", "en": "A pirate ship and sacks of salt. The gunners are not laughing." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": 35 }, { "op": "pillar", "pillar": "fortune", "delta": -2 }, { "op": "pressure", "delta": 1 } ] },
+        { "id": "pawn_powder", "place": "port", "requires": [ { "state": "ship.powder", "operator": "greater_than_or_equal", "value": 5 } ], "name": { "tr": "Barutu rehin bırak", "en": "Pawn the powder" }, "line": { "tr": "Shaw fıçıların ardından uzun uzun bakıyor.", "en": "Shaw watches the kegs go for a long time." }, "line_person": "crew.shaw", "line_without": { "tr": "Rehinci fıçıları sayıyor, sonra bir daha sayıyor.", "en": "The broker counts the kegs, and then counts them again." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": 20 }, { "op": "resource", "target": "ship.powder", "delta": -5 }, { "op": "trust", "who": "crew.shaw", "delta": -1 } ] },
+        { "id": "captain_pays", "place": "port", "requires": [ { "state": "captain.share", "operator": "greater_than_or_equal", "value": 20 } ], "name": { "tr": "Kendi kesenden koy", "en": "Pay from your own purse" }, "line": { "tr": "Keseni açıyorsun. Mercer sayıyı not ediyor.", "en": "You open your purse. Mercer notes the sum." }, "line_person": "crew.mercer", "line_without": { "tr": "Keseni açıyorsun. Güverte bir an susuyor.", "en": "You open your purse. For a moment the deck goes quiet." }, "effects": [ { "op": "resource", "target": "captain.share", "delta": -20 }, { "op": "resource", "target": "company.cash", "delta": 20 }, { "op": "fact", "id": "fact.paid_from_own_purse", "visibility": "public" } ] }
+      ]
+    },
+    {
+      "id": "recovery.in_debt",
+      "name": { "tr": "Borç batağı", "en": "Deep in debt" },
+      "places": ["port"],
+      "trigger": { "state": "company.debt", "operator": "greater_than_or_equal", "value": 90 },
+      "while_open": [],
+      "exits": [
+        { "id": "work_it_off", "place": "port", "requires": [], "name": { "tr": "Alacaklının işini gör", "en": "Do the creditor's errand" }, "line": { "tr": "Rota onun, risk senin.", "en": "His route, your risk." }, "next_objective": "errand", "effects": [ { "op": "resource", "target": "company.debt", "delta": -50 }, { "op": "pillar", "pillar": "fortune", "delta": -2 } ] },
+        { "id": "surrender_the_stores", "place": "port", "requires": [ { "state": "ship.powder", "operator": "greater_than_or_equal", "value": 6 } ], "name": { "tr": "Barut ve takım ver", "en": "Hand over powder and gear" }, "line": { "tr": "Alacaklı fıçıları tek tek vuruyor. Dolu olanı sesinden tanıyor.", "en": "The creditor raps each keg. He can hear which ones are full." }, "effects": [ { "op": "resource", "target": "company.debt", "delta": -30 }, { "op": "resource", "target": "ship.powder", "delta": -6 }, { "op": "pillar", "pillar": "seamanship", "delta": -1 } ] },
+        { "id": "settle_from_share", "place": "port", "requires": [ { "state": "captain.share", "operator": "greater_than_or_equal", "value": 25 } ], "name": { "tr": "Payından kapat", "en": "Clear it from your share" }, "line": { "tr": "Peşin gören alacaklı indirim yapar.", "en": "A creditor who sees coin on the table will bargain." }, "effects": [ { "op": "resource", "target": "captain.share", "delta": -25 }, { "op": "resource", "target": "company.debt", "delta": -40 }, { "op": "fact", "id": "fact.paid_from_own_purse", "visibility": "public" } ] }
+      ]
+    },
+    {
+      "id": "recovery.no_powder",
+      "name": { "tr": "Barutsuzluk", "en": "Out of powder" },
+      "places": ["port"],
+      "trigger": { "state": "ship.powder", "operator": "less_than", "value": 3, "also": "and the company cannot buy 6 powder" },
+      "while_open": [],
+      "exits": [
+        { "id": "raid_a_battery", "place": "port", "requires": [], "name": { "tr": "Bir bataryayı gece bas", "en": "Raid a shore battery" }, "line": { "tr": "Nöbetçi uyuyor. İkincisi uyumuyor.", "en": "The sentry is asleep. The second one is not." }, "effects": [ { "op": "resource", "target": "ship.powder", "delta": 7 }, { "op": "resource", "target": "ship.crew", "delta": -2 }, { "op": "pressure", "delta": 2 } ] },
+        { "id": "powder_on_credit", "place": "port", "requires": [ { "state": "company.debt", "operator": "less_than_or_equal", "value": 100 } ], "name": { "tr": "Veresiye barut", "en": "Powder on credit" }, "line": { "tr": "Nemli fıçı aynı fiyata.", "en": "The damp keg costs the same." }, "effects": [ { "op": "resource", "target": "ship.powder", "delta": 6 }, { "op": "resource", "target": "company.debt", "delta": 18 } ] },
+        { "id": "sail_without_it", "place": "port", "requires": [], "name": { "tr": "Barutsuz açıl", "en": "Sail without it" }, "line": { "tr": "Toplar yerinde. Yalnızca konuşmuyorlar.", "en": "The guns are still there. They just have nothing to say." }, "effects": [ { "op": "pillar", "pillar": "seamanship", "delta": -2 }, { "op": "trust", "who": "crew.shaw", "delta": -1 } ] }
+      ]
+    },
+    {
+      "id": "recovery.arrested",
+      "name": { "tr": "Tutuklanma", "en": "Arrested" },
+      "places": ["port"],
+      "trigger": { "state": "flag.arrested", "operator": "equals", "value": true },
+      "while_open": [],
+      "exits": [
+        { "id": "pay_the_magistrate", "place": "port", "requires": [ { "state": "company.cash", "operator": "greater_than_or_equal", "value": 40 } ], "name": { "tr": "Hâkimi satın al", "en": "Buy the magistrate" }, "line": { "tr": "Fiyatı kapıda söylüyor, gerekçeyi salonda.", "en": "He names the price at the door and the reason in the courtroom." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": -40 }, { "op": "fact", "id": "fact.bribe_from_chest", "visibility": "witnesses_only" } ] },
+        { "id": "break_out", "place": "port", "requires": [], "name": { "tr": "Gece kaçır", "en": "Break out at night" }, "line": { "tr": "Seni almaya geldiler. Hepsi dönmedi.", "en": "They came for you. Not all of them went back." }, "effects": [ { "op": "resource", "target": "ship.crew", "delta": -4 }, { "op": "pressure", "delta": 3 }, { "op": "pillar", "pillar": "courage", "delta": 1 } ] },
+        { "id": "inform_on_a_friend", "place": "port", "requires": [], "name": { "tr": "Bir dostun adını ver", "en": "Give up a friend's name" }, "line": { "tr": "Bir isim söylüyorsun. Memur harfleri soruyor.", "en": "You say a name. The clerk asks how it is spelled." }, "effects": [ { "op": "pillar", "pillar": "fairness", "delta": -3 }, { "op": "pressure", "delta": -1 }, { "op": "flag", "id": "flag.friend_betrayed", "value": true } ] }
+      ]
+    },
+    {
+      "id": "recovery.crippled",
+      "name": { "tr": "Sakat gemi", "en": "Crippled ship" },
+      "places": ["sea", "port"],
+      "trigger": { "any": [ { "state": "ship.hull", "operator": "less_than", "value": 6 }, { "state": "ship.rigging", "operator": "less_than", "value": 1 } ], "also": "outside combat, and at port only if the company cannot pay for repair up to the departure contract" },
+      "while_open": [],
+      "exits": [
+        { "id": "careen_on_a_beach", "place": "any", "requires": [], "ends_voyage": true, "name": { "tr": "Issız kumsala çek", "en": "Careen on an empty beach" }, "line": { "tr": "Gemi yan yatmışken kaçamazsın. Herkes bunu biliyor.", "en": "A ship on her side cannot run. Everyone knows it." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 10 }, { "op": "resource", "target": "ship.rigging", "delta": 5 }, { "op": "resource", "target": "ship.provisions", "delta": -6 }, { "op": "pressure", "delta": 1 } ] },
+        { "id": "cut_up_the_boats", "place": "any", "requires": [], "name": { "tr": "Filikaları kes", "en": "Cut up the boats" }, "line": { "tr": "Cole filikaya baltayı kendi vuruyor.", "en": "Cole takes the axe to the longboat himself." }, "line_person": "crew.cole", "line_without": { "tr": "Filika bu gemiden yaşlı. Balta ilk vuruşta sekiyor.", "en": "The longboat is older than the ship. The axe skids off at the first blow." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 6 }, { "op": "resource", "target": "ship.rigging", "delta": 4 }, { "op": "resource", "target": "ship.readiness", "delta": -3 }, { "op": "pillar", "pillar": "seamanship", "delta": -1 } ] },
+        { "id": "yard_on_credit", "place": "port", "requires": [ { "state": "company.debt", "operator": "less_than_or_equal", "value": 85 } ], "name": { "tr": "Veresiye tersane", "en": "The yard on credit" }, "line": { "tr": "Tersaneci gemiye bakıyor, sonra sana.", "en": "The shipwright looks at the ship, and then at you." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 15 }, { "op": "resource", "target": "ship.rigging", "delta": 8 }, { "op": "resource", "target": "company.debt", "delta": 35 } ] }
+      ]
+    }
+  ],
+  "proof": {
+    "tool": "python3 tools/foundation/run_sim.py --recovery-proof",
+    "claim": "From every combination of the seven states, at the worst legal resource values, the exits listed here reach the departure contract in a finite number of steps, even when only exits with no requirement are used.",
+    "worst_values": {
+      "ship.hull": 1,
+      "ship.rigging": 0,
+      "ship.crew": 8,
+      "ship.readiness": 0,
+      "ship.powder": 0,
+      "ship.provisions": 0,
+      "company.cash": 0,
+      "company.reserve": 0,
+      "company.debt": 120,
+      "captain.share": 0,
+      "pressure.value": 20
+    },
+    "healthy_values": {
+      "ship.hull": 30,
+      "ship.rigging": 18,
+      "ship.crew": 48,
+      "ship.readiness": 10,
+      "ship.powder": 12,
+      "ship.provisions": 24,
+      "company.cash": 60,
+      "company.reserve": 20,
+      "company.debt": 0,
+      "captain.share": 0,
+      "pressure.value": 20
+    }
+  }
+}

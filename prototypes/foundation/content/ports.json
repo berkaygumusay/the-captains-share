@@ -1,0 +1,1293 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.ports",
+  "authority": "docs/foundation/01-dunya-ve-hikaye.md",
+  "notes": {
+    "service_level": "0 = not available, 1 = poor, 2 = ordinary, 3 = best in the game. Levels are qualitative; prices belong to prototypes/foundation/economy.json.",
+    "cargo_demand": "Classes and the words high, fair, low are those of economy.json cargo_demand.",
+    "economy_profile": "One of the three profiles in economy.json regions.profiles.",
+    "people_key": "Local key inside this file, not a global ID.",
+    "calendar": "Dated news depends on run.voyage only. Voyages after 7 reuse entry 7.",
+    "pressure": "stage is the index 1 to 5 and stage_id the ID of prototypes/foundation/pressure.json. Stage texts depend on pressure.stage only and never mention a dated historical event."
+  },
+  "regions": [
+    {
+      "id": "region.bahama_banks",
+      "name": {
+        "tr": "Bahama Sığlıkları",
+        "en": "The Bahama Banks"
+      },
+      "name_in_text": {
+        "tr": "Bahama Sığlıkları",
+        "en": "the Bahama Banks"
+      },
+      "economy_profile": "home_waters",
+      "mood": {
+        "tr": "Su o kadar berrak ki geminin gölgesi dipte yürür. Derin sanırsın, iki kulaçtır.",
+        "en": "The water is so clear that the ship's shadow walks along the bottom. You would swear it was deep. It is two fathoms."
+      },
+      "danger": {
+        "tr": "Sığlık, batık arayan başka tekneler, İspanyol sahil korumaları.",
+        "en": "Shoals, rival wreckers, Spanish coastguard sloops."
+      },
+      "colour_note": {
+        "tr": "Süt mavisi su, beyaz kum, çürüyen halat sarısı.",
+        "en": "Milk-blue water, white sand, the yellow of rotting rope."
+      },
+      "ports": [
+        "port.nassau",
+        "port.harbour_island"
+      ]
+    },
+    {
+      "id": "region.windward_passage",
+      "name": {
+        "tr": "Rüzgârüstü Geçidi",
+        "en": "The Windward Passage"
+      },
+      "name_in_text": {
+        "tr": "Rüzgârüstü Geçidi",
+        "en": "the Windward Passage"
+      },
+      "economy_profile": "rich_waters",
+      "mood": {
+        "tr": "Küba ile Saint-Domingue arasında herkes acele eder. Şeker, para ve kraliyet gemileri aynı dar sudan geçer.",
+        "en": "Between Cuba and Saint-Domingue everybody is in a hurry. Sugar, money and the King's ships all use the same narrow water."
+      },
+      "danger": {
+        "tr": "Kraliyet devriyesi, konvoylar, iki kıyıdan da görünmek.",
+        "en": "Royal patrols, convoys, and being seen from both shores at once."
+      },
+      "colour_note": {
+        "tr": "Koyu lacivert su, dumanlı dağlar, kireç badanalı duvar.",
+        "en": "Deep navy water, smoke-grey mountains, limewashed walls."
+      },
+      "ports": [
+        "port.port_royal",
+        "port.petit_goave"
+      ]
+    },
+    {
+      "id": "region.carolina_coast",
+      "name": {
+        "tr": "Karolina Kıyısı",
+        "en": "The Carolina Coast"
+      },
+      "name_in_text": {
+        "tr": "Karolina Kıyısı",
+        "en": "the Carolina coast"
+      },
+      "economy_profile": "trade_lane",
+      "mood": {
+        "tr": "Alçak bir kıyı. Önce çam kokusu gelir, sonra dalga sesi, kara en son görünür.",
+        "en": "A low coast. You smell the pines first, then you hear the surf, and only then do you see any land."
+      },
+      "danger": {
+        "tr": "Sis, yer değiştiren kum bankları, kuzeydoğu fırtınası, ağzı kapatılabilen limanlar.",
+        "en": "Fog, sandbars that move, north-easters, and harbours with mouths that can be shut."
+      },
+      "colour_note": {
+        "tr": "Çay rengi nehir suyu, gri kum, katran siyahı.",
+        "en": "Tea-brown river water, grey sand, tar black."
+      },
+      "ports": [
+        "port.charles_town",
+        "port.tern_inlet"
+      ]
+    }
+  ],
+  "ports": [
+    {
+      "id": "port.nassau",
+      "name": {
+        "tr": "Nassau",
+        "en": "Nassau"
+      },
+      "region": "region.bahama_banks",
+      "historical": "real_place",
+      "arrival": {
+        "tr": "Limanda kırk tekne var, kırkı da bayraksız. Kaledeki topların güllesi yok; bunu herkes bilir, kimse söylemez.",
+        "en": "Forty sail in the harbour and not one is flying a flag. The guns on the fort have no shot. Everyone knows it and nobody says so."
+      },
+      "mood": {
+        "tr": "Kimsenin olmayan bir kasaba. Neşeli değil, gürültülü.",
+        "en": "A town that belongs to nobody. It is not merry. It is loud."
+      },
+      "use": {
+        "tr": "Sorusuz satış, kolay adam, bol dedikodu. Tersane yok, cerrah yok.",
+        "en": "Sales without questions, hands without references, more news than anyone needs. No shipyard. No surgeon."
+      },
+      "danger": {
+        "tr": "Burada satılan her şeyin bir tanığı var. Borçlu da alacaklı da aynı masada içer.",
+        "en": "Everything sold here has a witness. Debtors and creditors drink at the same table."
+      },
+      "services": {
+        "repair": 1,
+        "careen": 2,
+        "equipment": 1,
+        "provisions": 2,
+        "powder": 2,
+        "sell_cargo": 3,
+        "sell_vessel": 2,
+        "recruit": 3,
+        "surgeon": 0,
+        "intelligence": 3,
+        "bribe": 0,
+        "lie_low": 1
+      },
+      "cargo_demand": {
+        "sugar_and_rum": "high",
+        "cloth": "fair",
+        "dyestuff_and_timber": "low",
+        "ship_stores": "high",
+        "food_and_salt": "high",
+        "coin_and_plate": "fair"
+      },
+      "people": [
+        {
+          "key": "nell_garrick",
+          "name": "Nell Garrick",
+          "role": {
+            "tr": "Terazinin sahibi",
+            "en": "Keeper of the scale"
+          },
+          "want": {
+            "tr": "Vali geldiğinde terazinin hâlâ kendisinin olmasını istiyor.",
+            "en": "Wants the scale to still be hers on the day a governor lands."
+          },
+          "line": {
+            "tr": "Gümüşün yalan söylemez. Getiren söyler. Koy kefeye.",
+            "en": "Silver doesn't lie. The people who carry it do. Put it on the pan."
+          }
+        },
+        {
+          "key": "samuel_quao",
+          "name": "Samuel Quao",
+          "role": {
+            "tr": "Liman kılavuzu, özgür bir kayıkçı",
+            "en": "Harbour pilot, a free boatman"
+          },
+          "want": {
+            "tr": "Limanın iki ağzını da çocuklarına bırakmak istiyor.",
+            "en": "Wants to leave his children both mouths of the harbour."
+          },
+          "line": {
+            "tr": "İki ağzı var bu limanın. Birini herkes bilir. Ötekinin fiyatı değişir.",
+            "en": "This harbour has two mouths. Everyone knows one of them. The price of the other varies."
+          }
+        },
+        {
+          "key": "lucas_tench",
+          "name": "Lucas Tench",
+          "role": {
+            "tr": "Penhallow Evi'nin Nassau vekili",
+            "en": "Nassau agent of Penhallow House"
+          },
+          "want": {
+            "tr": "Buradan borçları tahsil edip temiz bir şehre gitmek istiyor.",
+            "en": "Wants to collect what is owed and leave for a town with paving."
+          },
+          "line": {
+            "tr": "Harrow'un borcu Harrow'un değil. Teknenin borcu. Tekne de sizde.",
+            "en": "Harrow's debt isn't Harrow's. It is the sloop's. And you have the sloop."
+          }
+        }
+      ],
+      "crew_links": {
+        "crew.mercer": {
+          "tr": "Terazinin başında bekler, her tartıyı kendi çetelesine yazar.",
+          "en": "Stands by the scale and marks every weighing on his own tally."
+        },
+        "crew.shaw": {
+          "tr": "İskelede herkes adını bilir. Bundan hoşlanır.",
+          "en": "Every man on the landing knows his name. He likes that."
+        }
+      },
+      "stage_reaction": {
+        "3": {
+          "tr": "Nell teraziyi arka odaya almış. Satış var, tanıklık yok.",
+          "en": "Nell has moved the scale to the back room. She will still buy. She will not have seen you."
+        },
+        "5": {
+          "tr": "Liman ağzında iki kraliyet yelkeni bekliyor. Quao'nun öteki ağzı artık tek ağız.",
+          "en": "Two of the King's sail are waiting off the bar. Quao's other mouth is now the only one."
+        }
+      },
+      "calendar_variants": [
+        {
+          "requires": [
+            {
+              "state": "run.voyage",
+              "operator": "greater_than_or_equal",
+              "value": 6
+            }
+          ],
+          "text": {
+            "tr": "Kalede yeni bir bayrak, iskelede bir masa, masada bir defter. Af isteyen adını yazdırıyor. Kuyruk uzun.",
+            "en": "There is a new flag on the fort, a table on the landing and a book on the table. Those who want the pardon give their names. The line is long."
+          }
+        }
+      ]
+    },
+    {
+      "id": "port.harbour_island",
+      "name": {
+        "tr": "Harbour Adası",
+        "en": "Harbour Island"
+      },
+      "region": "region.bahama_banks",
+      "historical": "real_place",
+      "arrival": {
+        "tr": "Badanalı kırk ev, bir kilise, süpürülmüş bir iskele. Kıyıdaki kadın önce geminize, sonra ayaklarınıza bakıyor.",
+        "en": "Forty whitewashed houses, one chapel, a landing that somebody has swept. A woman on the shore looks at your ship, and then at your boots."
+      },
+      "mood": {
+        "tr": "Saygın bir köy. Saygınlığının yarısı çalıntı kumaştan.",
+        "en": "A respectable village. Half of the respectability is cut from stolen cloth."
+      },
+      "use": {
+        "tr": "Sessiz satış, taze erzak, temiz kumsal. Fiyat düşük, soru az.",
+        "en": "Quiet sales, fresh provisions, a clean beach. The price is low and so are the voices."
+      },
+      "danger": {
+        "tr": "Köy önce köyü korur. Baskı artarsa sizi ilk ele verenler en kibar olanlardır.",
+        "en": "The village protects the village. When pressure comes, the politest people will name you first."
+      },
+      "services": {
+        "repair": 1,
+        "careen": 3,
+        "equipment": 0,
+        "provisions": 3,
+        "powder": 0,
+        "sell_cargo": 2,
+        "sell_vessel": 1,
+        "recruit": 1,
+        "surgeon": 1,
+        "intelligence": 1,
+        "bribe": 0,
+        "lie_low": 2
+      },
+      "cargo_demand": {
+        "sugar_and_rum": "fair",
+        "cloth": "high",
+        "dyestuff_and_timber": "low",
+        "ship_stores": "fair",
+        "food_and_salt": "low",
+        "coin_and_plate": "fair"
+      },
+      "people": [
+        {
+          "key": "temperance_coombe",
+          "name": "Temperance Coombe",
+          "role": {
+            "tr": "Kilise mütevellisi, alıcı",
+            "en": "Chapel trustee and receiver of goods"
+          },
+          "want": {
+            "tr": "Köyün çatısını onarmak ve bu paranın nereden geldiğini hiç duymamak istiyor.",
+            "en": "Wants a new roof for the chapel, and never to be told where the money came from."
+          },
+          "line": {
+            "tr": "Denizde sahipsiz buldunuz, öyle mi? Güzel. Şuraya öyle yazın.",
+            "en": "You found it adrift, did you? Good. Then write that down, just there."
+          }
+        },
+        {
+          "key": "micah_dell",
+          "name": "Micah Dell",
+          "role": {
+            "tr": "Tuzcu ve kayık ustası",
+            "en": "Salt-raker and boatbuilder"
+          },
+          "want": {
+            "tr": "Geçen yıl denize gidip dönmeyen kardeşinden haber istiyor.",
+            "en": "Wants word of a brother who went to sea last year and has not come home."
+          },
+          "line": {
+            "tr": "Kardeşimin adı Peter Dell. Sormadan yelken açmayın.",
+            "en": "My brother's name is Peter Dell. Ask, wherever you go. That's my price."
+          }
+        }
+      ],
+      "crew_links": {
+        "crew.cole": {
+          "tr": "Kumsalı elleriyle yoklar. Gemi burada yan yatarsa incinmez.",
+          "en": "Tests the sand with his hands. A ship could lie over here and not be hurt."
+        },
+        "crew.rooke": {
+          "tr": "Bayan Coombe'un defterine hayrandır. İçinde tek yalan yok, hepsi eksik.",
+          "en": "Admires Mistress Coombe's book. There isn't one lie in it. It is all omissions."
+        }
+      },
+      "stage_reaction": {
+        "3": {
+          "tr": "Pencereler açık, kapılar kapalı. Bayan Coombe malı gece ister.",
+          "en": "The shutters are open and the doors are not. Mistress Coombe would prefer the goods after dark."
+        },
+        "5": {
+          "tr": "İskelede kimse yok. Kilisenin kapısına geminizin tarifi asılmış, yazım hatası olmadan.",
+          "en": "There is nobody on the landing. Your ship's description is nailed to the chapel door, without a single spelling mistake."
+        }
+      },
+      "calendar_variants": []
+    },
+    {
+      "id": "port.port_royal",
+      "name": {
+        "tr": "Port Royal",
+        "en": "Port Royal"
+      },
+      "region": "region.windward_passage",
+      "historical": "real_place",
+      "arrival": {
+        "tr": "Kum dilinin ucunda bir kasaba. Yarısı bir sabah suya gitti, yirmi yıldan çok oldu; sakin havada kürek çatılara değer.",
+        "en": "A town at the end of a spit of sand. Half of it went into the water one morning, more than twenty years ago. On a calm day an oar will touch the roofs."
+      },
+      "mood": {
+        "tr": "Borç, mahkeme, tersane. Burada her şeyin bir makbuzu var, insanların bile.",
+        "en": "Debt, court, dockyard. Everything here has a receipt. So do some of the people."
+      },
+      "use": {
+        "tr": "En iyi tersane, en iyi toplar, satın alınabilen gecikmeler. Kâğıdı olmayan mal ucuza gider.",
+        "en": "The best yard, the best guns, and delays for sale. Goods without papers go cheap."
+      },
+      "danger": {
+        "tr": "Penhallow Evi geminin yarısının kendisinin olduğunu söylüyor. Mahkeme de kapı komşusu.",
+        "en": "Penhallow House says it owns half your ship. The court is next door."
+      },
+      "services": {
+        "repair": 3,
+        "careen": 2,
+        "equipment": 3,
+        "provisions": 2,
+        "powder": 3,
+        "sell_cargo": 2,
+        "sell_vessel": 3,
+        "recruit": 2,
+        "surgeon": 2,
+        "intelligence": 2,
+        "bribe": 3,
+        "lie_low": 0
+      },
+      "cargo_demand": {
+        "sugar_and_rum": "low",
+        "cloth": "high",
+        "dyestuff_and_timber": "fair",
+        "ship_stores": "high",
+        "food_and_salt": "high",
+        "coin_and_plate": "fair"
+      },
+      "people": [
+        {
+          "key": "dorcas_penhallow",
+          "name": "Dorcas Penhallow",
+          "role": {
+            "tr": "Penhallow Evi'nin başı",
+            "en": "Head of Penhallow House"
+          },
+          "want": {
+            "tr": "Kocasından kalan borçları tek tek geri almak istiyor. Kin değil, hesap.",
+            "en": "Wants back every sum her husband was owed, one at a time. It isn't malice. It is arithmetic."
+          },
+          "line": {
+            "tr": "Oturun Kaptan. Bağıranlar ayakta kalır, onlarla kâtibim ilgilenir.",
+            "en": "Do sit, Captain. The ones who shout remain standing, and my clerk deals with them."
+          }
+        },
+        {
+          "key": "edmund_sayle",
+          "name": "Edmund Sayle",
+          "role": {
+            "tr": "Amirallik mahkemesi kâtibi",
+            "en": "Clerk of the Vice-Admiralty court"
+          },
+          "want": {
+            "tr": "Kimseyi kurtarmadan ve kimseyi asmadan emekli olmak istiyor.",
+            "en": "Wants to retire without having saved anyone or hanged anyone."
+          },
+          "line": {
+            "tr": "Adalet satmam. Salı günü satarım. Dosyanız salıya kalır.",
+            "en": "I don't sell justice. I sell Tuesdays. Your papers can wait until Tuesday."
+          }
+        }
+      ],
+      "crew_links": {
+        "crew.cole": {
+          "tr": "Suyun altındaki sokağın adını bilir. Karaya çıkmaz.",
+          "en": "Knows the name of the street under the water. Does not go ashore."
+        },
+        "crew.rooke": {
+          "tr": "Eski işyerinin önünden geçerken karşı kaldırıma geçer.",
+          "en": "Crosses the road before he passes his old office."
+        },
+        "crew.baptiste": {
+          "tr": "Yanına kâğıdını alır, gömleğinin içine koyar, iki kere yoklar.",
+          "en": "Carries his paper inside his shirt and checks for it twice."
+        }
+      },
+      "stage_reaction": {
+        "3": {
+          "tr": "Sayle artık salı değil, perşembe satıyor ve fiyatı iki katı.",
+          "en": "Sayle has run out of Tuesdays. He is selling Thursdays, at double."
+        },
+        "5": {
+          "tr": "Rıhtımda bir müfreze ve elinde tarifiniz olan bir çavuş var. Karanlıkta, küreklerle, bir saatliğine.",
+          "en": "There is a file of soldiers on the wharf and a sergeant with your description. After dark, under oars, for one hour."
+        }
+      },
+      "calendar_variants": []
+    },
+    {
+      "id": "port.petit_goave",
+      "name": {
+        "tr": "Petit-Goâve",
+        "en": "Petit-Goâve"
+      },
+      "region": "region.windward_passage",
+      "historical": "real_place",
+      "arrival": {
+        "tr": "Fransız bayrağı, kaynayan şeker kokusu, bir çan ve sıtma. Tepelerdeki duman kazanların dumanı; gece de sönmez.",
+        "en": "A French flag, a smell of boiling sugar, a bell, and the fever. The smoke on the hills is from the boiling houses. It does not stop at night."
+      },
+      "mood": {
+        "tr": "Eskiden korsan limanıydı, sonra daire oldu, sonra daire de Léogâne'a taşındı. Eskiler hâlâ rıhtımda oturur ve anlatmaz.",
+        "en": "It used to be a freebooters' port. Then it was an office. Then the office moved to Léogâne. The old ones still sit on the quay, and they don't tell stories."
+      },
+      "use": {
+        "tr": "En iyi hekimlik, ele geçmiş gemiye alıcı, Fransız geçiş kâğıdı.",
+        "en": "The best medicine on this sea, buyers for a captured ship, and French papers."
+      },
+      "danger": {
+        "tr": "Kasaba şeker tarlalarındaki köleleştirilmiş insanların emeğiyle ayakta. Bunu görmeden buradan geçilmez.",
+        "en": "The town stands on the labour of enslaved people in the cane. Nobody passes through here without seeing it."
+      },
+      "services": {
+        "repair": 2,
+        "careen": 1,
+        "equipment": 2,
+        "provisions": 2,
+        "powder": 2,
+        "sell_cargo": 2,
+        "sell_vessel": 3,
+        "recruit": 1,
+        "surgeon": 3,
+        "intelligence": 2,
+        "bribe": 2,
+        "lie_low": 1
+      },
+      "cargo_demand": {
+        "sugar_and_rum": "low",
+        "cloth": "high",
+        "dyestuff_and_timber": "low",
+        "ship_stores": "fair",
+        "food_and_salt": "high",
+        "coin_and_plate": "fair"
+      },
+      "people": [
+        {
+          "key": "marguerite_baptiste",
+          "name": "Marguerite Baptiste",
+          "role": {
+            "tr": "Ebe ve ot hekimi, Baptiste'in ablası",
+            "en": "Midwife and herbalist, Baptiste's elder sister"
+          },
+          "want": {
+            "tr": "Kardeşinin denizden dönmesini istiyor, ama ricayla değil.",
+            "en": "Wants her brother home from the sea, and will not beg for it."
+          },
+          "line": {
+            "tr": "Kardeşim iyi mi diye sormuyorum. Elleri titriyor mu, onu söyle.",
+            "en": "I'm not asking whether my brother is well. Tell me if his hands shake."
+          }
+        },
+        {
+          "key": "herve_cassagne",
+          "name": "Hervé Cassagne",
+          "role": {
+            "tr": "Liman teğmeni",
+            "en": "Lieutenant of the port"
+          },
+          "want": {
+            "tr": "Fransa'ya tayin istiyor. On bir yıldır istiyor.",
+            "en": "Wants a posting to France. He has wanted it for eleven years."
+          },
+          "line": {
+            "tr": "Fransa'nın gözünde siz bir tüccarsınız. İmzayı görünce.",
+            "en": "In the eyes of France you are a merchant. Once France has seen the fee."
+          }
+        }
+      ],
+      "crew_links": {
+        "crew.baptiste": {
+          "tr": "Burada doğdu. Yokuşu çıkarken yavaşlamaz.",
+          "en": "Was born here. He does not slow down for the hill."
+        },
+        "crew.shaw": {
+          "tr": "Rıhtımdaki yaşlı topçularla el işaretiyle konuşur. Uzun uzun.",
+          "en": "Talks with the old gunners on the quay by signs. He stays a long time."
+        }
+      },
+      "stage_reaction": {
+        "3": {
+          "tr": "Cassagne geçiş kâğıdını hâlâ satıyor, ama tarihi boş bırakıyor.",
+          "en": "Cassagne will still sell you a pass, but he leaves the date blank."
+        },
+        "5": {
+          "tr": "Fransız valisi iki ülkenin barış içinde olduğunu hatırlattı. Kapı aralık, zincir takılı.",
+          "en": "The French governor has recalled that the two crowns are at peace. The door is ajar, with the chain on."
+        }
+      },
+      "calendar_variants": []
+    },
+    {
+      "id": "port.charles_town",
+      "name": {
+        "tr": "Charles Town",
+        "en": "Charles Town"
+      },
+      "region": "region.carolina_coast",
+      "historical": "real_place",
+      "arrival": {
+        "tr": "Surlu bir şehir, iki nehrin arasında. Suya bakan duvar tuğla, karaya bakan duvar toprak; savaş toprak taraftan gelmişti.",
+        "en": "A walled town between two rivers. The wall that faces the water is brick. The wall that faces inland is only earth, and that is where the war came from."
+      },
+      "mood": {
+        "tr": "Zengin ve ürkek. Pirinç yükselmiş, uyku kaçmış.",
+        "en": "Rich and frightened. Rice is up and nobody sleeps."
+      },
+      "use": {
+        "tr": "Pirinç, ilaç, silah ve güneyin en iyi fiyatları. Kapıdan saygın bir yüzle girilir.",
+        "en": "Rice, medicine, arms and the best prices in the south. You go in by the gate, with a respectable face."
+      },
+      "danger": {
+        "tr": "Limanın ağzında kum var, tek geçit var. Girmek kolay, çıkmak izinle. Gemi geldikçe iskelede insan satılıyor.",
+        "en": "There is a bar across the harbour and one channel through it. Coming in is easy. Leaving is by permission. When a ship comes in, people are sold at the wharf."
+      },
+      "services": {
+        "repair": 2,
+        "careen": 0,
+        "equipment": 2,
+        "provisions": 3,
+        "powder": 1,
+        "sell_cargo": 3,
+        "sell_vessel": 1,
+        "recruit": 1,
+        "surgeon": 2,
+        "intelligence": 2,
+        "bribe": 1,
+        "lie_low": 0
+      },
+      "cargo_demand": {
+        "sugar_and_rum": "high",
+        "cloth": "high",
+        "dyestuff_and_timber": "high",
+        "ship_stores": "low",
+        "food_and_salt": "low",
+        "coin_and_plate": "fair"
+      },
+      "people": [
+        {
+          "key": "alexander_moncrieff",
+          "name": "Alexander Moncrieff",
+          "role": {
+            "tr": "Eczacı ve hekim",
+            "en": "Apothecary and physician"
+          },
+          "want": {
+            "tr": "Baptiste'in ameliyat notlarını istiyor, ama kendisiyle el sıkışmıyor.",
+            "en": "Wants Baptiste's surgical notes and will not shake his hand."
+          },
+          "line": {
+            "tr": "Cerrahınızın notlarını okurum. Kendisi dışarıda bekleyebilir.",
+            "en": "I would read your surgeon's notes with pleasure. He may wait outside."
+          }
+        },
+        {
+          "key": "judith_amory",
+          "name": "Judith Amory",
+          "role": {
+            "tr": "Mavna sahibi, milis dulu",
+            "en": "Lighter owner and militiaman's widow"
+          },
+          "want": {
+            "tr": "Kocasını öldüren savaşın kimin kârı olduğunu bilmek istiyor.",
+            "en": "Wants to know who made a profit from the war that killed her husband."
+          },
+          "line": {
+            "tr": "Savaşta barut yoktu. Barışta var. Bunu bana biri açıklasın.",
+            "en": "There was no powder in the war. There's plenty in the peace. Somebody explain that to me."
+          }
+        }
+      ],
+      "crew_links": {
+        "crew.baptiste": {
+          "tr": "Kapının önünde bekletilir. Beklerken nöbetçinin öksürüğünü dinler ve doğru teşhis koyar.",
+          "en": "Is made to wait outside the gate. While he waits he listens to the sentry's cough, and is right about it."
+        },
+        "crew.mercer": {
+          "tr": "Rıhtımdaki satışa sırtını dönmez. Bakar ve sayar.",
+          "en": "Does not turn his back on the sale at the wharf. He looks, and he counts."
+        }
+      },
+      "stage_reaction": {
+        "3": {
+          "tr": "Kapıda artık ad soruluyor. Yalan bir ad da kabul, ama deftere yazılıyor.",
+          "en": "They ask for names at the gate now. A false one will do, but it goes in the book."
+        },
+        "5": {
+          "tr": "Kum geçidinin iki yanına top konmuş. İçeri ancak Judith Amory'nin mavnasının brandası altında girilir.",
+          "en": "There are guns on both sides of the channel. The only way in is under the canvas of Judith Amory's lighter."
+        }
+      },
+      "calendar_variants": []
+    },
+    {
+      "id": "port.tern_inlet",
+      "name": {
+        "tr": "Tern Geçidi",
+        "en": "Tern Inlet"
+      },
+      "region": "region.carolina_coast",
+      "historical": "fictional_place",
+      "arrival": {
+        "tr": "Haritada bir boşluk. Kum, saz, üç baca ve karaya çekilmiş bir geminin kaburgaları.",
+        "en": "A gap on the chart. Sand, sea-oats, three chimneys, and the ribs of a ship that someone dragged ashore."
+      },
+      "mood": {
+        "tr": "Konuşulmayan bir yer. Gelen, gidenin adını sormaz.",
+        "en": "A place that isn't mentioned. Nobody who arrives asks the name of anybody leaving."
+      },
+      "use": {
+        "tr": "Gözden kaybolmak, gemiyi yan yatırmak, izleri silmek. Satacak pazar yok.",
+        "en": "To drop out of sight, lay the ship over and let the trail go cold. There is no market here."
+      },
+      "danger": {
+        "tr": "Kum her fırtınada yer değiştirir. Giriş yolunu tek bir kişi bilir ve o kişi borç sevmez.",
+        "en": "The sand moves in every storm. One person knows the way in, and he does not extend credit."
+      },
+      "services": {
+        "repair": 1,
+        "careen": 3,
+        "equipment": 0,
+        "provisions": 1,
+        "powder": 0,
+        "sell_cargo": 0,
+        "sell_vessel": 0,
+        "recruit": 1,
+        "surgeon": 0,
+        "intelligence": 1,
+        "bribe": 0,
+        "lie_low": 3
+      },
+      "cargo_demand": {
+        "sugar_and_rum": "high",
+        "cloth": "fair",
+        "dyestuff_and_timber": "low",
+        "ship_stores": "fair",
+        "food_and_salt": "high",
+        "coin_and_plate": "fair"
+      },
+      "people": [
+        {
+          "key": "jonah_reed",
+          "name": "Jonah Reed",
+          "role": {
+            "tr": "Kılavuz",
+            "en": "Pilot"
+          },
+          "want": {
+            "tr": "Geçidin adının hiçbir haritaya yazılmamasını istiyor. Annesi Hatteras halkındandı; onun köyü haritaya yazıldı.",
+            "en": "Wants the inlet kept off every chart. His mother was of the Hatteras people. Her village was put on one."
+          },
+          "line": {
+            "tr": "Kum dün buradaydı. Bugün şurada. Sen bana bak, haritaya değil.",
+            "en": "The sand was here yesterday. It's over there today. Look at me, not at your chart."
+          }
+        },
+        {
+          "key": "abigail_storr",
+          "name": "Abigail Storr",
+          "role": {
+            "tr": "Kumsalın sahibi",
+            "en": "Keeper of the beach"
+          },
+          "want": {
+            "tr": "Kaç kişi indiyse o kadar kişinin gitmesini istiyor.",
+            "en": "Wants the number that leaves to match the number that landed."
+          },
+          "line": {
+            "tr": "{crew_count} kişi indiniz. {crew_count} kişi gideceksiniz. Eksik olursa mezarı da siz kazarsınız.",
+            "en": "{crew_count} of you landed. {crew_count} will leave. If you come up short, you do the digging."
+          }
+        }
+      ],
+      "crew_links": {
+        "crew.cole": {
+          "tr": "Burada uyur. Güvertede, ama uyur.",
+          "en": "Sleeps here. On deck, but he sleeps."
+        },
+        "crew.mercer": {
+          "tr": "Abigail Storr'un saymasını sever. Kendi sayısıyla karşılaştırır.",
+          "en": "Likes the way Abigail Storr counts. He checks it against his own."
+        }
+      },
+      "stage_reaction": {
+        "3": {
+          "tr": "Reed geceleri fener yakmıyor. Geçidi onun sesinden bulmanız gerekiyor.",
+          "en": "Reed no longer shows a light at night. You find the channel by the sound of his voice."
+        },
+        "5": {
+          "tr": "Bacalar sönük. Storr hâlâ sayıyor, ama fısıltıyla.",
+          "en": "The chimneys are cold. Storr is still counting, but under her breath."
+        }
+      },
+      "calendar_variants": []
+    }
+  ],
+  "calendar_news": [
+    {
+      "voyage": 1,
+      "season": {
+        "tr": "1716–17 kışı",
+        "en": "Winter 1716–17"
+      },
+      "news": {
+        "tr": "Jamaika'nın eski valisi Londra'ya hesap vermeye götürüldü. Onun imzaladığı bütün beratlar artık kâğıt.",
+        "en": "Jamaica's old governor has been carried home to answer for himself. Every commission he signed is now paper."
+      }
+    },
+    {
+      "voyage": 2,
+      "season": {
+        "tr": "1717 baharı",
+        "en": "Spring 1717"
+      },
+      "news": {
+        "tr": "Nassau'da beş kumpanya kışı geçirdi. Kasabada yüz yatak, üç yüzden fazla adam var.",
+        "en": "Five companies have wintered at Nassau. There are a hundred beds in the town and more than three hundred men."
+      }
+    },
+    {
+      "voyage": 3,
+      "season": {
+        "tr": "1717 yazı ve güzü",
+        "en": "Summer and autumn 1717"
+      },
+      "news": {
+        "tr": "Londralı tüccarlar kraldan savaş gemisi istedi. Kral önce mürekkep gönderiyor.",
+        "en": "The London merchants have asked the King for warships. The King is sending ink first."
+      }
+    },
+    {
+      "voyage": 4,
+      "season": {
+        "tr": "1717–18 kışı",
+        "en": "Winter 1717–18"
+      },
+      "news": {
+        "tr": "Af ilanı geldi. 5 Eylül'e kadar teslim olan bağışlanacak. Herkes metni başkasına okutup kendisi için dinliyor.",
+        "en": "The proclamation has come. Whoever surrenders by the fifth of September is forgiven. Everyone has it read aloud for somebody else, and listens for himself."
+      }
+    },
+    {
+      "voyage": 5,
+      "season": {
+        "tr": "1718 baharı",
+        "en": "Spring 1718"
+      },
+      "news": {
+        "tr": "Nassau'ya bir kraliyet gemisi girdi ve ad yazdı. İki yüz kişi yazıldı, bir kısmı gemi daha limandayken yine denize açıldı.",
+        "en": "One of the King's ships came into Nassau and took down names. Two hundred signed. Some of them were at sea again before she had left the harbour."
+      }
+    },
+    {
+      "voyage": 6,
+      "season": {
+        "tr": "1718 yazı",
+        "en": "Summer 1718"
+      },
+      "news": {
+        "tr": "Nassau'ya vali çıktı. Yanında asker, bir ferman ve bir defter getirdi.",
+        "en": "A governor has landed at Nassau. He brought soldiers, a paper with the King's seal, and a book."
+      }
+    },
+    {
+      "voyage": 7,
+      "season": {
+        "tr": "1718 güzü",
+        "en": "Autumn 1718"
+      },
+      "news": {
+        "tr": "Beş Eylül geçti. Artık her adın yanında bir fiyat var.",
+        "en": "The fifth of September has gone by. There is a price beside every name now."
+      }
+    }
+  ],
+  "pressure_signs": [
+    {
+      "stage": 1,
+      "stage_id": "whisper",
+      "name": {
+        "tr": "Fısıltı",
+        "en": "Whisper"
+      },
+      "world_sign": {
+        "tr": "Adınız soruluyor, ama kimse yazmıyor.",
+        "en": "People are asking your name. Nobody is writing it down."
+      },
+      "deck_line": {
+        "tr": "Liman kâtibi geminin adını iki kere sordu. İkincisinde duymamış gibi yaptık.",
+        "en": "The harbour clerk asked the ship's name twice. The second time we were hard of hearing."
+      }
+    },
+    {
+      "stage": 2,
+      "stage_id": "notice",
+      "name": {
+        "tr": "İlan",
+        "en": "Notice"
+      },
+      "world_sign": {
+        "tr": "Good Intent'in tarifi yazılıp dağıtıldı. Boyu, direği, çatlak çanı bile var.",
+        "en": "The Good Intent has been described in writing, and the copies sent round. Her length, her mast, even the cracked bell."
+      },
+      "deck_line": {
+        "tr": "Kapıda bizim gemi asılıydı. Resmi yok, ama Cole okuyunca başını salladı: ölçüler doğru.",
+        "en": "We were nailed to a door. No picture, but Cole read it through and nodded. They have her measurements right."
+      }
+    },
+    {
+      "stage": 3,
+      "stage_id": "patrol",
+      "name": {
+        "tr": "Devriye",
+        "en": "Patrol"
+      },
+      "world_sign": {
+        "tr": "HMS Warden'a sizin için yazılı emir verildi. Artık denizde sizi arayan bir kişi var ve adı Vail.",
+        "en": "HMS Warden has written orders, and you are in them. There is a man at sea whose task you are, and his name is Vail."
+      },
+      "deck_line": {
+        "tr": "Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Mercer kürekleri saydırdı.",
+        "en": "There was a sail on the horizon that turned when we turned. Nobody spoke. Mercer had the sweeps counted."
+      }
+    },
+    {
+      "stage": 4,
+      "stage_id": "bounty",
+      "name": {
+        "tr": "Ödül",
+        "en": "Bounty"
+      },
+      "world_sign": {
+        "tr": "Kaptana yüz sterlin. Kaptanını teslim eden tayfaya iki yüz.",
+        "en": "A hundred pounds for the captain. Two hundred to any of the crew who hand the captain over."
+      },
+      "deck_line": {
+        "tr": "İlanı güvertede yüksek sesle okuduk. İkinci rakama gelince Rooke'un sesi değişmedi, ama herkes dinledi.",
+        "en": "We read the sheet out on deck. Rooke's voice didn't change when he reached the second figure. Everybody noticed that it didn't."
+      }
+    },
+    {
+      "stage": 5,
+      "stage_id": "blockade",
+      "name": {
+        "tr": "Abluka",
+        "en": "Blockade"
+      },
+      "world_sign": {
+        "tr": "Limanların ağzında gemiler bekliyor. Kovalamıyorlar. Susayacağınızı biliyorlar.",
+        "en": "There are ships waiting off the harbours. They don't chase. They know you will need water."
+      },
+      "deck_line": {
+        "tr": "Üç limandan üçünde de ışık vardı ve hiçbiri ev ışığı değildi.",
+        "en": "We tried three harbours and saw lights in all three. None of them were houses."
+      }
+    }
+  ],
+  "final_exits": [
+    {
+      "key": "pardon_list",
+      "name": {
+        "tr": "Af Listesi",
+        "en": "The Pardon List"
+      },
+      "pitch": {
+        "tr": "Adını kendi elinle yaz. Kral bağışlasın, komşular bağışlamasın.",
+        "en": "Write your own name with your own hand. The King forgives you. The neighbours needn't."
+      },
+      "destination_ports": [
+        "port.nassau",
+        "port.charles_town"
+      ],
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 4
+        },
+        {
+          "state": "pressure.stage",
+          "operator": "less_than_or_equal",
+          "value": 4
+        }
+      ],
+      "champion": "crew.mercer",
+      "objector": "crew.shaw",
+      "victory_text": {
+        "tr": "Masadaki kâtip adını sordu. Söyledin. Yazdı, kurusun diye kum serpti, sıradakini çağırdı. Yıllarca korktuğun şey yarım dakika sürdü.",
+        "en": "The clerk at the table asked your name. You gave it. He wrote it down, sanded the ink and called for the next. The thing you had feared for years took half a minute."
+      }
+    },
+    {
+      "key": "another_name",
+      "name": {
+        "tr": "Başka Bir Ad",
+        "en": "Another Name"
+      },
+      "pitch": {
+        "tr": "Mühürlü bir kâğıt, temiz bir ad, küçük bir dükkân. Eski adını yalnızca rüyanda duyarsın.",
+        "en": "A sealed paper, a clean name, a small shop. You will only hear the old name in your sleep."
+      },
+      "destination_ports": [
+        "port.port_royal",
+        "port.harbour_island"
+      ],
+      "requires": [
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "trust.crew.rooke",
+          "operator": "greater_than_or_equal",
+          "value": 0
+        }
+      ],
+      "champion": "crew.rooke",
+      "objector": "crew.mercer",
+      "victory_text": {
+        "tr": "Yeni adın iyi bir ad. Kısa, kolay yazılıyor. Biri sokakta eskisini seslendiğinde dönüp bakmıyorsun. Üç adım sonra duruyorsun.",
+        "en": "It is a good name. Short, easy to spell. When someone in the street calls out the old one, you don't turn your head. Three steps later, you stop walking."
+      }
+    },
+    {
+      "key": "long_water",
+      "name": {
+        "tr": "Uzun Su",
+        "en": "The Long Water"
+      },
+      "pitch": {
+        "tr": "Güneye, burnun ötesine, bu kralın yazamadığı bir denize. Altı ay. Dönüş yok.",
+        "en": "South, round the Cape, to a sea this King can't write on. Six months. There is no way back."
+      },
+      "destination_ports": [
+        "port.petit_goave",
+        "port.nassau"
+      ],
+      "requires": [
+        {
+          "state": "ship.hull",
+          "operator": "greater_than_or_equal",
+          "value": 20
+        },
+        {
+          "state": "ship.provisions",
+          "operator": "greater_than_or_equal",
+          "value": 16
+        }
+      ],
+      "champion": "crew.shaw",
+      "objector": "crew.cole",
+      "victory_text": {
+        "tr": "On dokuzuncu gün Kutup Yıldızı suya değdi ve çıkmadı. Kimse bir şey söylemedi. Sonra biri tulumbanın başında şarkıya girdi, yanlış yerden.",
+        "en": "On the nineteenth day the Pole Star touched the water and did not come up again. Nobody said anything. Then someone at the pump started a song, in the wrong place."
+      }
+    },
+    {
+      "key": "unmarked_shore",
+      "name": {
+        "tr": "Haritada Olmayan Kıyı",
+        "en": "The Unmarked Shore"
+      },
+      "pitch": {
+        "tr": "Kumun arkasında bir koy. Gemi son kez karaya çekilir, tahtasından ev yapılır.",
+        "en": "A cove behind the sand. You haul the ship up for the last time and build houses out of her."
+      },
+      "destination_ports": [
+        "port.tern_inlet"
+      ],
+      "requires": [
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "trust.cohort.artisans",
+          "operator": "greater_than_or_equal",
+          "value": 0
+        }
+      ],
+      "champion": "crew.cole",
+      "objector": "crew.rooke",
+      "victory_text": {
+        "tr": "Cole ilk tahtayı kendi söktü. Geminin adını bir kapının üstüne çaktılar, karaya bakacak şekilde, denizden okunmasın diye.",
+        "en": "Cole pulled the first plank himself. They nailed her name over a door, facing inland, so that nobody could read it from the sea."
+      }
+    }
+  ],
+  "endings": {
+    "memory_slot_rule": {
+      "tr": "Beş yuva sırayla denenir. Bir yuva yalnızca turda gerçekten kaydedilmiş bir olaydan dolar. Oylama olmadıysa dördüncü yuva atlanır.",
+      "en": "Five slots are tried in order. A slot is filled only from something the run really recorded. Without a formal vote the fourth slot is skipped."
+    },
+    "memory_slots": [
+      {
+        "slot": "promise",
+        "pick_first": [
+          {
+            "when": "any promise was broken; use the latest",
+            "line": "promise_broken"
+          },
+          {
+            "when": "any promise was kept; use the latest",
+            "line": "promise_kept"
+          },
+          {
+            "when": "no promise was ever made",
+            "line": "promise_none"
+          }
+        ]
+      },
+      {
+        "slot": "division",
+        "pick_first": [
+          {
+            "when": "stance conceal was used at least once",
+            "line": "division_concealed"
+          },
+          {
+            "when": "stance waive_half or waive_all was used at least once",
+            "line": "division_waived"
+          },
+          {
+            "when": "at least one division was made",
+            "line": "division_fair"
+          },
+          {
+            "when": "no division was ever made",
+            "line": "division_never"
+          }
+        ]
+      },
+      {
+        "slot": "harrow_echo",
+        "pick_first": [
+          {
+            "when": "none of the four flag.echo_* flags is true",
+            "line": "echo_0"
+          },
+          {
+            "when": "one or two are true",
+            "line": "echo_1_2"
+          },
+          {
+            "when": "three or four are true",
+            "line": "echo_3_4"
+          }
+        ]
+      },
+      {
+        "slot": "crew_stance",
+        "pick_first": [
+          {
+            "when": "a formal vote was held and at least one named crew member voted against the captain",
+            "line": "stance_against"
+          },
+          {
+            "when": "a formal vote was held",
+            "line": "stance_for"
+          }
+        ]
+      },
+      {
+        "slot": "the_dead",
+        "pick_first": [
+          {
+            "when": "the company lost at least one hand to death",
+            "line": "the_dead"
+          },
+          {
+            "when": "nobody died",
+            "line": "the_dead_none"
+          }
+        ]
+      }
+    ],
+    "crew_lines": {
+      "victory": "Each living named crew member shows the ending_line of the arc outcome reached, otherwise the short ending. A dead one shows if_lost.",
+      "deposed_by_vote": "Each living named crew member shows the short ending. A dead one shows if_lost.",
+      "sunk_in_combat": "No crew lines. The log does not say who was saved.",
+      "short_ending_band": "high: trust 2 or more. low: trust -1 or less. middle: the rest."
+    },
+    "memory_lines": {
+      "promise_kept": {
+        "tr": "{to} sözünü tuttuğunu söyleyecek: “{promise_text}”",
+        "en": "{to} will say you kept your word: “{promise_text}”"
+      },
+      "promise_broken": {
+        "tr": "{to} şu cümleyi unutmadı: “{promise_text}”",
+        "en": "{to} has not forgotten this sentence: “{promise_text}”"
+      },
+      "promise_none": {
+        "tr": "Kimseye söz vermedin. Bunu da fark ettiler.",
+        "en": "You never gave anyone your word. They noticed that too."
+      },
+      "division_waived": {
+        "tr": "Bir gün masadan eli boş kalktın. O günü en çok güverteciler anlatıyor.",
+        "en": "There was a day you left the table with nothing. The deckhands tell that one more than any other."
+      },
+      "division_concealed": {
+        "tr": "Deftere girmeyen bir kese vardı. Hangi gün olduğu, sayfadaki boşluktan belli.",
+        "en": "There was a purse that never reached the ledger. You can tell the day by the gap on the page."
+      },
+      "division_fair": {
+        "tr": "Her bölüşme yazıldığı gibi yapıldı. Kimse bunu övmedi. İyi hesap övülmez, unutulur.",
+        "en": "Every division went as written. Nobody praised it. Good accounts aren't praised. They are forgotten."
+      },
+      "division_never": {
+        "tr": "Bölüşecek bir şey hiç olmadı. Sandığın üç kilidi yeni duruyor.",
+        "en": "There was never anything to divide. The three locks on the chest still look new."
+      },
+      "echo_0": {
+        "tr": "Harrow'un yaptığı dört şeyin hiçbirini yapmadın.",
+        "en": "Harrow did four things. You did none of them."
+      },
+      "echo_1_2": {
+        "tr": "Harrow'un yaptıklarından bazılarını sen de yaptın. Kendi sebeplerin vardı. Onun da vardı.",
+        "en": "You did some of what Harrow did. You had your reasons. So had he."
+      },
+      "echo_3_4": {
+        "tr": "Dördünü de saydılar. Sonunda kamarada oturanın adı değişmişti, o kadar.",
+        "en": "They counted all of it. By the end, only the name of the person in the cabin had changed."
+      },
+      "stance_for": {
+        "tr": "Son oylamada yanında duranlar: {names}.",
+        "en": "At the last vote these stood with you: {names}."
+      },
+      "stance_against": {
+        "tr": "Son oylamada karşında duranlar: {names}. Sebeplerini de söylediler.",
+        "en": "At the last vote these stood against you, and said why: {names}."
+      },
+      "the_dead": {
+        "tr": "Dönmeyenler: {count}. Baptiste'in listesinde adları var.",
+        "en": "Those who didn't come back: {count}. Their names are on Baptiste's list."
+      },
+      "the_dead_none": {
+        "tr": "Baptiste'in listesine kimse eklenmedi. Listeyi sana gösterdi, boş yerini.",
+        "en": "Nobody was added to Baptiste's list. He showed you the page, and the empty part of it."
+      }
+    },
+    "sunk_in_combat": {
+      "title": {
+        "tr": "Battı",
+        "en": "Lost at Sea"
+      },
+      "text": {
+        "tr": "Good Intent {place} açıklarında battı. {season}. Çanı en son duyuldu. Suyun altında bile bir kere çaldı, yalnızca bir kere ve yine çatlak.",
+        "en": "The Good Intent went down off {place}. {season}. The bell was the last of her to be heard. It rang once under the water, only once, and still cracked."
+      },
+      "decision_line": {
+        "tr": "Bayrağın ipi elinin altındaydı. {surrender_reason}",
+        "en": "The flag halyard was within reach. {surrender_reason}"
+      },
+      "surrender_reason_rule": "surrendered_before if the captain struck once in this run; otherwise vote_was_close if the forecast let a challenger win; otherwise never_surrendered.",
+      "surrender_reason": {
+        "never_surrendered": {
+          "tr": "Bayrağı hiç indirmemiştin. O gün de indirmedin.",
+          "en": "You had never struck your colours. You did not strike them that day."
+        },
+        "surrendered_before": {
+          "tr": "Bir kere indirmiştin. İkincisini tayfa affetmezdi, bunu biliyordun.",
+          "en": "You had struck once. The crew would not have forgiven a second time, and you knew that."
+        },
+        "vote_was_close": {
+          "tr": "İndirirsen gemi kurtulacak, sen gidecektin. Sen kalmayı seçtin.",
+          "en": "To strike was to save the ship and lose your place in her. You chose your place."
+        }
+      },
+      "log_line": {
+        "tr": "Seyir defterinin son satırı ıslanmış, okunmuyor. İlk satırı okunuyor.",
+        "en": "The last line of the log is wet and can't be read. The first line can."
+      }
+    },
+    "deposed_by_vote": {
+      "title": {
+        "tr": "Oyla İndirildi",
+        "en": "Voted Out"
+      },
+      "text": {
+        "tr": "Mercer sayıyı söyledi: {votes_against} karşı, {votes_for} yanında. Kimse sevinmedi. Kamaradan eşyanı almana yardım ettiler. Kapıyı da senin için tuttular.",
+        "en": "Mercer read out the number: {votes_against} against you, {votes_for} with you. Nobody cheered. They helped you carry your things out of the cabin. They held the door for you."
+      },
+      "text_if_mercer_absent": {
+        "tr": "Sayıyı yüksek sesle okudular: {votes_against} karşı, {votes_for} yanında. Kimse sevinmedi. Kamaradan eşyanı almana yardım ettiler. Kapıyı da senin için tuttular.",
+        "en": "They read out the number: {votes_against} against you, {votes_for} with you. Nobody cheered. They helped you carry your things out of the cabin. They held the door for you."
+      },
+      "heaviest_rule": "The named crew member with the most vote blocks among those against; ties go to the lowest score. The reason is the largest negative line of that ballot.",
+      "decision_line": {
+        "tr": "En ağır oy {heaviest_voter} oyuydu. Sebebi: {heaviest_reason}",
+        "en": "The vote that weighed most was {heaviest_voter}'s. The reason: {heaviest_reason}"
+      },
+      "harrow_line_rule": "Test the flags in the written order and show the first that is true. flag.harrow_signed_on comes first because flag.harrow_aboard stays true after Harrow has signed the Articles.",
+      "harrow_line": {
+        "flag.harrow_signed_on": {
+          "tr": "Sandalın ipini tutan güverteci Harrow'du. Kimse söylemeden bir elini uzattı, inene kadar da bırakmadı.",
+          "en": "The deckhand holding the boat's line was Harrow. He put out a hand before anyone told him to, and kept hold until you were down."
+        },
+        "flag.harrow_ashore": {
+          "tr": "Seni bıraktıkları kumsalda eski bir ateş yeri vardı. Harrow'unki olabilirdi. Sormadın.",
+          "en": "There was an old fire-pit on the beach where they left you. It might have been Harrow's. You didn't ask."
+        },
+        "flag.harrow_aboard": {
+          "tr": "Harrow'u indirdiğiniz limanda indirdiler seni. Aynı basamaktan.",
+          "en": "They put you off at the port where you had put off Harrow. The same step."
+        },
+        "flag.harrow_lost": {
+          "tr": "Sandala binerken kimin aklından ne geçtiğini gördün. Harrow'un sandalıydı.",
+          "en": "You saw what they were all thinking as you got into the boat. It had been Harrow's."
+        }
+      },
+      "log_line": {
+        "tr": "Yeni kaptan o günün satırını kendi yazdı: “Kayda değer bir şey yok.”",
+        "en": "The new captain wrote up that day in the log: “Nothing to report.”"
+      }
+    },
+    "victory": {
+      "title": {
+        "tr": "Hesap Kapandı",
+        "en": "The Account Is Closed"
+      },
+      "text": {
+        "tr": "Para bölündü, sandığın üç kilidi de açık kaldı. Kaptanın Payı {captain_share} sekizlik. Geri kalanı bu sayfada.",
+        "en": "The money was divided, and all three locks of the chest were left open. The Captain's Share came to {captain_share} pieces of eight. The rest of it is on this page."
+      },
+      "log_line": {
+        "tr": "41. sayfayı açtın. Altında yer vardı. {page_41_line}",
+        "en": "You turned back to page 41. There was room at the bottom. {page_41_line}"
+      },
+      "page_41_line": {
+        "told_crew": {
+          "tr": "Doğrusunu yazdın, tarihiyle.",
+          "en": "You wrote what had happened, and dated it."
+        },
+        "never_told": {
+          "tr": "Kalemi aldın, bıraktın. Satır orada duruyor.",
+          "en": "You picked up the pen and put it down again. The line is still there."
+        }
+      }
+    }
+  }
+}

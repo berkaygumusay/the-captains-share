@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "id": "foundation.progression",
+
+  "authority": "docs/foundation/00-omurga.md",
+
+  "explained_in": "docs/foundation/05-sefer-olay-ilerleme.md",
+
+  "deck": {
+    "start": 13,
+    "healthy": { "min": 18, "max": 22 },
+    "hard_ceiling": 26,
+    "smallest_allowed": 12,
+    "sizes_owner": "combat/cards.json deck_rules; the validator compares them",
+    "offer": {
+      "cards_shown": 3,
+      "take": "one or none",
+      "declining_gives_training": 1,
+      "rng_stream": "loot",
+      "slots": [
+        { "slot": 1, "rule": "From the archetype with the most cards in the deck. Starter cards do not count; before the first pick any archetype may come." },
+        { "slot": 2, "rule": "From the archetype with the fewest cards in the deck." },
+        { "slot": 3, "rule": "From every unlocked pool." }
+      ],
+      "rarity_percent": { "voyage_1": { "common": 100, "uncommon": 0 }, "voyages_2_and_3": { "common": 75, "uncommon": 25 }, "voyage_4_and_later": { "common": 60, "uncommon": 40 } },
+      "never": ["The same card twice in one offer.", "A third copy of any card.", "Pools starter and officer.", "A locked card pack."],
+      "pity": "After two offers in a row without an uncommon card, slot 3 is uncommon if one is unlocked."
+    },
+    "sources": [
+      { "id": "full_combat", "when": "After every full combat that ends in capture, enemy surrender, enemy sunk or player escape.", "gives": "one offer" },
+      {
+        "id": "officer",
+        "when": "A crew scene led by a named crew member at trust 2 or more. Each officer once per run.",
+        "gives": "that officer's signature card, pool officer; may be declined"
+      },
+      { "id": "equipment", "when": "An item with a linked card is installed.", "gives": "the linked card; it leaves with the item and does not count as an offer" },
+      { "id": "event", "when": "An authored card effect.", "gives": "the named card", "rule": "add does nothing when the deck already holds two copies; remove does nothing when the card is not in the deck. In both cases the option panel leaves the effect out. At hard_ceiling cards, add asks for a removal first, as for a linked card." },
+      { "id": "port_4_catch_up", "when": "Port call 4 opens and the deck has fewer than 16 cards.", "gives": "one offer" },
+      {
+        "id": "port_5_catch_up",
+        "when": "Port call 5 opens and the deck has fewer than 18 cards.",
+        "gives": "one offer, repeated until the deck has 18 or the player declines"
+      }
+    ],
+    "not_a_source": ["Short chases", "Player surrender", "Enemy escape"],
+    "at_22_or_more": "The offer also shows swap: add the card and remove one of your choice, free.",
+    "at_ceiling": "At 26 cards only swap or decline is legal. A linked card that would pass the ceiling asks for a removal first.",
+    "officer_unavailable": "A dead, missing or incapacitated officer's signature card is set aside before combat setup and returns with the officer. At trust -3 or less it stays in the deck but costs 1 more Command.",
+    "budget": {
+      "note": "Cards gained by the end of voyage 5. Planning estimate; the full run simulation must replace it.",
+      "rows": [
+        { "source": "start", "low": 13, "typical": 13, "high": 13 },
+        { "source": "full_combat", "low": 2, "typical": 3, "high": 4 },
+        { "source": "officer", "low": 1, "typical": 2, "high": 3 },
+        { "source": "equipment", "low": 0, "typical": 1, "high": 2 },
+        { "source": "event", "low": 0, "typical": 1, "high": 2 },
+        { "source": "catch_up", "low": 2, "typical": 0, "high": 0 },
+        { "source": "removal", "low": 0, "typical": -1, "high": -3 }
+      ]
+    }
+  },
+
+  "training": {
+    "unit": "training",
+    "start": 0,
+    "max": 6,
+    "visible": "exact",
+    "sources": [{ "id": "declined_offer", "gives": 1 }, { "id": "command.drill_guns", "gives": 1 }, { "id": "port_action.shore_drill", "gives": 2 }],
+    "spend_at": "Any port call, without a captain action.",
+    "spend": [
+      { "id": "upgrade_card", "cost": 2, "limit": "none", "rule": "The card gets its upgrade block from combat/cards.json. A card is upgraded once." },
+      { "id": "remove_card", "cost": 2, "limit": "once_per_port_call", "rule": "Any card except linked ones. The deck may not fall below smallest_allowed." }
+    ]
+  },
+
+  "equipment": {
+    "slots": [
+      { "id": "battery", "name": { "tr": "Batarya", "en": "Battery" } },
+      { "id": "sails", "name": { "tr": "Yelken ve arma", "en": "Sails and rigging" } },
+      { "id": "hull", "name": { "tr": "Gövde", "en": "Hull" } },
+      { "id": "cabin", "name": { "tr": "Kamara", "en": "Cabin" } }
+    ],
+    "one_item_per_slot": true,
+    "start_of_run": "All four slots are empty.",
+    "prices": "economy.json equipment_prices by tier",
+    "sources": [
+      "port_action.armourer",
+      "A captured ship of tier normal or better yields one tier 1 item with 35 percent, hard one tier 2 item with 50 percent, on the loot stream",
+      "An authored event reward: an armourer offer without the captain action"
+    ],
+    "replace": "Installing over an item removes it; it can be sold in the same port call for economy.equipment_prices.sell.",
+    "maximum_rule": "A changed maximum applies at once. If the current value is above the new maximum it falls to it. A raised maximum does not repair anything.",
+    "effect_vocabulary": {
+      "maximum": "target, delta: changes a ship maximum of economy.ship_limits while installed",
+      "linked_card": "id, copies: cards that belong to the item",
+      "combat_start": "target, delta: applied once at step 4 of combat setup",
+      "chase_start": "target, delta: applied once at the start of a short chase",
+      "rule": "id and its exact numbers, from the closed rule list below"
+    },
+    "rules": {
+      "free_treatment": "After each full combat the first count wounded hands of grade treatment recover at once and make no claim.",
+      "hidden_cargo": "When the player surrenders, units of carried cargo are not on the surrendered manifest and stay aboard.",
+      "sea_repair_bonus": "command.repair_at_sea restores amount more Rigging.",
+      "redraw_proposal": "Once per port call one voyage proposal may be drawn again.",
+      "pressure_on_surrender": "When the player surrenders, pressure rises by amount: the finder can read it."
+    },
+    "starter_pool": [
+      {
+        "id": "equipment.bow_chaser_pair",
+        "name": { "tr": "Çift Baş Topu", "en": "Pair of Bow Chasers" },
+        "slot": "battery",
+        "tier": 1,
+        "line": {
+          "tr": "İki uzun namlu, burnun iki yanında. Kaçana laf yetiştirir.",
+          "en": "Two long barrels, one each side of the bow. They have an answer for anyone who runs."
+        },
+        "gives": [{ "op": "linked_card", "id": "card.bow_chasers", "copies": 1 }],
+        "costs": [{ "op": "maximum", "target": "ship.rigging", "delta": -1 }],
+        "text_gives": { "tr": "Destene Baş Topları kartı eklenir.", "en": "Adds the card Bow Chasers to your deck." },
+        "text_costs": { "tr": "En yüksek Arma 1 azalır.", "en": "Maximum Rigging falls by 1." }
+      },
+      {
+        "id": "equipment.swivel_guns",
+        "name": { "tr": "Küpeşte Topları", "en": "Swivel Guns" },
+        "slot": "battery",
+        "tier": 1,
+        "line": { "tr": "Küpeşteye takılır, elle çevrilir. Yakındakine konuşur.", "en": "Set on the rail and turned by hand. They speak only to those close by." },
+        "gives": [{ "op": "linked_card", "id": "card.grapeshot", "copies": 1 }],
+        "costs": [{ "op": "combat_start", "target": "ship.readiness", "delta": -1 }],
+        "text_gives": { "tr": "Destene Misket Ateşi kartı eklenir.", "en": "Adds the card Grapeshot to your deck." },
+        "text_costs": { "tr": "Her savaşa 1 eksik Hazırlıkla başlarsın.", "en": "You start every combat with 1 less Readiness." }
+      },
+      {
+        "id": "equipment.long_bowsprit",
+        "name": { "tr": "Uzun Cıvadra", "en": "Long Bowsprit" },
+        "slot": "sails",
+        "tier": 1,
+        "line": { "tr": "Burundan ileri uzun bir direk, ucunda bir flok daha. Gemi rüzgâra daha dik gider.", "en": "A longer spar ahead of the bow, and one more jib on it. She points higher into the wind." },
+        "gives": [{ "op": "combat_start", "target": "combat.position", "delta": 1 }, { "op": "chase_start", "target": "combat.position", "delta": 1 }],
+        "costs": [{ "op": "maximum", "target": "ship.rigging", "delta": -2 }],
+        "text_gives": { "tr": "Savaşa ve kovalamacaya 1 fazla Konumla başlarsın.", "en": "You start combats and chases with 1 more Position." },
+        "text_costs": { "tr": "En yüksek Arma 2 azalır.", "en": "Maximum Rigging falls by 2." }
+      },
+      {
+        "id": "equipment.spare_canvas",
+        "name": { "tr": "Yedek Yelken Takımı", "en": "Spare Suit of Sails" },
+        "slot": "sails",
+        "tier": 1,
+        "line": { "tr": "Ambarda kuru duran bir takım yelken. Kötü günde kıymetlenir.", "en": "A dry suit of sails in the hold. On a bad day it is worth more than coin." },
+        "gives": [{ "op": "maximum", "target": "ship.rigging", "delta": 3 }, { "op": "rule", "id": "sea_repair_bonus", "amount": 1 }],
+        "costs": [{ "op": "maximum", "target": "cargo_capacity_units", "delta": -1 }],
+        "text_gives": { "tr": "En yüksek Arma 3 artar. Denizde onarım 1 fazla Arma verir.", "en": "Maximum Rigging rises by 3. Repair at sea restores 1 more Rigging." },
+        "text_costs": { "tr": "Ambarda 1 birim yük yeri kaybedersin.", "en": "You lose 1 unit of cargo room." }
+      },
+      {
+        "id": "equipment.doubled_planking",
+        "name": { "tr": "Çift Kaplama", "en": "Doubled Planking" },
+        "slot": "hull",
+        "tier": 2,
+        "line": { "tr": "İkinci bir meşe kat. Güllenin sesi içeride daha boğuk gelir.", "en": "A second skin of oak. Below decks, round shot sounds duller." },
+        "gives": [{ "op": "maximum", "target": "ship.hull", "delta": 4 }],
+        "costs": [{ "op": "chase_start", "target": "combat.position", "delta": -1 }],
+        "text_gives": { "tr": "En yüksek Gövde 4 artar.", "en": "Maximum Hull rises by 4." },
+        "text_costs": { "tr": "Kovalamacaya 1 eksik Konumla başlarsın.", "en": "You start chases with 1 less Position." }
+      },
+      {
+        "id": "equipment.false_bulkhead",
+        "name": { "tr": "Sahte Bölme", "en": "False Bulkhead" },
+        "slot": "hull",
+        "tier": 2,
+        "line": { "tr": "Ambar olması gerekenden bir adım kısadır. Kimse ölçmez.", "en": "The hold is one pace shorter than it should be. Nobody measures." },
+        "gives": [{ "op": "rule", "id": "hidden_cargo", "units": 2 }],
+        "costs": [{ "op": "maximum", "target": "ship.crew", "delta": -2 }],
+        "text_gives": { "tr": "Teslim olursan 2 birim yük bulunmaz.", "en": "If you surrender, 2 units of cargo are not found." },
+        "text_costs": { "tr": "En yüksek Tayfa 2 azalır.", "en": "Maximum Crew falls by 2." }
+      },
+      {
+        "id": "equipment.surgeons_chest",
+        "name": { "tr": "Cerrah Sandığı", "en": "Surgeon's Chest" },
+        "slot": "cabin",
+        "tier": 1,
+        "line": { "tr": "Baptiste kilidini kendine saklar. İçindekileri senden iyi bilir.", "en": "Baptiste keeps the key. He knows what is inside better than you do." },
+        "gives": [{ "op": "rule", "id": "free_treatment", "count": 2 }],
+        "costs": [{ "op": "maximum", "target": "ship.provisions", "delta": -3 }],
+        "text_gives": { "tr": "Her savaştan sonra 2 hafif yaralı bedelsiz iyileşir.", "en": "After every combat, 2 lightly wounded hands recover at no cost." },
+        "text_costs": { "tr": "En yüksek Erzak 3 azalır.", "en": "Maximum Provisions falls by 3." },
+        "works_while": [{ "state": "alive.crew.baptiste", "operator": "equals", "value": true }]
+      },
+      {
+        "id": "equipment.chart_case",
+        "name": { "tr": "Harita Sandığı", "en": "Chart Case" },
+        "slot": "cabin",
+        "tier": 1,
+        "line": { "tr": "Kenarında başkasının el yazısı var. Notlar işe yarıyor.", "en": "Someone else's hand is in the margins. The notes are useful." },
+        "gives": [{ "op": "rule", "id": "redraw_proposal", "per_port_call": 1 }],
+        "costs": [{ "op": "rule", "id": "pressure_on_surrender", "amount": 2 }],
+        "text_gives": { "tr": "Her limanda bir sefer önerisini yeniden çektirirsin.", "en": "At every port you may redraw one voyage proposal." },
+        "text_costs": { "tr": "Teslim olursan haritaların okunur: Baskı 2 artar.", "en": "If you surrender, your charts are read: Pressure rises by 2." }
+      }
+    ]
+  },
+
+  "between_runs": {
+    "principle": "Everything unlocked is another way to play, never a stronger start.",
+    "always_open": [
+      "every event, chain, crew scene, contact, enemy, region and port",
+      "difficulty calm and normal",
+      "every accessibility setting",
+      "two captain backgrounds",
+      "ambition.own_door"
+    ],
+    "unit": { "id": "log_pages", "name": { "tr": "Seyir defteri sayfası", "en": "Log pages" } },
+    "earned_per_run": [
+      { "id": "finished", "pages": 1, "when": "The run ended, in any way. An abandoned run gives nothing." },
+      { "id": "fourth_voyage", "pages": 1, "when": "The fourth voyage was completed." },
+      { "id": "victory", "pages": 1, "when": "The run was won." }
+    ],
+    "maximum_per_run": 3,
+    "unlock_all": {
+      "setting": "accessibility.unlock_all",
+      "rule": "A setting opens every package at once from the first launch. It can be switched off again. It is not marked as cheating anywhere."
+    },
+    "articles_in_base_pool": "The twelve Articles of prototypes/articles/article-definitions.json all belong to the base pool and are open from the first run. Three more Articles complete the fifteen.",
+    "base_pool": { "cards": 72, "equipment": 8, "articles": 15, "backgrounds": 2, "ambitions": 1 },
+    "target_pool": { "cards": 108, "equipment": 32, "articles": 27, "backgrounds": 6, "ambitions": 3 },
+    "order": [
+      { "at_pages": 1, "id": "unlock.ambitions", "name": { "tr": "Başka bir hayal", "en": "Another dream" }, "opens": { "ambitions": 2 } },
+      {
+        "at_pages": 2,
+        "id": "unlock.gunners_mate",
+        "name": { "tr": "Topçu yamağının geçmişi", "en": "The gunner's mate" },
+        "opens": { "backgrounds": 1 },
+        "ref": "background.gunners_mate"
+      },
+      { "at_pages": 4, "id": "unlock.cards_boarding", "name": { "tr": "Rampa ve gözdağı kartları", "en": "Boarding and fear" }, "opens": { "cards": 12 } },
+      { "at_pages": 6, "id": "unlock.equipment_deck", "name": { "tr": "Güverte donanımı", "en": "Deck fittings" }, "opens": { "equipment": 8 } },
+      {
+        "at_pages": 8,
+        "id": "unlock.merchant_mate",
+        "name": { "tr": "Tüccar zabitinin geçmişi", "en": "The merchant's mate" },
+        "opens": { "backgrounds": 1 },
+        "ref": "background.merchant_mate"
+      },
+      { "at_pages": 10, "id": "unlock.articles_shares", "name": { "tr": "Pay üzerine Maddeler", "en": "Articles on shares" }, "opens": { "articles": 4 } },
+      { "at_pages": 12, "id": "unlock.cards_sailing", "name": { "tr": "Yelken ve kaçış kartları", "en": "Sail handling and escape" }, "opens": { "cards": 12 } },
+      {
+        "at_pages": 14,
+        "id": "unlock.navy_deserter",
+        "name": { "tr": "Donanma kaçağının geçmişi", "en": "The navy deserter" },
+        "opens": { "backgrounds": 1 },
+        "ref": "background.navy_deserter"
+      },
+      { "at_pages": 16, "id": "unlock.equipment_hold", "name": { "tr": "Ambar donanımı", "en": "Hold fittings" }, "opens": { "equipment": 8 } },
+      {
+        "at_pages": 18,
+        "id": "unlock.articles_offices",
+        "name": { "tr": "Görev ve oy üzerine Maddeler", "en": "Articles on offices and votes" },
+        "opens": { "articles": 4 }
+      },
+      {
+        "at_pages": 20,
+        "id": "unlock.clerks_child",
+        "name": { "tr": "Kâtip çocuğunun geçmişi", "en": "The clerk's child" },
+        "opens": { "backgrounds": 1 },
+        "ref": "background.clerks_child"
+      },
+      { "at_pages": 22, "id": "unlock.cards_guns", "name": { "tr": "Top ve barut kartları", "en": "Guns and powder" }, "opens": { "cards": 12 } },
+      { "at_pages": 24, "id": "unlock.articles_conduct", "name": { "tr": "Davranış üzerine Maddeler", "en": "Articles on conduct" }, "opens": { "articles": 4 } },
+      { "at_pages": 26, "id": "unlock.equipment_cabin", "name": { "tr": "Kamara donanımı", "en": "Cabin fittings" }, "opens": { "equipment": 8 } }
+    ],
+    "scaling_rule": "If a content target is cut toward its floor, the packages shrink in proportion and base_pool stays."
+  },
+
+  "backgrounds": {
+    "fixed": "The captain is always an experienced master's mate. A background is what came before.",
+    "shape": "Exactly one strength and one liability. A strength opens an option or shifts one starting value; it never raises a ship maximum.",
+    "chosen": ["name", "portrait", "pronoun form for English text", "background"],
+    "list": [
+      {
+        "id": "background.banks_pilot",
+        "unlock": "start",
+        "name": { "tr": "Sığlık Kılavuzu", "en": "Banks Pilot" },
+        "line": { "tr": "Suyun rengine bakıp kaç kulaç olduğunu söylersin.", "en": "You can tell the depth from the colour of the water." },
+        "strength": {
+          "text": { "tr": "Gizli rota her seferde seçilebilir.", "en": "The concealed route is offered on every voyage." },
+          "changes": [{ "op": "rule", "id": "concealed_always_available" }]
+        },
+        "liability": {
+          "text": { "tr": "Topçular saklananı sevmez: güvenleri 1 düşük başlar.", "en": "Gunners do not care for hiding: their trust starts 1 lower." },
+          "changes": [{ "op": "trust", "who": "cohort.gunners", "delta": -1 }]
+        }
+      },
+      {
+        "id": "background.wreck_diver",
+        "unlock": "start",
+        "name": { "tr": "Batık Dalgıcı", "en": "Wreck Diver" },
+        "line": { "tr": "Nefesini iki dakika tutarsın. Bunu parayla öğrendin.", "en": "You can hold your breath for two minutes. You learned it for wages." },
+        "strength": {
+          "text": { "tr": "Batık arama seferlerinin getirisi 30 sekizlik artar.", "en": "Salvage voyages bring in 30 more pieces of eight." },
+          "changes": [{ "op": "rule", "id": "salvage_income_bonus", "amount": 30 }]
+        },
+        "liability": {
+          "text": { "tr": "Ortak kasa 15 sekizlik eksik başlar.", "en": "The common chest starts 15 pieces of eight lighter." },
+          "changes": [{ "op": "resource", "target": "company.cash", "delta": -15 }]
+        }
+      },
+      {
+        "id": "background.gunners_mate",
+        "unlock": "unlock.gunners_mate",
+        "name": { "tr": "Topçu Yamağı", "en": "Gunner's Mate" },
+        "line": { "tr": "Sol avucunda eski bir yanık var. Barutun kuru olup olmadığını hâlâ onunla anlarsın.", "en": "There is an old burn across your left palm. You still use it to tell whether powder is dry." },
+        "strength": {
+          "text": { "tr": "Destendeki bir Siper Al yerine Su Kesimine Atış vardır.", "en": "One Brace in your deck is a Waterline Shot instead." },
+          "changes": [{ "op": "card", "action": "remove", "id": "card.brace" }, { "op": "card", "action": "add", "id": "card.waterline_shot" }]
+        },
+        "liability": {
+          "text": { "tr": "Denizciliğin sınanmamıştır: Denizcilik 1 düşük başlar.", "en": "Your seamanship is unproven: Seamanship starts 1 lower." },
+          "changes": [{ "op": "pillar", "pillar": "seamanship", "delta": -1 }]
+        }
+      },
+      {
+        "id": "background.merchant_mate",
+        "unlock": "unlock.merchant_mate",
+        "name": { "tr": "Tüccar Gemisi Zabiti", "en": "Merchant's Mate" },
+        "line": { "tr": "Fiyatı kokusundan bilirsin. Korsanlar bunu ayıp sayar.", "en": "You know a price by its smell. Pirates think that is indecent." },
+        "strength": {
+          "text": { "tr": "Liman kesintisi yarıya iner.", "en": "Port fees are halved." },
+          "changes": [{ "op": "rule", "id": "port_fee_percent_of_normal", "amount": 50 }]
+        },
+        "liability": {
+          "text": { "tr": "Kavgadan gelmediğin belli: Cesaret 1 düşük başlar.", "en": "It shows that you did not come up fighting: Courage starts 1 lower." },
+          "changes": [{ "op": "pillar", "pillar": "courage", "delta": -1 }]
+        }
+      },
+      {
+        "id": "background.navy_deserter",
+        "unlock": "unlock.navy_deserter",
+        "name": { "tr": "Donanma Kaçağı", "en": "Navy Deserter" },
+        "line": { "tr": "Düdük sesini duyunca hâlâ doğrulursun. Sonra bundan utanırsın.", "en": "You still straighten at the sound of a pipe. Then you hate that you did." },
+        "strength": {
+          "text": { "tr": "Kraliyet devriyesinden kaçarken 1 fazla Konumla başlarsın.", "en": "You start 1 Position better when you run from a Crown patrol." },
+          "changes": [{ "op": "rule", "id": "patrol_chase_position", "amount": 1 }]
+        },
+        "liability": {
+          "text": { "tr": "Adın listede: Baskı 2 yüksek başlar.", "en": "Your name is on a list: Pressure starts 2 higher." },
+          "changes": [{ "op": "pressure", "delta": 2 }]
+        }
+      },
+      {
+        "id": "background.clerks_child",
+        "unlock": "unlock.clerks_child",
+        "name": { "tr": "Kâtip Çocuğu", "en": "Clerk's Child" },
+        "line": { "tr": "Yazıyı masanın altında öğrendin, mum bitene kadar.", "en": "You learned your letters under a desk, for as long as the candle lasted." },
+        "strength": {
+          "text": { "tr": "Rooke seni kendinden sayar: güveni 2 yüksek başlar.", "en": "Rooke takes you for one of his own: his trust starts 2 higher." },
+          "changes": [{ "op": "trust", "who": "crew.rooke", "delta": 2 }]
+        },
+        "liability": {
+          "text": { "tr": "Mercer kâtiplere güvenmez, onların yazdığını çok ödemiştir: güveni 1 düşük başlar.", "en": "Mercer is wary of clerks. He has paid for what they write: his trust starts 1 lower." },
+          "changes": [{ "op": "trust", "who": "crew.mercer", "delta": -1 }]
+        }
+      }
+    ]
+  }
+}

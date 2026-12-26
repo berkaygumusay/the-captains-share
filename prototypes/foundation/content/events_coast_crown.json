@@ -1,0 +1,1631 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.events_coast_crown",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "memory_facts": [
+    {
+      "id": "fact.harrows_line_changed",
+      "name": {"tr": "Harrow'un son satırı değişti", "en": "Harrow's last line was changed"}
+    },
+    {
+      "id": "fact.left_off_the_chart",
+      "name": {"tr": "Haritaya yazılmayan ada", "en": "An island left off the chart"}
+    },
+    {
+      "id": "fact.nine_names_paid",
+      "name": {"tr": "Dokuz isim için para verildi", "en": "Money given for the nine names"}
+    }
+  ],
+  "promise_rules": [
+    {
+      "id": "promise.shore_to_sign",
+      "kept_by_facts": ["fact.shore_leave"],
+      "note": "Given in event.fifth_of_september. Shore leave at the next port call keeps it."
+    }
+  ],
+  "events": [
+    {
+      "id": "event.next_sail_wager",
+      "family": "rumour_fortune",
+      "pool": "evergreen",
+      "chain": null,
+      "eligible": [],
+      "participants": [
+        {"role": "speaker", "who": "crew.shaw", "if_absent": "substitute", "stand_in": "cohort.gunners"}
+      ],
+      "art": {
+        "scene": "main_deck",
+        "props": ["dice", "purse", "coin_pile"]
+      },
+      "title": {"tr": "Sıradaki Yelken", "en": "The Next Sail"},
+      "body": {
+        "tr": "Ekmek tahtasının arkasına kömürle beş sütun çizmişler: İngiliz, İspanyol, Fransız, Hollandalı, bayraksız. Ufukta görünecek ilk yelken kiminse parayı o sütun alacak. Direkteki gözcü İspanyol'a oynamış, bu yüzden artık kimse onun gözüne inanmıyor. “Keseyi sen tut” diyor {speaker}. “Senden kuşkulanmazlar.”",
+        "en": "Somebody has drawn five columns in charcoal on the back of the bread board: English, Spanish, French, Dutch, no colours. The first sail to show pays its column. The lookout has money on Spanish, so nobody believes his eyes any more. “You hold the purse,” says {speaker}. “They won't suspect you.”"
+      },
+      "options": [
+        {
+          "id": "hold_the_purse",
+          "label": {"tr": "Keseyi al, gözcüyü değiştir.", "en": "Take the purse, and change the lookout."},
+          "requires": [],
+          "effects": [
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Yeni gözcü oyuna para koymamış tek kişiydi. Akşama kadar dört adam ona kendi ekmeğini ikram etti.",
+            "en": "The new lookout was the only man with no money down. Before dark four others had offered him their bread."
+          }
+        },
+        {
+          "id": "back_no_colours",
+          "label": {"tr": "Kendi cebinden üç sekizlik koy: bayraksız.", "en": "Put down three of your own, on no colours."},
+          "requires": [
+            {"state": "captain.share", "operator": "greater_than_or_equal", "value": 6}
+          ],
+          "effects": [
+            {"op": "resource", "target": "captain.share", "delta": 3},
+            {"op": "pillar", "pillar": "fortune", "delta": 1},
+            {"op": "trust", "who": "crew.mercer", "delta": -1}
+          ],
+          "risk": {
+            "percent": 50,
+            "effects": [
+              {"op": "resource", "target": "captain.share", "delta": -6}
+            ],
+            "result": {
+              "tr": "Hollandalı çıktı. Parayı kazanan topçu üç sekizliğini gözünün önünde tek tek ısırdı.",
+              "en": "She was Dutch. The gunner who won bit each of your three pieces of eight while you watched."
+            }
+          },
+          "result": {
+            "tr": "Gelen şalopanın direği çıplaktı. Kazancını alırken iki topçu nereden bildiğini sordu.",
+            "en": "A sloop came up flying nothing at all. Two of the gunners wanted to know how you had known."
+          }
+        },
+        {
+          "id": "wipe_the_board",
+          "label": {"tr": "Tahtayı sil, parayı geri dağıt.", "en": "Wipe the board and hand the money back."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.readiness", "delta": 2},
+            {"op": "pillar", "pillar": "fortune", "delta": -1}
+          ],
+          "result": {
+            "tr": "Para sütun sütun geri verildi. Kesede olandan iki sekizlik fazlası istendi.",
+            "en": "Column by column the money went back. Between them they claimed two pieces of eight more than there were."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.three_sealed_papers",
+      "family": "rumour_fortune",
+      "pool": "standard",
+      "chain": null,
+      "voyages": {"min": 1, "max": 5},
+      "region_any": ["region.windward_passage"],
+      "eligible": [
+        {"state": "flag.lead_known", "operator": "equals", "value": false}
+      ],
+      "participants": [],
+      "art": {
+        "scene": "open_sea",
+        "props": ["boat", "letter"]
+      },
+      "title": {"tr": "Şapkadaki Kâğıtlar", "en": "Papers in a Hat"},
+      "body": {
+        "tr": "Kanodaki adam bir şeker tüccarının defterini tutuyor, adı Étienne Royer. Şapkasını eğip mumla kapatılmış üç kâğıt gösterdi. “Bir gemi, bir gün, on beş sekizlik” diyor. Astarda dördüncü bir mum lekesi var, hâlâ yumuşak. “Onu sormayın.”",
+        "en": "The man in the canoe keeps the books for a sugar merchant. His name is Étienne Royer. He tips his hat to show three papers sealed with wax. “One ship, one day, fifteen pieces of eight,” he says. On the lining is the mark of a fourth seal, and the wax is still soft. “Don't ask about that one.”"
+      },
+      "options": [
+        {
+          "id": "buy_one",
+          "label": {"tr": "On beş say, bir kâğıt seç.", "en": "Count out fifteen and choose a paper."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 15}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -15},
+            {"op": "flag", "id": "flag.lead_known", "value": true}
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {"op": "pressure", "delta": 2}
+            ],
+            "result": {
+              "tr": "Kâğıt doğruydu. Dördüncüyü kimin aldığı akşam anlaşıldı: aynı rıhtımın önünde donanmanın kiralık şalopası demirliydi.",
+              "en": "The paper was good. By evening you knew who had bought the fourth. A hired sloop of the Navy's was lying off the same wharf."
+            }
+          },
+          "result": {
+            "tr": "Bir gün, bir rıhtım ve fıçı sayısı yazıyordu. Royer şapkasını giyip bir sonraki yelkene doğru kürek çekti.",
+            "en": "It gave a day, a wharf and a number of casks. Royer put his hat back on and paddled away towards the next sail."
+          }
+        },
+        {
+          "id": "buy_all_three",
+          "label": {"tr": "Üçünü de yirmi altıya al.", "en": "Take all three for twenty-six."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 26}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -26},
+            {"op": "flag", "id": "flag.lead_known", "value": true},
+            {"op": "pillar", "pillar": "fortune", "delta": 1}
+          ],
+          "result": {
+            "tr": "Royer parayı saydı, sonra dördüncüyü kimin aldığını da söyledi, bedava. “Merak etmeyin, okuması yok.”",
+            "en": "Royer counted the money, and then told you for nothing who had bought the fourth. “Don't trouble yourself. He can't read.”"
+          }
+        },
+        {
+          "id": "sell_him_one",
+          "label": {"tr": "Kâğıt alma, sat: Nassau'da kimler demirli.", "en": "Buy nothing. Sell him one: who is lying at Nassau."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": 14},
+            {"op": "pillar", "pillar": "fairness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Sizinkini de mumlayıp ötekilerin yanına koydu. Şapkada yine dört kâğıt vardı.",
+            "en": "Yours was sealed like the others and went into the hat. That made four again."
+          }
+        },
+        {
+          "id": "take_the_hat",
+          "label": {"tr": "Şapkayı al. Kanosu onda kalsın.", "en": "Take the hat. He may keep the canoe."},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.lead_known", "value": true},
+            {"op": "pillar", "pillar": "fairness", "delta": -2},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "Üç kâğıtta üç ayrı gemi vardı. Royer kanodan seslendi: biri doğruymuş, hangisi diye sormamışsınız. Ancak akşama anlaşıldı.",
+            "en": "Each paper named a different ship. One of them was true, Royer shouted from the canoe, and you hadn't asked which. It took until evening to work it out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.bird_on_number_three",
+      "family": "rumour_fortune",
+      "pool": "standard",
+      "chain": null,
+      "tags_any": ["open_sea", "calm", "merchant_lane"],
+      "eligible": [],
+      "participants": [
+        {"role": "speaker", "who": "crew.shaw", "if_absent": "substitute", "stand_in": "cohort.gunners"}
+      ],
+      "art": {
+        "scene": "main_deck",
+        "props": ["bird", "gun"]
+      },
+      "title": {"tr": "Üç Numaralı Top", "en": "Number Three Gun"},
+      "body": {
+        "tr": "Karadan gelme, avuç kadar bir kuş üç gündür üç numaralı topun üstünde uyuyor. Topçular o lombarı açmıyor, yanından geçerken fısıldıyor. “Kaldığı sürece uğur” diyor {speaker}. “Kaçıran ben olmam.” Bugün top talimi var. Kuş tek gözünü açtı, kapadı.",
+        "en": "For three days a land bird the size of your palm has slept on number three gun. The gunners keep that port shut and whisper when they go past. “It's luck so long as it stays,” says {speaker}. “I won't be the one who frightens it off.” There is gun drill today. The bird opens one eye and closes it."
+      },
+      "options": [
+        {
+          "id": "fire_all_guns",
+          "label": {"tr": "Talim var. Üç numara da ateş edecek.", "en": "There is drill today, and number three fires with the rest."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.powder", "delta": -1},
+            {"op": "resource", "target": "ship.readiness", "delta": 2},
+            {"op": "pillar", "pillar": "fortune", "delta": -1}
+          ],
+          "result": {
+            "tr": "İlk ateşte havalandı, direği dolanıp batıya gitti. Topçular rotanın doğu olduğunu birbirine hatırlattı.",
+            "en": "It went up at the first shot, circled the mast and made off to the west. The gunners reminded one another that you were steering east."
+          }
+        },
+        {
+          "id": "pass_over_it",
+          "label": {"tr": "Üç numarayı atla. Kuşa dokunmayın.", "en": "Pass over number three, and leave the bird alone."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fortune", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Akşam aşçı kuşa kırıntı götürürken görüldü. O gün götüren dördüncü kişiydi.",
+            "en": "That evening the cook was seen taking it crumbs. He was the fourth that day."
+          }
+        },
+        {
+          "id": "build_it_a_box",
+          "label": {"tr": "Kutu yapılsın, kuş uğuruyla birlikte taşınsın.", "en": "Have a box made, and move the bird and the luck together."},
+          "requires": [],
+          "effects": [
+            {"op": "trust", "who": "cohort.artisans", "delta": 1},
+            {"op": "trust", "who": "cohort.gunners", "delta": -1},
+            {"op": "resource", "target": "ship.readiness", "delta": 1}
+          ],
+          "result": {
+            "tr": "Kutunun içi samanla döşendi, kapağına küçük bir pencere açıldı. Kuş kapağın üstünde uyudu.",
+            "en": "The box had straw in it and a little window in the lid. The bird slept on the lid."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.paper_in_a_bucket",
+      "family": "rumour_fortune",
+      "pool": "standard",
+      "chain": null,
+      "voyages": {"min": 1, "max": 4},
+      "eligible": [
+        {"state": "flag.consort_signed", "operator": "equals", "value": false},
+        {"state": "flag.friend_betrayed", "operator": "equals", "value": false}
+      ],
+      "relevance": [
+        {"state": "flag.lead_known", "operator": "equals", "value": true}
+      ],
+      "participants": [
+        {"role": "speaker", "who": "crew.mercer", "if_absent": "substitute", "stand_in": "cohort.deckhands"}
+      ],
+      "art": {
+        "scene": "open_sea",
+        "props": ["rope_coil", "letter", "flag_plain"]
+      },
+      "title": {"tr": "Kovadaki Kâğıt", "en": "The Paper in the Bucket"},
+      "body": {
+        "tr": "Nassau'dan tanıdığın Caleb Marsh şalopasını rüzgâr altınıza getirdi ve halatla bir kova yolladı. Kovada dört şişe rom, bir de kâğıt: birlikte avlanılacak, ne alınırsa yarı yarıya. Kendi adını yazmış, yanını boş bırakmış. “Yetmiş kişi” diyor {speaker}. “Sayalım diye hepsini güverteye çıkarmış.”",
+        "en": "Caleb Marsh of Nassau has brought his sloop under your lee and sent a bucket across on a line. In it are four bottles of rum and a paper. Hunt together, and halve whatever is taken. He has signed, and left room beside his name. “Seventy men,” says {speaker}. “He's had them all up on deck for us to count.”"
+      },
+      "options": [
+        {
+          "id": "sign_it",
+          "label": {"tr": "İmzala, kovayı geri yolla.", "en": "Sign it and send back the bucket."},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.consort_signed", "value": true},
+            {"op": "flag", "id": "flag.lead_known", "value": true},
+            {"op": "card", "action": "add", "id": "card.false_colours"},
+            {"op": "pressure", "delta": 1},
+            {"op": "trust", "who": "crew.mercer", "delta": -1},
+            {"op": "schedule", "kind": "event", "id": "event.marshs_half", "after_watches": 4}
+          ],
+          "result": {
+            "tr": "Kova bir daha geldi, bu kez içinde katlanmış bir İspanyol bayrağı vardı. “Lazım olur” diye bağırdı Marsh.",
+            "en": "Over came the bucket once more, with a Spanish flag folded in it. “You'll want one of those,” Marsh shouted."
+          }
+        },
+        {
+          "id": "show_of_hands",
+          "label": {"tr": "Kâğıdı direğin dibinde oku, eller kalksın.", "en": "Read it at the mast and call for a show of hands."},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.consort_signed", "value": true},
+            {"op": "flag", "id": "flag.lead_known", "value": true},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -2},
+            {"op": "schedule", "kind": "event", "id": "event.marshs_half", "after_watches": 4}
+          ],
+          "result": {
+            "tr": "Üç el farkla kabul edildi. Marsh karşıdan dürbünle saymıştı, sonucu sizden önce bağırdı.",
+            "en": "They carried it by three hands. Marsh had been counting through his glass, and called out the result before you could."
+          }
+        },
+        {
+          "id": "drink_and_decline",
+          "label": {"tr": "Romu dağıt, kâğıdı imzasız yolla.", "en": "Share out the rum and send the paper back unsigned."},
+          "requires": [],
+          "effects": [
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1},
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "pillar", "pillar": "fortune", "delta": -1}
+          ],
+          "result": {
+            "tr": "Marsh bir şey yazdın mı diye kâğıdın arkasını da çevirdi.",
+            "en": "Marsh turned the paper over, in case you had written something on the back."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.shoes_on_a_hatch",
+      "family": "coast_wreck",
+      "pool": "evergreen",
+      "chain": null,
+      "eligible": [],
+      "participants": [
+        {"role": "speaker", "who": "crew.cole", "if_absent": "substitute", "stand_in": "cohort.artisans"}
+      ],
+      "art": {
+        "scene": "open_sea",
+        "props": ["wet_plank", "broken_spar"]
+      },
+      "title": {"tr": "Ambar Kapağı", "en": "A Hatch Cover"},
+      "body": {
+        "tr": "Rüzgârın altında yarım bir serenle bir ambar kapağı sürükleniyor. Kancayla bordaya çektiler. “Kuru meşe” diyor {speaker}. “Suya düşeli bir hafta olmamış.” Kapağın halkasına bir çift ayakkabı bağlı, kaybolmasın diye iki düğümle. İçleri hâlâ kuru.",
+        "en": "Half a yard and a hatch cover are drifting to leeward. They hook them alongside. “Dry oak,” says {speaker}. “It hasn't been in the water a week.” Somebody has tied a pair of shoes to the ring of the hatch with two knots, so as not to lose them. They are still dry inside."
+      },
+      "options": [
+        {
+          "id": "take_the_timber",
+          "label": {"tr": "Keresteyi al, yola devam.", "en": "Take the timber aboard and sail on."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.hull", "delta": 2},
+            {"op": "resource", "target": "ship.rigging", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Sereni ikiye biçip yedeğe koydular. Ayakkabılar güvertecilerden birine tam geldi; bunu söylemek için akşamı bekledi.",
+            "en": "They sawed the yard in two and stowed it. The shoes fitted one of the deckhands, who waited until evening to mention it."
+          }
+        },
+        {
+          "id": "search_to_windward",
+          "label": {"tr": "Karanlığa kadar rüzgâr üstünü ara.", "en": "Beat to windward until dark and look."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.crew", "delta": 2},
+            {"op": "resource", "target": "ship.provisions", "delta": -3},
+            {"op": "resource", "target": "ship.readiness", "delta": -1}
+          ],
+          "result": {
+            "tr": "İki kişi bir fıçıya sarılmıştı. Yukarı çekilen ilk adam su istemeden önce ayakkabısını sordu.",
+            "en": "Two of them were holding on to a cask. The first one up asked about his shoes before he asked for water."
+          }
+        },
+        {
+          "id": "hold_the_wind",
+          "label": {"tr": "Rüzgâr iyi. Hiçbir şey için durma.", "en": "The wind is fair. Stop for nothing."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.readiness", "delta": 1},
+            {"op": "pillar", "pillar": "seamanship", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": -1}
+          ],
+          "result": {
+            "tr": "Kapak dümen suyunda küçüldü. Yekedeki adam pusuladan başını kaldırmadı.",
+            "en": "The hatch dwindled in the wake. The man at the tiller kept his eyes on the compass."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.list_of_the_drowned",
+      "family": "coast_wreck",
+      "pool": "standard",
+      "chain": null,
+      "region_any": ["region.bahama_banks"],
+      "tags_any": ["wreck_ground", "shoals", "coastal"],
+      "eligible": [],
+      "relevance": [
+        {"state": "route.tag", "operator": "equals", "value": "objective_salvage"}
+      ],
+      "participants": [],
+      "art": {
+        "scene": "wreck_ground",
+        "props": ["boat", "letter", "chest"]
+      },
+      "title": {"tr": "Boğulanların Listesi", "en": "The List of the Drowned"},
+      "body": {
+        "tr": "Balast taşlarının üstünde çalışırken beyaz bez çekmiş bir İspanyol sandalı geldi. Teğmen Baltasar Ruiz silahsız. Elinde iki sayfa ad var: Temmuz 1715'te bu gemide boğulan seksen üç kişi. On yedincisi babası. “Gümüşü kral düşünsün” diyor. “Ben yüzükler için geldim.” Kutunuzda dokuz yüzük duruyor.",
+        "en": "You are working the ballast stones when a Spanish boat comes in under a white cloth. Lieutenant Baltasar Ruiz is unarmed. He has two pages of names, the eighty-three who drowned here in July 1715. The seventeenth is his father. “The King can worry about the silver,” he says. “I came for the rings.” There are nine in your box."
+      },
+      "options": [
+        {
+          "id": "match_the_letters",
+          "label": {"tr": "Adları oku. Baş harfleri tutan yüzükleri ver.", "en": "Read out the names, and return each ring whose letters match."},
+          "requires": [],
+          "effects": [
+            {"op": "cargo", "units": 1, "value": 35},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -2},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "Altı yüzük listedeydi. Ruiz kalan üçünü bıraktı, çıkardığınız gümüşü de kalem kalem not etti.",
+            "en": "Six of the nine were on the list. Ruiz left you the other three, and noted down what silver you had raised, piece by piece."
+          }
+        },
+        {
+          "id": "price_the_rings",
+          "label": {"tr": "Yüzükler satılık. Dokuzu 40 sekizlik.", "en": "The rings are for sale. Forty for the nine."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": 40},
+            {"op": "pillar", "pillar": "fairness", "delta": -1}
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {"op": "resource", "target": "ship.hull", "delta": -4},
+              {"op": "resource", "target": "ship.rigging", "delta": -2}
+            ],
+            "result": {
+              "tr": "Parayı ödedi. Şafakta sahil korumanın şalopasıyla geri geldi ve siz demir alana kadar ateş etti.",
+              "en": "His money was good. At first light he was back with the coastguard sloop, and he fired until you had your anchor up."
+            }
+          },
+          "result": {
+            "tr": "Ruiz parayı saydı, yüzükleri mendiline bağladı. Birini parmağında denedi, küçük geldi.",
+            "en": "Ruiz paid, and tied the rings up in his handkerchief. One he tried on first. It was too small for him."
+          }
+        },
+        {
+          "id": "leave_the_wreck",
+          "label": {"tr": "Kutuyu ver, demir al. Burada işimiz bitti.", "en": "Give him the box and weigh anchor. We are done here."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "pillar", "pillar": "fortune", "delta": -1},
+            {"op": "resource", "target": "ship.provisions", "delta": 4},
+            {"op": "pressure", "delta": -1}
+          ],
+          "result": {
+            "tr": "Su alabileceğiniz bir kuyuyu tarif etti, sonra devriyenin oradan geçmediği saati de söyledi.",
+            "en": "He told you where to find a well, and after that the hour when no patrol goes by it."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.high_water_at_four",
+      "family": "coast_wreck",
+      "pool": "standard",
+      "chain": null,
+      "region_any": ["region.carolina_coast"],
+      "tags_any": ["coastal", "shoals", "wreck_ground", "fog", "storm"],
+      "eligible": [],
+      "relevance": [
+        {"state": "route.tag", "operator": "equals", "value": "objective_salvage"}
+      ],
+      "participants": [],
+      "art": {
+        "scene": "shoal_water",
+        "props": ["rope_coil", "tools", "boat"]
+      },
+      "title": {"tr": "Su Dörtte Kabaracak", "en": "High Water at Four"},
+      "body": {
+        "tr": "Kum bankına oturmuş bir tüccar gemisi. Sağında Abigail Storr'un köylüleri testereyle bekliyor; kumun getirdiği kumsalındır, diyorlar. Solunda geminin kaptanı Josias Tupper size halat uzatıyor. “Çekip kurtarın, 40 sekizlik vereyim.” Su yalnız bir kere kabaracak, saat dörtte. Storr sizin tayfayı sayıyor.",
+        "en": "A ketch is sitting on the bar. On one side stand Abigail Storr's people with saws, because what the sand brings in belongs to the beach. On the other her master, Josias Tupper, is holding out a line. “Forty pieces of eight if you haul me off.” There is one high water left, at four. Storr is counting your crew."
+      },
+      "options": [
+        {
+          "id": "make_fast_and_haul",
+          "label": {"tr": "Halatı bağla, dörtte çek.", "en": "Make his line fast and haul at four."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": 40},
+            {"op": "pressure", "delta": 1}
+          ],
+          "risk": {
+            "percent": 30,
+            "effects": [
+              {"op": "resource", "target": "ship.rigging", "delta": -3},
+              {"op": "fact", "id": "fact.poor_seamanship", "visibility": "public"}
+            ],
+            "result": {
+              "tr": "Gemi kurtuldu, halat koptu. Geri savrulan ucu küpeşteyi yardı, iki çarmıhı götürdü.",
+              "en": "The ketch floated and the line parted. The end came back through your rail and took two shrouds with it."
+            }
+          },
+          "result": {
+            "tr": "Dördü on geçe kurtuldu. Köylüler testerelerini omuzlayıp gitti. Storr sizin tayfayı bir daha saydı, bu kez yüksek sesle.",
+            "en": "She came off at ten past four. The villagers shouldered their saws and went. Storr counted your crew once more, aloud this time."
+          }
+        },
+        {
+          "id": "wait_past_four",
+          "label": {"tr": "Beşe kadar bekle, sonra Storr'la konuş.", "en": "Wait until five, and then talk to Storr."},
+          "requires": [],
+          "effects": [
+            {"op": "cargo", "units": 1, "value": 30},
+            {"op": "resource", "target": "ship.provisions", "delta": 4},
+            {"op": "trust", "who": "crew.cole", "delta": 1},
+            {"op": "pillar", "pillar": "fairness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Tupper halatını kendisi topladı. Storr size üç çuval unla bir top keten ayırdı, adam başına hesaplanmış.",
+            "en": "Tupper coiled up his own line. Storr set aside three sacks of flour for you and a bolt of linen, worked out by the head."
+          }
+        },
+        {
+          "id": "seat_them_together",
+          "label": {"tr": "İkisini aynı kayığa oturt: yük kumsala, gemi denize.", "en": "Sit them in one boat: cargo for the beach, ketch for the sea."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "resource", "target": "company.cash", "delta": 10},
+            {"op": "resource", "target": "ship.readiness", "delta": -2}
+          ],
+          "result": {
+            "tr": "Storr yükün üçte birine anlaştı, Tupper dörtte biri sandı. Gemi dördü çeyrek geçe yüzdü.",
+            "en": "Storr settled for a third of the cargo. Tupper thought it was a quarter. At a quarter past four the ketch floated."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.fluke_in_a_gunport",
+      "family": "coast_wreck",
+      "pool": "standard",
+      "chain": null,
+      "tags_any": ["coastal", "shoals", "wreck_ground"],
+      "eligible": [],
+      "relevance": [
+        {"state": "route.tag", "operator": "equals", "value": "objective_salvage"}
+      ],
+      "participants": [
+        {"role": "speaker", "who": "crew.cole", "if_absent": "substitute", "stand_in": "cohort.artisans"}
+      ],
+      "content_tags": ["medical"],
+      "art": {
+        "scene": "wreck_ground",
+        "props": ["anchor", "rope_coil"]
+      },
+      "title": {"tr": "Demirin Tuttuğu", "en": "What the Anchor Caught"},
+      "body": {
+        "tr": "Demir yedi kulaçta takıldı. Irgata on iki kişi asılınca geminin burnu eğiliyor, demir gelmiyor. Kulağı halatta, “taş değil bu” diyor {speaker}. “Eski tahta.” Dipte bir gemi yatıyor, tırnak onun lombarına girmiş. Davy Nance gömleğini çıkardı bile. Nefesini iki yüze kadar tuttuğunu söylüyor.",
+        "en": "The anchor is fast in seven fathoms. Twelve men on the capstan pull the bow down, and nothing comes up. “That's no rock,” says {speaker}, ear to the cable. “It's old timber.” A ship lies down there with your fluke through a gunport. Davy Nance has his shirt off. He can hold his breath to two hundred, he says."
+      },
+      "options": [
+        {
+          "id": "send_a_man_down",
+          "label": {"tr": "Nance'in beline halat bağla, dalsın.", "en": "Put a line round Nance and let him go down."},
+          "requires": [],
+          "effects": [
+            {"op": "cargo", "units": 1, "value": 35}
+          ],
+          "risk": {
+            "percent": 35,
+            "effects": [
+              {"op": "injury", "count": 1, "grade": "treatment"}
+            ],
+            "result": {
+              "tr": "Halatı bir kere çekti, sonra çekmedi. Nance'i demirle birlikte aldınız. Kendi adını ancak akşam söyleyebildi.",
+              "en": "One tug on the line, and then none. You got Nance up along with the anchor. It was evening before he could say his own name."
+            }
+          },
+          "result": {
+            "tr": "Yüz altmışta çıktı. Demir serbestti, koltuğunun altında da bir kalay tabak vardı. Eksik kırkı kimse yüzüne vurmadı.",
+            "en": "He was up at a hundred and sixty. The anchor was clear and he had a pewter dish under his arm. Nobody mentioned the other forty."
+          }
+        },
+        {
+          "id": "double_the_capstan",
+          "label": {"tr": "Irgata sekiz kişi daha. Ne gelirse gelsin.", "en": "Eight more on the capstan. Bring up whatever will come."},
+          "requires": [],
+          "effects": [
+            {"op": "cargo", "units": 2, "value": 50},
+            {"op": "resource", "target": "ship.hull", "delta": -3},
+            {"op": "pillar", "pillar": "seamanship", "delta": -1}
+          ],
+          "result": {
+            "tr": "Lombar kapağı demirle birlikte geldi, arkasından bir sandık sofra takımı. Sizin pruvadan da bir tahta eksildi.",
+            "en": "Up came the gunport with the anchor, and after it a chest of tableware. Your own bow is short of a plank."
+          }
+        },
+        {
+          "id": "cut_the_cable",
+          "label": {"tr": "Halatı kes. Yedek demir yeter.", "en": "Cut the cable. The spare anchor will do."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.readiness", "delta": 2},
+            {"op": "resource", "target": "ship.rigging", "delta": -1},
+            {"op": "trust", "who": "crew.cole", "delta": -1}
+          ],
+          "result": {
+            "tr": "Balta iki kere indi. Yeri belli olsun diye suya boş bir fıçı bıraktılar.",
+            "en": "Two strokes of the axe did it. They left an empty cask on the water to mark the place."
+          }
+        },
+        {
+          "id": "wait_for_the_tide",
+          "label": {"tr": "Akıntının dönmesini bekle.", "en": "Wait for the tide to turn."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.provisions", "delta": -4},
+            {"op": "pillar", "pillar": "seamanship", "delta": 1}
+          ],
+          "result": {
+            "tr": "Altı saat sonra kendiliğinden çıktı. O arada iki öğün yenmişti.",
+            "en": "Six hours later it came away of its own accord. Two meals had been eaten in the meantime."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.what_ship",
+      "family": "crown_law",
+      "pool": "evergreen",
+      "chain": null,
+      "eligible": [],
+      "relevance": [
+        {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 2}
+      ],
+      "participants": [
+        {"role": "speaker", "who": "crew.rooke", "if_absent": "substitute", "stand_in": "cohort.deckhands"}
+      ],
+      "art": {
+        "scene": "open_sea",
+        "props": ["spyglass", "letter"]
+      },
+      "title": {"tr": "Hangi Gemi?", "en": "What Ship?"},
+      "body": {
+        "tr": "Karşı rotadan bir tüccar briki geçiyor. Kıç tarafında bir adam konuşma borusunu kaldırdı: “Hangi gemi? Nereden?” Yanında mürekkep, kâğıt, bir de kâğıdı tutan taş var. “Akşama bir kraliyet kâtibine okur” diyor {speaker}. “Satır başına para verirler.” Boru yine kalktı.",
+        "en": "A merchant brig is passing on the other tack. On her quarterdeck a man lifts a speaking trumpet. “What ship? Where from?” Beside him are ink, paper, and a stone to stop the paper blowing away. “He'll read that to a Crown clerk tonight,” says {speaker}. “They pay him by the line.” The trumpet goes up again."
+      },
+      "options": [
+        {
+          "id": "give_her_name",
+          "label": {"tr": "“Good Intent, Nassau'dan.” Harf harf söyle.", "en": "“The Good Intent, out of Nassau.” Spell it for him."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "courage", "delta": 1},
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "“Good” diye yazdı, kalemi orada durdu. Brik bir yelken daha açtı.",
+            "en": "“Good,” he wrote, and there his pen stopped. The brig set another sail."
+          }
+        },
+        {
+          "id": "borrow_a_name",
+          "label": {"tr": "“Providence, Boston'dan, tuz yüklü.”", "en": "“The Providence, out of Boston, with salt.”"},
+          "requires": [
+            {"state": "pressure.stage", "operator": "less_than_or_equal", "value": 3}
+          ],
+          "effects": [
+            {"op": "pressure", "delta": -1},
+            {"op": "pillar", "pillar": "courage", "delta": -1}
+          ],
+          "result": {
+            "tr": "“Tuz” diye yazdı. Rüzgâr sizden ona esiyordu ve gemi barut kokuyordu.",
+            "en": "“Salt,” he wrote. The wind was blowing from you to him, and the whole ship smelt of powder."
+          }
+        },
+        {
+          "id": "pay_by_the_line",
+          "label": {"tr": "Filikayla altı sekizlik yolla: satır boş kalsın.", "en": "Send six pieces of eight across, and have the line left empty."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 6}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -6},
+            {"op": "pressure", "delta": -1},
+            {"op": "fact", "id": "fact.bribe_from_chest", "visibility": "witnesses_only"}
+          ],
+          "result": {
+            "tr": "Parayı aldı, iki satırın arasında bir parmak boşluk bıraktı. Filika dönerken oraya ne yazmasını istediğinizi sordu.",
+            "en": "Between two lines he left a finger's breadth of white. As the boat pulled away he called to ask what you would like there."
+          }
+        },
+        {
+          "id": "fetch_the_sheet",
+          "label": {"tr": "Filikayı indir, o kâğıdı bana getir.", "en": "Lower the boat and bring me that sheet."},
+          "requires": [
+            {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 4}
+          ],
+          "effects": [
+            {"op": "pressure", "delta": -1},
+            {"op": "resource", "target": "ship.readiness", "delta": -2}
+          ],
+          "result": {
+            "tr": "Kâğıtta yedi gemi vardı. Altıncısı sizdiniz: tek direk, çatlak çan, saat on.",
+            "en": "Seven ships were on it, and you were the sixth: one mast, cracked bell, ten o'clock."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.letter_from_the_warden",
+      "family": "crown_law",
+      "pool": "standard",
+      "chain": null,
+      "eligible": [
+        {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3}
+      ],
+      "relevance": [
+        {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 4}
+      ],
+      "participants": [],
+      "art": {
+        "scene": "main_deck",
+        "props": ["letter", "boat", "water_cask"]
+      },
+      "title": {"tr": "Vail'in Mektubu", "en": "A Letter from the Warden"},
+      "body": {
+        "tr": "Beyaz bez çekmiş sandalda genç bir asteğmen oturuyor, mektubu iki eliyle tutuyor. HMS Warden'dan Komutan Vail yazmış, harfleri tek tek okunuyor. Kaptan yalnız gelirse tayfadan kimsenin adını sormayacak. Cevabı yarın öğlene kadar bekleyecek. Asteğmen bir de, mümkünse, biraz su rica ediyor.",
+        "en": "In the boat under the white cloth sits a young midshipman, holding a letter in both hands. It is from Commander Vail of HMS Warden, in a clear hand. If the captain comes to him alone, he will ask for nobody else's name. He will wait until noon tomorrow. The midshipman would also be obliged for some water."
+      },
+      "options": [
+        {
+          "id": "read_it_at_the_mast",
+          "label": {"tr": "Mektubu direğin dibinde kelimesi kelimesine oku.", "en": "Read it out at the mast, every word."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -2}
+          ],
+          "result": {
+            "tr": "“Kimsenin adını sormayacak” satırında biri “demek biliyor” dedi. O gece hamaklar geç doldu.",
+            "en": "At the line about names somebody said, “So he has them already.” The hammocks were slow to fill that night."
+          }
+        },
+        {
+          "id": "pocket_it",
+          "label": {"tr": "“Su istiyorlarmış.” Mektubu cebine koy.", "en": "“They want water.” Put the letter in your pocket."},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.echo_silence", "value": true},
+            {"op": "resource", "target": "ship.readiness", "delta": 1},
+            {"op": "resource", "target": "ship.provisions", "delta": -1},
+            {"op": "trust", "who": "crew.rooke", "delta": 1}
+          ],
+          "risk": {
+            "percent": 35,
+            "effects": [
+              {"op": "pillar", "pillar": "fairness", "delta": -2}
+            ],
+            "result": {
+              "tr": "Sandal uzaklaşırken asteğmen kibarca seslendi: Komutan cevabınızı yarın öğlene kadar bekleyecekti. Bütün güverte duydu.",
+              "en": "As the boat drew off the midshipman called up, politely, that the Commander would expect your answer by noon. The whole deck heard him."
+            }
+          },
+          "result": {
+            "tr": "Asteğmen suyunu içti, teşekkür etti, gitti. Akşama doğru mühür cebinde yumuşamıştı.",
+            "en": "The midshipman drank, thanked you and went. By evening the seal had gone soft in your pocket."
+          }
+        },
+        {
+          "id": "write_back",
+          "label": {"tr": "Cevap yaz: “Kaptanlığı ben veremem. Burada oylanır.”", "en": "Write back: “It isn't mine to give up. They vote on it here.”"},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.vail_answered", "value": true},
+            {"op": "pillar", "pillar": "courage", "delta": 1},
+            {"op": "trust", "who": "crew.mercer", "delta": 1},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "İki gün sonra tek satır geldi. Komutan teşekkür ediyor, böyle bir usulden haberi olmadığını yazıyordu.",
+            "en": "Two days later came a single line. The Commander thanked you. He had not been aware of the custom."
+          }
+        },
+        {
+          "id": "keep_him_talking",
+          "label": {"tr": "Asteğmene iki bardak su ver, gemisini anlattır.", "en": "Give him two cups of water and ask about his ship."},
+          "requires": [],
+          "effects": [
+            {"op": "pressure", "delta": -1},
+            {"op": "resource", "target": "ship.provisions", "delta": -1},
+            {"op": "pillar", "pillar": "fairness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Warden'ın altını yosun sarmış, yirmi kişi sıtmadan yatıyormuş. Bardağı geri verirken ne anlattığını fark etti.",
+            "en": "Foul below the waterline, he said, and twenty men down with fever. He understood what he had told you as he handed back the cup."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.fifth_of_september",
+      "family": "crown_law",
+      "pool": "standard",
+      "chain": null,
+      "voyages": {"min": 4, "max": 6},
+      "eligible": [
+        {"state": "ship.crew", "operator": "greater_than_or_equal", "value": 20}
+      ],
+      "relevance": [
+        {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 3}
+      ],
+      "participants": [],
+      "art": {
+        "scene": "main_deck",
+        "props": ["letter", "boat"]
+      },
+      "title": {"tr": "Beş Eylül", "en": "The Fifth of September"},
+      "body": {
+        "tr": "Kayığıyla yumurta satan kadın, samanın altında af ilanı da bulunduruyor, tanesi bir sekizlik. Üç güverteci birini ortak aldı: Rafe Harding, Nat Purdy ve okuma bilen Simon Oakes. Kâğıdı “5 Eylül” satırından katlamışlar. “Kaçmıyoruz” diyor Oakes. “Kaçsak sormazdık.”",
+        "en": "The woman who sells eggs from her boat keeps the King's proclamation under the straw, at a piece of eight a copy. Three deckhands have shared the cost of one: Rafe Harding, Nat Purdy and Simon Oakes, who can read. They have folded it at the fifth of September. “We're not running,” says Oakes. “If we were, we wouldn't ask.”"
+      },
+      "options": [
+        {
+          "id": "pay_them_off",
+          "label": {"tr": "Paylarını say, kadının kayığıyla insinler.", "en": "Count out their shares and let them go in her boat."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 15}
+          ],
+          "effects": [
+            {"op": "resource", "target": "ship.crew", "delta": -2},
+            {"op": "resource", "target": "company.cash", "delta": -15},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1}
+          ],
+          "result": {
+            "tr": "Harding ile Oakes el salladı. Purdy bir saat sonra geri geldi, yumurta almayı unuttuğunu söyledi.",
+            "en": "Harding and Oakes waved. Purdy was back within the hour. He had forgotten, he said, to buy any eggs."
+          }
+        },
+        {
+          "id": "promise_them_shore",
+          "label": {
+            "tr": "“İlk limanda karaya izin var. İsteyen imzalar. Söz.”",
+            "en": "“Shore leave at the next port. Whoever likes can sign. My word on it.”"
+          },
+          "requires": [
+            {"state": "alive.crew.mercer", "operator": "equals", "value": true}
+          ],
+          "effects": [
+            {
+              "op": "promise",
+              "id": "promise.shore_to_sign",
+              "to": "crew.mercer",
+              "due_watches": 8,
+              "text": {
+                "tr": "İlk limanda karaya izin ver, isteyen af için imzalasın.",
+                "en": "Grant shore leave at the next port, so that whoever likes can sign."
+              }
+            }
+          ],
+          "result": {
+            "tr": "Oakes sözü ilanın arkasına yazdı, altına Mercer'ın işaretini de aldı.",
+            "en": "Oakes wrote your promise on the back of the sheet and had Mercer put his mark under it."
+          }
+        },
+        {
+          "id": "wait_for_september",
+          "label": {"tr": "“Eylül gelsin, konuşuruz.” Herkes yerine.", "en": "“We'll talk when September comes.” Back to your places."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "courage", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": -1}
+          ],
+          "result": {
+            "tr": "İlan akşama kadar elden ele dolaştı, kat yerinden ikiye ayrıldı. Yarıları ayrı kişiler sakladı.",
+            "en": "By evening the sheet had been through so many hands that it came apart at the fold. Two different men kept the halves."
+          }
+        },
+        {
+          "id": "ask_for_yourself",
+          "label": {"tr": "Oakes'la bir mektup yolla: kaptan da soruyor.", "en": "Send a letter with Oakes. Say the captain is asking too."},
+          "requires": [
+            {"state": "pressure.stage", "operator": "less_than_or_equal", "value": 3},
+            {"state": "flag.pardon_held", "operator": "equals", "value": false}
+          ],
+          "effects": [
+            {"op": "resource", "target": "ship.crew", "delta": -2},
+            {"op": "pressure", "delta": -2},
+            {"op": "fact", "id": "fact.pardon_talks", "visibility": "public"}
+          ],
+          "result": {
+            "tr": "Mektubu gömleğinin içine koydu. “Adınız benimkinin altına mı yazılacak?” diye sordu.",
+            "en": "Oakes put the letter inside his shirt. “Does your name go under mine, then?” he asked."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.harrow_on_the_jetty",
+      "family": "crown_law",
+      "pool": "standard",
+      "chain": null,
+      "weight": 30,
+      "voyages": {"min": 4, "max": 60},
+      "eligible": [
+        {"state": "flag.harrow_ashore", "operator": "equals", "value": true}
+      ],
+      "relevance": [
+        {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 2}
+      ],
+      "participants": [
+        {"role": "speaker", "who": "crew.shaw", "if_absent": "substitute", "stand_in": "cohort.gunners"}
+      ],
+      "art": {
+        "scene": "quay",
+        "props": ["water_cask", "chart", "sea_coat"]
+      },
+      "title": {"tr": "Temiz Bir Ceket", "en": "A Clean Coat"},
+      "body": {
+        "tr": "Su almaya yanaştığınız iskelenin ucunda Josiah Harrow oturuyor. Ceketi temiz, koltuğunun altında kraliyetin harita çantası. Ona maaş veren gemi burnun arkasında demirli ve burada olduğunuzu bilmiyor. “Son günüme ne yazdın, {captain_name}?” diyor. “‘İndirildi’ mi? ‘Bıraktı’ yap. Ben de gemiye ağır ağır yürüyeyim.”",
+        "en": "Josiah Harrow is sitting at the end of the jetty where you have come for water, in a clean coat, with a Crown chart-case under his arm. The ship that pays him lies behind the point and doesn't know you are here. “What did you write for my last day, {captain_name}? ‘Removed’? Make it ‘resigned’. Then I'll walk back slowly.”"
+      },
+      "options": [
+        {
+          "id": "change_one_word",
+          "label": {"tr": "Defteri getirt. “Bıraktı” yaz.", "en": "Send for the log, and write “resigned”."},
+          "requires": [
+            {"state": "pressure.stage", "operator": "less_than_or_equal", "value": 4}
+          ],
+          "effects": [
+            {"op": "pressure", "delta": -2},
+            {"op": "pillar", "pillar": "fairness", "delta": -1},
+            {"op": "trust", "who": "crew.shaw", "delta": -1},
+            {"op": "fact", "id": "fact.harrows_line_changed", "visibility": "public"}
+          ],
+          "result": {
+            "tr": "Mürekkebi kendisi üfledi. “Yazın hep benimkinden düzgündü” dedi. Ertesi gün kraliyet gemisi kuzeye çıktı, siz güneydeydiniz.",
+            "en": "He blew on the ink himself. “You always wrote a better hand than I did.” Next day the Crown ship went north, and you were to the south."
+          }
+        },
+        {
+          "id": "give_him_the_nine_names",
+          "label": {"tr": "Dokuz adın kâğıdını ver, içine 8 sekizlik koy.", "en": "Give him the sheet of nine names, with eight pieces of eight in it."},
+          "requires": [
+            {"state": "captain.share", "operator": "greater_than_or_equal", "value": 8}
+          ],
+          "effects": [
+            {"op": "resource", "target": "captain.share", "delta": -8},
+            {"op": "pressure", "delta": -2}
+          ],
+          "result": {
+            "tr": "Kâğıdı açmadan tanıdı. “Pell'in kızı okuma öğrenmiş” dedi, çantasının tokasını kapattı.",
+            "en": "Without unfolding it he knew what it was. “Pell's girl can read now,” he said, and buckled the chart-case shut."
+          }
+        },
+        {
+          "id": "bring_him_aboard",
+          "label": {"tr": "Gemiye gel. Bunu tayfaya kendin sor.", "en": "Come aboard, and ask the crew yourself."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -1},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "Geldi. Kimse yer göstermedi. Yalnız {speaker} elini uzattı, Harrow sıktı. Sonra o el pantolona silindi.",
+            "en": "He came, and nobody offered him a seat. Only {speaker} held out a hand. Harrow shook it, and it was wiped on a pair of breeches straight after."
+          }
+        },
+        {
+          "id": "leave_the_casks",
+          "label": {"tr": "Fıçıları bırak. Şimdi açılıyoruz.", "en": "Leave the casks. We sail now."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.provisions", "delta": -4},
+            {"op": "pillar", "pillar": "seamanship", "delta": 1},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "Halatınızı iskeleden Harrow çözdü. Sana öğrettiği gibi sarıp güverteye attı.",
+            "en": "It was Harrow who cast off your line. He coiled it the way he had taught you and threw it aboard."
+          }
+        },
+        {
+          "id": "already_writing",
+          "label": {"tr": "“Vail'e ben kendim yazıyorum.”", "en": "“I write to Vail myself.”"},
+          "requires": [
+            {"state": "flag.vail_answered", "operator": "equals", "value": true}
+          ],
+          "effects": [
+            {"op": "pillar", "pillar": "courage", "delta": 1},
+            {"op": "trust", "who": "crew.rooke", "delta": -1}
+          ],
+          "result": {
+            "tr": "Harrow güldü, sonra durdu. “Mektupları saklar” dedi. “Çekmecenin üstünde senin adın yazıyor.”",
+            "en": "Harrow laughed, and then he didn't. “He keeps letters,” he said. “There's a drawer with your name on it.”"
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.coin_is_no_good",
+      "family": "strangers",
+      "pool": "evergreen",
+      "chain": null,
+      "eligible": [],
+      "participants": [
+        {"role": "speaker", "who": "crew.baptiste", "if_absent": "drop"}
+      ],
+      "content_tags": ["medical"],
+      "art": {
+        "scene": "open_sea",
+        "props": ["boat", "net", "powder_keg"]
+      },
+      "title": {"tr": "Para Geçmiyor", "en": "Coin Is No Good"},
+      "body": {
+        "tr": "İki kaplumbağa avcısı kayıklarını bordaya yanaştırdı. Teknenin dibinde dört kaplumbağa sırtüstü yatıyor. Gümüşü gösterince büyüğü başını çeviriyor, avcuna görünmez bir tutam serpip “paf” diyor: barut istiyor. Küçüğünün sol elindeki bez iki gündür değişmemiş.",
+        "en": "Two turtlers have brought their boat alongside, with four turtles on their backs in the bottom of it. Show them silver and the older one looks away. He sprinkles a pinch of nothing into his palm and says “paff”. He wants powder. The younger has a rag round his left hand that is two days old."
+      },
+      "options": [
+        {
+          "id": "pay_in_powder",
+          "label": {"tr": "İki ölçek barut ver, dördünü de al.", "en": "Two measures of powder for all four."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.powder", "delta": -2},
+            {"op": "resource", "target": "ship.provisions", "delta": 6}
+          ],
+          "result": {
+            "tr": "Büyüğü barutu bir kere kokladı, kendi boynuzuna boşalttı. Aşçı büyük kazanı ovmaya başladı.",
+            "en": "One sniff, and the older man poured it into his own horn. The cook began scrubbing the big kettle."
+          }
+        },
+        {
+          "id": "see_to_the_hand",
+          "label": {"tr": "Önce o ele {speaker} baksın.", "en": "Have {speaker} look at that hand first."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.readiness", "delta": -2},
+            {"op": "resource", "target": "ship.provisions", "delta": 3},
+            {"op": "trust", "who": "crew.baptiste", "delta": 1}
+          ],
+          "needs_role": "speaker",
+          "result": {
+            "tr": "Bezin altından kırık bir olta çıktı. Dört dikiş atıldı. Kayık giderken güvertede iki kaplumbağa kalmıştı.",
+            "en": "There was half a fish-hook under the rag. It took four stitches. When the boat pulled away, two of the turtles were on your deck."
+          }
+        },
+        {
+          "id": "lift_all_four",
+          "label": {"tr": "Dördünü de al. Karşılık yok.", "en": "Take all four, and give them nothing."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.provisions", "delta": 6},
+            {"op": "pillar", "pillar": "fairness", "delta": -1},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "Karşı koymadılar. Küçüğü kürek çekti, büyüğü kıyıya varana kadar yelkeninizi seyretti.",
+            "en": "They put up no fight. The younger one rowed. The older sat facing you the whole way in, learning your sails."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.kegs_marked_1715",
+      "family": "strangers",
+      "pool": "standard",
+      "chain": null,
+      "voyages": {"min": 1, "max": 5},
+      "region_any": ["region.carolina_coast"],
+      "eligible": [],
+      "participants": [],
+      "content_tags": ["colonial_violence"],
+      "art": {
+        "scene": "shoal_water",
+        "props": ["powder_keg", "lantern", "boat"]
+      },
+      "title": {"tr": "1715 Damgalı Fıçılar", "en": "Kegs Marked 1715"},
+      "body": {
+        "tr": "Judith Amory mavnasını gece getirdi, feneri ceketinin altında. Brandanın altında on iki barut fıçısı var: milis damgalı, yılı 1715. Yamasee savaşının yılı. Kocası o yaz boş bir barut boynuzuyla öldü; fıçılar bir tüccarın bodrumundan çıktı. Dördünü satıyor. Kalan sekizin numarasını da biri yazsın istiyor.",
+        "en": "Judith Amory has brought her lighter out by night, lantern under her coat. Beneath the canvas are twelve powder kegs, branded for the militia in 1715, the year of the Yamasee war. Her husband died that summer with an empty horn. These were in a merchant's cellar. She'll sell you four, and wants the numbers of the rest written down."
+      },
+      "options": [
+        {
+          "id": "buy_and_write",
+          "label": {"tr": "Dördünü al, sekiz numarayı deftere geçir.", "en": "Buy the four, and enter the other eight in the ledger."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 10}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -10},
+            {"op": "resource", "target": "ship.powder", "delta": 4},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "pressure", "delta": 1}
+          ],
+          "result": {
+            "tr": "Numaraları ikişer kere okudu. Sonuncu fıçı kocasının bölüğüne ayrılmıştı.",
+            "en": "She read each number out twice. The last keg had been marked for her husband's company."
+          }
+        },
+        {
+          "id": "buy_and_go",
+          "label": {"tr": "Dördünü al. Numaralar bizim işimiz değil.", "en": "Buy the four. The numbers are no business of ours."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 10}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -10},
+            {"op": "resource", "target": "ship.powder", "delta": 4},
+            {"op": "resource", "target": "ship.readiness", "delta": 1}
+          ],
+          "result": {
+            "tr": "Fıçılar elden ele yukarı geçti. Mavna uzaklaşırken Judith Amory numaraları kömürle kendi koluna yazıyordu.",
+            "en": "Hand over hand the kegs went up. As the lighter drifted off she was writing the numbers on her own sleeve in charcoal."
+          }
+        },
+        {
+          "id": "ask_when_he_ships",
+          "label": {"tr": "Barut kalsın. O tüccarın gemisi ne gün çıkıyor?", "en": "Keep the powder. What day does that merchant's ship sail?"},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.lead_known", "value": true},
+            {"op": "pressure", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Günü söyledi, sonra adamın adını heceledi, yanlış gemiyi soymayın diye.",
+            "en": "She told you the day, and then spelled the man's name, so that you shouldn't rob the wrong one."
+          }
+        },
+        {
+          "id": "seen_nobody",
+          "label": {"tr": "Halatı çöz. Bu gece kimseyi görmedik.", "en": "Cast her off. We have seen nobody tonight."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.readiness", "delta": 1},
+            {"op": "pillar", "pillar": "courage", "delta": -1}
+          ],
+          "result": {
+            "tr": "Fener bir daha yanmadı. Mavna akıntıyla gitti, küreklerini suya değdirmeden.",
+            "en": "She did not light the lantern again. The lighter went away on the tide without putting a sweep in the water."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.blank_on_the_chart",
+      "family": "strangers",
+      "pool": "standard",
+      "chain": null,
+      "tags_any": ["shoals", "coastal", "wreck_ground", "calm"],
+      "eligible": [],
+      "relevance": [
+        {"state": "ship.provisions", "operator": "less_than_or_equal", "value": 10}
+      ],
+      "participants": [],
+      "content_tags": ["slavery"],
+      "art": {
+        "scene": "chart_table",
+        "props": ["chart", "water_cask"]
+      },
+      "title": {"tr": "Haritadaki Boşluk", "en": "A Blank on the Chart"},
+      "body": {
+        "tr": "Haritada boş görünen bir adacıktan duman yükseliyor. İki yıl önce köleleştirilmiş insanları taşıyan bir gemi burada resifte parçalanmış; kumsaldaki on altı kişi, yüzebilenler. Öne çıkan kadının adı Efua. Kuyudan fıçılarınızın yarısını doldurabilirsiniz, gerisi yağmura kadar onlara lazım. Sonra haritana bakıyor. “Buraya ne yazacaksın?”",
+        "en": "Smoke rises from a cay your chart leaves blank. Two years ago a ship carrying enslaved people broke up on the reef, and the sixteen on the beach are the ones who swam. A woman named Efua lets you fill half your casks. The rest must last until the rains. She looks at your chart. “What will you write there?”"
+      },
+      "options": [
+        {
+          "id": "write_keep_off",
+          "label": {"tr": "Yarısını doldur. “Kayalık, yaklaşma” yaz.", "en": "Fill half. Write “Foul ground, keep off.”"},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.provisions", "delta": 4},
+            {"op": "pillar", "pillar": "seamanship", "delta": -1},
+            {"op": "fact", "id": "fact.left_off_the_chart", "visibility": "witnesses_only"}
+          ],
+          "result": {
+            "tr": "Efua harfleri tek tek izledi. Okuyabiliyordu. Altını çizmeni istedi.",
+            "en": "Efua followed the letters one by one. She could read. She asked you to underline it."
+          }
+        },
+        {
+          "id": "hand_her_the_pen",
+          "label": {"tr": "Yarısını doldur, kalemi ona uzat.", "en": "Fill half, and hold out the pen to her."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.provisions", "delta": 4},
+            {"op": "resource", "target": "ship.readiness", "delta": -2},
+            {"op": "fact", "id": "fact.left_off_the_chart", "visibility": "witnesses_only"}
+          ],
+          "result": {
+            "tr": "Kuyunun yerine bir nokta koydu, sonra başparmağını üstünden geçirdi. Leke adadan büyük oldu.",
+            "en": "She made a dot where the well is and drew her thumb across it. The smear came out bigger than the island."
+          }
+        },
+        {
+          "id": "fill_every_cask",
+          "label": {"tr": "Bütün fıçıları doldur. Hiçbir şey yazma.", "en": "Fill every cask, and write nothing."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.provisions", "delta": 8},
+            {"op": "pillar", "pillar": "fairness", "delta": -1},
+            {"op": "trust", "who": "crew.baptiste", "delta": -1},
+            {"op": "fact", "id": "fact.left_off_the_chart", "visibility": "witnesses_only"}
+          ],
+          "result": {
+            "tr": "Son fıçı bulanık doldu. O sırada Efua elinde bir çanakla kuyunun içine iniyordu.",
+            "en": "The last cask filled cloudy. By then Efua was climbing down into the well with a bowl."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.six_receipts",
+      "family": "strangers",
+      "pool": "standard",
+      "chain": null,
+      "weight": 30,
+      "voyages": {"min": 3, "max": 60},
+      "eligible": [
+        {"state": "flag.harrow_lost", "operator": "equals", "value": true}
+      ],
+      "participants": [],
+      "art": {
+        "scene": "open_sea",
+        "props": ["boat", "letter", "purse"]
+      },
+      "title": {"tr": "Altı Makbuz", "en": "Six Receipts"},
+      "body": {
+        "tr": "Abel Pell'in sol kolu dirseğinde bitiyor; yekeyi koltuğunun altında tutuyor. Kayığını yanaştırıp muşambadan altı makbuz çıkardı. Yılda iki sekizlik, hepsinde Josiah Harrow'un imzası. “Bu yılınki gelmedi” diyor. “Dokuz kişiyiz. Ötekiler sormaya çekindi.” Sandıktan çıkan dokuz adın ikincisi onunki.",
+        "en": "Abel Pell's left arm stops at the elbow. He steers with the tiller in his armpit. Out of oilcloth come six receipts, two pieces of eight a year, each signed Josiah Harrow. “This year's never came,” he says. “There are nine of us. The rest were ashamed to ask.” His is the second name on the sheet from the chest."
+      },
+      "options": [
+        {
+          "id": "pay_all_nine",
+          "label": {"tr": "Dokuzunun da bu yılını ortak kasadan öde.", "en": "Pay all nine for the year, from the common chest."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 18}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -18},
+            {"op": "trust", "who": "crew.baptiste", "delta": 1},
+            {"op": "trust", "who": "cohort.gunners", "delta": -1},
+            {"op": "fact", "id": "fact.nine_names_paid", "visibility": "public"}
+          ],
+          "result": {
+            "tr": "Yedinci makbuzu Pell kendisi yazdı. Adının nasıl yazıldığını sordu.",
+            "en": "Pell wrote out the seventh receipt himself. He asked you how to spell your name."
+          }
+        },
+        {
+          "id": "nine_from_your_purse",
+          "label": {"tr": "Kendi kesenden dokuz sekizlik ver.", "en": "Give him nine, out of your own purse."},
+          "requires": [
+            {"state": "captain.share", "operator": "greater_than_or_equal", "value": 9}
+          ],
+          "effects": [
+            {"op": "resource", "target": "captain.share", "delta": -9},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "trust", "who": "crew.baptiste", "delta": 1},
+            {"op": "fact", "id": "fact.nine_names_paid", "visibility": "public"}
+          ],
+          "result": {
+            "tr": "Saydı, parmaklarıyla böldü. “Dördümüze yeter” dedi. “Hangi dördümüze, onu yolda bulurum.”",
+            "en": "Pell worked it out on his fingers. “That does for four of us,” he said. “I'll settle which on the way home.”"
+          }
+        },
+        {
+          "id": "say_he_is_gone",
+          "label": {"tr": "“Harrow yok. Nerede olduğunu kimse bilmiyor.”", "en": "“Harrow is gone. Nobody knows where.”"},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fairness", "delta": -1},
+            {"op": "trust", "who": "cohort.gunners", "delta": 1}
+          ],
+          "result": {
+            "tr": "Pell makbuzları sırasıyla muşambaya geri sardı. “Altı yıl, bir gün geciktirmedi” dedi.",
+            "en": "Pell wrapped the receipts up again in their right order. “Six years,” he said, “and never a day late.”"
+          }
+        },
+        {
+          "id": "buy_their_fish",
+          "label": {"tr": "Onun borcu benim değil. Balığınızı parasıyla alırım.", "en": "His debts aren't mine. I'll buy your fish, at your price."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 12}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -12},
+            {"op": "resource", "target": "ship.provisions", "delta": 7}
+          ],
+          "result": {
+            "tr": "İki kasa tuzlu balık verdi, iki kasanın parasını aldı. Bu kez makbuz yazmadı.",
+            "en": "Two crates of salt fish came up, and he took the price of two crates. This time he wrote no receipt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.fiddle_in_pledge",
+      "family": "ledger_debt",
+      "pool": "evergreen",
+      "chain": null,
+      "eligible": [],
+      "participants": [],
+      "art": {
+        "scene": "captain_cabin",
+        "props": ["fiddle", "dice", "ledger"]
+      },
+      "title": {"tr": "Rehin Keman", "en": "A Fiddle in Pledge"},
+      "body": {
+        "tr": "Güvertecilerden biri kamara kapısında, koltuğunun altında kemanıyla duruyor. Zarda bir topçuya dört sekizlik kaybetmiş. Keman rehin kalsın, parayı kasa versin istiyor; bölüşmede payından düşülecek. Yoksa yarından başlayarak sıcak yemeğini topçu yiyecek.",
+        "en": "A deckhand is at the cabin door with his fiddle under his arm. He has lost four pieces of eight at dice to one of the gunners. Keep the fiddle, he says, let the chest pay, and take it out of his share at the next division. Otherwise the gunner starts eating his dinners tomorrow."
+      },
+      "options": [
+        {
+          "id": "lend_from_the_chest",
+          "label": {"tr": "Kasadan ver, payından düş.", "en": "Lend it from the chest, against his share."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 4}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -4},
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1},
+            {"op": "pillar", "pillar": "fairness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Karanlık basmadan üç kişi daha geldi. Birinin rehini bir kaşıktı.",
+            "en": "Three more came before dark. One of them had brought a spoon to leave."
+          }
+        },
+        {
+          "id": "keep_the_fiddle",
+          "label": {"tr": "Kendi kesenden öde. Keman sende kalsın.", "en": "Pay it out of your own purse, and keep the fiddle."},
+          "requires": [
+            {"state": "captain.share", "operator": "greater_than_or_equal", "value": 4}
+          ],
+          "effects": [
+            {"op": "resource", "target": "captain.share", "delta": -4},
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1},
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -1}
+          ],
+          "result": {
+            "tr": "Keman lacivert ceketin yanına asıldı. O hafta ırgat şarkısız döndü, demir geç alındı.",
+            "en": "It hung beside the navy coat. That week the capstan went round without a tune, and the anchor was slow coming up."
+          }
+        },
+        {
+          "id": "between_the_two",
+          "label": {"tr": "Zar borcu kumpanyanın borcu değil.", "en": "What is lost at dice is between the two of you."},
+          "requires": [],
+          "effects": [
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": -1}
+          ],
+          "result": {
+            "tr": "Topçu ertesi gün iki tabak yedi. İkincisini bitiremedi, tabağı da bırakmadı.",
+            "en": "Next day the gunner sat down to two dinners. He couldn't finish the second and wouldn't give it up."
+          }
+        },
+        {
+          "id": "collect_the_dice",
+          "label": {"tr": "Gemideki bütün zarları topla.", "en": "Have every pair of dice on the ship brought here."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "pillar", "pillar": "fortune", "delta": -1},
+            {"op": "trust", "who": "cohort.gunners", "delta": -1}
+          ],
+          "result": {
+            "tr": "Yedi çift zar çıktı. Üçü hileliydi, üçü de aynı adamındı.",
+            "en": "Seven pairs came in. Three were loaded, and all three belonged to the same man."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.chalk_line",
+      "family": "ledger_debt",
+      "pool": "standard",
+      "chain": null,
+      "eligible": [
+        {"state": "company.debt", "operator": "greater_than_or_equal", "value": 25}
+      ],
+      "relevance": [
+        {"state": "company.debt", "operator": "greater_than_or_equal", "value": 60}
+      ],
+      "participants": [
+        {"role": "speaker", "who": "crew.cole", "if_absent": "substitute", "stand_in": "cohort.artisans"}
+      ],
+      "art": {
+        "scene": "main_deck",
+        "props": ["kettle", "ledger"]
+      },
+      "title": {"tr": "Hangi Yarısı?", "en": "Which Half?"},
+      "body": {
+        "tr": "Nathaniel Broome, Penhallow Evi'nin ölçümcüsü. Geçen bir tüccar gemisinden sandalla geldi: geminin yarısı Evin olduğuna göre hangi yarısı olduğunu belirleyecek. Güverteyi adımladı, direğin dibine tebeşirle bir çizgi çekti. Kıç taraf sizin, baş taraf Evin. Kazan baş tarafta. Yemek saati geldi, çizgiyi geçen yok.",
+        "en": "Nathaniel Broome measures property for Penhallow House. Since half the sloop belongs to the House, he has come across in a boat to establish which half. He has paced the deck and drawn a chalk line at the foot of the mast. Aft of it is yours. The kettle is forward. Dinner is ready. Nobody has crossed the line."
+      },
+      "options": [
+        {
+          "id": "move_the_line",
+          "label": {"tr": "20 sekizlik say, çizgiyi ileri alsın.", "en": "Pay him twenty and have him move the line forward."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 20}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -20},
+            {"op": "resource", "target": "company.debt", "delta": -25}
+          ],
+          "result": {
+            "tr": "Broome çizgiyi ayağıyla sildi, altı adım ilerde yenisini çekti. Kazan artık sizin taraftaydı.",
+            "en": "Broome rubbed it out with his foot and drew another six paces on. That put the kettle on your side."
+          }
+        },
+        {
+          "id": "cross_it",
+          "label": {"tr": "Tasını al, çizgiyi geç, sıraya gir.", "en": "Take your bowl, step over the line and get in the queue."},
+          "requires": [],
+          "effects": [
+            {"op": "pillar", "pillar": "courage", "delta": 1},
+            {"op": "trust", "who": "cohort.deckhands", "delta": 1},
+            {"op": "resource", "target": "company.debt", "delta": 12}
+          ],
+          "result": {
+            "tr": "Arkandan otuz kişi geçti. Broome otuz kere “izinsiz geçiş” yazıp ceza ekledi. Sonra biri ona da bir tas verdi.",
+            "en": "Thirty followed you across. Broome wrote down thirty trespasses, with a fine for each, and then somebody handed him a bowl."
+          }
+        },
+        {
+          "id": "sign_his_list",
+          "label": {"tr": "Listesini imzala. Baş taraf kâğıtta Evin olsun.", "en": "Sign his inventory. On paper the House may have the fore half."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "company.debt", "delta": -20},
+            {"op": "trust", "who": "crew.cole", "delta": -1},
+            {"op": "trust", "who": "cohort.artisans", "delta": -1}
+          ],
+          "result": {
+            "tr": "Adam gidince {speaker} tebeşiri yıkadı, sonra altındaki tahtayı da rendeledi.",
+            "en": "When the man had gone, {speaker} washed off the chalk and then planed the boards it had been on."
+          }
+        },
+        {
+          "id": "send_for_harrow",
+          "label": {"tr": "Harrow tulumbada. Borcunu kendisine sor.", "en": "Harrow is at the pump. Ask him about his debt."},
+          "requires": [
+            {"state": "flag.harrow_signed_on", "operator": "equals", "value": true}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.debt", "delta": -10},
+            {"op": "trust", "who": "cohort.gunners", "delta": -1}
+          ],
+          "result": {
+            "tr": "Harrow tulumbayı bırakmadan cevap verdi. Broome hesaptan 10 sekizlik düştü; neye karşılık, ikisi de söylemedi.",
+            "en": "Harrow answered without letting go of the pump. Broome took ten off the bill, and neither man would say what for."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.marshs_half",
+      "family": "ledger_debt",
+      "pool": "standard",
+      "chain": null,
+      "weight": 1,
+      "eligible": [
+        {"state": "flag.consort_signed", "operator": "equals", "value": true}
+      ],
+      "participants": [],
+      "content_tags": ["medical"],
+      "art": {
+        "scene": "main_deck",
+        "props": ["cloth_bale", "bandage", "boat"]
+      },
+      "title": {"tr": "Marsh'ın Yarısı", "en": "Marsh's Half"},
+      "body": {
+        "tr": "Marsh sözünde durmuş. Avını sizsiz almış, yarınızı getirmiş: iki denk kumaş. Kâğıttaki “ne alınırsa” ona göre yaraları da kapsıyor, o yüzden dört yaralısından ikisi de sandalda. Gözü sargılı olanın adı Aaron Dunning. Kumaşın üstünde oturmuş, kendisi hakkında konuşmanızı dinliyor.",
+        "en": "Marsh has kept his word. He took his prize without you, and here is your half: two bales of cloth. By his reading “whatever is taken” covers wounds as well, so two of his four wounded have come with it. The one with a bandaged eye is Aaron Dunning. He is sitting on the cloth, listening to you discuss him."
+      },
+      "options": [
+        {
+          "id": "half_is_half",
+          "label": {"tr": "Kumaşı al, iki yaralının parasını ihtiyattan öde.", "en": "Take the cloth, and pay both men's injury money from the reserve."},
+          "requires": [
+            {"state": "company.reserve", "operator": "greater_than_or_equal", "value": 20}
+          ],
+          "effects": [
+            {"op": "cargo", "units": 2, "value": 40},
+            {"op": "resource", "target": "company.reserve", "delta": -20},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "flag", "id": "flag.consort_signed", "value": false}
+          ],
+          "result": {
+            "tr": "Dunning parayı saymadan avcunda tarttı, sonra kumaşın üstünden kalktı.",
+            "en": "Dunning weighed the money in his hand without counting it. Then he got up off the cloth."
+          }
+        },
+        {
+          "id": "cloth_without_wounds",
+          "label": {"tr": "Kumaşı al. Yaralar Marsh'ta kalsın.", "en": "Take the cloth. Marsh can keep the wounds."},
+          "requires": [],
+          "effects": [
+            {"op": "cargo", "units": 2, "value": 40},
+            {"op": "pillar", "pillar": "fairness", "delta": -1},
+            {"op": "trust", "who": "crew.baptiste", "delta": -1},
+            {"op": "flag", "id": "flag.consort_signed", "value": false}
+          ],
+          "result": {
+            "tr": "Marsh kâğıdı ikiye yırttı ve kendi imzasının olduğu yarıyı sana verdi.",
+            "en": "Marsh tore the paper in two and handed you the half with his own name on it."
+          }
+        },
+        {
+          "id": "men_without_cloth",
+          "label": {"tr": "Kumaş onda kalsın. İki adam isterse bize yazılsın.", "en": "Let him keep the cloth. The two men may join us, if they like."},
+          "requires": [],
+          "effects": [
+            {"op": "resource", "target": "ship.crew", "delta": 2},
+            {"op": "card", "action": "add", "id": "card.lay_the_guns"},
+            {"op": "pillar", "pillar": "fortune", "delta": -1},
+            {"op": "flag", "id": "flag.consort_signed", "value": false}
+          ],
+          "result": {
+            "tr": "“Nişan alırken zaten birini kapatırdım” dedi Dunning. Topçular suya bir fıçı attı, ikinci atışta vurdu.",
+            "en": "“I always shut the one to aim,” said Dunning. The gunners threw a cask overboard. He hit it with his second shot."
+          }
+        }
+      ]
+    },
+    {
+      "id": "event.harrow_under_the_hatch",
+      "family": "ledger_debt",
+      "pool": "standard",
+      "chain": null,
+      "weight": 30,
+      "voyages": {"min": 1, "max": 2},
+      "eligible": [
+        {"state": "flag.harrow_aboard", "operator": "equals", "value": true}
+      ],
+      "participants": [
+        {"role": "speaker", "who": "crew.mercer", "if_absent": "substitute", "stand_in": "cohort.deckhands"}
+      ],
+      "art": {
+        "scene": "hold",
+        "props": ["pump", "hammock", "lantern"]
+      },
+      "title": {"tr": "Kapağın Altındaki Ses", "en": "A Voice Under the Hatch"},
+      "body": {
+        "tr": "Harrow ambarda, tulumba kuyusunun yanında yatıyor. Gece yarısı kapağın altından sesi geldi: “Dul bu hafta iki yüz kol fazla istedi, {captain_name}. Söylediler mi sana?” Söylememişlerdi. Yukarıda tartışılıyor: ilk limanda inecek mi, kalacak mı? “Tayfa bir karar istiyor” diyor {speaker}, kapağın üstünde ayakta.",
+        "en": "Harrow sleeps in the hold, beside the pump well. At midnight his voice comes up from under the hatch. “The Widow wanted two hundred strokes more this week, {captain_name}. Did they tell you?” They hadn't. On deck the hands are arguing: ashore at the next port, or aboard for good? “They want it settled,” says {speaker}, standing on the hatch."
+      },
+      "options": [
+        {
+          "id": "sign_him_on",
+          "label": {"tr": "Maddeleri imzalasın, güverteci yazılsın.", "en": "Let him sign the Articles and berth with the deckhands."},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.harrow_signed_on", "value": true},
+            {"op": "resource", "target": "ship.crew", "delta": 1},
+            {"op": "pillar", "pillar": "seamanship", "delta": 1},
+            {"op": "trust", "who": "crew.shaw", "delta": -1},
+            {"op": "trust", "who": "cohort.gunners", "delta": -1}
+          ],
+          "result": {
+            "tr": "İmzasını en alta, küçücük attı. Sabah tulumbayı o saydı ve sayıyı herkesin içinde söyledi.",
+            "en": "His name went at the very bottom, and small. In the morning he counted the pump and gave out the number where everyone could hear."
+          }
+        },
+        {
+          "id": "ashore_with_his_share",
+          "label": {"tr": "İlk limanda insin, payı da verilsin.", "en": "He goes ashore at the next port, with his share."},
+          "requires": [
+            {"state": "company.cash", "operator": "greater_than_or_equal", "value": 8}
+          ],
+          "effects": [
+            {"op": "resource", "target": "company.cash", "delta": -8},
+            {"op": "pillar", "pillar": "fairness", "delta": 1}
+          ],
+          "result": {
+            "tr": "Sekiz sekizliğin birini geri itti. “Bu kemeri kasadan almıştım” dedi ve rıhtıma indi.",
+            "en": "Of the eight coins he pushed one back. “I had this belt out of the chest,” he said, and stepped down on to the quay."
+          }
+        },
+        {
+          "id": "ashore_with_nothing",
+          "label": {"tr": "İlk limanda insin, eli boş.", "en": "He goes ashore at the next port, with nothing."},
+          "requires": [],
+          "effects": [
+            {"op": "trust", "who": "crew.shaw", "delta": 1},
+            {"op": "trust", "who": "cohort.gunners", "delta": 1},
+            {"op": "pillar", "pillar": "fairness", "delta": -1}
+          ],
+          "result": {
+            "tr": "İtiraz etmedi. O geceden sonra kapağın altından tulumba sayısı da gelmedi.",
+            "en": "Harrow made no complaint. After that night there were no more numbers from under the hatch."
+          }
+        },
+        {
+          "id": "put_it_to_hands",
+          "label": {"tr": "Eller kalksın: insin mi, kalsın mı?", "en": "Put it to a show of hands, shore or ship."},
+          "requires": [],
+          "effects": [
+            {"op": "flag", "id": "flag.harrow_signed_on", "value": true},
+            {"op": "pillar", "pillar": "fairness", "delta": 1},
+            {"op": "resource", "target": "ship.crew", "delta": 1},
+            {"op": "resource", "target": "ship.readiness", "delta": -2},
+            {"op": "trust", "who": "crew.shaw", "delta": -1}
+          ],
+          "result": {
+            "tr": "Kalsın diyenler iki el öndeydi. Yarısı, tulumbaya bir kişi daha gelir diye hesaplamıştı.",
+            "en": "Those for keeping him had it by two hands. Half of them had been thinking of one more man for the pump."
+          }
+        }
+      ]
+    }
+  ]
+}

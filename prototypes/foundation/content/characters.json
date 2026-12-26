@@ -1,0 +1,2828 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.characters",
+  "authority": "docs/foundation/02-karakterler.md",
+  "notes": {
+    "samples": "voice.samples are style references for writers. A line used in the game replaces its numbers and names with tokens such as {crew_count} or {captain_name}.",
+    "numbers": "Starting trust, pillar effects and vote weights are owned by prototypes/foundation/politics.json. Rivals for rewards repeat economy.json division_stances.rivals. This file carries no balance numbers.",
+    "facts": "Every trust deed names an existing fact in politics.json. The size of the change is defined there.",
+    "arc_flags": "Finishing step 1 or 2 of an arc sets flag.arc_<name>_1 or flag.arc_<name>_2. An unset flag is false.",
+    "outcome_rule": "The first outcome needs the player's choice at step 3 and its requirements. The requirements are shown before the choice. In every other case the second outcome applies.",
+    "text_variants": "A field named text_if_<case> or if_lost_if_<case> replaces the field without the suffix when its case holds. Cases: page_41_told and tarrant_truth_out are the flags of that name; <name>_absent means that person is dead, missing or incapacitated. Test the case against the state before the chosen option's effects. If two cases hold, the field written first wins.",
+    "closed_by_clash": "When a clash option sets the flag of an arc's second outcome, only the clash reply is shown. The outcome text is not shown then; the ending_line of that outcome is.",
+    "lead_rule": "Two arcs lead a run. The origin sets the first with flag.arc_lead_<name>. At the port call that closes voyage 2 the second is the living crew member, other than the first, whose trust has moved furthest from its politics.json starting value; ties go to Mercer, Shaw, Baptiste, Cole, Rooke. Leads play all three steps. The others play step 1 and otherwise appear in general crew scenes.",
+    "arc_scheduling": "Finishing a step of a leading arc schedules the next one with the shared op schedule, kind crew_scene. Scheduled scenes are due work, so the crew scene selector cannot skip them. Steps 1, 2 and 3 are the early, strain and turn arcs of voyage.json.",
+    "arc_closing": "At SettleAccounts a leading arc whose step 2 is done plays step 3 as a port scene before the commitment. An arc that never reached step 2 uses the crew member's short ending.",
+    "ending_rule": "See ports.json endings.crew_lines.",
+    "clash_and_step_3": "A clash comes before the third steps and can change them. clash_tarrants_name: if the truth is told there (flag.tarrant_truth_out), step 3 of Mercer is only about signing first: scene.mercer_circle then offers put_your_own_name_first instead of sign_at_the_top. clash_surgeons_silence: if Baptiste speaks, step 3 of Shaw opens with the deafness already known. clash_slip_or_door: the arc whose work was not chosen skips step 3 and takes its second outcome.",
+    "clash_rule": "Exactly one clash is scheduled per run: the one between the two leads, after both have finished step 2. Its earliest voyage is 3. If either of them is dead or gone it is cancelled."
+  },
+  "core_crew": [
+    {
+      "id": "crew.mercer",
+      "name": "Elias Mercer",
+      "role": {
+        "tr": "Serdümen",
+        "en": "Quartermaster"
+      },
+      "birth_year": 1669,
+      "birthplace": {
+        "tr": "Bristol, İngiltere",
+        "en": "Bristol, England"
+      },
+      "aboard_since": 1714,
+      "one_line": {
+        "tr": "Herkesin payını sayar, kendi borcunu söylemez.",
+        "en": "He counts what everyone is owed and never mentions what he owes."
+      },
+      "values": [
+        "fairness",
+        "seamanship"
+      ],
+      "inverse_value": null,
+      "influences": [
+        "cohort.deckhands"
+      ],
+      "reward_rival": "crew.shaw",
+      "past": {
+        "tr": "On bir yıl HMS Thornbury'de porsun yardımcısıydı. 1713 baharında gemi üç yıldır maaş ödememişti. Mercer tayfaya dilekçe yazdırdı. Adları çember biçiminde imzaladılar ki ilk imzayı kim attı belli olmasın. Aynı yıl elinde bozduramadığı bir maaş senediyle karaya bırakıldı. 1714'te Good Intent'e yazıldı.",
+        "en": "For eleven years he was boatswain's mate in HMS Thornbury. By the spring of 1713 she had paid no wages in three years. Mercer had the crew draw up a petition, and they signed it in a ring so that nobody could tell who had signed first. He was put ashore that same year with a pay ticket he could not cash. He joined the Good Intent in 1714."
+      },
+      "want": {
+        "tr": "Kimsenin tek başına bedel ödemediği bir gemi. Somut olarak: Will Tarrant'ın Bristol'daki dul eşi Anne'e 60 sekizlik göndermek.",
+        "en": "A ship where nobody pays alone. In plain terms: sixty pieces of eight sent to Anne, Will Tarrant's widow, in Bristol."
+      },
+      "fear": {
+        "tr": "Bir gün yine birinin ona “kim başlattı?” diye sorması.",
+        "en": "That somebody will ask him again: who started it?"
+      },
+      "secret": {
+        "tr": "1713'te bir subay ona “kim başlattı?” diye sordu. Mercer, Will Tarrant'ın adını verdi. Dilekçeyi yazan Mercer'dı. Tarrant kırbaçlandı ve yaraları iltihaplanıp öldü.",
+        "en": "In 1713 an officer asked him who had started it. Mercer gave the name of Will Tarrant. It was Mercer who had written the petition. Tarrant was flogged, the wounds went bad, and he died."
+      },
+      "contradiction": {
+        "tr": "Açık hesap ister, kendi hesabı kapalıdır.",
+        "en": "He demands open books and keeps one shut."
+      },
+      "never": {
+        "tr": "Bir tayfanın adını bir daha asla bir subaya vermez. Ortak sandığı tek başına açmaz. Sonucunu bildiği bir oylamayı başlatmaz.",
+        "en": "He will never again give an officer a sailor's name. He won't open the common chest alone. He won't call a vote when he already knows how it will go."
+      },
+      "trust": {
+        "earns": [
+          {
+            "fact": "fact.divided_by_book",
+            "text": {
+              "tr": "Bölüşmeyi yazıldığı gibi yaparsan. Övmez. Çetelesine bir çentik atar.",
+              "en": "You divide as written. He won't praise you. He cuts a notch."
+            }
+          },
+          {
+            "fact": "fact.waived_half_share",
+            "text": {
+              "tr": "Kendi payından tayfanın önüne koyarsan.",
+              "en": "You push part of your own share across to the hands."
+            }
+          },
+          {
+            "fact": "fact.promise_kept",
+            "text": {
+              "tr": "Verdiğin sözü günü dolmadan tutarsan.",
+              "en": "You keep your word before the day is up."
+            }
+          },
+          {
+            "fact": "fact.articles_upheld_at_cost",
+            "text": {
+              "tr": "Maddeye uymak pahalıya geldiğinde yine uyarsan.",
+              "en": "You keep to the Articles on the day it costs you."
+            }
+          }
+        ],
+        "loses": [
+          {
+            "fact": "fact.concealment_exposed",
+            "text": {
+              "tr": "Deftere girmeyen bir kesen olduğu ortaya çıkarsa. Bağırmaz. Sana “siz” demeyi sürdürür, o kadar.",
+              "en": "It comes out that you kept a purse off the books. He doesn't shout. He goes on calling you Captain, and nothing more."
+            }
+          },
+          {
+            "fact": "fact.accounts_withheld",
+            "text": {
+              "tr": "Parayı gerekenden uzun süre kasada tutarsan.",
+              "en": "You hold the money back longer than the ship needs."
+            }
+          },
+          {
+            "fact": "fact.article_breached_grave",
+            "text": {
+              "tr": "Bir Maddeyi herkesin gözü önünde çiğnersen.",
+              "en": "You break an Article in front of the company."
+            }
+          },
+          {
+            "fact": "fact.hunger",
+            "text": {
+              "tr": "Tayfa aç kalırsa. Sebebini sormaz, gününü sorar.",
+              "en": "The hands go hungry. He won't ask why. He'll ask how many days."
+            }
+          }
+        ]
+      },
+      "relations": {
+        "captain.player": {
+          "tr": "Seni seçimde o önerdi. Yanılırsa bunun da adını kendisi koyacak.",
+          "en": "He proposed you at the election. If he was wrong, he means to be the one who says so."
+        },
+        "crew.shaw": {
+          "tr": "Cesaretini sever, hesabına güvenmez. Shaw ilk gün sormuştu: “Thornbury'de Will Tarrant'ı tanır mıydın?” Mercer “büyük gemiydi” dedi.",
+          "en": "He likes the man's nerve and doubts his arithmetic. On the first day Shaw asked him, “Did you know a Will Tarrant, in the Thornbury?” Mercer said, “She was a big ship.”"
+        },
+        "crew.baptiste": {
+          "tr": "Ona saygısı korkuya yakındır. Baptiste ölenlerin adını yazar; Mercer bir ad bilir ki listede yoktur.",
+          "en": "Respect that is close to fear. Baptiste writes down the names of the dead, and Mercer knows one that isn't on the list."
+        },
+        "crew.cole": {
+          "tr": "Konuşmadan anlaşırlar. Cole tulumbayı kaç kişinin çektiğini söylemezse Mercer sorar.",
+          "en": "They get on without talking. If Cole doesn't say how many hands the pump needs, Mercer asks."
+        },
+        "crew.rooke": {
+          "tr": "Çetele ile defter her ay karşılaştırılır. Şimdiye kadar hep tuttu. Mercer'ı rahatsız eden de bu.",
+          "en": "Tally and ledger are compared every month. So far they have always agreed. That is what bothers him."
+        },
+        "harrow": {
+          "tr": "Harrow'a iki yıl sayı verdi. Son altı ay sayıların nereye gittiğini sormadı.",
+          "en": "He gave Harrow honest numbers for two years. For the last six months he did not ask where they went."
+        }
+      },
+      "voice": {
+        "address": {
+          "tr": "Kaptana “siz” der ve “Kaptan” diye seslenir.",
+          "en": "Calls the player “Captain” and nothing else."
+        },
+        "rules": [
+          {
+            "tr": "Kısa cümle. Önce sayı, sonra söz.",
+            "en": "Short sentences. The number first, then the point."
+          },
+          {
+            "tr": "“Ben” demekten kaçınır, “tayfa” der. “Ben” dediği an bir şey itiraf ediyordur.",
+            "en": "Avoids “I” and says “the hands”. When he does say “I”, he is confessing something."
+          },
+          {
+            "tr": "Benzetmesi halattan ve ağırlıktan gelir.",
+            "en": "His comparisons come from rope and weight."
+          },
+          {
+            "tr": "Tehdit etmez. Ne olacağını bildirir.",
+            "en": "He doesn't threaten. He gives notice."
+          }
+        ],
+        "samples": [
+          {
+            "context": {
+              "tr": "Adil bölüşmeden sonra",
+              "en": "After a fair division"
+            },
+            "line": {
+              "tr": "Kırk altı kişi, herkesinki yazıldığı kadar. Tuttu.",
+              "en": "Forty-six hands, and every share as written. It came out."
+            }
+          },
+          {
+            "context": {
+              "tr": "Kaptan bir haberi saklarken",
+              "en": "When the captain is holding something back"
+            },
+            "line": {
+              "tr": "Tayfa bir şey biliyor Kaptan. Ne olduğunu bilmiyor. Bu daha kötü.",
+              "en": "The hands know something, Captain. They don't know what. That's worse."
+            }
+          },
+          {
+            "context": {
+              "tr": "Dilekçe getirirken",
+              "en": "Bringing a petition"
+            },
+            "line": {
+              "tr": "İmzalar çember. İlkini aramayın.",
+              "en": "It's signed in a ring. Don't go looking for the first one."
+            }
+          },
+          {
+            "context": {
+              "tr": "Erzak azalırken",
+              "en": "Stores running low"
+            },
+            "line": {
+              "tr": "Üç günlük ekmek var. Dört gün dersem yalan olur, iki dersem kavga çıkar.",
+              "en": "There's bread for three days. If I say four I'm lying. If I say two there'll be a fight."
+            }
+          },
+          {
+            "context": {
+              "tr": "Sırrını söylerken",
+              "en": "Telling his secret"
+            },
+            "line": {
+              "tr": "Dilekçeyi ben yazdım. Başkasının adını verdim. Şimdi siz de biliyorsunuz.",
+              "en": "I wrote it. I gave them somebody else's name. Now you know too."
+            }
+          }
+        ]
+      },
+      "visual": {
+        "silhouette": {
+          "tr": "Uzun, ince, hafif öne eğik. Omuzları bir direk gibi düz.",
+          "en": "Tall, thin, leaning slightly forward, shoulders as level as a yard."
+        },
+        "costume": {
+          "tr": "Solmuş mavi denizci ceketi, kısa kesilmiş gri saç, boynunda porsun düdüğü. Düdüğü hiç çalmaz.",
+          "en": "Faded blue sea-jacket, cropped grey hair, a boatswain's call round his neck. He never blows it."
+        },
+        "prop": {
+          "tr": "Düğümlü çetele ipi. Her düğüm bir kişinin payı.",
+          "en": "A knotted tally cord. Every knot is somebody's share."
+        },
+        "accent_colour": "#4F6D7A",
+        "expressions": [
+          {
+            "tr": "sayarken",
+            "en": "counting"
+          },
+          {
+            "tr": "bekleyen",
+            "en": "waiting"
+          },
+          {
+            "tr": "hayal kırıklığı, dudak ince",
+            "en": "disappointed, thin-lipped"
+          },
+          {
+            "tr": "utanç, göz yerde",
+            "en": "ashamed, eyes down"
+          },
+          {
+            "tr": "nadir gülümseme",
+            "en": "the rare smile"
+          }
+        ],
+        "avoid": {
+          "tr": "Bilge dede tipi. Kırk yedi yaşında, hâlâ güçlü.",
+          "en": "The wise grandfather. He is forty-seven and still strong."
+        }
+      },
+      "arc": {
+        "title": {
+          "tr": "Çember İmza",
+          "en": "The Round Robin"
+        },
+        "question": {
+          "tr": "Başkasına yükletmediği bir bedeli kendi adına ödeyebilir mi?",
+          "en": "Can he pay for something in his own name?"
+        },
+        "steps": [
+          {
+            "step": 1,
+            "scene": "scene.mercer_open_book",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              }
+            ],
+            "premise": {
+              "tr": "Mercer her bölüşmenin direğin dibinde yüksek sesle okunmasını ister. Harrow bunu yasaklamıştı.",
+              "en": "Mercer wants every division read aloud at the foot of the mast. Harrow had forbidden it."
+            },
+            "player_choice": {
+              "tr": "Söz ver, yalnız Rooke'la oku, ya da reddet.",
+              "en": "Give your word, agree to a private reading with Rooke, or refuse."
+            }
+          },
+          {
+            "step": 2,
+            "scene": "scene.mercer_name_given",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 2
+              },
+              {
+                "state": "flag.arc_mercer_1",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Mercer sana Anne Tarrant adına bir kese emanet etmek ister. Nedenini sorarsan anlatır.",
+              "en": "Mercer asks you to hold a purse for a woman named Anne Tarrant. If you ask why, he tells you."
+            },
+            "player_choice": {
+              "tr": "Sırrı tut, Shaw'a söylemesini iste, ya da sormadan keseyi al.",
+              "en": "Keep the secret, tell him to go to Shaw, or take the purse and ask nothing."
+            }
+          },
+          {
+            "step": 3,
+            "scene": "scene.mercer_circle",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 4
+              },
+              {
+                "state": "flag.arc_mercer_2",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Tayfa bir konuda çember imza hazırlar ve Mercer'ın imzasını bekler. Bu kez kâğıdın tepesinde boş bir yer var.",
+              "en": "The hands are drawing up another ring of names, and they want Mercer's. This time there is a gap at the top of the page."
+            },
+            "player_choice": {
+              "tr": "Onu ilk imzayı atmaya ve gerçeği söylemeye çağır, ya da çemberde kalmasına izin ver.",
+              "en": "Ask him to sign first and tell the truth, or let him stay in the ring."
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "key": "told",
+            "flag": "flag.arc_mercer_told",
+            "title": {
+              "tr": "İlk İmza",
+              "en": "The First Name"
+            },
+            "requires": [
+              {
+                "state": "trust.crew.mercer",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              },
+              {
+                "state": "flag.echo_short_count",
+                "operator": "not_equals",
+                "value": true
+              }
+            ],
+            "text": {
+              "tr": "Mercer adını kâğıdın tepesine yazar ve Will Tarrant'ı tayfanın önünde anlatır. Shaw bir hafta onunla konuşmaz. Sonra bir akşam yanına oturur.",
+              "en": "Mercer signs at the top of the page and tells the company about Will Tarrant. Shaw doesn't speak to him for a week. Then one evening he sits down beside him."
+            },
+            "text_if_tarrant_truth_out": {
+              "tr": "Mercer adını kâğıdın tepesine yazar. Akşama kâğıtta on bir değil yirmi ad vardır. Son gelenler tepeye, onunkinin yanına sıkışmıştır.",
+              "en": "Mercer signs at the top of the page. By evening there are twenty names on it and not eleven. The late ones have crowded in at the top, beside his."
+            },
+            "text_if_shaw_absent": {
+              "tr": "Mercer adını kâğıdın tepesine yazar ve Will Tarrant'ı tayfanın önünde anlatır. Topçular bir hafta onunla konuşmaz. Sonra bir akşam biri gelip yanına oturur.",
+              "en": "Mercer signs at the top of the page and tells the company about Will Tarrant. The gunners don't speak to him for a week. Then one evening one of them sits down beside him."
+            },
+            "ending_line": {
+              "tr": "Mercer Bristol'a gitti. Anne Tarrant kapıyı açtı, parayı aldı, onu içeri çağırmadı. Mercer bunun doğru olduğunu düşünüyor.",
+              "en": "Mercer went to Bristol. Anne Tarrant came to the door, took the money and did not ask him in. He thinks she was right."
+            }
+          },
+          {
+            "key": "hid",
+            "flag": "flag.arc_mercer_hid",
+            "title": {
+              "tr": "Çemberde Kaldı",
+              "en": "Still in the Ring"
+            },
+            "requires": [],
+            "text": {
+              "tr": "Mercer çembere imza atar, ortalarda bir yere. Çeteleyi tutmaya devam eder ama artık yüksek sesle saymaz.",
+              "en": "Mercer signs somewhere in the middle of the ring. He goes on keeping the tally, but no longer counts aloud."
+            },
+            "ending_line": {
+              "tr": "Mercer başka bir gemiye yazıldı. Orada da çeteleyi o tutuyor. Bristol'a giden bir kese yok.",
+              "en": "Mercer signed on with another ship. He keeps the tally there too. No purse has gone to Bristol."
+            }
+          }
+        ],
+        "if_lost": {
+          "tr": "Mercer öldü. Eşyasının içinden Anne Tarrant'a yazılmış dokuz mektup çıktı. Hiçbiri gönderilmemişti.",
+          "en": "Mercer is dead. There were nine letters to Anne Tarrant among his things. He had sent none of them."
+        },
+        "short_endings": {
+          "high": {
+            "tr": "Mercer seni iskeleye kadar yürüdü. Sayacak bir şey aradı, bulamadı.",
+            "en": "Mercer walked you to the landing. He looked for something to count and found nothing."
+          },
+          "middle": {
+            "tr": "Mercer payını aldı, saydı, başıyla selam verdi.",
+            "en": "Mercer took his share, counted it, and nodded."
+          },
+          "low": {
+            "tr": "Mercer payını iki kere saydı. İkincisinde sana bakarak.",
+            "en": "Mercer counted his share twice. The second time he was looking at you."
+          }
+        }
+      }
+    },
+    {
+      "id": "crew.shaw",
+      "name": "Gideon Shaw",
+      "role": {
+        "tr": "Baş topçu",
+        "en": "Master gunner"
+      },
+      "birth_year": 1680,
+      "birthplace": {
+        "tr": "Wapping, Londra",
+        "en": "Wapping, London"
+      },
+      "aboard_since": 1709,
+      "one_line": {
+        "tr": "Kaptan olmak istiyor ve acelesi var. Acelesinin sebebini söylemiyor.",
+        "en": "He wants to be captain and he is in a hurry. He won't tell you why he is in a hurry."
+      },
+      "values": [
+        "courage",
+        "fortune"
+      ],
+      "inverse_value": null,
+      "influences": [
+        "cohort.gunners"
+      ],
+      "reward_rival": "crew.mercer",
+      "past": {
+        "tr": "Savaş boyunca beratlı gemilerde topçuluk yaptı. 1709'da Good Intent denize indiğinde ilk topu o ateşledi. Dostu Will Tarrant 1711'de Port Royal'da, yasak olmasına rağmen, zorla kraliyet donanmasına alındı. Harrow ona üç kere “bir sonraki gemi senin” dedi. Üçünde de gemi satıldı.",
+        "en": "He served as a gunner in privateers right through the war. When the Good Intent was launched in 1709, he fired her first gun. His friend Will Tarrant was pressed into the navy at Port Royal in 1711, though the law forbade it. Three times Harrow told him the next prize would be his to command. Three times the prize was sold."
+      },
+      "want": {
+        "tr": "Kendi gemisi, kendi sesiyle verdiği emir. Duyabildiği sürece.",
+        "en": "His own deck, and orders given in his own voice, for as long as he can hear them."
+      },
+      "fear": {
+        "tr": "Karada, başkasının parasını ödediği bir yatakta ölmek.",
+        "en": "Dying ashore, in a bed that somebody else is paying for."
+      },
+      "secret": {
+        "tr": "Sol kulağı tamamen sağır, sağ kulağı da gidiyor. Duymayan adama kimse gemi vermez. Bunu yalnızca Baptiste biliyor.",
+        "en": "He is stone deaf in the left ear and the right one is going. Nobody gives a ship to a man who can't hear. Only Baptiste knows."
+      },
+      "contradiction": {
+        "tr": "Herkesi tehlikeye çağırır, kendi topçusunu tehlikeye atmaz.",
+        "en": "He calls everyone else into danger and will not risk one of his own gun crew."
+      },
+      "never": {
+        "tr": "Topçusunu geride bırakmaz. Teslim olmuş bir adama ateş etmez. Arkandan konuşmaz, karşında söyler.",
+        "en": "He won't leave a gunner behind. He won't fire on a man who has given up. He won't say it behind your back. He'll say it to you."
+      },
+      "trust": {
+        "earns": [
+          {
+            "fact": "fact.hard_prize_taken",
+            "text": {
+              "tr": "Büyük bir gemiye gider ve alırsan.",
+              "en": "You go after a great ship and take her."
+            }
+          },
+          {
+            "fact": "fact.hunter_beaten",
+            "text": {
+              "tr": "Kraliyet gemisinden kaçmaz ve kazanırsan.",
+              "en": "You don't run from the King's ship, and you win."
+            }
+          },
+          {
+            "fact": "fact.fought_on_and_lived",
+            "text": {
+              "tr": "Gemi su alırken bayrağı indirmezsen ve hâlâ yüzüyorsanız.",
+              "en": "The ship is filling, you don't strike, and you are still afloat afterwards."
+            }
+          },
+          {
+            "fact": "fact.fat_division",
+            "text": {
+              "tr": "Bölüşmede herkesin eli dolarsa.",
+              "en": "The share-out fills every hand."
+            }
+          }
+        ],
+        "loses": [
+          {
+            "fact": "fact.retreat_early",
+            "text": {
+              "tr": "Gemi sağlamken kaçarsan.",
+              "en": "You run while the ship is sound."
+            }
+          },
+          {
+            "fact": "fact.prey_let_go",
+            "text": {
+              "tr": "Kolay bir avı göz göre göre bırakırsan.",
+              "en": "You let easy game sail past."
+            }
+          },
+          {
+            "fact": "fact.surrendered_first",
+            "text": {
+              "tr": "Bayrağı indirirsen. Topçularının yüzüne bakar, sonra sana.",
+              "en": "You strike the colours. He looks at his gunners, and then at you."
+            }
+          },
+          {
+            "fact": "fact.no_division",
+            "text": {
+              "tr": "Bir sefer pay dağıtmadan biterse.",
+              "en": "A voyage ends with nothing to share."
+            }
+          }
+        ]
+      },
+      "relations": {
+        "captain.player": {
+          "tr": "Seçimde karşına çıktı ve az farkla kaybetti. Kin tutmuyor. Bekliyor.",
+          "en": "He stood against you at the election and lost by a little. He bears no grudge. He is waiting."
+        },
+        "crew.mercer": {
+          "tr": "“Kasanın bekçisi” der ona. Yine de barutu Mercer'ın saydığı gün rahat uyur. Tarrant'la aynı gemide olduğunu bilir, bir şey bildiğini bilmez.",
+          "en": "Calls him the keeper of the chest. Even so, he sleeps better on days when Mercer has counted the powder. He knows Mercer was in Tarrant's ship. He doesn't know that Mercer knows anything."
+        },
+        "crew.baptiste": {
+          "tr": "Sırrını bilen tek adam. Bu yüzden hem borçlu hem öfkeli.",
+          "en": "The one man who knows. So Shaw is in his debt, and angry about it."
+        },
+        "crew.cole": {
+          "tr": "Daha ağır top ister, Cole hayır der. Yedi yıldır aynı konuşma.",
+          "en": "He asks for heavier guns and Cole says no. They have been having this conversation for seven years."
+        },
+        "crew.rooke": {
+          "tr": "Kâtibe güvenmez ama getirdiği haberi sever. Zengin bir geminin adı kimden gelirse gelsin zengindir.",
+          "en": "He doesn't trust the clerk but he likes what the clerk brings. A rich ship is a rich ship, whoever names her."
+        },
+        "harrow": {
+          "tr": "Harrow'u affetmedi. Aldattığı için değil, üçünde de elini sıktığı için.",
+          "en": "He hasn't forgiven Harrow. It isn't the lie. It's that the man shook his hand on it, all three times."
+        }
+      },
+      "voice": {
+        "address": {
+          "tr": "Kaptana “sen” der ve adıyla seslenir ({captain_name}).",
+          "en": "Uses the captain's own name ({captain_name}), never the title."
+        },
+        "rules": [
+          {
+            "tr": "Yüksek sesle ve gülerek konuşur. Sesini ayarlayamaz; bunun sebebi sonradan anlaşılır.",
+            "en": "Loud, and laughing. He can't judge his own volume. The reason comes out later."
+          },
+          {
+            "tr": "Soruyu yanlış anlarsa şakaya çevirir. Yazar bunu ipucu olarak kullanır.",
+            "en": "When he mishears a question he turns it into a joke. Writers should use this as a clue."
+          },
+          {
+            "tr": "Benzetmesi ateşten, demirden ve kumardan gelir.",
+            "en": "His comparisons come from fire, iron and dice."
+          },
+          {
+            "tr": "Övgüsü kısa, suçlaması yüzünedir.",
+            "en": "Praise is brief. Blame is to your face."
+          }
+        ],
+        "samples": [
+          {
+            "context": {
+              "tr": "İlk karşılaşmada",
+              "en": "At the first meeting"
+            },
+            "line": {
+              "tr": "Oyu sen aldın, gemi senin. Topların sahibi benim. Karıştırmayalım.",
+              "en": "You got the votes, so the ship is yours. The guns are mine. Let's not mix them up."
+            }
+          },
+          {
+            "context": {
+              "tr": "Av görüldüğünde",
+              "en": "A sail is sighted"
+            },
+            "line": {
+              "tr": "Bak şuna. Bayrağını bile ütülemiş. Gidip soralım, kim ütülemiş.",
+              "en": "Look at her. She's even pressed her flag. Let's go and ask who does her laundry."
+            }
+          },
+          {
+            "context": {
+              "tr": "Erken çekilmeden sonra",
+              "en": "After an early retreat"
+            },
+            "line": {
+              "tr": "Gemi sağlam, toplar soğuk. Söyle bana, neyi kurtardık?",
+              "en": "The ship's whole and the guns are cold. So tell me, what did we save?"
+            }
+          },
+          {
+            "context": {
+              "tr": "Duymadığı bir sorudan sonra",
+              "en": "After a question he didn't hear"
+            },
+            "line": {
+              "tr": "Güzel. Neyse sorduğun, cevabı evet.",
+              "en": "Fine by me. Whatever you asked, the answer's yes."
+            }
+          },
+          {
+            "context": {
+              "tr": "Sırrı öğrenildiğinde",
+              "en": "When his secret is known"
+            },
+            "line": {
+              "tr": "Çanı duyuyorum. Rüzgârı duyuyorum. Senin sesini duymuyorum, {captain_name}. Üç aydır dudağına bakıyorum.",
+              "en": "I can hear the bell. I can hear the wind. I can't hear you, {captain_name}. I've been watching your mouth for three months."
+            }
+          }
+        ]
+      },
+      "visual": {
+        "silhouette": {
+          "tr": "Geniş omuz, geriye atılmış baş, sağ yanını sana döner.",
+          "en": "Broad shoulders, head thrown back, always turning his right side to you."
+        },
+        "costume": {
+          "tr": "Kolları kesilmiş kırmızı yelek, barut lekeli beyaz gömlek, belinde kısa fitil çubuğu.",
+          "en": "A red waistcoat with the sleeves cut off, a powder-stained shirt, a short linstock at his belt."
+        },
+        "prop": {
+          "tr": "Sol yanağında barut benekleri. Elinde hep bir şey çevirir: zar, tapa, bozuk para.",
+          "en": "Powder specks in his left cheek. He is always turning something over in his fingers: a die, a plug, a coin."
+        },
+        "accent_colour": "#A63D2F",
+        "expressions": [
+          {
+            "tr": "sırıtan",
+            "en": "grinning"
+          },
+          {
+            "tr": "duymayan, gülümseyerek bakan",
+            "en": "not hearing, and smiling to cover it"
+          },
+          {
+            "tr": "öfke, çene önde",
+            "en": "angry, jaw out"
+          },
+          {
+            "tr": "top başında tam dikkat",
+            "en": "at the gun, wholly attentive"
+          },
+          {
+            "tr": "yalnızken yorgun",
+            "en": "tired, when alone"
+          }
+        ],
+        "avoid": {
+          "tr": "Aptal kabadayı. Zekidir, planlıdır, sevilir.",
+          "en": "The stupid bully. He is clever, he plans ahead, and people like him."
+        }
+      },
+      "arc": {
+        "title": {
+          "tr": "Sağ Taraf",
+          "en": "The Right Side"
+        },
+        "question": {
+          "tr": "Gücünü kaybetmekte olan biri, elindekini paylaşmayı kabul eder mi?",
+          "en": "Will a man who is losing his strength agree to share what is left of it?"
+        },
+        "steps": [
+          {
+            "step": 1,
+            "scene": "scene.shaw_will_tarrant",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              }
+            ],
+            "premise": {
+              "tr": "Shaw bir gece topun üstünde oturup Will Tarrant'ı anlatır: “Biri adını verdi. Kim, bilmiyorum. Bulursam ne yapacağımı biliyorum.”",
+              "en": "One night Shaw sits on a gun and tells you about Will Tarrant. “Somebody gave them his name. I don't know who. I do know what I'll do.”"
+            },
+            "player_choice": {
+              "tr": "Aramasına yardım sözü ver, unutmasını iste, ya da dinle ve bir şey söyleme.",
+              "en": "Promise to help him find out, tell him to let it go, or listen and say nothing."
+            }
+          },
+          {
+            "step": 2,
+            "scene": "scene.shaw_missed_order",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 2
+              },
+              {
+                "state": "flag.arc_shaw_1",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Talimde “dur” emri verildi, Shaw'un topu yine ateşledi. Bir topçunun eli yandı. Shaw güldü, kimse gülmedi.",
+              "en": "At gun drill the order was to hold, and Shaw's gun fired anyway. A man burned his hand. Shaw laughed. Nobody else did."
+            },
+            "player_choice": {
+              "tr": "Yalnızken sor, tayfanın önünde sor, ya da suçu fitile at.",
+              "en": "Ask him alone, ask him in front of the hands, or blame the match."
+            }
+          },
+          {
+            "step": 3,
+            "scene": "scene.shaw_two_voices",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 4
+              },
+              {
+                "state": "flag.arc_shaw_2",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Shaw yanına gelir: ya ona açıkça emir ortaklığı verirsin, ya da duyabildiği son oylamada karşına çıkar.",
+              "en": "Shaw comes to you. Either you give him an open share in command, or he stands against you while he can still hear the count."
+            },
+            "player_choice": {
+              "tr": "Emirlerini el işaretiyle tekrar eden bir ortak yap, ya da reddet ve oylamayı bekle.",
+              "en": "Make him your second, with every order repeated by hand signal, or refuse and wait for the vote."
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "key": "stands",
+            "flag": "flag.arc_shaw_stands",
+            "title": {
+              "tr": "İki Ses",
+              "en": "Two Voices"
+            },
+            "requires": [
+              {
+                "state": "trust.crew.shaw",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              },
+              {
+                "state": "pillar.courage",
+                "operator": "greater_than_or_equal",
+                "value": 0
+              }
+            ],
+            "text": {
+              "tr": "Shaw sağırlığını topçularına kendisi söyler. Topların başında emirler artık el işaretiyle verilir ve gemi bir daha yanlış ateş açmaz.",
+              "en": "Shaw tells his gunners himself. Orders at the guns are given by hand from then on, and no gun fires out of turn again."
+            },
+            "ending_line": {
+              "tr": "Shaw Petit-Goâve rıhtımında genç topçulara işaret öğretiyor. Yaşlılar onu düzeltiyor.",
+              "en": "Shaw teaches the signs to young gunners on the quay at Petit-Goâve. The old ones correct him."
+            }
+          },
+          {
+            "key": "rival",
+            "flag": "flag.arc_shaw_rival",
+            "title": {
+              "tr": "Karşı Aday",
+              "en": "The Other Candidate"
+            },
+            "requires": [],
+            "text": {
+              "tr": "Shaw bunu saklamaz. Direğin dibinde durur ve kaptanlığı istediğini söyler. Sebebini soran olmaz, o da söylemez.",
+              "en": "Shaw makes no secret of it. He stands at the mast and says he wants the captaincy. Nobody asks him the reason, and he doesn't give it."
+            },
+            "ending_line": {
+              "tr": "Shaw bir kış daha denizde kaldı. Sonra bir sabah çanı duymadı. Bunu kimseye söylemedi, vardiyasına yetişti.",
+              "en": "Shaw had one more winter at sea. Then one morning he did not hear the bell. He told nobody, and was in time for his watch."
+            }
+          }
+        ],
+        "if_lost": {
+          "tr": "Shaw öldü. Topçular o gün emri sesle değil, elle verdi. Kimse onlara söylememişti.",
+          "en": "Shaw is dead. That day the gunners passed the order by hand. Nobody had told them to."
+        },
+        "short_endings": {
+          "high": {
+            "tr": "Shaw adını bağırdı, iskelenin öbür ucundan. Herkes dönüp baktı.",
+            "en": "Shaw shouted your name from the far end of the landing. Everybody turned to look."
+          },
+          "middle": {
+            "tr": "Shaw kesesini havaya attı, tuttu, gitti.",
+            "en": "Shaw tossed his purse in the air, caught it and left."
+          },
+          "low": {
+            "tr": "Shaw elini uzatmadı. “Harrow da sıkardı” dedi.",
+            "en": "Shaw did not offer his hand. “Harrow used to,” he said."
+          }
+        }
+      }
+    },
+    {
+      "id": "crew.baptiste",
+      "name": "Isaac Baptiste",
+      "role": {
+        "tr": "Cerrah",
+        "en": "Surgeon"
+      },
+      "birth_year": 1675,
+      "birthplace": {
+        "tr": "Petit-Goâve, Saint-Domingue",
+        "en": "Petit-Goâve, Saint-Domingue"
+      },
+      "aboard_since": 1712,
+      "one_line": {
+        "tr": "Ölenlerin listesini tutar ve listeyi kimin uzattığını yazar.",
+        "en": "He keeps a list of the dead, and beside each name, whose order it was."
+      },
+      "values": [
+        "fairness"
+      ],
+      "inverse_value": "courage",
+      "influences": [],
+      "reward_rival": "crew.shaw",
+      "past": {
+        "tr": "Annesi özgür bir ebeydi, babası La Rochelle'li bir gemi cerrahı. Özgür doğdu. Babasının yanında, sonra La Rochelle hastanesinde yetişti. Fransız beratlı gemilerinde çalıştı. 1708'de İngilizlere esir düştü ve bir daha bir Fransız gemisine dönmedi. 1712'den beri Good Intent'te.",
+        "en": "His mother was a free midwife, his father a ship's surgeon from La Rochelle. He was born free. He trained beside his father and then in the hospital at La Rochelle, and served in French privateers. The English took him prisoner in 1708 and he never went back to a French ship. He has been in the Good Intent since 1712."
+      },
+      "want": {
+        "tr": "On iki yataklı bir ev, kapısında kendi adı. Kapı içeriden kilitlenecek.",
+        "en": "A house with twelve beds and his own name on the door. The door will lock from the inside."
+      },
+      "fear": {
+        "tr": "Bir limanda birinin kâğıdına bakıp başını kaldırmaması.",
+        "en": "That one day, in some port, a man will read his paper and not look up."
+      },
+      "secret": {
+        "tr": "Taşıdığı özgürlük belgesi sahte. Gerçeği 1708'de yandı. Belgenin söylediği her şey doğru, belge doğru değil.",
+        "en": "The certificate of freedom he carries is a forgery. The real one burned in 1708. Everything it says is true. The paper isn't."
+      },
+      "contradiction": {
+        "tr": "Kaptandan doğruyu ister, ölmekte olan adama yalan söyler.",
+        "en": "He demands the truth from captains and lies to dying men."
+      },
+      "never": {
+        "tr": "Kimin yarası olduğuna bakarak sıra vermez. Bir bedene fiyat biçmez. Bir hastasının sırrını, sorulsa da söylemez; hasta başkasını tehlikeye atıyorsa bunu önce hastaya söyler.",
+        "en": "He won't choose whom to treat first by who they are. He won't put a price on a body. He won't give up a patient's secret, even when asked. If the patient is a danger to others, he tells the patient so first."
+      },
+      "trust": {
+        "earns": [
+          {
+            "fact": "fact.wounded_paid",
+            "text": {
+              "tr": "Yaralının parasını ilk limanda, eksiksiz ödersen.",
+              "en": "You pay the wounded in full at the first port."
+            }
+          },
+          {
+            "fact": "fact.retreat_saved_ship",
+            "text": {
+              "tr": "Can kurtarmak için geri çekilirsen.",
+              "en": "You pull back to save lives."
+            }
+          },
+          {
+            "fact": "fact.captives_released",
+            "text": {
+              "tr": "Esirleri sağ ve aç olmadan salarsan.",
+              "en": "You let captives go alive and fed."
+            }
+          },
+          {
+            "fact": "fact.waived_half_share",
+            "text": {
+              "tr": "Kendi payını ortaya koyarsan.",
+              "en": "You put your own share on the table."
+            }
+          }
+        ],
+        "loses": [
+          {
+            "fact": "fact.wasted_lives",
+            "text": {
+              "tr": "Adamlar karşılığında hiçbir şey alınmayan bir dövüşte ölürse.",
+              "en": "Men die in a fight that gains nothing."
+            }
+          },
+          {
+            "fact": "fact.wounded_unpaid",
+            "text": {
+              "tr": "Yaralıyı parası için bekletirsen.",
+              "en": "You keep a wounded man waiting for his money."
+            }
+          },
+          {
+            "fact": "fact.captives_misused",
+            "text": {
+              "tr": "Esir dövülür, aç bırakılır ya da kıyıya atılırsa.",
+              "en": "Captives are beaten, starved or dumped ashore."
+            }
+          },
+          {
+            "fact": "fact.fought_on_and_lived",
+            "text": {
+              "tr": "Batan gemide dövüşmeyi seçersen. Kazanmış olman onu ilgilendirmez.",
+              "en": "You choose to fight on in a sinking ship. That you won is no concern of his."
+            }
+          }
+        ]
+      },
+      "relations": {
+        "captain.player": {
+          "tr": "Henüz karar vermedi. Harrow'a da ilk yıl bir şey dememişti.",
+          "en": "He hasn't made up his mind. He said nothing about Harrow either, for the first year."
+        },
+        "crew.mercer": {
+          "tr": "Mercer'ın saydığı şeyi sever, saymadığı şeyi merak eder.",
+          "en": "He likes what Mercer counts, and wonders about what he leaves out."
+        },
+        "crew.shaw": {
+          "tr": "Kulağını üç kere muayene etti. Üçünde de aynı şeyi söyledi. Bir daha sorarsa dördüncüyü de söyleyecek.",
+          "en": "He has examined that ear three times and said the same thing each time. If Shaw asks again, he will say it a fourth."
+        },
+        "crew.cole": {
+          "tr": "Birbirlerine alet ödünç verirler. Testere iki işe de yarar; bu şakayı yalnız ikisi yapar.",
+          "en": "They lend each other tools. The saw does for either trade. Only those two are allowed that joke."
+        },
+        "crew.rooke": {
+          "tr": "Rooke bir kere kâğıdına baktı ve gereğinden uzun baktı. Baptiste o günden beri bekliyor.",
+          "en": "Rooke once looked at his paper, and looked a little too long. Baptiste has been waiting ever since."
+        },
+        "harrow": {
+          "tr": "Listesinde Harrow'un adının yanında on yedi ad var.",
+          "en": "There are seventeen names on his list with Harrow's beside them."
+        }
+      },
+      "voice": {
+        "address": {
+          "tr": "Kaptana “siz” der, “Kaptan” der. Kızınca unvanı bırakır, yalnız “siz” der.",
+          "en": "Says “Captain”. When he is angry he drops the title and says only “you”."
+        },
+        "rules": [
+          {
+            "tr": "Cümlesi tam ve özenlidir. Soru sorar, cevabı bekler.",
+            "en": "Complete, careful sentences. He asks a question and waits for the answer."
+          },
+          {
+            "tr": "İnce ve kuru bir mizahı vardır. Kötü haberde şaka yapmaz.",
+            "en": "A dry, quiet humour, which he puts away for bad news."
+          },
+          {
+            "tr": "İnsandan adıyla söz eder. “Yaralı” demez, “Tobias Finch” der.",
+            "en": "He uses people's names. He doesn't say “the wounded man”. He says “Tobias Finch”."
+          },
+          {
+            "tr": "Aksanı yazıyla taklit edilmez. Fransızca sözcük yalnız ablasıyla konuşurken geçer.",
+            "en": "His accent is never spelled out. French appears only when he speaks with his sister."
+          }
+        ],
+        "samples": [
+          {
+            "context": {
+              "tr": "Rampadan önce",
+              "en": "Before a boarding"
+            },
+            "line": {
+              "tr": "Bana sayı vermeyin Kaptan. Ad verin. Kimleri gönderiyorsunuz?",
+              "en": "Don't give me a number, Captain. Give me names. Whom are you sending?"
+            }
+          },
+          {
+            "context": {
+              "tr": "Sessiz bir akşam",
+              "en": "A quiet evening"
+            },
+            "line": {
+              "tr": "Bugün kimseyi dikmedim. Bunu deftere yazın, güzel bir gündü.",
+              "en": "I sewed up nobody today. Put that in the log. It was a good day."
+            }
+          },
+          {
+            "context": {
+              "tr": "Yaralı parası gecikince",
+              "en": "When the injury money is late"
+            },
+            "line": {
+              "tr": "Finch'in bacağı bekleyemedi. Parası neden bekliyor?",
+              "en": "Finch's leg couldn't wait. Why should his money?"
+            }
+          },
+          {
+            "context": {
+              "tr": "Kâğıdı sorulduğunda",
+              "en": "When his paper is questioned"
+            },
+            "line": {
+              "tr": "Kâğıt sahte. Ben değilim.",
+              "en": "The paper is false. I am not."
+            }
+          },
+          {
+            "context": {
+              "tr": "Boşa giden bir dövüşten sonra",
+              "en": "After a fight that gained nothing"
+            },
+            "line": {
+              "tr": "Dört kişi. Hepsine iyileşeceksin dedim. Şimdi siz bana ne diyeceksiniz?",
+              "en": "Four of them. I told each one he would get well. What are you going to tell me?"
+            }
+          }
+        ]
+      },
+      "visual": {
+        "silhouette": {
+          "tr": "Dik duruş, dar omuz, uzun parmaklar. Ellerini önünde temiz tutar.",
+          "en": "Upright, narrow-shouldered, long-fingered. He holds his clean hands in front of him."
+        },
+        "costume": {
+          "tr": "Koyu tenli, şakakları kırlaşmış bir adam. Kahverengi önlük altında iyi dikilmiş siyah yelek. Burna takılan sapsız yuvarlak gözlük, köprüsü telle onarılmış.",
+          "en": "A dark-skinned man, grey at the temples. A well-cut black waistcoat under a brown apron. Round nose spectacles without side arms, the bridge mended with wire."
+        },
+        "prop": {
+          "tr": "Küçük, meşin kaplı defter: liste.",
+          "en": "A small book bound in leather. This is the list."
+        },
+        "accent_colour": "#C08A2E",
+        "expressions": [
+          {
+            "tr": "dinleyen",
+            "en": "listening"
+          },
+          {
+            "tr": "kuru gülümseme",
+            "en": "a dry smile"
+          },
+          {
+            "tr": "ameliyatta, yüzü boş",
+            "en": "at work, face empty"
+          },
+          {
+            "tr": "soğuk öfke",
+            "en": "cold anger"
+          },
+          {
+            "tr": "kâğıdı uzatırken",
+            "en": "holding out his paper"
+          }
+        ],
+        "avoid": {
+          "tr": "Egzotik büyücü ya da mağdur figürü. O gemideki en iyi eğitimli kişidir ve bunu bilir.",
+          "en": "The exotic healer, or the victim. He is the best-educated person aboard and he knows it."
+        }
+      },
+      "arc": {
+        "title": {
+          "tr": "On İki Yatak",
+          "en": "Twelve Beds"
+        },
+        "question": {
+          "tr": "Saydığı ölülerin karşısına bir şey koyabilecek mi?",
+          "en": "Can he put anything in the other pan of the scale?"
+        },
+        "steps": [
+          {
+            "step": 1,
+            "scene": "scene.baptiste_list",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              }
+            ],
+            "premise": {
+              "tr": "Baptiste listeyi gösterir. Harrow'un sütununda on yedi ad var. Senin sütunun boş. Tek isteği var: rampadan önce haber verilsin.",
+              "en": "Baptiste shows you the list. Harrow's column has seventeen names. Yours is empty. He asks for one thing: to be told before any boarding."
+            },
+            "player_choice": {
+              "tr": "Söz ver, elinden geleni yapacağını söyle, ya da sütunu kapatmasını emret.",
+              "en": "Give your word, say you will do what you can, or order him to rule the column off."
+            }
+          },
+          {
+            "step": 2,
+            "scene": "scene.baptiste_paper",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 2
+              },
+              {
+                "state": "flag.arc_baptiste_1",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Limanda bir memur Baptiste'in kâğıdını ışığa tutar. Rooke bir adım öne çıkar ve durur; bir şey biliyordur.",
+              "en": "In port an official holds Baptiste's paper up to the light. Rooke takes a step forward and stops. He knows something."
+            },
+            "player_choice": {
+              "tr": "Kendi adını kefil yaz, memuru parayla oyala, ya da Rooke'tan daha iyi bir kâğıt iste.",
+              "en": "Sign as his surety, pay the man to look away, or ask Rooke for a better paper."
+            }
+          },
+          {
+            "step": 3,
+            "scene": "scene.baptiste_door",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 4
+              },
+              {
+                "state": "flag.arc_baptiste_2",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Marguerite mektup yazmıştır: Petit-Goâve'de satılık bir ev var, on iki yatak alır. Baptiste para istemez. Fiyatı söyler ve susar.",
+              "en": "Marguerite has written. There is a house for sale in Petit-Goâve, big enough for twelve beds. Baptiste doesn't ask for money. He tells you the price and stops talking."
+            },
+            "player_choice": {
+              "tr": "Ortak kasadan pay ayırmayı öner, kendi payından ver, ya da şimdi olmaz de.",
+              "en": "Propose setting money aside from the chest, give it from your own share, or say not now."
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "key": "door",
+            "flag": "flag.arc_baptiste_door",
+            "title": {
+              "tr": "İçeriden Kilitli Kapı",
+              "en": "A Door That Locks from Inside"
+            },
+            "requires": [
+              {
+                "state": "trust.crew.baptiste",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              },
+              {
+                "state": "flag.echo_spent_lives",
+                "operator": "not_equals",
+                "value": true
+              }
+            ],
+            "text": {
+              "tr": "Ev alınır. İlk hasta Good Intent'ten bir güvertecidir. Baptiste o gün listeye yeni bir sütun açar: yaşayanlar.",
+              "en": "The house is bought. Its first patient is a deckhand from the Good Intent. That day Baptiste starts a new column in the book, for the living."
+            },
+            "ending_line": {
+              "tr": "Kapıda “I. Baptiste, Cerrah” yazıyor. On iki yatağın on biri dolu. Biri hep boş duruyor, neden diye sorulmuyor.",
+              "en": "The sign says I. Baptiste, Surgeon. Eleven of the twelve beds are full. One is always kept empty, and nobody asks why."
+            }
+          },
+          {
+            "key": "list",
+            "flag": "flag.arc_baptiste_list",
+            "title": {
+              "tr": "Liste Okundu",
+              "en": "The List Is Read"
+            },
+            "requires": [],
+            "text": {
+              "tr": "Baptiste listeyi direğin dibinde okur. Yalnız adları ve emri vereni. Yorum yapmaz. Okuması bitince alet çantasını toplar.",
+              "en": "Baptiste reads the list at the mast. Only the names, and who gave each order. He adds nothing. When he has finished he packs his instruments."
+            },
+            "ending_line": {
+              "tr": "Baptiste listeyi sana bıraktı. Son sayfada boş satırlar var.",
+              "en": "Baptiste left you the list. There are empty lines on the last page."
+            }
+          }
+        ],
+        "if_lost": {
+          "tr": "Baptiste öldü. Listeye onun adını Cole yazdı. Yanındaki sütunu boş bıraktı.",
+          "en": "Baptiste is dead. Cole wrote his name on the list. He left the next column blank."
+        },
+        "if_lost_if_cole_absent": {
+          "tr": "Baptiste öldü. Listeye onun adını, yazmayı ondan öğrenen bir güverteci yazdı. Yanındaki sütunu boş bıraktı.",
+          "en": "Baptiste is dead. A deckhand he had taught to write put his name on the list, and left the next column blank."
+        },
+        "short_endings": {
+          "high": {
+            "tr": "Baptiste elini verdi. Eli titremiyordu.",
+            "en": "Baptiste gave you his hand. It was quite steady."
+          },
+          "middle": {
+            "tr": "Baptiste sana bir merhem kavanozu bıraktı ve nasıl kullanılacağını iki kere anlattı.",
+            "en": "Baptiste left you a jar of salve and explained twice how to use it."
+          },
+          "low": {
+            "tr": "Baptiste vedalaşmadı. Yaralılarla vedalaştı.",
+            "en": "Baptiste did not say goodbye to you. He said goodbye to the wounded."
+          }
+        }
+      }
+    },
+    {
+      "id": "crew.cole",
+      "name": "Ansel Cole",
+      "role": {
+        "tr": "Marangoz",
+        "en": "Carpenter"
+      },
+      "birth_year": 1661,
+      "birthplace": {
+        "tr": "Port Royal, Jamaika",
+        "en": "Port Royal, Jamaica"
+      },
+      "aboard_since": 1709,
+      "one_line": {
+        "tr": "Gemiyi o yaptı. Nerede kırılacağını da biliyor.",
+        "en": "He built the ship. He knows where she will break."
+      },
+      "values": [
+        "seamanship"
+      ],
+      "inverse_value": null,
+      "influences": [
+        "cohort.artisans"
+      ],
+      "reward_rival": "crew.rooke",
+      "past": {
+        "tr": "Port Royal'da gemi ustasıydı. 7 Haziran 1692'de kasabanın yarısı denize kaydı. Karısı Marian ve atölyesi o yarıdaydı. On yedi yıl sonra Penhallow Evi için Good Intent'i yaptı. Gemi suya indiği gün Cole da bindi ve bir daha inmedi.",
+        "en": "He was a shipwright at Port Royal. On the seventh of June 1692 half the town slid into the sea, with his wife Marian and his yard in it. Seventeen years later he built the Good Intent for Penhallow House. He went aboard on the day she was launched and has not lived ashore since."
+      },
+      "want": {
+        "tr": "Geminin savaşta değil, yaşlılıktan, bir kumsalda ölmesi. Kendisinden sonra.",
+        "en": "For the ship to die of old age on a beach, and not in a fight. After he does."
+      },
+      "fear": {
+        "tr": "Kara. Karanın durduğuna inanmıyor.",
+        "en": "Dry land. He doesn't believe it stays where it is."
+      },
+      "secret": {
+        "tr": "Omurganın eki çürük. 1709'da Penhallow Evi kuru meşeyi pahalı buldu, Cole yaş keresteyle ek yaptı ve sağlamdır diye imza attı. Tayfanın “Dul” dediği sızıntı oradan gelir.",
+        "en": "The scarf in the keel is bad. In 1709 Penhallow House thought seasoned oak too dear. Cole made the joint in green timber and signed that it was sound. The leak the crew call the Widow comes from there."
+      },
+      "contradiction": {
+        "tr": "Tahta yalan söylemez der. Yedi yıldır tahta adına yalan söylüyor.",
+        "en": "He says timber doesn't lie. He has been lying on its behalf for seven years."
+      },
+      "never": {
+        "tr": "Gemiyi terk eden ilk kişi olmaz. Çalışmayan bir şeye “tamam” demez, bir kere dedi. Karada uyumaz.",
+        "en": "He won't be the first to leave her. He won't call a thing sound when it isn't. He did that once. He won't sleep ashore."
+      },
+      "trust": {
+        "earns": [
+          {
+            "fact": "fact.ship_made_whole",
+            "text": {
+              "tr": "Limanda para varken önce gemiyi onarırsan.",
+              "en": "There is money in port and you spend it on the ship first."
+            }
+          },
+          {
+            "fact": "fact.storm_mastered",
+            "text": {
+              "tr": "Fırtınada gemiyi dinler ve zorlamazsan.",
+              "en": "You listen to her in a storm and don't force her."
+            }
+          },
+          {
+            "fact": "fact.hunter_evaded",
+            "text": {
+              "tr": "Kraliyet gemisini topla değil, yelkenle geride bırakırsan.",
+              "en": "You leave the King's ship behind with sail and not with shot."
+            }
+          },
+          {
+            "fact": "fact.retreat_saved_ship",
+            "text": {
+              "tr": "Gemi yaralıyken dövüşü bırakırsan.",
+              "en": "The ship is hurt and you break off."
+            }
+          }
+        ],
+        "loses": [
+          {
+            "fact": "fact.sailed_broken",
+            "text": {
+              "tr": "Gövdesi yaralı gemiyle limandan çıkarsan.",
+              "en": "You leave port with her hull still broken."
+            }
+          },
+          {
+            "fact": "fact.poor_seamanship",
+            "text": {
+              "tr": "Uyarıya rağmen kötü havaya girersen.",
+              "en": "You take her into bad weather after you were warned."
+            }
+          },
+          {
+            "fact": "fact.powder_ran_dry",
+            "text": {
+              "tr": "Dövüşün ortasında barut biterse. Hazırlıksız demektir.",
+              "en": "The powder runs out in mid-fight. It means nobody prepared."
+            }
+          },
+          {
+            "fact": "fact.surrendered_again",
+            "text": {
+              "tr": "Gemiyi iki kere yabancı ellere bırakırsan.",
+              "en": "You hand her over to strangers twice."
+            }
+          }
+        ]
+      },
+      "relations": {
+        "captain.player": {
+          "tr": "Dört yıldır rotayı sen çiziyordun. Gemiyi hiç oturtmadın. Bu onun için bir referanstır.",
+          "en": "You laid the courses for four years and never put her aground. As far as he is concerned, that is a reference."
+        },
+        "crew.mercer": {
+          "tr": "Mercer sayıyı sorar, Cole sayıyı söyler. Yalnız tulumba sayısında duraklar.",
+          "en": "Mercer asks for figures and Cole gives them. He only hesitates over the pump."
+        },
+        "crew.shaw": {
+          "tr": "Her top ateşinde ayağının altındaki tahtayı dinler. Shaw'a kızgın değil. Ondan korkuyor.",
+          "en": "At every shot he listens to the plank under his foot. He isn't angry with Shaw. He is afraid of him."
+        },
+        "crew.baptiste": {
+          "tr": "Baptiste onu karada muayene etmek ister. Cole gülümser ve gemide kalır.",
+          "en": "Baptiste wants to examine him ashore. Cole smiles and stays on board."
+        },
+        "crew.rooke": {
+          "tr": "Kâtibin çantasında geminin tapusu var. Cole o çantayı bir çivi kutusuna bakar gibi izler.",
+          "en": "The clerk's case has the ship's title in it. Cole watches that case the way he would watch a box of his own nails."
+        },
+        "harrow": {
+          "tr": "Harrow sızıntıyı biliyordu ve parayı başka yere harcadı. Cole ona kızamıyor, çünkü sebebini de biliyordu.",
+          "en": "Harrow knew about the leak and spent the money elsewhere. Cole can't be angry with him. Harrow knew the cause of it, too."
+        }
+      },
+      "voice": {
+        "address": {
+          "tr": "Kaptana “sen” der. Geminin adını kullanmaz, “kız” der.",
+          "en": "Says “you” and “she”. “She” is always the ship."
+        },
+        "rules": [
+          {
+            "tr": "Yavaş konuşur, cümlenin ortasında durur ve bir yeri tıklatır.",
+            "en": "Slow. He stops halfway through a sentence to knock on something."
+          },
+          {
+            "tr": "İnsanları tahta gibi tarif eder: yaş, kuru, budaklı, çatlak.",
+            "en": "Describes people as timber: green, seasoned, knotty, split."
+          },
+          {
+            "tr": "“Bilmiyorum” demez, “dinlemem lazım” der.",
+            "en": "Never says “I don't know”. He says “I'd have to listen”."
+          },
+          {
+            "tr": "Yalan söylerken uzun konuşur.",
+            "en": "When he is lying he talks at length."
+          }
+        ],
+        "samples": [
+          {
+            "context": {
+              "tr": "Gemiyi tanıtırken",
+              "en": "Introducing the ship"
+            },
+            "line": {
+              "tr": "Şuraya elini koy. Hissettin mi? Uyuyor. Uyandırma.",
+              "en": "Put your hand there. Feel that? She's asleep. Leave her be."
+            }
+          },
+          {
+            "context": {
+              "tr": "Ağır top istendiğinde",
+              "en": "When heavier guns are proposed"
+            },
+            "line": {
+              "tr": "Bu kız dört librelik için yapıldı. Altılık koyarsan ilk salvoda sana küser, ikincide açılır.",
+              "en": "She was built for four-pounders. Put sixes in her and she'll sulk at the first broadside and open at the second."
+            }
+          },
+          {
+            "context": {
+              "tr": "Limanda karaya çağrılınca",
+              "en": "Invited ashore"
+            },
+            "line": {
+              "tr": "Siz gidin. Benim burada kalmam lazım. Birinin kalması lazım.",
+              "en": "You go. I'd best stay with her. Somebody had best."
+            }
+          },
+          {
+            "context": {
+              "tr": "Sızıntı sorulduğunda, yalan söylerken",
+              "en": "Asked about the leak, and lying"
+            },
+            "line": {
+              "tr": "Dul mu? Her geminin bir dulu olur, tahta terler, mevsimdendir, kuzey rüzgârı da çekti, merak etme sen.",
+              "en": "The Widow? Every ship has one. Timber sweats, it's the season, and we've had all that north wind on her. Nothing to trouble you."
+            }
+          },
+          {
+            "context": {
+              "tr": "İtiraf ederken",
+              "en": "Confessing"
+            },
+            "line": {
+              "tr": "Ek yaş ağaçtan. Ben yaptım. Sağlam diye imzaladım.",
+              "en": "The scarf's green wood. I cut it. I signed for it."
+            }
+          }
+        ]
+      },
+      "visual": {
+        "silhouette": {
+          "tr": "Kısa, kambur, büyük elli. Hep bir yere dokunuyor.",
+          "en": "Small, stooped, big-handed, always touching some part of the ship."
+        },
+        "costume": {
+          "tr": "Talaş rengi önlük, kulağının arkasında kurşun kalem, sol başparmağında tırnak yok. Çıplak ayak.",
+          "en": "A sawdust-coloured apron, a lead pencil behind his ear, no nail on the left thumb. Barefoot."
+        },
+        "prop": {
+          "tr": "Tahta tokmak. Vurmak için değil, dinlemek için.",
+          "en": "A wooden mallet. He uses it for listening."
+        },
+        "accent_colour": "#8A6A44",
+        "expressions": [
+          {
+            "tr": "kulağı tahtada, dinleyen",
+            "en": "ear to the timber, listening"
+          },
+          {
+            "tr": "çocuksu sevinç",
+            "en": "a boy's delight"
+          },
+          {
+            "tr": "kaçamak, fazla konuşan",
+            "en": "evasive, saying too much"
+          },
+          {
+            "tr": "karaya bakan, donuk",
+            "en": "looking at land, gone still"
+          },
+          {
+            "tr": "yas",
+            "en": "grief"
+          }
+        ],
+        "avoid": {
+          "tr": "Bunak ihtiyar. Elli beş yaşında, keskin ve becerikli.",
+          "en": "The dotty old man. He is fifty-five, sharp and very skilled."
+        }
+      },
+      "arc": {
+        "title": {
+          "tr": "Dul",
+          "en": "The Widow"
+        },
+        "question": {
+          "tr": "Sevdiği şeyi, kusurunu söyleyerek kurtarabilir mi?",
+          "en": "Can he save what he loves by saying what is wrong with it?"
+        },
+        "steps": [
+          {
+            "step": 1,
+            "scene": "scene.cole_widow_weeps",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              }
+            ],
+            "premise": {
+              "tr": "Dul her zamankinden çok ağlıyor. Cole iki gün sakin su ister ama sebebini anlatırken fazla konuşur.",
+              "en": "The Widow is weeping more than usual. Cole asks for two days in quiet water, and explains at rather too much length."
+            },
+            "player_choice": {
+              "tr": "İki günü ver, tulumbaya adam ekle, ya da “yeterince kuru” de.",
+              "en": "Give him the two days, put more hands on the pump, or tell him she is dry enough."
+            }
+          },
+          {
+            "step": 2,
+            "scene": "scene.cole_bad_scarf",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 2
+              },
+              {
+                "state": "flag.arc_cole_1",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Cole seni ambara indirir, lambayı omurgaya tutar ve 1709'da ne imzaladığını söyler.",
+              "en": "Cole takes you down into the hold, puts the lamp to the keel and tells you what he signed in 1709."
+            },
+            "player_choice": {
+              "tr": "Aranızda tut, tayfaya söyle, ya da ona bunu kendisinin söylemesi için süre ver.",
+              "en": "Keep it between you, tell the company, or give him time to tell them himself."
+            }
+          },
+          {
+            "step": 3,
+            "scene": "scene.cole_new_bone",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 4
+              },
+              {
+                "state": "flag.arc_cole_2",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Omurga eki değişebilir: temiz kumsal, kuru meşe, bir seferlik para. Ya da birkaç cıvata ve dua.",
+              "en": "The scarf can be replaced. It needs a clean beach, seasoned oak and a voyage's worth of money. Or there are bolts, and prayer."
+            },
+            "player_choice": {
+              "tr": "Parayı ver ve gemiyi yatır, ya da cıvatalarla devam et.",
+              "en": "Pay for it and lay her over, or carry on with the bolts."
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "key": "mended",
+            "flag": "flag.arc_cole_mended",
+            "title": {
+              "tr": "Tulumbasız Gece",
+              "en": "A Night Without the Pump"
+            },
+            "requires": [
+              {
+                "state": "trust.crew.cole",
+                "operator": "greater_than_or_equal",
+                "value": 0
+              },
+              {
+                "state": "company.cash",
+                "operator": "greater_than_or_equal",
+                "value": 24
+              }
+            ],
+            "text": {
+              "tr": "Eski ek sökülür. Cole çürük parçayı atmaz, kendi sandığına koyar. O gece tulumba susar ve kimse uyuyamaz, çünkü sese alışmışlardır.",
+              "en": "The old scarf comes out. Cole doesn't throw the rotten piece away. He puts it in his own chest. That night the pump is silent and nobody can sleep, they are so used to the noise."
+            },
+            "ending_line": {
+              "tr": "Cole artık karada uyuyor. Yatağını kendi yaptı, o çürük eki de başucuna koydu.",
+              "en": "Cole sleeps ashore now. He built the bed himself, and keeps the rotten scarf at the head of it."
+            }
+          },
+          {
+            "key": "unmended",
+            "flag": "flag.arc_cole_unmended",
+            "title": {
+              "tr": "Cıvatalar",
+              "en": "Bolts"
+            },
+            "requires": [],
+            "text": {
+              "tr": "Cole cıvataları çakar ve tayfaya artık gerçeği söyler: “Bizi taşır. Ne kadar, bilmiyorum.” Bilmiyorum dediğini ilk kez duyarlar.",
+              "en": "Cole drives the bolts and tells the company the truth. “She'll carry us. How long, I don't know.” It is the first time they have heard him say he doesn't know."
+            },
+            "ending_line": {
+              "tr": "Cole tulumbanın kolunu söküp yanında götürdü. Geminin sağlam olmadığını artık soran herkese söylüyor.",
+              "en": "Cole took the pump handle away with him. He tells anyone who asks that she was never sound."
+            }
+          }
+        ],
+        "if_lost": {
+          "tr": "Cole öldü. Tokmağı ırgata asıldı. Sızıntının yerini artık yalnız sen biliyorsun, belki.",
+          "en": "Cole is dead. They hung his mallet on the capstan. If anyone still knows where she leaks from, it is you."
+        },
+        "short_endings": {
+          "high": {
+            "tr": "Cole sana bir takoz verdi. “Kapı çarparsa” dedi.",
+            "en": "Cole gave you a wedge of cedar. “For when the door bangs,” he said."
+          },
+          "middle": {
+            "tr": "Cole güverteye iki kere vurdu. Vedalaşmak buydu.",
+            "en": "Cole knocked twice on the deck. That was goodbye."
+          },
+          "low": {
+            "tr": "Cole sana bakmadı. Küpeştedeki yeni çiziğe baktı.",
+            "en": "Cole didn't look at you. He was looking at a new scratch on the rail."
+          }
+        }
+      }
+    },
+    {
+      "id": "crew.rooke",
+      "name": "Thomas Rooke",
+      "role": {
+        "tr": "Kâtip",
+        "en": "Clerk"
+      },
+      "birth_year": 1689,
+      "birthplace": {
+        "tr": "Cheapside, Londra",
+        "en": "Cheapside, London"
+      },
+      "aboard_since": 1715,
+      "one_line": {
+        "tr": "Deftere hiç yalan yazmadı. Bir ikinci defter olduğunu da hiç söylemedi.",
+        "en": "He has never written a lie in the ledger. He has never mentioned that there are two."
+      },
+      "values": [
+        "fortune"
+      ],
+      "inverse_value": null,
+      "influences": [],
+      "reward_rival": "crew.cole",
+      "past": {
+        "tr": "Babası borçtan Fleet hapishanesinde öldü. Rooke 1711'de Port Royal'a, Penhallow Evi'ne kâtip olarak geldi. Dört yıl boyunca şeker, barut ve insan satışlarının senetlerini temize çekti. 1715'te Harrow'un hesabını tutmak için gemiye konuldu.",
+        "en": "His father died a debtor in the Fleet prison. Rooke came to Port Royal in 1711 as a clerk at Penhallow House. For four years he made fair copies of bills of sale, for sugar, for powder and for people. In 1715 he was put aboard to keep Harrow's accounts."
+      },
+      "want": {
+        "tr": "Vazgeçilmez olmak. Rakamla: 300 sekizlik ve kapısında kendi adı yazan bir masa.",
+        "en": "To be indispensable. In figures: three hundred pieces of eight and a desk of his own."
+      },
+      "fear": {
+        "tr": "Borçlu bir adam olarak ölmek. Babasının ayakkabıları gardiyana kalmıştı.",
+        "en": "To die owing. The turnkey got his father's shoes."
+      },
+      "secret": {
+        "tr": "Penhallow Evi'nin adamı. Harrow'un hesabının bir kopyasını her limandan Eve gönderiyordu. Seçimden sonra bir mektup daha yazdı. Göndermedi, yırtmadı da.",
+        "en": "He is Penhallow House's man. From every port he sent the House a copy of Harrow's accounts. He has written one more letter since the election. He hasn't sent it. He hasn't torn it up either."
+      },
+      "contradiction": {
+        "tr": "Rakamlara karşı dürüst, insanlara karşı değil.",
+        "en": "Honest with figures. Less so with people."
+      },
+      "never": {
+        "tr": "Deftere yanlış rakam yazmaz. Sessizliğinin fiyatını gizlemez. Bir daha bir insanın satış senedini yazmaz; bunu söylediğinde sesi değişir.",
+        "en": "He won't enter a false figure. He won't pretend his silence is free. He won't write another bill of sale for a human being, and his voice changes when he says so."
+      },
+      "trust": {
+        "earns": [
+          {
+            "fact": "fact.hard_prize_taken",
+            "text": {
+              "tr": "Yazmaya değer bir rakam getirirsen.",
+              "en": "You bring him a figure worth writing down."
+            }
+          },
+          {
+            "fact": "fact.fat_division",
+            "text": {
+              "tr": "Bölüşmenin toplamı onu bile şaşırtırsa.",
+              "en": "The total surprises even him."
+            }
+          },
+          {
+            "fact": "fact.prize_taken",
+            "text": {
+              "tr": "Her sefer deftere bir satır eklenirse.",
+              "en": "Every voyage adds a line."
+            }
+          },
+          {
+            "fact": "fact.promise_kept",
+            "text": {
+              "tr": "Ona verdiğin sözü tutarsan. Yazılı olmasa da.",
+              "en": "You keep a promise you made to him, even one that wasn't in writing."
+            }
+          }
+        ],
+        "loses": [
+          {
+            "fact": "fact.no_division",
+            "text": {
+              "tr": "Sayfa boş kalırsa.",
+              "en": "The page stays blank."
+            }
+          },
+          {
+            "fact": "fact.surrendered_first",
+            "text": {
+              "tr": "Kazanılmış para bir bayrakla birlikte gidereyse.",
+              "en": "Money already earned goes down with the flag."
+            }
+          },
+          {
+            "fact": "fact.powder_wasted",
+            "text": {
+              "tr": "Barut yakılır, karşılığında bir şey yazılmazsa.",
+              "en": "Powder is burned and nothing is entered against it."
+            }
+          },
+          {
+            "fact": "fact.temptation_refused",
+            "text": {
+              "tr": "Son büyük avı geri çevirirsen. Doğru olduğunu bilir, yine de içi yanar.",
+              "en": "You turn down the last great prize. He knows you are right. It hurts him all the same."
+            }
+          }
+        ]
+      },
+      "relations": {
+        "captain.player": {
+          "tr": "41. sayfadaki satırı senin yazdığını biliyor. Söylemedi. Bildiğini bilmeni bekliyor.",
+          "en": "He knows it was you who wrote the line on page 41. He hasn't said so. He is waiting for you to notice that he knows."
+        },
+        "crew.mercer": {
+          "tr": "Çetelesiyle defteri karşılaştıran adamdan hoşlanır. İlk defa biri onun işini kontrol edecek kadar ciddiye alıyor.",
+          "en": "He likes being checked against the tally. Nobody had taken his work that seriously before."
+        },
+        "crew.shaw": {
+          "tr": "Ona zengin gemilerin adını verir. Karşılığında topçular onu tekmelemez.",
+          "en": "He gives Shaw the names of rich ships. In return the gunners leave him alone."
+        },
+        "crew.baptiste": {
+          "tr": "Kâğıdın sahte olduğunu ilk bakışta anladı. Bir yıldır susuyor. Bunun iyilik mi, yatırım mı olduğunu kendisi de bilmiyor.",
+          "en": "He knew the paper was forged the moment he saw it. He has kept quiet for a year. Whether that is kindness or an investment, he couldn't tell you."
+        },
+        "crew.cole": {
+          "tr": "Geminin tapusundaki imzayı tanır: “A. Cole, sağlamdır.”",
+          "en": "He knows the signature on the ship's papers. “A. Cole. Sound.”"
+        },
+        "harrow": {
+          "tr": "Harrow'u okuyordu, satır satır. Düşeceğini herkesten önce rakamlardan gördü ve kimseye söylemedi.",
+          "en": "He read Harrow line by line. He saw the fall coming in the figures before anybody else, and told no one."
+        }
+      },
+      "voice": {
+        "address": {
+          "tr": "Kaptana “siz” der. “Efendim” demez, bunu fark ettirmek ister.",
+          "en": "Says “Captain”, never “sir”, and hopes you will notice."
+        },
+        "rules": [
+          {
+            "tr": "Düzgün ve hafif alaycı. Cümlesinin sonunda bir şart bırakır.",
+            "en": "Precise, a little ironic. Leaves a condition at the end of the sentence."
+          },
+          {
+            "tr": "Soruya cevap vermez, sorunun fiyatını söyler.",
+            "en": "Doesn't answer the question. Tells you what the question costs."
+          },
+          {
+            "tr": "Rakam verirken gözünü kaçırmaz, insandan söz ederken kaçırır.",
+            "en": "Looks straight at you when he gives a figure and away when he mentions a person."
+          },
+          {
+            "tr": "Tehdidi her zaman bir ihtimal gibi kurar.",
+            "en": "A threat is always put as a possibility."
+          }
+        ],
+        "samples": [
+          {
+            "context": {
+              "tr": "Hesap sorulduğunda",
+              "en": "Asked about the accounts"
+            },
+            "line": {
+              "tr": "Yalan yok. Eksik var mı diye sormadınız.",
+              "en": "There's nothing false in it. You didn't ask whether there's anything missing."
+            }
+          },
+          {
+            "context": {
+              "tr": "Saklanan keseden sonra",
+              "en": "After a hidden purse"
+            },
+            "line": {
+              "tr": "On dört. Yazmadım. Yazmadığımı da bir yere yazdım.",
+              "en": "Fourteen. I didn't enter it. I have made a note that I didn't."
+            }
+          },
+          {
+            "context": {
+              "tr": "Zengin bir geminin haberini verirken",
+              "en": "With news of a rich ship"
+            },
+            "line": {
+              "tr": "Şeker, indigo ve sigortası yüksek bir kaptan. Dövüşmez. Dövüşürse de sigortası var.",
+              "en": "Sugar, indigo, and a master who is well insured. He won't fight. If he does, he's covered."
+            }
+          },
+          {
+            "context": {
+              "tr": "Harrow sorulduğunda",
+              "en": "Asked about Harrow"
+            },
+            "line": {
+              "tr": "İyi bir kaptandı. Son on sayfaya kadar.",
+              "en": "A good captain. Up to the last ten pages."
+            }
+          },
+          {
+            "context": {
+              "tr": "Sessizliği bozulurken",
+              "en": "When the silence breaks"
+            },
+            "line": {
+              "tr": "İki yüz on iki senet yazdım. İçinde şeker olmayanları hatırlıyorum.",
+              "en": "I copied two hundred and twelve bills of sale. I remember the ones that weren't sugar."
+            }
+          }
+        ]
+      },
+      "visual": {
+        "silhouette": {
+          "tr": "İnce, yan duran, çantasını gövdesiyle koruyan genç bir adam.",
+          "en": "A thin young man who stands sideways and shields his case with his body."
+        },
+        "costume": {
+          "tr": "Gemiye fazla iyi bir gri ceket, dirsekleri parlamış. Sağ manşeti mürekkepli. Ayakkabıları her zaman temiz.",
+          "en": "A grey coat too good for the ship and shiny at the elbows. Ink on the right cuff. His shoes are always clean."
+        },
+        "prop": {
+          "tr": "Kilitli yassı evrak çantası. İçinde iki defter.",
+          "en": "A flat locked document case. There are two ledgers in it."
+        },
+        "accent_colour": "#5B5470",
+        "expressions": [
+          {
+            "tr": "hesaplayan",
+            "en": "calculating"
+          },
+          {
+            "tr": "ince alay",
+            "en": "faintly amused"
+          },
+          {
+            "tr": "yakalanmış, donuk",
+            "en": "caught, and very still"
+          },
+          {
+            "tr": "gerçek heyecan, büyük bir rakamda",
+            "en": "real excitement, at a large figure"
+          },
+          {
+            "tr": "utanç",
+            "en": "shame"
+          }
+        ],
+        "avoid": {
+          "tr": "Sinsi kötü adam. Kimsenin fark etmediği yalnız bir genç.",
+          "en": "The sneaking villain. He is a lonely young man whom nobody has noticed."
+        }
+      },
+      "arc": {
+        "title": {
+          "tr": "İki Defter",
+          "en": "Two Ledgers"
+        },
+        "question": {
+          "tr": "Bildiğini satacak mı, söyleyecek mi?",
+          "en": "Will he sell what he knows, or say it?"
+        },
+        "steps": [
+          {
+            "step": 1,
+            "scene": "scene.rooke_neat_copy",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              }
+            ],
+            "premise": {
+              "tr": "Rooke'un masasında aynı sayfanın iki kopyası var. “Rutubet” der. Kamara kurudur.",
+              "en": "There are two copies of the same page on Rooke's table. “The damp,” he says. The cabin is dry."
+            },
+            "player_choice": {
+              "tr": "Kopyayı iste, kopyanın sende durmasını öner, ya da görmemiş gibi yap.",
+              "en": "Ask for the copy, offer to keep it yourself, or pretend you haven't seen it."
+            }
+          },
+          {
+            "step": 2,
+            "scene": "scene.rooke_unsent_letter",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 2
+              },
+              {
+                "state": "flag.arc_rooke_1",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Penhallow Evi'ne yazılmış, mühürlenmemiş mektup bulunur. İçinde geminin yeri, kasanın toplamı ve senin adın var.",
+              "en": "The letter to Penhallow House turns up, unsealed. In it are the ship's position, the total in the chest, and your name."
+            },
+            "player_choice": {
+              "tr": "Yak, geri ver ve kararı ona bırak, ya da Eve yanlış bir mektup yazdır.",
+              "en": "Burn it, hand it back and let him decide, or have him write the House a different letter."
+            }
+          },
+          {
+            "step": 3,
+            "scene": "scene.rooke_ash_or_ink",
+            "requires": [
+              {
+                "state": "run.voyage",
+                "operator": "greater_than_or_equal",
+                "value": 4
+              },
+              {
+                "state": "flag.arc_rooke_2",
+                "operator": "equals",
+                "value": true
+              }
+            ],
+            "premise": {
+              "tr": "Rooke iki defteri masaya koyar. Biri Evin, biri tayfanın. İkisinde de 41. sayfanın notu var. Birini yakacak. Hangisi olduğunu sana soruyor.",
+              "en": "Rooke puts both ledgers on the table. One is for the House and one is for the crew. Page 41 is noted in both. He is going to burn one of them and he is asking you which."
+            },
+            "player_choice": {
+              "tr": "Tayfanın önünde ikisini de okut, senin sayfanla birlikte. Ya da ikisini de sessizce yaktır.",
+              "en": "Have both read out to the company, your own page included. Or have both burned, quietly."
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "key": "read",
+            "flag": "flag.arc_rooke_read",
+            "title": {
+              "tr": "Yüksek Sesle",
+              "en": "Aloud"
+            },
+            "requires": [
+              {
+                "state": "trust.crew.rooke",
+                "operator": "greater_than_or_equal",
+                "value": 1
+              }
+            ],
+            "text": {
+              "tr": "Rooke iki defteri direğin dibinde okur. 41. sayfaya gelince durur ve sana bakar. Sen başını sallarsın, o da okur.",
+              "en": "Rooke reads both books at the mast. At page 41 he stops and looks at you. You nod, and he reads it."
+            },
+            "ending_line": {
+              "tr": "Rooke'un küçük bir masası var. Okuma bilmeyenlerin mektuplarını yazıyor. Kopyasını saklamıyor.",
+              "en": "Rooke has a small desk. He writes letters for people who can't. He keeps no copies."
+            },
+            "sets": [
+              "flag.page_41_told"
+            ],
+            "text_if_page_41_told": {
+              "tr": "Rooke iki defteri direğin dibinde okur. 41. sayfaya gelince durur. “Bunu biliyorlar” der ve sayfayı çevirir.",
+              "en": "Rooke reads both books at the mast. At page 41 he stops. “They know this one,” he says, and turns the page."
+            }
+          },
+          {
+            "key": "sold",
+            "flag": "flag.arc_rooke_sold",
+            "title": {
+              "tr": "Kopya Satıldı",
+              "en": "The Copy Is Sold"
+            },
+            "requires": [],
+            "text": {
+              "tr": "Rooke bir limanda bir saatliğine iner ve hafiflemiş bir çantayla döner. Kime sattığını söylemez. Rakamı söyler.",
+              "en": "Rooke goes ashore for an hour in some port and comes back with a lighter case. He won't say who bought it. He tells you what they paid."
+            },
+            "ending_line": {
+              "tr": "Rooke üç yüz sekizliğine kavuştu. Masasının üstünde adı yazıyor. Kapıyı kilitliyor.",
+              "en": "Rooke has his three hundred pieces of eight. His name is on the desk. He locks the door."
+            },
+            "sets": []
+          }
+        ],
+        "if_lost": {
+          "tr": "Rooke öldü. Çantasını Mercer açtı. Sessizce okudu, sonra tayfayı topladı.",
+          "en": "Rooke is dead. Mercer opened the case. He read for a while without speaking, and then he called the hands together."
+        },
+        "if_lost_if_mercer_absent": {
+          "tr": "Rooke öldü. Çantasını güvertenin ortasında açtılar. Okuma bilen tek tek okudu, bilmeyenler gitmedi.",
+          "en": "Rooke is dead. They opened his case in the middle of the deck. One who could read went through it aloud, and those who couldn't stayed to the end."
+        },
+        "short_endings": {
+          "high": {
+            "tr": "Rooke sana defterin son sayfasını verdi. Boştu. “Sizin için ayırdım” dedi.",
+            "en": "Rooke gave you the last page of the ledger. It was blank. “I saved it for you,” he said."
+          },
+          "middle": {
+            "tr": "Rooke hesabı kapattı, kalemi sildi, kapağı örttü.",
+            "en": "Rooke closed the account, wiped the pen and shut the book."
+          },
+          "low": {
+            "tr": "Rooke gülümsedi. Çantası her zamankinden ağır görünüyordu.",
+            "en": "Rooke smiled. His case looked heavier than usual."
+          }
+        }
+      }
+    }
+  ],
+  "harrow": {
+    "key": "harrow",
+    "name": "Josiah Harrow",
+    "role": {
+      "tr": "Good Intent'in eski kaptanı",
+      "en": "Former captain of the Good Intent"
+    },
+    "birth_year": 1671,
+    "birthplace": {
+      "tr": "Plymouth, İngiltere",
+      "en": "Plymouth, England"
+    },
+    "aboard_since": 1711,
+    "one_line": {
+      "tr": "Kötü bir adam değildi. Bir haberi bir gün geç söyledi, sonra bir gün daha.",
+      "en": "He wasn't a bad man. He put off telling some bad news for a day, and then for another day."
+    },
+    "past": {
+      "tr": "Savaşta iyi bir beratlı kaptandı. 1710'da kendi gemisi Constancy'yi bir resifte kaybetti; dokuz adamı sakat kaldı. 1711'de borçla Good Intent'in kaptanlığını aldı. 1715'te validen berat çıkardı ve Florida batıklarına gitti. Beratın süresi altı aydı; tayfaya uzatıldığını söyledi. 29 Nisan 1716'da beratın geri çağrıldığını bildiren mektubu aldı ve sandığına kilitledi.",
+      "en": "He was a good privateer captain in the war. In 1710 he lost his own ship, the Constancy, on a reef, and nine of his men were crippled. In 1711 he took command of the Good Intent on borrowed money. In 1715 he got a commission from the governor and went to the Florida wrecks. It ran for six months, and he told the crew it had been renewed. On the twenty-ninth of April 1716 he received the letter recalling it, and locked it in his chest."
+    },
+    "want": {
+      "tr": "Borçlu olarak değil, kaptan olarak hatırlanmak.",
+      "en": "To be remembered as a captain, not as a debtor."
+    },
+    "fear": {
+      "tr": "Kamara kapısının dışındaki ayak sesleri.",
+      "en": "Footsteps outside the cabin door."
+    },
+    "secret": {
+      "tr": "Borcun yarısı içki ya da kumar değil. Constancy'de sakat kalan dokuz adama altı yıldır para gönderiyordu. Bunu kimseye söylemedi, çünkü söylemesi için kasadan aldığını da söylemesi gerekirdi.",
+      "en": "Half of his debt isn't drink or cards. For six years he had been sending money to the nine men crippled in the Constancy. He told nobody, because he would have had to say that he took it from the chest."
+    },
+    "contradiction": {
+      "tr": "Sakatlarına sadık kaldı, sağlamlarını soydu.",
+      "en": "He was faithful to his crippled men and robbed the sound ones."
+    },
+    "never": {
+      "tr": "Yalvarmaz. Constancy'nin adını kendisi açmaz. Seni aptal yerine koymaz; seni o yetiştirdi.",
+      "en": "He won't beg. He won't be the first to mention the Constancy. He won't treat you as a fool. He trained you."
+    },
+    "relations": {
+      "captain.player": {
+        "tr": "Sana yıldızla mevki bulmayı o öğretti. Yerine geçmene şaşırmadı. Bu kadar çabuk olmasına şaşırdı.",
+        "en": "He taught you to fix your place by the stars. That you took his wasn't a surprise. That it was so soon was."
+      },
+      "crew.mercer": {
+        "tr": "“Dürüst adam. Dürüst adamlar geç konuşur.”",
+        "en": "“An honest man. Honest men speak late.”"
+      },
+      "crew.shaw": {
+        "tr": "Ona üç kere söz verdi. Üçünde de tutacağına inanıyordu.",
+        "en": "He gave him his word three times. Each time he believed he would keep it."
+      },
+      "crew.baptiste": {
+        "tr": "Listeyi biliyordu. Bir kere istedi, sayfayı çevirdi, geri verdi.",
+        "en": "He knew about the list. He asked for it once, turned a page and handed it back."
+      },
+      "crew.cole": {
+        "tr": "Dul'un sebebini bilen ilk kişiydi. Sustular, ikisi de.",
+        "en": "He was the first to learn what caused the Widow. They both kept quiet."
+      },
+      "crew.rooke": {
+        "tr": "Evin casusu olduğunu ilk haftadan biliyordu. Doğru rakam yazdığı için kaldırmadı.",
+        "en": "He knew within the week that Rooke was the House's spy. He let him stay because the figures were right."
+      }
+    },
+    "four_deeds": [
+      {
+        "flag": "flag.echo_silence",
+        "text": {
+          "tr": "Kötü haberi sakladı.",
+          "en": "He hid bad news."
+        },
+        "set_when": {
+          "tr": "Kaptan tayfayı ilgilendiren bir haberi sakladığında; içerikte açıkça `flag` etkisiyle verilir.",
+          "en": "The captain hides news that concerns the crew. Content sets it with an explicit `flag` effect."
+        }
+      },
+      {
+        "flag": "flag.echo_short_count",
+        "text": {
+          "tr": "Sayıyı eksik söyledi.",
+          "en": "He gave a short count."
+        },
+        "set_when": {
+          "tr": "Bölüşmede “Sakla” seçildiğinde ya da başlangıçta kese kabul edildiğinde.",
+          "en": "The conceal stance is used at a division, or the purse is accepted in the origin."
+        }
+      },
+      {
+        "flag": "flag.echo_broken_word",
+        "text": {
+          "tr": "Sözünü tutmadı.",
+          "en": "He broke his word."
+        },
+        "set_when": {
+          "tr": "`fact.promise_broken` ilk kez oluştuğunda.",
+          "en": "`fact.promise_broken` occurs for the first time."
+        }
+      },
+      {
+        "flag": "flag.echo_spent_lives",
+        "text": {
+          "tr": "Adam harcadı.",
+          "en": "He spent men."
+        },
+        "set_when": {
+          "tr": "`fact.wasted_lives` ilk kez oluştuğunda ya da başlangıçta adamlar geride bırakıldığında.",
+          "en": "`fact.wasted_lives` occurs for the first time, or men are left behind in the origin."
+        }
+      }
+    ],
+    "voice": {
+      "address": {
+        "tr": "Kaptana “sen” der, adıyla seslenir. “Evlat” demez; bu klişe yasaktır.",
+        "en": "Uses the captain's name. He never says “lad”, “girl” or “child”. That cliché is banned."
+      },
+      "rules": [
+        {
+          "tr": "Sakin, eğitimli, yorgun. Özür dilemez, açıklar.",
+          "en": "Calm, educated, tired. He doesn't apologise. He explains."
+        },
+        {
+          "tr": "Haklı olduğu bir şey mutlaka vardır.",
+          "en": "He is always right about something."
+        },
+        {
+          "tr": "Uyarısı tehdit değil, tecrübedir.",
+          "en": "His warnings are experience, not threats."
+        },
+        {
+          "tr": "Savunması uzar, sonra yarıda kalır.",
+          "en": "His defence runs on, and then stops halfway."
+        }
+      ],
+      "samples": [
+        {
+          "context": {
+            "tr": "Düşerken",
+            "en": "As he falls"
+          },
+          "line": {
+            "tr": "Kamarayı al. Kapı içeriden iyi kapanmaz. Bunu bilmen lazım.",
+            "en": "Take the cabin. The door doesn't shut properly from the inside. You ought to know that."
+          }
+        },
+        {
+          "context": {
+            "tr": "Mektup sorulduğunda",
+            "en": "Asked about the letter"
+          },
+          "line": {
+            "tr": "Bir gün geç söyleyecektim. Sonra o bir gün uzadı.",
+            "en": "I was going to tell them a day late. Then it became a longer day."
+          }
+        },
+        {
+          "context": {
+            "tr": "Ortaksa, uyarırken",
+            "en": "As a warning"
+          },
+          "line": {
+            "tr": "İlk saklama hep iyi bir sebeple olur. İkincisinin sebebi ilkidir.",
+            "en": "The first thing you hide, you hide for a good reason. The reason for the second is the first."
+          }
+        },
+        {
+          "context": {
+            "tr": "Constancy anıldığında",
+            "en": "When the Constancy is mentioned"
+          },
+          "line": {
+            "tr": "Dokuz adam. Birinin adı Pell. Çocuğu var. Konuyu değiştirelim.",
+            "en": "Nine men. One of them is called Pell. He has a child. Let's talk about something else."
+          }
+        },
+        {
+          "context": {
+            "tr": "Vedada",
+            "en": "At parting"
+          },
+          "line": {
+            "tr": "İyi kaptansın. Ben de iyiydim.",
+            "en": "You're a good captain. So was I."
+          }
+        }
+      ]
+    },
+    "visual": {
+      "silhouette": {
+        "tr": "Dik, geniş, elleri arkada. Kamaradan çıkınca küçülür.",
+        "en": "Upright, broad, hands behind his back. Outside the cabin he looks smaller."
+      },
+      "costume": {
+        "tr": "Bakımlı lacivert ceket, bir düğmesi eksik. Ellerinde yüzük izi, yüzük yok.",
+        "en": "A well-kept navy coat with one button gone. The mark of a ring, and no ring."
+      },
+      "prop": {
+        "tr": "Aşınmış pirinç bir kumpas. Kaptan bunu miras alır.",
+        "en": "A worn pair of brass dividers. The player inherits them."
+      },
+      "accent_colour": "#2E3A4F",
+      "expressions": [
+        {
+          "tr": "sakin otorite",
+          "en": "calm authority"
+        },
+        {
+          "tr": "yakalanmış",
+          "en": "caught"
+        },
+        {
+          "tr": "gurur",
+          "en": "pride"
+        },
+        {
+          "tr": "yorgun kabul",
+          "en": "tired acceptance"
+        }
+      ],
+      "avoid": {
+        "tr": "Kükreyen zalim. Oyuncu onu biraz sevmelidir.",
+        "en": "The roaring tyrant. The player should like him a little."
+      }
+    },
+    "returns": [
+      {
+        "flag": "flag.harrow_ashore",
+        "text": {
+          "tr": "4. seferden itibaren su almaya yanaştığın bir iskelede karşına çıkar: temiz, sakin, kraliyet için sefer kılavuzu olmuş. Seni ele vermeden önce konuşmak ister.",
+          "en": "From voyage 4 on he is waiting on a jetty where you put in for water, clean and calm, working for the Crown as a pilot. He would like a word before he gives you up."
+        },
+        "earliest_voyage": 4
+      },
+      {
+        "flag": "flag.harrow_aboard",
+        "text": {
+          "tr": "1. ya da 2. seferde ambardan konuşur. İlk limanda ne yapılacağına tayfa karar ister. Ya iner ya sıradan bir güverteci olur.",
+          "en": "In voyages 1 and 2 he speaks up from below. At the first port the crew want it settled. He goes ashore, or he stays as an ordinary hand."
+        },
+        "earliest_voyage": 1
+      },
+      {
+        "flag": "flag.harrow_lost",
+        "text": {
+          "tr": "Kimse ne olduğunu bilmez. 3. seferden itibaren Constancy'nin dokuz adamından biri, bu yıl paranın neden gelmediğini sorar.",
+          "en": "Nobody knows what became of him. From voyage 3 on, one of the nine men of the Constancy asks why the money hasn't come this year."
+        },
+        "earliest_voyage": 3
+      }
+    ]
+  },
+  "captain": {
+    "id": "captain.player",
+    "name_token": "{captain_name}",
+    "role": {
+      "tr": "Good Intent'in kaptanı, eski seyir yardımcısı",
+      "en": "Captain of the Good Intent, formerly master's mate"
+    },
+    "aboard_since": 1712,
+    "one_line": {
+      "tr": "Defteri sen tutuyordun. “Kayda değer bir şey yok” cümlesini sen yazdın.",
+      "en": "You kept the log. It was you who wrote “Nothing to report.”"
+    },
+    "fixed_past": {
+      "tr": "Dört yıl Harrow'un seyir yardımcısıydın. Rotayı çizer, defteri tutardın. 29 Nisan 1716'da kıyıdan bir sandal geldi, Harrow bir mektup aldı, okudu ve kilitledi. Sana baktı. O günün satırına “Sandal geldi. Kayda değer bir şey yok” yazdın. Defterin 41. sayfası.",
+      "en": "You were Harrow's mate for four years. You laid the course and kept the log. On the twenty-ninth of April 1716 a boat came out from shore. Harrow was handed a letter. He read it, locked it away and looked at you. For that day you wrote: “A boat came off. Nothing to report.” It is page 41 of the log."
+    },
+    "want": {
+      "tr": "Oyuncunun seçtiği hırs belirler. Değişmeyen kısmı: Harrow gibi bitmemek.",
+      "en": "Set by the ambition the player chooses. One part never changes: not to end like Harrow."
+    },
+    "fear": {
+      "tr": "Bir gün birinin 41. sayfayı açması.",
+      "en": "That somebody will open the log at page 41."
+    },
+    "secret": {
+      "tr": "41. sayfa. Rooke biliyor. Söylemek ya da söylememek tur boyunca oyuncunun elinde.",
+      "en": "Page 41. Rooke knows. Whether to tell the rest is in the player's hands all through the run."
+    },
+    "contradiction": {
+      "tr": "Bir suskunluğun üstüne kurulmuş bir güven.",
+      "en": "A trust built on something left unsaid."
+    },
+    "never": {
+      "tr": "Oyun, kaptan adına duygu, pişmanlık ya da siyasi görüş yazmaz. Oyuncunun seçmediği bir zalimliği ona yaptırmaz.",
+      "en": "The game never writes feelings, remorse or opinions for the captain. It never makes the captain commit a cruelty the player did not choose."
+    },
+    "player_chooses": [
+      "name",
+      "pronouns",
+      "portrait",
+      "background",
+      "ambition"
+    ],
+    "relations_rule": {
+      "tr": "Beş kişinin kaptana bakışı kendi kayıtlarındaki `captain.player` satırındadır. Kaptanın onlara bakışı yazılmaz; onu oyuncu bilir.",
+      "en": "How the five see the captain is in the `captain.player` line of each record. How the captain sees them is never written. The player knows that."
+    },
+    "voice": {
+      "address": {
+        "tr": "Seçenek metni kaptanın ağzından, birinci ya da ikinci tekil kişi ve kısa.",
+        "en": "Option text is what the captain says or does, and it is short."
+      },
+      "rules": [
+        {
+          "tr": "Türkçede en çok 10, İngilizcede 16 sözcük. Niyet açık olsun, sonuç rakamı altta dursun.",
+          "en": "Sixteen words at most in English, ten in Turkish. The intent is plain, and the numbers sit underneath."
+        },
+        {
+          "tr": "Yalnız espri olsun diye seçenek yazılmaz. Kaptanın mizahı oyuncunundur.",
+          "en": "No option exists only to be funny. The captain's humour belongs to the player."
+        },
+        {
+          "tr": "İngilizcede kaptan için “he” ya da “she” yazılmaz; `{captain.they}`, `{captain.them}`, `{captain.their}` kullanılır.",
+          "en": "English text never uses “he” or “she” for the captain. Use `{captain.they}`, `{captain.them}`, `{captain.their}`."
+        }
+      ],
+      "samples": [
+        {
+          "context": {
+            "tr": "Adil bölüşme",
+            "en": "A fair division"
+          },
+          "line": {
+            "tr": "Yazıldığı gibi böl. Benimki en son.",
+            "en": "Divide it as written. Mine comes last."
+          }
+        },
+        {
+          "context": {
+            "tr": "Söz vermek",
+            "en": "Giving a promise"
+          },
+          "line": {
+            "tr": "Altı vardiya içinde. Söz.",
+            "en": "Within six Watches. You have my word."
+          }
+        },
+        {
+          "context": {
+            "tr": "Saklamak",
+            "en": "Concealing"
+          },
+          "line": {
+            "tr": "Bu kese ağırlığından az görünüyor. Öyle kalsın.",
+            "en": "This purse looks lighter than it is. Leave it that way."
+          }
+        },
+        {
+          "context": {
+            "tr": "Geri çekilmek",
+            "en": "Breaking off"
+          },
+          "line": {
+            "tr": "Yelken açın. Bu gemiyi bugün gömmüyorum.",
+            "en": "Make sail. I'm not burying this ship today."
+          }
+        },
+        {
+          "context": {
+            "tr": "41. sayfayı söylemek",
+            "en": "Telling them about page 41"
+          },
+          "line": {
+            "tr": "O gün bir mektup geldi. Gördüm. Yazmadım.",
+            "en": "A letter came that day. I saw it, and I left it out."
+          }
+        }
+      ]
+    },
+    "visual": {
+      "silhouette": {
+        "tr": "Altı hazır gövde, ortak omuz çizgisi. Koltuğunun altında seyir defteri.",
+        "en": "Six ready bodies that share one shoulder line, with the log under one arm."
+      },
+      "costume": {
+        "tr": "Kendi sade ceketi. Harrow'un lacivert ceketi kamarada asılı kalır ve hiç giyilmez.",
+        "en": "A plain coat. Harrow's navy one stays on its hook in the cabin and is never worn."
+      },
+      "prop": {
+        "tr": "Harrow'un kumpası, 41. sayfası köşesinden kıvrılmış defter.",
+        "en": "Harrow's dividers, and a log with the corner of page 41 turned down."
+      },
+      "accent_colour": "#D8C9A3",
+      "avoid": {
+        "tr": "Kahraman pozu. Portre dinleyen bir insanın yüzüdür.",
+        "en": "The heroic pose. The portrait is the face of someone listening."
+      }
+    }
+  },
+  "clashes": [
+    {
+      "scene": "scene.clash_tarrants_name",
+      "between": [
+        "crew.mercer",
+        "crew.shaw"
+      ],
+      "title": {
+        "tr": "Tarrant'ın Adı",
+        "en": "Tarrant's Name"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.mercer",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.shaw",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Shaw, Mercer'ın sandığında Anne Tarrant'a yazılmış bir mektup görür.",
+        "en": "Shaw sees a letter to Anne Tarrant in Mercer's chest."
+      },
+      "sides": {
+        "tr": "Mercer söylemeye hazır değildir. Shaw topçularıyla kapıdadır.",
+        "en": "Mercer isn't ready to speak. Shaw is at the door, with his gunners behind him."
+      },
+      "cannot_be_undone": {
+        "tr": "Gerçek söylenirse Shaw'un güveni sana kayar, Mercer serdümenliği bir seferliğine bırakır. Saklarsan Shaw bir gün öğrenir ve ikinize birden kızar.",
+        "en": "If the truth is told, Shaw's trust moves towards you and Mercer lays down his office for one voyage. If you cover it, Shaw will find out some day and blame you both."
+      }
+    },
+    {
+      "scene": "scene.clash_paper_and_hand",
+      "between": [
+        "crew.baptiste",
+        "crew.rooke"
+      ],
+      "title": {
+        "tr": "Kâğıt ve El Yazısı",
+        "en": "The Paper and the Hand"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.baptiste",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Baptiste bir satış senedinde Rooke'un el yazısını tanır. Rooke da Baptiste'in kâğıdının sahte olduğunu biliyordur.",
+        "en": "Baptiste recognises Rooke's hand on a bill of sale. Rooke knows that Baptiste's paper is forged."
+      },
+      "sides": {
+        "tr": "İkisi de ötekini tek cümleyle bitirebilir. İkisi de bunu bilerek susar.",
+        "en": "Either could finish the other with one sentence. Both know it, and both say nothing."
+      },
+      "cannot_be_undone": {
+        "tr": "Rooke'a yeni ve kusursuz bir kâğıt yazdırırsan Baptiste onun eline muhtaç kalır. Yazdırmazsan Baptiste büyük limanlarda karaya çıkamaz.",
+        "en": "Have Rooke write a new and perfect paper, and Baptiste depends on that hand from then on. Refuse, and Baptiste can't go ashore in the big ports."
+      }
+    },
+    {
+      "scene": "scene.clash_recoil",
+      "between": [
+        "crew.shaw",
+        "crew.cole"
+      ],
+      "title": {
+        "tr": "Geri Tepme",
+        "en": "Recoil"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.shaw",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Shaw altı librelik iki top bulmuştur. Cole “kız kaldırmaz” der ama neden kaldırmayacağını söylemez.",
+        "en": "Shaw has found two six-pounders. Cole says she won't bear them and won't say why."
+      },
+      "sides": {
+        "tr": "Shaw korkaklık duyar, Cole korkusunu söyleyemez.",
+        "en": "Shaw hears cowardice. Cole can't tell him what he is afraid of."
+      },
+      "cannot_be_undone": {
+        "tr": "Toplar gelirse omurga eki zorlanır. Gelmezse Shaw topçularına “kaptan marangozu dinledi” der.",
+        "en": "If the guns come aboard, the scarf is strained. If they don't, Shaw tells the gunners that the captain listens to the carpenter."
+      }
+    },
+    {
+      "scene": "scene.clash_surgeons_silence",
+      "between": [
+        "crew.baptiste",
+        "crew.shaw"
+      ],
+      "title": {
+        "tr": "Cerrahın Susuşu",
+        "en": "The Surgeon's Silence"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.baptiste",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.shaw",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Bir topçu yanar. Baptiste sebebini biliyordur ve hasta sırrı olduğu için söylemez.",
+        "en": "A gunner is burned. Baptiste knows the reason and won't give it. It is a patient's secret."
+      },
+      "sides": {
+        "tr": "Shaw “söyledin mi?” diye bakar. Baptiste “sen söyle” diye.",
+        "en": "Shaw's look asks: did you tell? Baptiste's look answers: you tell."
+      },
+      "cannot_be_undone": {
+        "tr": "Baptiste'i konuşmaya zorlarsan bir daha hiçbir tayfa ona derdini açmaz. Zorlamazsan bir sonraki yanan adam senin sütununa yazılır.",
+        "en": "Force Baptiste to speak and no hand will ever confide in him again. Leave it, and the next man burned goes in your column."
+      }
+    },
+    {
+      "scene": "scene.clash_open_book",
+      "between": [
+        "crew.mercer",
+        "crew.rooke"
+      ],
+      "title": {
+        "tr": "Açık Kitap",
+        "en": "The Open Book"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.mercer",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Çetele ile defter ilk kez tutmaz. Fark küçüktür. Mercer herkesin önünde sayım ister.",
+        "en": "For the first time the tally and the ledger disagree. The difference is small. Mercer wants a count in front of everybody."
+      },
+      "sides": {
+        "tr": "Rooke farkın kimden geldiğini bilir. Belki senden, belki kendisinden.",
+        "en": "Rooke knows whose difference it is. It may be yours. It may be his."
+      },
+      "cannot_be_undone": {
+        "tr": "Sayım yapılırsa saklanan ne varsa çıkar. Yapılmazsa Mercer bundan sonra her bölüşmeyi kendi sayar.",
+        "en": "Hold the count and whatever is hidden comes out. Refuse it and Mercer will count every division himself from now on."
+      }
+    },
+    {
+      "scene": "scene.clash_slip_or_door",
+      "between": [
+        "crew.cole",
+        "crew.baptiste"
+      ],
+      "title": {
+        "tr": "Kızak mı, Kapı mı",
+        "en": "The Slip or the Door"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.baptiste",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Kasada tek bir iş için para var: omurga ya da ev.",
+        "en": "There is money in the chest for one thing: the keel or the house."
+      },
+      "sides": {
+        "tr": "İkisi de haklıdır ve ikisi de ötekine “önce seninki” der. İkisi de bunu istemez.",
+        "en": "Both are right. Each says the other should go first, and neither means it."
+      },
+      "cannot_be_undone": {
+        "tr": "Seçilmeyen iş bu turda bir daha açılmaz.",
+        "en": "Whichever you don't choose is closed for the rest of the run."
+      }
+    },
+    {
+      "scene": "scene.clash_wound_not_listed",
+      "between": [
+        "crew.mercer",
+        "crew.baptiste"
+      ],
+      "title": {
+        "tr": "Cetvelde Olmayan Yara",
+        "en": "The Wound Not on the List"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.mercer",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.baptiste",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Bir güverteci geceleri uyuyamaz, elleri tutmaz olmuştur. Yarası yok. Maddelerde karşılığı da yok.",
+        "en": "A deckhand can't sleep and his hands have stopped closing. There is no wound. There is nothing for it in the Articles."
+      },
+      "sides": {
+        "tr": "Mercer kural ister, yoksa yarın herkes ister. Baptiste bugün bu adam için ister.",
+        "en": "Mercer wants a rule, or everyone will be asking tomorrow. Baptiste wants it for this man, today."
+      },
+      "cannot_be_undone": {
+        "tr": "Ödersen kural esner ve Mercer bunu çetelesine yazar. Ödemezsen Baptiste adamın adını listeye, yaşayan ilk ad olarak yazar.",
+        "en": "Pay and the rule has bent, and Mercer notches it. Don't, and Baptiste puts the man on the list, the first living name there."
+      }
+    },
+    {
+      "scene": "scene.clash_pump_watch",
+      "between": [
+        "crew.mercer",
+        "crew.cole"
+      ],
+      "title": {
+        "tr": "Tulumba Nöbeti",
+        "en": "The Pump Watch"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.mercer",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Cole tulumbaya çift nöbet ister. Mercer sebebini sorar. Cole uzun konuşur.",
+        "en": "Cole wants the pump double-manned. Mercer asks why. Cole talks at length."
+      },
+      "sides": {
+        "tr": "Mercer kimseyi bilmediği bir sebep için çalıştırmaz. Cole sebebi söylerse 1709'daki imzası konuşulur.",
+        "en": "Mercer won't work men for a reason they aren't told. If Cole gives it, they will be talking about what he signed in 1709."
+      },
+      "cannot_be_undone": {
+        "tr": "Sebebi sen açıklarsan Cole sana bir daha sır vermez. Susarsan güverteciler yorgun ve küskün olur.",
+        "en": "Explain it yourself and Cole will never trust you with a secret again. Say nothing and the deckhands are tired and sore."
+      }
+    },
+    {
+      "scene": "scene.clash_promised_fortune",
+      "between": [
+        "crew.shaw",
+        "crew.rooke"
+      ],
+      "title": {
+        "tr": "Vaat Edilen Talih",
+        "en": "The Promised Fortune"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.shaw",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Rooke, Shaw'a zengin bir geminin evrakını gösterir. Yanında bir kraliyet gemisi olduğunu sana söyler, ona söylemez.",
+        "en": "Rooke shows Shaw the papers of a rich ship. He tells you there is a King's ship with her. He doesn't tell Shaw."
+      },
+      "sides": {
+        "tr": "Bu bir kavga değil, tehlikeli bir ittifaktır. İkisi birden evet derse gemi oraya gider.",
+        "en": "This is no quarrel. It is a dangerous alliance. If those two agree, the ship will go."
+      },
+      "cannot_be_undone": {
+        "tr": "Shaw'a refakati söylersen Rooke bir daha sana önce gelmez. Söylemezsen ve gidersen, dönüşte kimin bildiği sorulur.",
+        "en": "Tell Shaw about the escort and Rooke stops coming to you first. Say nothing and go, and afterwards they will ask who knew."
+      }
+    },
+    {
+      "scene": "scene.clash_whose_ship",
+      "between": [
+        "crew.cole",
+        "crew.rooke"
+      ],
+      "title": {
+        "tr": "Kimin Gemisi",
+        "en": "Whose Ship"
+      },
+      "requires": [
+        {
+          "state": "run.voyage",
+          "operator": "greater_than_or_equal",
+          "value": 3
+        },
+        {
+          "state": "alive.crew.cole",
+          "operator": "equals",
+          "value": true
+        },
+        {
+          "state": "alive.crew.rooke",
+          "operator": "equals",
+          "value": true
+        }
+      ],
+      "spark": {
+        "tr": "Penhallow Evi geminin yarısını tapuyla ister. Tapu Rooke'tadır. Altında Cole'un imzası vardır.",
+        "en": "Penhallow House claims half the ship by title. Rooke has the deed. Cole's signature is at the foot of it."
+      },
+      "sides": {
+        "tr": "Rooke kâğıdı satabilir. Cole kâğıdı yakmak ister ve bunu yapabilecek kadar ateşe yakındır.",
+        "en": "Rooke could sell the paper. Cole wants to burn it, and he is standing close enough to the fire."
+      },
+      "cannot_be_undone": {
+        "tr": "Kâğıt yanarsa Ev borcu mahkemeye değil, devriyeye taşır. Satılırsa Cole geminin satıldığını düşünür.",
+        "en": "If it burns, the House takes its claim to the patrol and not to the court. If it is sold, Cole believes the ship has been sold."
+      }
+    }
+  ]
+}

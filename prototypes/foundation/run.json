@@ -21,8 +21,8 @@
 
   "objectives": {
     "hunt": { "name": { "tr": "Av", "en": "Hunt" }, "contact_percent": 65, "income": null },
-    "escort": { "name": { "tr": "Refakat", "en": "Escort" }, "contact_percent": 45, "income": { "min": 160, "max": 220 } },
-    "salvage": { "name": { "tr": "Batık arama", "en": "Salvage" }, "contact_percent": 30, "income": { "min": 120, "max": 280 } },
+    "escort": { "name": { "tr": "Refakat", "en": "Escort" }, "contact_percent": 45, "income": { "min": 185, "max": 250 } },
+    "salvage": { "name": { "tr": "Batık arama", "en": "Salvage" }, "contact_percent": 30, "income": { "min": 140, "max": 320 } },
     "errand": { "name": { "tr": "Alacaklının işi", "en": "The creditor's errand" }, "contact_percent": 35, "income": null }
   },
   "hunt_plans": {
@@ -136,7 +136,7 @@
     "runs": 10000,
     "R1_competent_win_percent": { "min": 45, "max": 55 },
     "R2_random_win_percent": { "min": 5, "max": 25 },
-    "R2_definition": "The bot of R2 (policy random) makes every decision of the run at random among the legal choices: course, contact, stance, event and scene options, petitions, bribes, last actions, exit. It does NOT play its cards at random: once a battle starts it fights as well as the competent bot. Skill with cards is measured apart, by C1-C6. random_half_cards and random_cards, which also play cards at random, are reported beside it and have no target.",
+    "R2_definition": "The bot of R2 (policy random) makes every decision of the run at random among the legal choices: course, contact, stance, event and scene options, petitions, bribes, last actions, exit. It does NOT play its cards at random: once a battle starts it fights as well as the competent bot. Skill with cards is measured apart, by C1-C6. Some of its dice are loaded toward the plain choice (simulation.policy_tuning random_*): it enters 80 of 100 contacts, settles in 75 of 100 cases and takes 80 of 100 prizes along. With four equal chances at the prize choice it wins 3.5 percent and misses the target. random_half_cards and random_cards, which also play cards at random, are reported beside it and have no target.",
     "R3_single_style_win_percent_max": 60,
     "R3_policies": ["greedy", "coward", "fighter", "crew_pleaser"],
     "R4_minimum_share_of_each_loss_percent": 25,
@@ -174,6 +174,7 @@
     "protected_flag_percent": 20,
     "search_adds_contact_percent": 50,
     "lead_from_intelligence_level": 2,
+    "minutes_note": "A rough second estimate of the length of a run. It is reported, never tested: voyage.json text_time_budget is the budget that the validator holds inside 75-110 minutes. A full_combat here includes its aftermath screen: the losses, the captain's one order, the prize choice and the card offer.",
     "minutes": { "origin": 10, "port_call": 4.5, "event": 1.8, "quiet": 0.8, "observation": 0.4, "crew_scene": 2.0, "chase": 3.0, "full_combat": 8.0, "vote": 3.0, "settlement": 6.0 },
     "policies": {
       "competent": {
@@ -242,6 +243,10 @@
       { "id": "always_cautious", "name": { "tr": "Hep kıyıya yakın avlanır", "en": "Always hunts close to shore" }, "change": { "plan": "cautious" } },
       { "id": "always_bold", "name": { "tr": "Hep zengin sulara girer", "en": "Always enters the rich waters" }, "change": { "plan": "bold" } },
       { "id": "takes_temptation", "name": { "tr": "Son seferde büyük avın peşine düşer", "en": "Takes the final temptation" }, "change": { "temptation": "accept" } },
+      { "id": "always_keeps", "name": { "tr": "Aldığı gemiyi son seferde bile hep götürür", "en": "Takes every prize along, even on the final voyage" }, "change": { "prize": "keep" } },
+      { "id": "always_strips", "name": { "tr": "Hiçbir gemiyi götürmez, yükünü alıp bırakır", "en": "Never takes a ship along: strips her and lets her go" }, "change": { "prize": "strip" } },
+      { "id": "always_burns", "name": { "tr": "Her gemiyi boşaltıp yakar", "en": "Strips and burns every ship" }, "change": { "prize": "scuttle" } },
+      { "id": "always_releases", "name": { "tr": "Her gemiyi dokunmadan bırakır", "en": "Lets every ship go untouched" }, "change": { "prize": "release" } },
       { "id": "fights_patrols", "name": { "tr": "Devriyeden kaçmaz, dövüşür", "en": "Fights patrols instead of running" }, "change": { "evade_patrol": "never" } }
     ],
     "policy_tuning": {
@@ -287,6 +292,7 @@
       "own_money_from_severity": 4,
       "bare_repair_percent": 60,
       "random_pay_percent": 50,
+      "random_prize_percent": { "keep": 80, "strip": 8, "scuttle": 8, "release": 4 },
       "random_bribe_percent": 25,
       "random_last_action_percent": 50,
       "random_concede_percent": 50,
@@ -294,6 +300,7 @@
       "random_temptation_percent": 50,
       "borrow_when_short_above": 20,
       "talk_choice": { "per_block": 0.5, "leader_bonus": 3, "leader_bonus_below_trust": 2 },
+      "prize_choice": { "fight_unknown": 40, "fight_known": 70, "fight_final": 100, "no_ship_buyer_percent": 0, "note": "How likely, in percent, another fight before the next port is thought to be, and what a vessel is thought to be worth in a port without a ship buyer." },
       "exit_choice": { "hunter": 10, "hull_point": 0.3, "share_point": 0.05 },
       "pressure_dread_base": 0.5,
       "fact_trust_weight": 0.5,

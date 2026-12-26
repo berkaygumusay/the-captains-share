@@ -89,6 +89,12 @@ Başarılı rampa, düşmanın o anki tayfasının altıda biri kadar (yukarı y
 
 Savaş, kaç kişi kaybedildiğini bildirir ve gemiye kalan tayfayı yazar. Bu kaybın kaçının hafif yaralı, tedavilik, iş göremez veya ölü olduğunu, kimin ne zaman döndüğünü ve tazminatı `economy.json` içindeki `injury_compensation` listesi belirler. Savaş burada ayrı bir oran tutmaz.
 
+### 3.5 Beş kişiden biri vurulabilir
+
+Bir tam savaş 18 veya daha çok Tayfaya mal olursa Mercer, Shaw, Baptiste, Cole ve Rooke'tan biri vurulur. Zar yoktur: savaşta zabit kartı son çözülen kişi, zabit kartı oynanmadıysa savaşın bittiği mesafede görevli olan kişi (borda Mercer, ateş Shaw, takip Cole). Savaş ekranı, kayıp 9'a ulaşınca ya da açıklanan niyet eşiği aşırabiliyorsa bu kişinin adını ve eşiği yazar. Sonuçlar ve sayılar `politics.json` `named_crew_state` içindedir, anlatımı `04` Bölüm 4.6'dadır. Kovalamaca tam savaşa dönmedikçe kimseyi vurmaz.
+
+Ganimetle giden tayfa savaşta yoktur: savaşın Tayfası, gemideki tayfadır (`04` Bölüm 2.7).
+
 ## 4. Kartlar
 
 36 kart tanımı var: 10 başlangıç, 5 rampa, 6 top, 5 gözdağı, 4 kaçış, 1 onarım, 5 zabit. Her kartın tek bir geliştirilmiş hali vardır. "Savaşta bir kez kullanılır" yazan kart oynanınca o savaşta bir daha gelmez, sonraki temasta desteye döner.
@@ -166,8 +172,9 @@ Uyarı Atışı en çok savaş başlamadan önce, takip mesafesinde korkutur. Ya
 | **Rooke Manifestoyu Okur** / Rooke Reads the Manifest<br>`card.rooke_reads_the_manifest` | 1 | 0 | Ateş ve emir | ateş, borda | Direnç −2. Ganimet +2 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır. | Direnç −3. Ganimet +3 (başlangıç değerini aşamaz). Rooke bunu hanesine yazar. Savaşta bir kez kullanılır. |
 
 - Zabit kartı ödül ekranında çıkmaz; o karakterin mürettebat sahnesinden kazanılır. Her birinden en çok bir tane olur.
-- Karakter hayatta değilse kart savaş kurulurken desteye girmez.
+- Karakter görevde değilse (ölü ya da ağır yaralı) kart savaş kurulurken kenara konur, o dönünce desteye geri gelir.
 - Karakterin güveni −2 veya altındaysa kartın Komuta bedeli 1 artar. Kart ekranda nedenini yazar.
+- Kartı son oynanan zabit en öndedir: savaş çok kişiye mal olursa vurulan o olur (bölüm 3.5).
 - Kart oynanınca o zabit övgü alır: savaş başına en çok bir kez güven +1. Rampala ve Zapt Et ile Tayfayı Topla da Mercer'a yazar.
 
 ### 4.7 Deste nasıl büyür

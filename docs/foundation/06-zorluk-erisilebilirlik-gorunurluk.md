@@ -72,7 +72,7 @@ Dosya biçimi [07-teknik-temel.md](07-teknik-temel.md) TK-09'dadır.
 | Limanda alım, onarım, donanım, talim | Evet | O ekrandan çıkış |
 | Sefer parası ve bölüşme tutumu | Evet | Tutumu onaylama |
 | Sefer, rota, erzak | Evet | Kalkış |
-| Olay, sahne, buyruk, temas emri | Hayır | Onaylanan basış. "Kararlarda onay iste" ikinci basış ekler |
+| Olay, sahne, buyruk, temas emri, savaş sonrası emir, ganimet kararı, Rooke'a cevap | Hayır | Onaylanan basış. "Kararlarda onay iste" ikinci basış ekler |
 | Oylama, teslim, saklama, Madde oyu, son sefer | Hayır | Sonuçları sayan ayrı onay ekranı; her ayarda çıkar |
 
 ### 3.3 Geri alma yardımı
@@ -130,6 +130,9 @@ Dört düzey vardır:
 | Temas | Geminin bayrağı, boyu, kademesi | **Kesin** | İlk bakışta. | — |
 | Temas | Tanınmamış geminin Gövdesi ve Tayfası | **Aralık** | En düşük ve en yüksek değer. | Tanıma düzeyi 2'de ya da savaşta |
 | Temas | Ganimetin değeri | **Aralık** | Kademenin alt ve üst sınırı. | Satıştan sonra |
+| Temas | Ganimet kararının sonucu | **Kesin** | Çekme gideri, giden tayfa, savaşa kalan Tayfa, Baskı ve sütun değişimi, gemi alıcısı. Yalnız satış değeri aralıktır. | — |
+| Savaş | Beş kişiden kimin, hangi kayıpta vurulacağı | **Kesin** | Eşik Tayfa sayısının açıklamasında hep yazar. Kayıp yaklaşınca kişinin adı savaş ekranına gelir. | — |
+| Savaş | Savaş sonrası emrin sonucu | **Kesin** | Üç düğmenin üstünde sayı olarak. | — |
 | Savaş | Düşmanın bu turki niyeti | **Kesin** | Kural kitabı 12. bölüm. | — |
 | Savaş | İki geminin savaş değerleri | **Kesin** | Kural kitabı 12. bölüm. | — |
 | Savaş | Düşmanın sonraki niyetleri | **Gizli** | Yalnız bu turun niyeti görünür. | Sırası gelince |

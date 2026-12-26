@@ -227,7 +227,7 @@ On arrival, the game resolves in this order:
 2. Apply wound, casualty, and ship-condition consequences.
 3. Propagate news and update port availability.
 4. Increase or transform Crown Pressure as required by elapsed time and notoriety.
-5. Make carried prizes and cargo available for sale or use.
+5. Make carried prizes and cargo available for sale or use. The captain sells, then divides the account.
 6. After the guaranteed crew scene, resolve a crew-brought Article proposal if one is due (`articles-contract.md`, section 5.3).
 7. Open port actions.
 

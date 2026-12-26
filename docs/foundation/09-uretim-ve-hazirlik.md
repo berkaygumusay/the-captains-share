@@ -128,7 +128,7 @@ M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyala
 
 Kollar ajanlar için yan yanadır, sahip için değildir. Üç kol da aynı kişinin incelemesini bekler; bu yüzden Bölüm 3'te günler **toplanır**.
 
-En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız yardım bile kodu 104–257 günden en çok 45–110 güne indirir.
+En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız yardım bile kodu 105–259 günden en çok 45–110 güne indirir.
 
 ### 2.4 Kapılar
 
@@ -167,7 +167,7 @@ Her kapıda oynanabilir bir yapım ve yazılı bir "neyi kestik" satırı bulunu
 | Aşama | Paket | İyi | Kötü |
 |---|---|---|---|
 | M1 | 9 S, 14 M, 2 L | 4,5 + 14 + 4 = **22,5** | 9 + 35 + 10 = **54** |
-| M2 | 1 S, 30 M, 11 L | 0,5 + 30 + 22 = **52,5** | 1 + 75 + 55 = **131** |
+| M2 | 1 S, 31 M, 11 L | 0,5 + 31 + 22 = **53,5** | 1 + 77,5 + 55 = **133,5** |
 | M3 | 4 S, 21 M, 3 L | 2 + 21 + 6 = **29** | 4 + 52,5 + 15 = **71,5** |
 
 M4 ve sonrasının paketi henüz yok. Benzetmeyle: M4 20–30, M5 15–25, M6 10–15, M7 8–12 paket. İyi hâlde paket başına 1, kötü hâlde 2,5 gün.
@@ -235,15 +235,15 @@ Aşamalara dağılımı: M3 6–12, M4 11–26, M5 13–30, M6 9–21 gün. İns
 | Aşama | Kod | Çizim, ses | Yazı | İnsan testi ve dış okur | Mağaza | **Toplam gün** |
 |---|---:|---:|---:|---:|---:|---:|
 | M1 | 22,5–54 | M3'te sayıldı | M3'te sayıldı | 2–3 | — | **25–57** |
-| M2 | 52,5–131 | M3'te sayıldı | M3'te sayıldı | 4–6 | — | **57–137** |
+| M2 | 53,5–133,5 | M3'te sayıldı | M3'te sayıldı | 4–6 | — | **58–140** |
 | M3 | 29–71,5 | 66–184 | 6–12 | 15–34 | — | **116–302** |
 | M4 | 20–75 | 30–84 | 11–26 | 17–39 | — | **78–224** |
 | M5 | 15–62,5 | 23–66 | 13–30 | 5–10 | — | **56–168** |
 | M6 | 10–37,5 | 10–28 | 14–34 | 3–6 | 23–55 | **60–160** |
 | M7 | 8–30 | — | — | 15–35 | — | **23–65** |
-| **1.0** | **157–462** | **129–362** | **44–101** | **61–133** | **23–55** | **≈415–1.110** |
+| **1.0** | **158–464** | **129–362** | **44–101** | **61–133** | **23–55** | **≈415–1.110** |
 
-**Takvim.** Haftada 4 üretim günüyle: 415 ÷ 4 ≈ 104 hafta, 1.110 ÷ 4 ≈ 278 hafta. Yani yaklaşık **2 ile 5,3 yıl**. Haftada 2 günle iki katı. M3 kapısına kadar 198–496 gün, yani 1–2,4 yıl.
+**Takvim.** Haftada 4 üretim günüyle: 415 ÷ 4 ≈ 104 hafta, 1.110 ÷ 4 ≈ 278 hafta. Yani yaklaşık **2 ile 5,3 yıl**. Haftada 2 günle iki katı. M3 kapısına kadar 199–499 gün, yani 1–2,4 yıl.
 
 **Belirsizliği ne yaratıyor.**
 
@@ -293,7 +293,7 @@ Haftalık oynama gününde bu tabloya bakılır. Tetik çekilince sağdaki iş o
 | 6 | **Güncelleme eski kayıtları bozar** | Altın tekrarın özeti sürüm artmadan değişir | Kimlik silinmez, göç saf fonksiyondur, iki yedek ve karantina | Test yapımından sonra tek bir testçinin turu açılmazsa sürüm geri çekilir, göç yazılmadan yenisi verilmez |
 | 7 | **Hassas tarih yanlış anlatılır.** Kölelik süs veya oyun aracı olur | Bir metin insanı `cargo` veya sayı gibi anlatır. Etiket unutulur | Bağlayıcı politika, etiket, dış okur, dış çizim gözü | Dış okurun "yayımlanamaz" dediği metin o gün çıkarılır. Okur bulunamazsa etiketli içerik 1.0'a girmez |
 | 8 | **Tek kişilik darboğaz.** Hastalık, bıkkınlık, tek bilgisayar | Üç hafta üst üste birleşen paket yok. Sahibin önünde üç PR birikir | Haftada bir gün paketsiz, iki PR sınırı, her şey depoda ya da özel klasörde, özel klasörün haftalık iki yedeği, erişim listesi kapalı zarfta | Üç hafta boş geçerse yeni kol açılmaz, en küçük oynanabilir hedefe inilir. Kapı üst üste iki kez kalırsa proje küçültülür |
-| 9 | **Bot dengesi insanda tutmaz** | Botla geçen bazı ölçütler sınıra yakındır: rastgele oyuncunun kazanma payı (R2), indirilmenin kayıplar içindeki payı (R4), 5–7 seferde biten zaferler (R7), Donanma Korveti'nin sertliği (C2). Güncel sayılar `04` Bölüm 1 ve `03` Bölüm 8'dedir. Madde değişikliği, tek tek kart ve ekipman tur simülasyonunda yoktur | Rapor başlığında "bot" yazar. Sayılar kodda değil veride. Her veri değişiminde yeniden ölçüm | M4'te insan kazanma oranı %40–60 dışına düşerse yeni içerik durur; `04` Bölüm 9.4 sırasıyla tek sayı oynatılır |
+| 9 | **Bot dengesi insanda tutmaz** | Botla geçen bazı ölçütler sınıra yakındır: rastgele oyuncunun kazanma payı (R2), indirilmenin kayıplar içindeki payı (R4), 5–7 seferde biten zaferler (R7), korkak tarzın kazanma payı (R8), Donanma Korveti'nin sertliği (C2). Güncel sayılar `04` Bölüm 1 ve `03` Bölüm 8'dedir. Madde değişikliği, tek tek kart ve ekipman tur simülasyonunda yoktur | Rapor başlığında "bot" yazar. Sayılar kodda değil veride. Her veri değişiminde yeniden ölçüm | M4'te insan kazanma oranı %40–60 dışına düşerse yeni içerik durur; `04` Bölüm 9.8 sırasıyla tek sayı oynatılır |
 | 10 | **Kimse oyunun varlığını bilmez** | M3'ten sonra gösterilecek üç iyi görüntü yok | M3 kapısından sonra ayda iki kısa oyun içi görüntü. Mağaza sayfası çıkıştan aylar önce. Next Fest hakkı tek seferdir, hazır demo beklenir | Sayfa açıldıktan 8 hafta sonra istek listesi artışı durduysa tanıtım görselleri ve ilk cümle değişir, çıkış tarihi verilmez |
 
 ---
@@ -517,7 +517,7 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 | S3'ten biri %80'in altında | Yalnızca o bilginin gösterimi değişir. Kapı 20 yeni kişiyle yinelenir |
 | 20 kişiden 16'dan azı turu bitirir | En sık takılınan adım düzelir, T4 yeni 20 kişiyle yinelenir |
 | T5'te kazanma oranı %45–55 | Geçti. Deneyimli oyuncu: en az dört turu bitirmiş kişi. En az 10 kişiden 100 normal tur gerekir; bu sayıda bile hata payı yaklaşık ±10 puandır |
-| T5'te oran %40–45 veya %55–60 | Tek sayı oynatılır (`04` Bölüm 9.4), 50 yeni tur toplanır |
+| T5'te oran %40–45 veya %55–60 | Tek sayı oynatılır (`04` Bölüm 9.8), 50 yeni tur toplanır |
 | T5'te oran bunların dışında | M4 kapanmaz |
 | Başarılı turun ortancası 110 dakikayı geçer | `05` Bölüm 5'teki sıra: vardiya, temas, son sefer, canlandırma. Siyaset kesilmez |
 | Ortanca 75'in altında | Karar derinliği eklenir. Boş vardiya eklenmez |

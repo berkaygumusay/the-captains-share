@@ -49,7 +49,42 @@
     "also_at": "port_arrival",
     "step": 1,
     "rule": "Each cohort moves one step toward its leader's trust. While wounded or newly recruited hands are aboard, the deckhands' target is the floor of the Mercer and Baptiste average.",
-    "leader_dead_or_departed": "The cohort drifts toward 0 instead."
+    "leader_dead_or_departed": "The cohort drifts toward 0 instead. If Mercer or Baptiste is dead, the other counts alone in the average above.",
+    "leader_incapacitated": "Nothing changes: his trust stands still while he is off duty, and the cohort still moves toward it."
+  },
+
+  "named_crew_state": {
+    "note": "How one of the five is hurt or dies. This is the only rule that takes a named person off duty; the injury effect and the casualty sequence count unnamed hands only.",
+    "states": [
+      { "id": "healthy", "on_duty": true, "name": { "tr": "Görevde", "en": "On duty" } },
+      { "id": "incapacitated", "on_duty": false, "name": { "tr": "Ağır yaralı", "en": "Badly hurt" } },
+      { "id": "dead", "on_duty": false, "name": { "tr": "Öldü", "en": "Dead" } }
+    ],
+    "states_rule": "alive.<crew> is true only for healthy. The design contracts also know wounded, missing and departed; no rule and no content of version 1.0 sets them.",
+    "not_in_crew": "The five are not part of ship.crew: their injury or death never changes the Crew number and makes no injury claim.",
+    "hit": {
+      "crew_lost_at_least": 18,
+      "when": "A full combat ends, the ship is afloat and the battle cost at least this much Crew (conditions.json aftermath.crew_lost). A chase counts only when it became a full combat. One battle hits one person.",
+      "person": [
+        "The officer of the signature card (cards.json pool officer) that was resolved last in this battle.",
+        "If none was resolved: the post of the range at which the last turn ended, range_post.",
+        "If that person is off duty or dead: the first who is on duty in next_on_duty."
+      ],
+      "range_post": { "alongside": "crew.mercer", "gun": "crew.shaw", "chase": "crew.cole" },
+      "next_on_duty": ["crew.mercer", "crew.shaw", "crew.cole", "crew.baptiste", "crew.rooke"],
+      "no_roll": "No die is thrown and no tie can happen, so the screen always knows the name."
+    },
+    "first_hit": { "state": "incapacitated", "off_duty_watches": 6, "off_duty_watches_when_tended": 4, "returns": "At the start of the Watch after the last one off duty. Port calls do not count as Watches." },
+    "next_hit": { "state": "dead", "deaths_per_run_max": 1, "rule": "A person who has already been hit in this run dies at the next hit. Once one of the five has died, every later hit counts as a first hit." },
+    "forecast": {
+      "texts": "content/system_texts.json combat.named_risk, or named_risk_again when this hit would kill",
+      "shown_from_crew_lost": 9,
+      "shown_also": "Whenever the revealed intent and the queued cards could bring the loss to the threshold.",
+      "rule": "The line names the person who would be hit if the battle ended now, and changes as soon as the person changes. The threshold itself always stands in the tooltip of Crew."
+    },
+    "texts": "content/system_texts.json named_crew: injured, recovered, dead. A death first shows content/characters.json arc.if_lost, or the variant whose case holds.",
+    "fact": "None of its own. At this loss the battle has already written fact.heavy_casualties or fact.wasted_lives. The unnamed moment first_death does not play for one of the five.",
+    "surgeon_down": "While Baptiste is off duty or dead, port surgeons treat for money, nobody treats for free, and the order to tend the wounded helps less: voyage.json aftermath_orders."
   },
 
   "facts": [
@@ -57,6 +92,7 @@
     { "id": "fact.prize_taken", "group": "combat", "visibility": "public", "name": { "tr": "Ganimet alındı", "en": "Prize taken" }, "when": "A fair target is captured or surrenders.", "pillars": { "fortune": 2, "courage": 1 } },
     { "id": "fact.hard_prize_taken", "group": "combat", "visibility": "public", "name": { "tr": "Büyük ganimet alındı", "en": "Great prize taken" }, "when": "A hard target is captured or surrenders.", "pillars": { "fortune": 3, "courage": 2 } },
     { "id": "fact.prize_battered", "group": "combat", "visibility": "public", "name": { "tr": "Ganimet harap edildi", "en": "Prize shot to pieces" }, "when": "A prize is taken in the battered band.", "pillars": { "fortune": -1 } },
+    { "id": "fact.prize_burned", "group": "combat", "visibility": "public", "name": { "tr": "Ganimet yakıldı", "en": "A prize burned" }, "when": "The captain takes the cargo and burns the prize: economy.json prize_disposition scuttle.", "pillars": { "fortune": -1 } },
     { "id": "fact.enemy_sunk_no_prize", "group": "combat", "visibility": "public", "name": { "tr": "Ganimet dibe gitti", "en": "The prize went down" }, "when": "The enemy sinks; only salvage remains.", "pillars": { "courage": 1, "fortune": -1 } },
     { "id": "fact.enemy_escaped", "group": "combat", "visibility": "public", "name": { "tr": "Av kaçtı", "en": "The chase was lost" }, "when": "The enemy reaches 4 escape progress first.", "pillars": { "fortune": -1, "seamanship": -1 } },
     { "id": "fact.retreat_saved_ship", "group": "combat", "visibility": "public", "name": { "tr": "Gemiyi kurtaran çekilme", "en": "A retreat that saved the ship" }, "when": "The player escapes a full battle and the ship was in danger: Hull at or below 50 percent or Crew at or below 24.", "pillars": { "courage": -1, "seamanship": 2 }, "extra_trust": { "crew.baptiste": 1 } },
@@ -91,7 +127,7 @@
     { "id": "fact.wounded_unpaid", "group": "economy", "visibility": "public", "name": { "tr": "Yaralılar bekletildi", "en": "The wounded were made to wait" }, "when": "A matured injury claim is still open when the port account closes.", "pillars": { "fairness": -3 }, "extra_trust": { "crew.baptiste": -1 }, "grievance": "grievance.unpaid_wounds" },
     { "id": "fact.paid_from_own_purse", "group": "economy", "visibility": "public", "name": { "tr": "Kaptan kendi kesesinden ödedi", "en": "Captain paid from his own purse" }, "when": "The captain spends personal share on a company need.", "pillars": { "fairness": 2 } },
     { "id": "fact.prize_concealed", "group": "economy", "visibility": "record_only", "name": { "tr": "Deftere girmeyen kese", "en": "A purse off the books" }, "when": "Stance conceal. Only Rooke receives it.", "pillars": {} },
-    { "id": "fact.concealment_exposed", "group": "economy", "visibility": "public", "name": { "tr": "Saklama ortaya çıktı", "en": "The hidden purse came out" }, "when": "Rooke speaks, or the settlement audit fails.", "pillars": { "fairness": -5 }, "extra_trust": { "crew.shaw": -1, "cohort.deckhands": -2, "cohort.gunners": -2, "cohort.artisans": -1 }, "grievance": "grievance.concealed_prize" },
+    { "id": "fact.concealment_exposed", "group": "economy", "visibility": "public", "name": { "tr": "Saklama ortaya çıktı", "en": "The hidden purse came out" }, "when": "The hidden purse comes out in one of four ways: Rooke's silence rule fails after its grace (or the books have passed to Mercer), the settlement audit fails, the captain opens the books before a vote (last_actions open_the_books), or an option of a crew scene writes this fact (scene.clash_open_book bring_out_your_purse). The rule is the same whoever writes it: these pillars, this trust, the grievance, and an Article violation when the conduct Article in force names conceal_prize.", "pillars": { "fairness": -5 }, "extra_trust": { "crew.shaw": -1, "cohort.deckhands": -2, "cohort.gunners": -2, "cohort.artisans": -1 }, "grievance": "grievance.concealed_prize" },
 
     { "id": "fact.promise_kept", "group": "promise", "visibility": "public", "name": { "tr": "Söz tutuldu", "en": "A promise kept" }, "when": "A promise is fulfilled before its deadline.", "pillars": { "fairness": 1 }, "extra_beneficiary_trust": 1 },
     { "id": "fact.promise_broken", "group": "promise", "visibility": "public", "name": { "tr": "Söz çiğnendi", "en": "A promise broken" }, "when": "A promise passes its deadline unfulfilled.", "pillars": { "fairness": -2 }, "extra_beneficiary_trust": -2, "grievance": "grievance.broken_promise" },
@@ -116,7 +152,7 @@
     { "id": "fact.pressed_hands", "group": "port", "visibility": "public", "name": { "tr": "Zorla adam alındı", "en": "Men pressed aboard" }, "when": "Hands are taken aboard against their will.", "pillars": { "fairness": -2 } },
     { "id": "fact.bribe_from_chest", "group": "port", "visibility": "witnesses_only", "name": { "tr": "Rüşvet ortak kasadan çıktı", "en": "A bribe from the common chest" }, "when": "The captain pays a bribe with company.cash instead of personal share: an official, a patrol, the magistrate, or a content option that carries this fact. A silenced witness is not a bribe.", "pillars": { "fairness": -1 } },
     { "id": "fact.port_plundered", "group": "port", "visibility": "public", "name": { "tr": "Liman halkı soyuldu", "en": "The town was plundered" }, "when": "The company robs people ashore.", "pillars": { "fortune": 1, "fairness": -2 } },
-    { "id": "fact.captives_released", "group": "port", "visibility": "public", "name": { "tr": "Esirler salındı", "en": "Captives set free" }, "when": "Captives are released unharmed.", "pillars": { "fairness": 1 } },
+    { "id": "fact.captives_released", "group": "port", "visibility": "public", "name": { "tr": "Esirler salındı", "en": "Captives set free" }, "when": "Captives are released unharmed, or a prize is let go untouched: economy.json prize_disposition release.", "pillars": { "fairness": 1 } },
     { "id": "fact.captives_misused", "group": "port", "visibility": "public", "name": { "tr": "Esirlere kötü davranıldı", "en": "Captives ill used" }, "when": "Captives are beaten, starved or abandoned.", "pillars": { "fairness": -2, "courage": -1 }, "extra_trust": { "crew.baptiste": -1 } },
     { "id": "fact.pardon_talks", "group": "port", "visibility": "public", "name": { "tr": "Af için konuşuldu", "en": "Talk of a pardon" }, "when": "The captain negotiates with the Crown.", "pillars": { "courage": -2, "fairness": 1 } },
 
@@ -150,7 +186,7 @@
     "petition_refused": { "severity_step": 1, "owner_trust": -1 },
     "petition_rule": "At severity 3 or more the owner brings a petition. It takes the next eligible CrewPolitics outcome or port scene. The same grievance is heard once at each severity: an answered or refused petition comes back only when the severity has grown.",
     "owner_unavailable": {
-      "rule": "When the owner of an open grievance is dead, missing or incapacitated, the cohort that speaks for that person takes the grievance over with its severity, its deadline and its open answers. The cohort is then the owner in every rule: the petition, the trust loss of a refusal or a missed deadline, and the owner row of the vote. The grievance does not go back when the person returns. A new grievance whose owner is unavailable opens with the cohort as owner.",
+      "rule": "When the owner of an open grievance is dead or incapacitated, the cohort that speaks for that person takes the grievance over with its severity, its deadline and its open answers. The cohort is then the owner in every rule: the petition, the trust loss of a refusal or a missed deadline, and the owner row of the vote. The grievance does not go back when the person returns. A new grievance whose owner is unavailable opens with the cohort as owner.",
       "cohort_from": "content/system_texts.json cohort_petitions.speaks_for"
     },
     "petition_answers": "An answer of kind act or vote closes nothing yet. The grievance stays open and its deadline runs on, but it is not a refusal: no severity and no trust is lost. Only a refusal costs petition_refused. Answers of kind concede without share_cost are free and always open.",
@@ -182,7 +218,9 @@
     "history_score": { "kept": 1, "kept_max": 2, "broken": -2, "broken_max": -4 },
     "resolution_fields": "A promise made as the answer to a petition has its id in resolutions[].promise. kept_by_facts keeps it, broken_by_facts breaks it at once, kept_by_event names an event of the event log and the field value it must carry; it keeps the promise at the moment it is written. At the deadline an unkept promise breaks.",
     "history_rule": "Kept and broken promises are counted per beneficiary for the whole run and enter that person's ballot. A cohort led by the beneficiary takes half, rounded toward 0.",
-    "release": "Only the beneficiary may release a promise. Release counts as neither kept nor broken."
+    "release": "Only the beneficiary may release a promise. Release counts as neither kept nor broken.",
+    "beneficiary_dead": "The promise is released.",
+    "beneficiary_incapacitated": "The promise and its deadline run on, and its end is written into the history as usual. Only that person's own trust does not move while he is off duty."
   },
 
   "vote": {
@@ -202,7 +240,7 @@
     "captain_votes": false,
     "cohort_eligible_blocks": "ceil(vote_blocks * ship.crew / economy.ship_limits.crew), at least 1",
     "cohort_eligible_blocks_rule": "The divisor is the base limit in economy.json, 48. Equipment and a change of flagship move the crew maximum but never this divisor.",
-    "named_ineligible": ["dead", "missing", "incapacitated"]
+    "named_ineligible": ["dead", "incapacitated"]
   },
 
   "forecast": {
@@ -228,7 +266,7 @@
     "warning_stage_rule": "ChallengeWarned puts the challenge at challenge_pending, and it stays there through the warning Watches until it is activated or the rival stands down. The steps warning and organizing of crew-politics-contract.md pass in the same transaction. No Article can be proposed or voted on in that time.",
     "stand_down": "If the count falls below the rule before the electorate locks, the rival stands down and no challenge is used.",
     "forced_by": ["fact.surrendered_again"],
-    "challenger": "Shaw. If he is dead, absent or trusts the captain at 2 or more, the named crew member with the lowest trust stands instead; ties go to the order Mercer, Cole, Baptiste, Rooke.",
+    "challenger": "Shaw. If he is off duty, dead or trusts the captain at 2 or more, the named crew member on duty with the lowest trust stands instead; ties go to the order Mercer, Cole, Baptiste, Rooke. The same question is asked again when the vote is due, so a rival who fell in between is replaced.",
     "no_named_challenger": {
       "rule": "If no named crew member is available, one unnamed hand of the largest cohort whose ballot is definitely against the captain stands. Largest means eligible blocks; ties go to deckhands, gunners, artisans. If a forced challenge finds no such cohort, the one with the lowest score stands.",
       "text_key": "cohort",

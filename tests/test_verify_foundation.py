@@ -158,6 +158,48 @@ class OptionTests(ContentCase):
         self.assertCode("CNT-OPT-005", "warning")
 
 
+class HiddenOptionTests(ContentCase):
+    """SCHEMA.md 3.7: options closed by a flag or by an absent person are hidden. Two must stay whatever the state is."""
+
+    def tie(self, option, state, value):
+        option["requires"] = option["requires"] + [{"state": state, "operator": "equals", "value": value}]
+
+    def test_two_options_must_stay_when_flags_hide_the_rest(self):
+        for option in self.answer["options"][:2]:
+            self.tie(option, "flag.buoy_robbed", True)
+        self.assertCode("CNT-OPT-007")
+
+    def test_two_versions_of_one_option_are_fine(self):
+        self.tie(self.answer["options"][0], "flag.buoy_robbed", True)
+        self.tie(self.answer["options"][1], "flag.buoy_robbed", False)
+        self.assertEqual(self.found(), [])
+
+    def test_the_item_may_already_guarantee_the_flag(self):
+        for option in self.answer["options"][:2]:
+            self.tie(option, "flag.buoy_robbed", True)
+        self.answer["eligible"] = [{"state": "flag.buoy_robbed", "operator": "equals", "value": True}]
+        self.assertEqual(self.found(), [])
+
+    def test_a_person_who_may_be_absent_hides_options_too(self):
+        for option in self.scene["options"][:2]:
+            self.tie(option, "alive.crew.shaw", True)
+        self.assertCode("CNT-OPT-007")
+        self.scene["others"] = ["crew.shaw"]                            # without him the scene does not play
+        self.assertEqual(self.found(), [])
+
+    def test_an_optional_role_hides_its_options(self):
+        self.opener["participants"][0] = {"role": "speaker", "who": "crew.cole", "if_absent": "drop"}
+        for option in self.opener["options"][:2]:
+            option["needs_role"] = "speaker"
+        self.assertCode("CNT-OPT-007")
+        self.opener["participants"][0]["if_absent"] = "block"
+        self.assertEqual(self.found(), [])
+
+    def test_a_money_condition_only_closes(self):
+        self.answer["options"][1]["requires"][0]["value"] = 30
+        self.assertEqual(self.found(), [])
+
+
 class VocabularyTests(ContentCase):
     def effect(self, **node):
         self.opener["options"][2]["effects"].append(node)
@@ -291,6 +333,10 @@ class LooseEndTests(ContentCase):
 
     def test_answer_to_a_promise_nobody_made(self):
         self.answer["options"][2]["effects"][0]["id"] = "promise.other"
+        self.assertCode("CNT-PROM-002")
+
+    def test_promise_rule_for_a_promise_nobody_gives(self):
+        self.files["content/example_1.json"]["promise_rules"] = [{"id": "promise.never_given", "kept_by_facts": ["fact.wounded_paid"]}]
         self.assertCode("CNT-PROM-002")
 
     def test_flag_that_is_never_set(self):
@@ -479,6 +525,61 @@ class SystemFileTests(ContentCase):
         owed["by_flag"][0]["event"] = self.answer["id"]
         self.assertIn("CNT-REF-002", self.codes())
 
+    def test_the_four_prize_choices_are_whole(self):
+        def prize():
+            self.files = dict(self.system)
+            return self.change("economy.json")["prize_disposition"]
+        node = prize()
+        node["options"].pop()
+        self.assertIn("CNT-SYS-001", self.codes())
+        node = prize()
+        node["options"][1]["pressure"]["source"] = "gossip"
+        self.assertIn("CNT-REF-001", self.codes())
+        node = prize()
+        node["prize_crew_hands"].pop("hard")
+        self.assertIn("CNT-SYS-001", self.codes())
+        node = prize()
+        next(o for o in node["options"] if o["id"] == "release")["closed_when"] = node["options"][0]["closed_when"]
+        self.assertIn("CNT-OPT-002", self.codes())
+        node = prize()
+        node["options"][2]["effects"][0]["id"] = "fact.ship_sunk_for_fun"
+        self.assertIn("CNT-REF-001", self.codes())
+        node = prize()
+        node["options"][0]["good_when"] = ""
+        self.assertIn("CNT-JSON-004", self.codes())
+
+    def test_the_aftermath_orders_change_something_and_name_themselves(self):
+        orders = self.change("voyage.json")["aftermath_orders"]["orders"]
+        orders[2]["effects"] = []
+        self.assertIn("CNT-OPT-004", self.codes())
+        orders[2]["effects"] = [{"op": "resource", "target": "ship.speed", "delta": 3}]
+        self.assertIn("CNT-TYPE-005", self.codes())
+        orders[2]["effects"] = [{"op": "resource", "target": "ship.readiness", "delta": 3}]
+        orders[2]["id"] = "aftermath.prize_taken"                       # conditions.json already uses this ID for a rule
+        self.assertIn("CNT-ID-002", self.codes())
+
+    def test_a_named_person_has_only_states_a_rule_can_set(self):
+        self.change("voyage.json")["event_selector"]["participant_states"]["unavailable"].append("missing")
+        self.assertIn("CNT-DUP-001", self.codes())
+        self.files = dict(self.system)
+        self.change("politics.json")["vote"]["named_ineligible"] = ["dead"]
+        self.assertIn("CNT-DUP-001", self.codes())
+        self.files = dict(self.system)
+        self.change("politics.json")["named_crew_state"]["hit"]["range_post"]["gun"] = "crew.harrow"
+        self.assertIn("CNT-TYPE-005", self.codes())
+        self.files = dict(self.system)
+        self.change("politics.json")["named_crew_state"]["next_hit"]["state"] = "missing"
+        self.assertIn("CNT-TYPE-005", self.codes())
+
+    def test_the_base_pool_holds_only_written_articles(self):
+        self.change("progression.json")["between_runs"]["articles_unwritten"] = 12
+        self.assertIn("CNT-DUP-001", self.codes())
+
+    def test_a_harbour_picture_belongs_to_a_real_port(self):
+        scene = next(s for s in self.change("voyage.json")["event_art"]["scenes"] if s["id"] == "harbour")
+        scene["back_by_port"]["port.atlantis"] = "port_atlantis_back"
+        self.assertIn("CNT-REF-001", self.codes())
+
     def test_a_broken_recovery_file_is_an_error_too(self):
         self.change("recovery.json")["states"][1] = 7
         self.assertIn("CNT-JSON-004", self.codes())
@@ -495,6 +596,48 @@ class SystemFileTests(ContentCase):
 
     def test_broken_system_file_is_one_error(self):
         self.files["voyage.json"] = {"schema_version": 1}
+        self.assertIn("CNT-JSON-004", self.codes())
+
+
+class StoryFileTests(unittest.TestCase):
+    """Fields with a rule of their own in the story files. Every file is loaded, because the flags are set in all of them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.loaded = V.load_all(ROOT, V.Report())
+        V.read_only(cls.loaded)
+
+    def setUp(self):
+        self.files = dict(self.loaded)
+
+    def codes(self):
+        return [c for c in V.verify_files(self.files, pacing=False).codes("error") if c.split("-")[1] in ("REF", "JSON", "LOC", "FLAG", "SYS")]
+
+    def change(self, name):
+        self.files[name] = copy.deepcopy(self.files[name])
+        return self.files[name]
+
+    def test_a_text_variant_names_a_known_case_and_a_text_beside_it(self):
+        self.assertEqual(self.codes(), [])
+        arc = self.change("content/characters.json")["core_crew"][2]["arc"]
+        arc["if_lost_if_harrow_absent"] = {"tr": "Yok.", "en": "Gone."}
+        self.assertIn("CNT-REF-001", self.codes())
+        del arc["if_lost_if_harrow_absent"]
+        arc["farewell_if_cole_absent"] = {"tr": "Yok.", "en": "Gone."}
+        self.assertIn("CNT-JSON-004", self.codes())
+        del arc["farewell_if_cole_absent"]
+        arc["if_lost_if_cole_absent"]["en"] = ""
+        self.assertIn("CNT-LOC-001", self.codes())
+
+    def test_harrows_last_line_covers_every_fate_of_his(self):
+        ending = self.change("content/ports.json")["endings"]["deposed_by_vote"]
+        line = ending["harrow_line"].pop("flag.harrow_lost")
+        self.assertIn("CNT-SYS-001", self.codes())
+        ending["harrow_line"]["flag.harrow_lost"] = line
+        ending["harrow_line"]["flag.harrow_flew_away"] = {"tr": "Uçtu.", "en": "He flew."}
+        self.assertIn("CNT-FLAG-001", self.codes())
+        del ending["harrow_line"]["flag.harrow_flew_away"]
+        del ending["harrow_line_rule"]
         self.assertIn("CNT-JSON-004", self.codes())
 
 
@@ -628,6 +771,15 @@ class SystemTextTests(unittest.TestCase):
         self.setUp()
         self.texts["moments"][0]["facts"] = ["fact.lost_a_hat"]
         self.assertCode("CNT-REF-001")
+
+    def test_a_hurt_or_dead_person_has_words(self):
+        for part, key in (("named_crew", "injured"), ("named_crew", "recovered"), ("named_crew", "dead"), ("combat", "named_risk"), ("combat", "named_risk_again")):
+            self.setUp()
+            del self.texts[part][key]
+            self.assertCode("CNT-SYS-001")
+        self.setUp()
+        self.texts["combat"]["named_risk"] = {"tr": "Biri vurulacak.", "en": "Somebody will be hit."}      # the forecast must carry its two facts
+        self.assertCode("CNT-LOC-003")
 
     def test_tutorial_follows_the_disclosure_list(self):
         self.change("voyage.json")["first_run"]["disclosure"][4]["opens"].append("the weather glass")
@@ -785,6 +937,66 @@ class RunSimulatorRuleTests(unittest.TestCase):
         run.owe_harrow(5, 4)
         run.owe_harrow(5, 4)
         self.assertEqual([(a[0], a[1], a[3] - run.watch) for a in run.agenda], [("event", "event.six_receipts", 3)])
+
+    def test_a_named_person_is_hurt_first_and_dies_only_the_second_time(self):
+        run, shaw = self.run_of(), "crew.shaw"
+        everyone = sum(b for _, b, _ in run.ballots("crew.mercer"))
+        run.griev = []
+        run.grieve("grievance.coward_command")
+        run.struck_down(shaw)
+        trust = run.trust[shaw]
+        run.nudge(shaw, 2)
+        self.assertEqual(run.trust[shaw], trust)
+        self.assertEqual(run.griev[0][1], "cohort.gunners")
+        self.assertEqual(sum(b for _, b, _ in run.ballots("crew.mercer")), everyone - 2)
+        self.assertEqual(run.total_blocks(), self.rules.total_blocks)   # he keeps his share
+        self.assertFalse(run.meets([{"state": "alive.crew.shaw", "operator": "equals", "value": True}]))
+        for watch in range(self.rules.falls["first_hit"]["off_duty_watches"]):
+            run.tick()
+            self.assertFalse(run.on_duty(shaw))
+        run.tick()
+        self.assertTrue(run.on_duty(shaw))
+        run.struck_down(shaw)
+        self.assertEqual((run.dead, run.total_blocks()), (shaw, self.rules.total_blocks - 2))
+        for _ in range(2):
+            run.out.clear()
+            run.struck_down("crew.cole")
+        self.assertEqual(run.dead, shaw)                                # one death in a run
+
+    def test_the_wounded_first_makes_the_worst_wound_lighter(self):
+        run = self.run_of()
+        run.claims, run.wounded, run.fresh = [], [], []
+        run.hurt(14)
+        self.assertEqual((sum(run.claims), len(run.wounded)), (55, 3))  # two treated, one incapacitated, one lost for good
+        self.assertEqual(run.lighten(), "permanent_loss")
+        self.assertEqual((sum(run.claims), len(run.wounded)), (40, 4))
+        run.out["crew.baptiste"] = 99
+        self.assertEqual(run.lighten(), "treatment")                    # without the surgeon only a light case can be helped
+        self.assertEqual((sum(run.claims), len(run.wounded)), (35, 3))
+
+    def test_what_becomes_of_a_prize(self):
+        def after(choice):
+            run = self.run_of()
+            run.pol = dict(run.pol, prize=choice)
+            run.lots, run.capacity_used, run.pressure, run.witness, run.pil = [], 0, 5, 0, [0, 0, 0, 0]
+            run.take_prize("normal", 500, False)
+            return run
+        part = 500 * self.rules.E["targets"]["normal"]["vessel_percent"] // 100
+        run = after("keep")
+        self.assertEqual((sum(x[0] for x in run.lots), run.hands_away(), run.pressure), (500, self.rules.prize["prize_crew_hands"]["normal"], 5))
+        run = after("strip")
+        self.assertEqual((sum(x[0] for x in run.lots), run.hands_away(), run.pressure, run.witness), (500 - part, 0, 6, 1))
+        run = after("scuttle")
+        self.assertEqual((sum(x[0] for x in run.lots), run.hands_away(), run.pressure, run.pil[1]), (500 - part, 0, 5, -1))
+        run = after("release")
+        self.assertEqual((run.lots, run.pressure, run.pil[0]), ([], 4, 1))
+
+    def test_a_ship_nobody_buys_sails_on_with_her_crew(self):
+        for port, stays in (("port.tern_inlet", True), ("port.nassau", False)):
+            run = self.run_of()
+            run.voyage, run.bound_for, run.lots = 1, port, [[80, 10, 0, 6]]
+            run.port()
+            self.assertEqual(run.hands_away(), 6 if stays else 0, port)
 
     def test_debt_stops_at_the_ceiling_and_at_nothing(self):
         run = self.run_of()

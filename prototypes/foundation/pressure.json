@@ -24,7 +24,7 @@
       "service_level_shift": { "crown_ports": 0, "free_ports": 0 },
       "closed_services": [],
       "arrest_risk_percent": 0,
-      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 8, "rigging": 3 } }
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 9, "rigging": 4 } }
     },
     {
       "id": "notice",
@@ -41,7 +41,7 @@
       "service_level_shift": { "crown_ports": 0, "free_ports": 0 },
       "closed_services": [],
       "arrest_risk_percent": 0,
-      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 13, "rigging": 5 } }
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 14, "rigging": 5 } }
     },
     {
       "id": "patrol",
@@ -58,7 +58,7 @@
       "service_level_shift": { "crown_ports": -1, "free_ports": 0 },
       "closed_services": [],
       "arrest_risk_percent": 4,
-      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 14, "rigging": 5 } }
+      "final_voyage": { "hunters": 1, "opening_fire": { "hull": 15, "rigging": 5 } }
     },
     {
       "id": "bounty",
@@ -106,7 +106,7 @@
     { "id": "hard_prize", "delta": 3, "when": "A hard target is taken or sunk.", "name": { "tr": "Büyük gemi alındı", "en": "A great ship taken" } },
     { "id": "patrol_beaten", "delta": 3, "when": "A Crown patrol is taken or sunk.", "name": { "tr": "Kraliyet gemisi yenildi", "en": "A Crown ship beaten" } },
     { "id": "protected_target", "delta": 1, "when": "The target carries route.tag protected. Added to the prize source.", "name": { "tr": "Korunan bayrağa saldırıldı", "en": "A protected flag attacked" } },
-    { "id": "loose_witness", "delta": 1, "when": "A fair, hard or patrol enemy escapes, or captives are released near a Crown port.", "name": { "tr": "Tanık serbest kaldı", "en": "A witness got away" } },
+    { "id": "loose_witness", "delta": 1, "when": "A fair, hard or patrol enemy escapes, a prize of these tiers is stripped and let go (economy.json prize_disposition), or an option of written content lets captives go near a Crown port.", "name": { "tr": "Tanık serbest kaldı", "en": "A witness got away" } },
     { "id": "long_refit", "delta": 1, "when": "careen_and_refit is bought.", "name": { "tr": "Limanda uzun kaldın", "en": "You lingered in port" } },
     { "id": "port_plundered", "delta": 2, "when": "fact.port_plundered.", "name": { "tr": "Liman soyuldu", "en": "A port plundered" } },
     { "id": "pardon_broken", "delta": 4, "when": "A prize is taken while flag.pardon_held is true. The pardon is lost.", "sets_flags": [{ "id": "flag.pardon_held", "value": false }], "name": { "tr": "Af bozuldu", "en": "A pardon broken" } }
@@ -116,7 +116,8 @@
     { "id": "bribe_official", "delta": -2, "cost": { "captain_share_or_cash": "stage.bribe_cost" }, "limit": "stage.bribes_per_port_call", "side_effects": ["fact.bribe_from_chest (witnesses_only) when paid from company.cash"], "name": { "tr": "Memura rüşvet", "en": "Bribe an official" } },
     { "id": "lie_low", "delta": -3, "cost": { "watches": 1, "provisions": "one Watch of use" }, "limit": "once per voyage, only before a voyage with no hunt", "side_effects": ["The voyage has no naval contact unless stage is blockade"], "name": { "tr": "Gözden kaybol", "en": "Lie low" } },
     { "id": "silence_witness", "delta": -1, "cost": { "captain_share_or_cash": 6 }, "limit": "once per loose_witness, at the next port call", "side_effects": [], "name": { "tr": "Tanığı sustur", "en": "Buy a witness's silence" } },
-    { "id": "seek_pardon", "delta": -6, "cost": { "captain_share": 40 }, "limit": "once per run, from voyage 4 (the proclamation), stages whisper to patrol", "conditions": { "voyage_at_least": 4, "stage_at_most": 3 }, "side_effects": ["fact.pardon_talks", "flag.pardon_held = true"], "name": { "tr": "Af iste", "en": "Seek a pardon" } }
+    { "id": "seek_pardon", "delta": -6, "cost": { "captain_share": 40 }, "limit": "once per run, from voyage 4 (the proclamation), stages whisper to patrol", "conditions": { "voyage_at_least": 4, "stage_at_most": 3 }, "side_effects": ["fact.pardon_talks", "flag.pardon_held = true"], "name": { "tr": "Af iste", "en": "Seek a pardon" } },
+    { "id": "prize_released", "delta": -1, "cost": { "prize": "her whole value" }, "limit": "once per prize, by economy.json prize_disposition release", "side_effects": ["fact.captives_released"], "name": { "tr": "Gemi dokunulmadan bırakıldı", "en": "A ship let go untouched" } }
   ],
 
   "farming_brake": {

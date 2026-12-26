@@ -106,7 +106,7 @@
     { "where": "purchases, repairs, equipment and training in port", "free": true, "until": "the player leaves that screen" },
     { "where": "outfitting hold and division stance", "free": true, "until": "ChooseDivisionStance" },
     { "where": "voyage, variant and supplies on the departure screen", "free": true, "until": "DepartPort" },
-    { "where": "event, scene, command and contact choice", "free": false, "until": "the press that confirms; confirm_choices adds a second press" },
+    { "where": "event, scene, command and contact choice, aftermath order, prize choice, answer to Rooke's price", "free": false, "until": "the press that confirms; confirm_choices adds a second press" },
     {
       "where": "vote, surrender, concealment, Article vote, final voyage commit",
       "free": false,
@@ -342,6 +342,24 @@
         "level": "range",
         "how": { "tr": "Kademenin alt ve üst sınırı.", "en": "The lower and upper bound of the tier." },
         "becomes_exact": "after the sale"
+      },
+      {
+        "area": "contact",
+        "value": "what each prize choice keeps, costs and changes",
+        "level": "exact",
+        "how": { "tr": "Çekme gideri, giden tayfa, savaşa kalan Tayfa, Baskı ve sütun değişimi, gemi alıcısı. Yalnız satış değeri aralıktır.", "en": "The fee, the hands who go, the Crew left for a fight, the Pressure and pillar change, and whether the port buys ships. Only the sale value is a range." }
+      },
+      {
+        "area": "combat",
+        "value": "who of the five would be hit, and at what Crew loss",
+        "level": "exact",
+        "how": { "tr": "Eşik Tayfa sayısının açıklamasında hep yazar. Kayıp yaklaşınca kişinin adı savaş ekranına gelir.", "en": "The threshold always stands in the tooltip of Crew. As the loss comes near, the person's name appears on the combat screen." }
+      },
+      {
+        "area": "combat",
+        "value": "what each aftermath order changes",
+        "level": "exact",
+        "how": { "tr": "Üç düğmenin üstünde sayı olarak.", "en": "As numbers on the three buttons." }
       },
       {
         "area": "combat",

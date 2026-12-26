@@ -27,6 +27,9 @@
 | Maddeler | `docs/design/articles-contract.md` | `prototypes/articles/article-definitions.json`, `conflict-matrix.json`, `article-rules.json` |
 | Tempo | `docs/design/run-pacing-contract.md` | `prototypes/foundation/run.json`, `voyage.json` |
 | Baskı ve toparlanma | `04-ekonomi-siyaset-baski.md` | `prototypes/foundation/pressure.json`, `recovery.json` |
+| Savaş sonrası emir | `04-ekonomi-siyaset-baski.md` 2.6 | `voyage.json` `aftermath_orders` |
+| Ganimet gemisine ne olur | `04-…` 2.7 | `economy.json` `prize_disposition` |
+| Beş kişiden birinin yaralanması ve ölümü | `04-…` 4.6 | `politics.json` `named_crew_state` |
 | İlerleme, zorluk, erişilebilirlik | `05-…`, `06-…` | `prototypes/foundation/progression.json`, `difficulty.json`, `accessibility.json` |
 | Metin ve karakterler | `01-…`, `02-…` | `prototypes/foundation/content/` (biçim: `SCHEMA.md`) |
 | Renk ve ölçü | `08-gorsel-ses-arayuz.md` | `prototypes/foundation/ui-tokens.json` |
@@ -171,7 +174,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 | `injury` | `count`, `grade` (`treatment`, `incapacitation`, `permanent_loss`) |
 | `cargo` | `units`, `value` |
 
-**Kimlikler:** `crew.mercer`, `crew.shaw`, `crew.baptiste`, `crew.cole`, `crew.rooke`; `cohort.deckhands`, `cohort.gunners`, `cohort.artisans`; `event.<slug>`, `scene.<slug>`, `contact.<slug>`, `card.<slug>`, `enemy.<slug>`, `port.<slug>`, `region.<slug>`, `equipment.<slug>`, `background.<slug>`, `recovery.<slug>`, `chain.<slug>`, `observation.<slug>`, `epilogue.<slug>`, `fact.<slug>`, `grievance.<slug>`, `promise.<slug>`, `flag.<slug>`, `ambition.<slug>`, `command.<slug>`, `port_action.<slug>`. Hepsi küçük harf ve alt çizgi.
+**Kimlikler:** `crew.mercer`, `crew.shaw`, `crew.baptiste`, `crew.cole`, `crew.rooke`; `cohort.deckhands`, `cohort.gunners`, `cohort.artisans`; `event.<slug>`, `scene.<slug>`, `contact.<slug>`, `card.<slug>`, `enemy.<slug>`, `port.<slug>`, `region.<slug>`, `equipment.<slug>`, `background.<slug>`, `recovery.<slug>`, `chain.<slug>`, `observation.<slug>`, `epilogue.<slug>`, `fact.<slug>`, `grievance.<slug>`, `promise.<slug>`, `flag.<slug>`, `ambition.<slug>`, `command.<slug>`, `port_action.<slug>`, `aftermath.<slug>`. Hepsi küçük harf ve alt çizgi.
 
 **Madde kimliği** ayrı biçimdedir: `article.<bölüm>.<slug>.v<sürüm>`, örneğin `article.prize.deep_chest.v1`. Bölüm adı `prize`, `welfare`, `governance`, `command` ya da `discipline` olur. Tanımların sahibi `prototypes/articles/article-definitions.json` dosyasıdır; kod kimliğin yazılışından anlam çıkarmaz.
 

@@ -77,19 +77,19 @@
     "soft": {
       "name": { "tr": "Yumuşak hedef", "en": "Soft target" },
       "appraised_value": { "min": 335, "max": 435 },
-      "vessel_percent": 30,
+      "vessel_percent": 10,
       "cargo_capacity_units": 4
     },
     "normal": {
       "name": { "tr": "Olağan hedef", "en": "Fair target" },
       "appraised_value": { "min": 610, "max": 805 },
-      "vessel_percent": 30,
+      "vessel_percent": 10,
       "cargo_capacity_units": 7
     },
     "hard": {
       "name": { "tr": "Zor hedef", "en": "Hard target" },
       "appraised_value": { "min": 870, "max": 1115 },
-      "vessel_percent": 25,
+      "vessel_percent": 10,
       "cargo_capacity_units": 10
     },
     "patrol": {
@@ -121,6 +121,89 @@
     { "id": "battered", "integrity_percent_at_least": 0, "value_percent": 55, "name": { "tr": "Harap", "en": "Battered" } }
   ],
   "prize_condition_rule": "The aftermath record stores the band ID. Economy reads only the band, never Prize Integrity itself.",
+
+  "prize_disposition": {
+    "command": "ChoosePrizeDisposition",
+    "when": "For every prize taken by capture or surrender, in a full combat or a short chase, after the aftermath order (voyage.json aftermath_orders) and in the same Watch. A sunk ship leaves only sunk_enemy_salvage_percent and asks nothing.",
+    "split_rule": "vessel part = floor(prize value * targets[tier].vessel_percent / 100); cargo part = the rest. The prize value is already reduced by condition, and by a short chase.",
+    "no_room_rule": "Cargo that does not fit is left behind whatever the captain chooses: the cargo part counts only for the units that fit, floored.",
+    "cargo_class_when_null": "ship_stores",
+    "vessel_price_rule": "Market demand belongs to cargo classes. A vessel is always at fair demand; region and pressure stage change her price as they change every sale. How many vessels a port buys: voyage.json port.service_levels.sell_vessel.",
+    "prize_crew_hands": { "soft": 4, "normal": 6, "hard": 8, "patrol": 6 },
+    "prize_crew_rule": "The hands who sail the kept prize stay in the company: they eat, they are paid and they vote. They are not aboard in a fight: every combat and short chase begins with ship.crew minus these hands, and the hands are added back when it ends. They return when the prize is sold, lost, or becomes the flagship. A prize no port has bought yet sails on with them.",
+    "fee_rule": "The fee of a kept prize is paid once, in the port that buys her.",
+    "always_open": "release",
+    "special_cases": {
+      "short_chase": "All four choices are open. The value is already cut by combat/conditions.json chase_mode.prize_value_percent.",
+      "final_voyage": "All four choices are open. The value goes to the final score only, never to the threshold, while the prize crew is missing against the next hunter.",
+      "patrol": "All four choices are open. Most of a Crown ship's value is the ship herself."
+    },
+    "options": [
+      {
+        "id": "keep",
+        "name": { "tr": "Gemiyi de götür", "en": "Take her along" },
+        "line": { "tr": "Birkaç adam öbür dümene geçer. Geceleri iki fener yanar.", "en": "A few of ours take her helm. Two lanterns burn at night now." },
+        "keeps_vessel": true,
+        "keeps_cargo": true,
+        "fee": "fees.prize_crew_and_tow",
+        "sends_prize_crew": true,
+        "pressure": null,
+        "effects": [],
+        "closed_when": [
+          { "id": "too_few_hands", "rule": "ship.crew minus every hand already away minus this prize crew would be below recovery.json departure_contract.crew_at_least", "reason": { "tr": "O gemiye ayıracak adam yok.", "en": "There are no hands to spare for her." } }
+        ],
+        "drawbacks": "The fee, the hands who are missing in the next fight, and the risk: a surrender takes her with everything else, and an arrival port without a ship buyer does not pay for her yet.",
+        "good_when": "The usual choice while money is short: no other fight is expected before a port that buys ships."
+      },
+      {
+        "id": "strip",
+        "name": { "tr": "Yükünü al, bırak gitsin", "en": "Strip her and let her go" },
+        "line": { "tr": "Kaptanı bir sonraki limanda seni anlatacak. Anlatmayı seviyorsa uzun anlatacak.", "en": "Her master will describe you in the next port. If he likes a story, at length." },
+        "keeps_vessel": false,
+        "keeps_cargo": true,
+        "fee": null,
+        "sends_prize_crew": false,
+        "pressure": { "source": "loose_witness", "tiers": ["normal", "hard", "patrol"] },
+        "effects": [],
+        "closed_when": [
+          { "id": "no_room", "rule": "not one cargo unit fits in the hold", "reason": { "tr": "Ambarda yer yok, alınacak bir şey kalmıyor.", "en": "The hold is full. There is nothing you could take." } }
+        ],
+        "drawbacks": "The vessel's part of the value. Her people are a loose witness: Pressure +1, and the next port sells their silence like any other.",
+        "good_when": "Another fight is near and every hand is needed, or she is a small ship whose hull is worth little."
+      },
+      {
+        "id": "scuttle",
+        "name": { "tr": "Yükünü al, gemiyi yak", "en": "Strip her and burn her" },
+        "line": { "tr": "Adamları sandallara biner. Alevi iki saat boyunca görürler.", "en": "Her people take to the boats. They can see the flames for two hours." },
+        "keeps_vessel": false,
+        "keeps_cargo": true,
+        "fee": null,
+        "sends_prize_crew": false,
+        "pressure": null,
+        "effects": [{ "op": "fact", "id": "fact.prize_burned", "visibility": "public" }],
+        "closed_when": [
+          { "id": "no_room", "rule": "not one cargo unit fits in the hold", "reason": { "tr": "Ambarda yer yok, alınacak bir şey kalmıyor.", "en": "The hold is full. There is nothing you could take." } }
+        ],
+        "drawbacks": "The vessel's part of the value, and Fortune -1: the crew watch their money burn. Her people are put in the boats with water and a course; it is not ill use.",
+        "good_when": "One more point of Pressure would open the next stage, and there are no hands to sail her home."
+      },
+      {
+        "id": "release",
+        "name": { "tr": "Hiçbir şeye dokunma, bırak", "en": "Let her go untouched" },
+        "line": { "tr": "Adamların karşı güverteye bakıyor, sonra sana.", "en": "Your people look across at her deck, and then at you." },
+        "keeps_vessel": false,
+        "keeps_cargo": false,
+        "fee": null,
+        "sends_prize_crew": false,
+        "pressure": { "sink": "prize_released" },
+        "effects": [{ "op": "fact", "id": "fact.captives_released", "visibility": "public" }],
+        "closed_when": [],
+        "drawbacks": "Everything she is worth. If nothing else is sold, the voyage ends without a division.",
+        "good_when": "The money no longer matters and people do: on the final voyage before the crew is counted, or with a poor prize while Fairness is low. A released ship never counts as a loose witness."
+      }
+    ],
+    "shown_before_confirming": ["the sale value of the cargo part and of the vessel part, each as a range", "the fee, exact", "the hands who go, and the Crew left for a fight, exact", "the Pressure change and its cause, exact", "the pillar change and who sees it, exact", "for keep: whether the arrival port buys ships", "for a closed choice: its reason"]
+  },
 
   "regions": {
     "note": "Three economic profiles. The world document assigns each region ID to one profile.",
@@ -162,7 +245,8 @@
       { "claimant_id": "captain.player", "blocks": 4, "destination": "captain.personal_share" }
     ],
     "captain_blocks_allowed": { "min": 3, "max": 6 },
-    "dead_or_departed_named_crew": "The claimant is removed at the next snapshot; the cohort rows keep their blocks.",
+    "dead_or_departed_named_crew": "The claimant is left out of the next account that opens; an account already open keeps its claimants. Nobody else's blocks change.",
+    "incapacitated_named_crew": "A person who is off duty keeps the share in every account.",
     "minimum_pool": "current_total_blocks",
     "minimum_pool_rule": "If the distributable pool is smaller than the total share units in the account's own terms snapshot, no division opens and the money stays in company.cash. The code always adds up the blocks of the claimants in that locked snapshot, never in a newer one. The total is 37 on the first day; for accounts opened later it changes when a named crew member is gone or a prize Article changes the captain's blocks."
   },
@@ -235,6 +319,7 @@
         "crew.cole": "crew.rooke",
         "crew.rooke": "crew.cole"
       },
+      "off_duty_rule": "Only a person on duty can be the beneficiary. A rival who is off duty or dead feels nothing.",
       "postings": "divide_shares x captain_grant: captain.personal_share -X, crew.distributed_shares +X with beneficiary_id"
     },
     {
@@ -262,18 +347,21 @@
     "warning": {
       "rule": "The first failed check never exposes the captain. Rooke names his price on a system screen, not in a crew scene: it opens right after the check, takes no Watch, no crew scene slot and no captain action. The captain has three Watches or until the next port arrival, whichever is later.",
       "screen": "content/system_texts.json division.concealed: rooke_names_price, then the buttons pay and refuse.",
-      "pay": "hush_money applies at once. Closed with its reason while neither the share nor the hoard covers the price, or after maximum_payments_per_run.",
+      "command": "AnswerConcealmentPrice: answer pay or refuse; with pay also payer personal_share or hoard. The button in the captain's own account sends the same command.",
+      "events": { "opens": "ConcealmentPriceNamed", "answered": "ConcealmentPriceAnswered" },
+      "pay": "hush_money applies at once. One source pays the whole price. Closed with its reason while neither the share nor the hoard covers it, or after maximum_payments_per_run.",
       "refuse": "Nothing happens now. Until the grace ends the button to pay stays open in the captain's own account. If the silence rule still fails when the grace ends, Rooke speaks.",
       "grace_watches": 3
     },
     "hush_money": {
       "price_per_evidence": 9,
-      "paid_from": "captain.personal_share or captain.concealed_hoard",
+      "paid_from": "captain.personal_share or captain.concealed_hoard, one source for the whole price",
       "trust_with_rooke": 1,
       "effect": "Trust with Rooke +1 and the check is suspended until the next concealment.",
       "maximum_payments_per_run": 2
     },
     "rooke_dead_or_departed": "The books pass to Mercer. The next check exposes everything.",
+    "holder_incapacitated": "The holder of the books is Rooke, or Mercer once Rooke is dead. While the holder is off duty no check runs and an open grace stands still. The settlement audit always runs: he answers from his hammock.",
     "settlement_audit": "At SettleAccounts the check runs with the requirement raised by 1. Failure exposes the hoard before the captain can leave with it.",
     "settlement_audit_extra_trust": 1,
     "exposure": {

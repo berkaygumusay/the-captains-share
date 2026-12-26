@@ -6,7 +6,7 @@
   "rule": "A collapse is never a loss. It opens one recovery decision with every legal exit listed. At least one exit with no requirement is legal in each place where the state can occur.",
   "resolution_order": ["recovery.arrested", "recovery.crippled", "recovery.starving", "recovery.short_handed", "recovery.no_powder", "recovery.in_debt", "recovery.penniless"],
   "order_rule": "When several states are open they are answered one at a time in this order. An exit may open a later state; it may not reopen an earlier one.",
-  "line_rule": "An exit whose line names one of the five carries line_person and line_without. line_without is shown while that person is dead, missing or incapacitated.",
+  "line_rule": "An exit whose line names one of the five carries line_person and line_without. line_without is shown while that person is dead or incapacitated.",
   "repeat_cost": {
     "rule": "Using the same exit again in one run adds this Fortune loss. It never becomes illegal.",
     "fortune_by_previous_uses": [0, -1, -2]

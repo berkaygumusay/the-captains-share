@@ -12,7 +12,7 @@
 - Oyunun sayıları ve metinleri kodun içinde değil, `prototypes/foundation/` altındaki dosyalardadır. Bir denetleyici bu dosyaları okur; hatalı tek satır varsa oyunu derlemez ve hatanın yerini söyler.
 - Kayıt kendiliğinden tutulur, elle kaydetme yoktur. Bozulan kayıt silinmez; bir kenara konur, yedekten devam edilir.
 - Oyun hiçbir şeyi internete göndermez. Çökme olursa bilgisayarda bir klasör oluşur; oyuncu isterse kendisi yollar.
-- Kodlama 95 küçük pakete bölündü. İlk beşi başka hiçbir paketi beklemeden başlar.
+- Kodlama 96 küçük pakete bölündü. İlk beşi başka hiçbir paketi beklemeden başlar.
 
 ## Terimler
 
@@ -159,7 +159,9 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 | Bootstrap | `CaptainDetailPending` | `ChooseCaptainDetail` |
 | | `OriginOptionPending` | `ChooseOriginOption` |
 | | `FoundingArticlesPending` | `AdoptStartingArticles` |
-| Port | `PortActionPending` | Liman komutlarının tümü, açık hesap varsa `ChooseDivisionStance`, `CommitFinalVoyage` |
+| Port | `PortAccountPending` | `SellCargo`, `TakeLoan`, `PayDebt`; bölünebilir hesap açıksa `ChooseDivisionStance`, değilse `FinishPortSales` |
+| | `ConcealmentPricePending` | `AnswerConcealmentPrice` |
+| | `PortActionPending` | Aşağıdaki liman komutları, `CommitFinalVoyage` |
 | | `DivisionStancePending` | `ChooseDivisionStance` (yalnızca hesap kapatmanın son bölüşmesinde) |
 | | `ArticlePositionPending` | `TakeArticlePosition` |
 | | `CardOfferPending` | `ChooseCardOffer` |
@@ -170,17 +172,34 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 | | `ContactOrderPending` | `ChooseContactOrder` |
 | | `AftermathPending` | `ChooseAftermathOption` |
 | | `PrizeDispositionPending` | `ChoosePrizeDisposition` |
-| | `CardOfferPending`, `RecoveryPending` | Limandakiyle aynı |
+| | `CardOfferPending`, `RecoveryPending`, `ConcealmentPricePending` | Limandakiyle aynı |
 | Combat | `CombatPlanPending` | Savaş komutlarının tümü. Kısa kovalamaca da bu evredir (`BattleState.Mode = chase`) |
 | Politics | `DialoguePending` | `ChooseDialogueOption`, `MakePromise` |
 | | `PetitionPending` | `RespondToPetition`, `MakePromise` |
 | | `ChallengePending` | `RespondToChallenge`, `CallCompanyVote` |
 | Ended | yok | yok |
 
-- **Liman komutları:** `RepairShip`, `BuySupply`, `SellCargo`, `InstallEquipment`, `RecruitCrew`, `TreatInjury`, `GatherIntelligence`, `UsePortService`, `TakeLoan`, `PayDebt`, `ServiceCombatDeck`, `ProposeArticle`, `InitiateCrewConversation`, `ReplaceFlagship`, `ChooseObjective`, `ChooseRoute`, `DepartPort`.
+- **Liman komutları:** `RepairShip`, `BuySupply`, `InstallEquipment`, `RecruitCrew`, `TreatInjury`, `GatherIntelligence`, `UsePortService`, `TakeLoan`, `PayDebt`, `ServiceCombatDeck`, `ProposeArticle`, `InitiateCrewConversation`, `ReplaceFlagship`, `ChooseObjective`, `ChooseRoute`, `DepartPort`. `SellCargo` ile olağan `ChooseDivisionStance` bu listede yoktur; ikisi yalnızca `PortAccountPending` durumunda geçerlidir. `TakeLoan` ve `PayDebt` iki durumda da açıktır: borç hem hesaptan önce hem donatım sırasında alınıp ödenebilir.
 - **Savaş komutları:** `PlayCombatCard`, `WithdrawCombatCard`, `ReorderCombatQueue`, `AttemptEscape`, `OfferOrDemandSurrender`, `ConcedeBattle`, `CommitCombatTurn`.
 
-**Mürettebatın Madde teklifi komut değildir.** Limanda garantili mürettebat sahnesi bittikten sonra, kaptan işleri açılmadan önce, sistem Maddeler sözleşmesi 5.3'teki koşula bir kez bakar. Koşul tutuyorsa `ArticleProposed` yazar ve oyun `ArticlePositionPending` durumunda bekler. Bu teklifte `TakeArticlePosition` yalnızca `support` ve `oppose` kabul eder; `withdraw` yalnızca kaptanın kendi teklifinde geçerlidir. Cevap verilmeden `PortActionPending` açılmaz.
+**Limanda sıra.** Varış sonuçları çözülünce `PortAccountPending` açılır; satılacak bir şey, açık hesap ve vadesi gelen ödeme (borç, yaralı alacağı) yoksa atlanır. `ChooseDivisionStance` ya da `FinishPortSales` kabul edilince sırayla garantili sahne, Rooke'un denetimi ve mürettebatın Madde teklifi işlenir. `PortActionPending` ondan sonra açılır. Bu sıra `voyage.json` içindeki `port.order` ile aynıdır.
+
+- **Bölünebilir hesap.** Masraf, vadesi gelen borç, yaralı alacakları, ihtiyat ve %100 donatım payı düşüldükten sonra kalan havuz, hesabın kendi görüntüsündeki toplam paya yetiyorsa hesap bölünebilir. Vadesi gelen bir borç ya da alacak ödenemiyorsa bölünemez. Ekran bunu her satıştan sonra yeniden hesaplar.
+- **`FinishPortSales`.** Masraf, vadesi gelen borç ve yaralı alacakları aynı sırayla ödenir. İhtiyat ayrılmaz, bölüşme açılmaz, kalan para kasada durur. Bölünemeyen hesap açık kalır ve bir sonraki limanda sürer.
+- **Garantili sahne** `PoliticsPhase` içinde oynanır, bitince liman kaldığı yerden sürer.
+
+**Rooke'un fiyatı.** Susma kuralı (`economy.json` `concealment`) üç yerde sınanır: liman varışında satıştan önce, her mürettebat sahnesinden sonra ve hesap kapatılırken. İlk bozulduğunda `ConcealmentPriceNamed` yazılır ve oyun `ConcealmentPricePending` durumunda bekler. `AnswerConcealmentPrice` `pay` ya da `refuse` kabul eder. `refuse` hiçbir şeyi değiştirmez. Süre dolana kadar aynı komut `pay` cevabıyla `PortAccountPending`, `PortActionPending`, `BeginWatchPending` ve `QuietCommandPending` durumlarında da açıktır; kaptanın kendi hesap ekranındaki düğme budur. Vardiya ve kaptan işi harcamaz. Süre dolduğunda kural hâlâ bozuksa `fact.concealment_exposed` yazılır.
+
+**Savaştan sonra sıra.** Savaş kapanınca oyun aynı vardiyada şu adımlardan geçer. Olmayan adım atlanır, vardiya harcanmaz.
+
+1. Kayıplar ve olgular yazılır. Tam savaşta Tayfa kaybı `politics.json` `named_crew_state.hit` eşiğine ulaştıysa beş kişiden biri vurulur: `NamedCrewStateChanged`. Zar yoktur, komut da yoktur.
+2. `AftermathPending`: kaptan `voyage.json` `aftermath_orders` içindeki üç emirden birini verir. Vurulan kişinin metni aynı ekranın başındadır. Yaralı alacakları bu emirden sonra açılır; ekran açılmadıysa hemen açılır.
+3. `PrizeDispositionPending`: gemi alındıysa `economy.json` `prize_disposition` içindeki dört karardan biri seçilir.
+4. `CardOfferPending`: kart teklifi.
+
+İkinci adım kısa kovalamacadan sonra gelmez; kovalamaca tam savaşa döndüyse gelir. Üçüncü adım ikisinde de gelir. Ganimetle giden tayfa savaş kurulurken düşülür: savaşın Tayfası, `ship.crew` eksi öbür gemilerdeki tayfadır; savaş bitince bu sayı geri eklenir.
+
+**Mürettebatın Madde teklifi komut değildir.** Limanda bölüşme, garantili mürettebat sahnesi ve Rooke'un denetimi bittikten sonra, kaptan işleri açılmadan önce, sistem Maddeler sözleşmesi 5.3'teki koşula bir kez bakar. Koşul tutuyorsa `ArticleProposed` yazar ve oyun `ArticlePositionPending` durumunda bekler. Bu teklifte `TakeArticlePosition` yalnızca `support` ve `oppose` kabul eder; `withdraw` yalnızca kaptanın kendi teklifinde geçerlidir. Cevap verilmeden `PortActionPending` açılmaz.
 
 Mürettebatın teklifi, kaydı bozuk ya da eski olduğu için oylanamıyorsa (sözleşme 5.1) `TakeArticlePosition` reddedilmez, kabul edilir. Oylama yapılmaz, kaptanın sözü yazılmaz ve bedeli ödenmez; tek olay `ArticleProposalWithdrawn` olur (`reason` değeri `ballot_refused`). Teklif kapanır, `PortActionPending` açılır. Olağan oyunda bu görülmez.
 
@@ -241,6 +260,7 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 | `ChooseCaptainDetail` | 24 | `detail_id`, `value_id` veya `name` | M2 |
 | `ChooseOriginOption` | 24 | `event_instance_id`, `option_id` | M2 |
 | `AdoptStartingArticles` | 24 | `definition_ids[5]` | M2 |
+| `FinishPortSales` | [denetim R6-M1](../playtests/m0-week-3-articles-audit.md) | yok | M2 |
 | `CommitFinalVoyage` | 24 | `exit_plan_id`, `route_id` | M2 |
 | `RepairShip` | 24 | `target` (`hull`, `rigging`), `points` | M2 |
 | `BuySupply` | 24 | `kind` (`provisions`, `powder`), `units` | M2 |
@@ -255,6 +275,7 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 | `ChooseRoute` | 24 | `route_id`, `variant`, `destination_id` | M2 |
 | `DepartPort` | 24 | `lie_low` (doğru/yanlış) | M2 |
 | `ChooseDivisionStance` | O 6.3 | `stance_id`, `outfitting_percent`, `beneficiary_id?` | M2 |
+| `AnswerConcealmentPrice` | O 6.3 | `answer` (`pay`, `refuse`), `payer?` (`personal_share`, `hoard`; yalnızca `pay` ile ve orada zorunlu) | M2 |
 | `UsePortService` | A §7.2, O 8 | `port_action_id`, `payer` (`company`, `captain`), `target_id?` | M2 |
 | `TakeLoan` | A §7.3 | `amount` | M2 |
 | `PayDebt` | A §7.1 | `obligation_id`, `amount` | M2 |
@@ -276,7 +297,7 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 | `OfferOrDemandSurrender` | 24 | `mode`, `offer_id?`, `terms?`, `fallback?` | M2 |
 | `ConcedeBattle` | 24 | yok | M2 |
 | `CommitCombatTurn` | 24 | yok | M2 |
-| `ChooseAftermathOption` | A §13 | `option_id` | M2 |
+| `ChooseAftermathOption` | A §13 | `option_id` (`aftermath.tend_wounded`, `aftermath.stop_leaks`, `aftermath.clear_and_reload`) | M2 |
 | `ChoosePrizeDisposition` | 24 | `disposition` (`strip`, `keep`, `release`, `scuttle`) | M2 |
 | `ChooseDialogueOption` | 24 | `scene_instance_id`, `option_id` | M2 |
 | `RespondToPetition` | 24 | `grievance_id`, `resolution_id` | M2 |
@@ -301,9 +322,22 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 
 **Rüşveti kim öder.** `UsePortService` ve `ChooseContactOrder` içindeki `payer`, bedelin tamamının ortak kasadan mı (`company`) yoksa Kaptanın Payından mı (`captain`) çıkacağını yazar. Kasadan ödenen rüşvet `fact.bribe_from_chest` olgusunu üretir; kaptanın kendi parasıyla ödediği rüşvet hiçbir olgu üretmez. Kaynakların kapalı listesi Maddeler sözleşmesi 8.1'dedir. `buy_off` komutunda `payer` yoksa ya da başka bir emirde yazılmışsa komut `VALUE_OUT_OF_RANGE` ile reddedilir.
 
+**Ganimet kararı.** Dört değerin ne yaptığı `economy.json` `prize_disposition` içindedir, anlatımı `04` Bölüm 2.7'dedir.
+
+| `disposition` | Yük | Tekne | Çekme gideri | Giden tayfa | Yazdığı | Ne zaman kapalı |
+|---|---|---|---|---|---|---|
+| `keep` | sığdığı kadar | bizde | var | `prize_crew_hands` | — | Gemide 16'dan az kişi kalacaksa |
+| `strip` | sığdığı kadar | bırakılır | yok | yok | `loose_witness` Baskı kaynağı (yumuşak hedefte yok) | Ambara tek birim sığmıyorsa |
+| `scuttle` | sığdığı kadar | yakılır | yok | yok | `fact.prize_burned` | Ambara tek birim sığmıyorsa |
+| `release` | bırakılır | bırakılır | yok | yok | `fact.captives_released`, `prize_released` Baskı düşüşü | Hiçbir zaman |
+
+Kabulün olayları: `PrizeDisposed`, defter kaydı, varsa `PressureChanged` ve `FactEmitted`. Kapalı karar `OPTION_NOT_AVAILABLE` ile, nedeniyle reddedilir.
+
 **Madde için ayrı komut yoktur.** Maddeler kendiliğinden çalışır: engel seçeneği kapatır, ihlali sistem yazar. Eski `InvokeArticle` komutu kaldırıldı, çünkü hiçbir Madde oyuncunun çağıracağı bir iş tanımlamaz.
 
-**Bölüşme sırası.** Oyuncu istediği yükleri satar; hesap bu sırada açıktır ve masraf, borç, pay henüz işlenmemiştir. `ChooseDivisionStance` ile tutumunu seçince defterin kalan bütün adımları (masraf, borç, tazminat, ihtiyat, pay) tek kabulde yürür. "Sakla" tutumu bu yüzden masraflardan önce kaydedilir. Bölünebilir bir hesap açıkken limandan kalkılamaz. Havuz, hesabın kendi görüntüsündeki toplam paydan azsa bölüşme açılmaz, para kasada kalır ve kalkış serbesttir.
+**Bölüşme sırası.** Oyuncu `PortAccountPending` durumunda istediği yükleri satar; hesap bu sırada açıktır ve masraf, borç, pay henüz işlenmemiştir. `ChooseDivisionStance` ile tutumunu seçince defterin kalan bütün adımları (masraf, borç, tazminat, ihtiyat, pay) tek kabulde yürür. "Sakla" tutumu bu yüzden masraflardan önce kaydedilir. Bölünebilir bir hesap açıkken limandan kalkılamaz. Havuz, hesabın kendi görüntüsündeki toplam paydan azsa bölüşme açılmaz, para kasada kalır ve kalkış serbesttir. Havuzu toplam payın altına düşüren tutum ya da donatım yüzdesi, bölünebilir hesapta da nedeniyle birlikte kapalıdır.
+
+**Rooke'a kim öder.** `AnswerConcealmentPrice` içindeki `payer`, bedelin tamamının Kaptanın Payından mı (`personal_share`) yoksa saklanan keseden mi (`hoard`) çıkacağını yazar. Seçilen kaynak bedeli karşılamıyorsa komut `INSUFFICIENT_SHARE` ile, turdaki ödeme hakkı bittiyse `SERVICE_LIMIT_REACHED` ile reddedilir. Kabulün olayları sırayla: `ConcealmentPriceAnswered`, ödendiyse `LedgerTransactionPosted` (`fees_and_debts` × `personal_spend`), pay azaldıysa `CaptainsShareChanged`, Rooke için `RelationshipChanged` (+1).
 
 **Turun başlaması.** `StartRun` önceki bir durum istemez. `GameEngine.Start(StartRun, content)` revizyonu 0 olan ilk durumu üretir; diğer bütün komutlar `Handle` üzerinden geçer.
 
@@ -316,12 +350,12 @@ Savaş, Madde ve meydan okuma olaylarının adları donmuş M0 örneklerinden ge
 | Tur | `RunStarted`, `DifficultyLowered`, `CaptainDetailChosen`, `OriginResolved`, `FinalVoyageCommitted`, `RunEnded` |
 | Dünya | `TimeAdvanced`, `PressureChanged`, `PressureStageChanged`, `PortAccessChanged`, `StandingChanged` |
 | Sefer | `VoyagePlanned`, `DepartedPort`, `WatchStarted`, `WatchOutcomeSelected`, `EventDrawn`, `OptionChosen`, `CaptainCommandUsed`, `ObservationReported`, `ContactSighted`, `ContactOrderChosen`, `ContactEnded`, `RouteProgressed`, `WatchCompleted`, `ArrivedAtPort` |
-| Gemi | `HullChanged`, `RiggingChanged`, `CrewCountChanged`, `ReadinessChanged`, `PowderChanged`, `SupplyConsumed`, `SupplyBought`, `EquipmentInstalled`, `EquipmentRemoved`, `InjuryRecorded`, `InjuryTreated`, `CrewRecruited`, `FlagshipReplaced` |
+| Gemi | `HullChanged`, `RiggingChanged`, `CrewCountChanged`, `ReadinessChanged`, `PowderChanged`, `SupplyConsumed`, `SupplyBought`, `EquipmentInstalled`, `EquipmentRemoved`, `InjuryRecorded`, `InjuryTreated`, `CrewRecruited`, `FlagshipReplaced`, `AftermathOrderGiven` |
 | Deste | `CardOffered`, `CardAdded`, `CardRemoved`, `CardUpgraded`, `TrainingChanged` |
 | Savaş | `CombatStarted`, `EnemyIntentRevealed`, `SystemConditionApplied`, `CombatConditionApplied`, `CombatConditionEnded`, `ResourceSet`, `CardDrawn`, `CardsReshuffled`, `CardQueued`, `CardWithdrawn`, `QueueReordered`, `CommitAccepted`, `DamageApplied`, `ValueChanged`, `PositionChanged`, `RangeChanged`, `CardMoved`, `CombatCardSuppressedBySinking`, `PreventionPoolCreated`, `PreventionPoolConsumed`, `PreventionPoolExpired`, `EnemyIntentFallbackResolved`, `EnemyIntentSuppressed`, `SystemOrderPlanned`, `SystemOrderCommitted`, `SurrenderOfferCreated`, `SurrenderOfferExpired`, `SurrenderOfferRejected`, `ControlChanged`, `DispositionChanged`, `ShipDispositionChanged`, `InventoryTransferred`, `CompanyDebtChanged`, `FactEmitted`, `SunkLatched`, `OutcomeSelected`, `TurnAdvanced`, `CombatClosed` |
-| Ekonomi | `PrizeSecured`, `PrizeDisposed`, `CargoSold`, `LedgerTransactionPosted`, `DivisionStanceChosen`, `AccountDivided`, `CaptainsShareChanged`, `LoanTaken`, `DebtPaid`, `ServicePurchased` |
+| Ekonomi | `PrizeSecured`, `PrizeDisposed`, `CargoSold`, `LedgerTransactionPosted`, `DivisionStanceChosen`, `AccountDivided`, `PortSalesFinished`, `ConcealmentPriceNamed`, `ConcealmentPriceAnswered`, `CaptainsShareChanged`, `LoanTaken`, `DebtPaid`, `ServicePurchased` |
 | Maddeler | `ArticleSetFounded`, `ArticleProposed`, `ArticleProposalWithdrawn`, `ArticleBallotResolved`, `ArticleInstanceAdopted`, `ArticleSetChanged`, `ArticleViolationRecorded` |
-| Mürettebat | `FactObserved`, `BeliefChanged`, `PillarChanged`, `RelationshipChanged`, `CohortDrifted`, `GrievanceAdded`, `GrievanceStageChanged`, `PromiseMade`, `PromiseResolved`, `PetitionRaised`, `CrewPoliticsScheduled`, `DialogueStarted`, `DialogueOptionChosen`, `ChallengeWarned`, `ChallengeActivated`, `ChallengeStoodDown`, `ChallengeDeferredForCombat`, `ChallengeResumed`, `ChallengeElectorateLocked`, `ChallengeResolved`, `LastActionUsed`, `VoteResolved` |
+| Mürettebat | `NamedCrewStateChanged` (`crew_id`, `from`, `to`, `returns_at_watch?`), `FactObserved`, `BeliefChanged`, `PillarChanged`, `RelationshipChanged`, `CohortDrifted`, `GrievanceAdded`, `GrievanceStageChanged`, `PromiseMade`, `PromiseResolved`, `PetitionRaised`, `CrewPoliticsScheduled`, `DialogueStarted`, `DialogueOptionChosen`, `ChallengeWarned`, `ChallengeActivated`, `ChallengeStoodDown`, `ChallengeDeferredForCombat`, `ChallengeResumed`, `ChallengeElectorateLocked`, `ChallengeResolved`, `LastActionUsed`, `VoteResolved` |
 | İçerik | `ContentScheduled`, `EventChainStarted`, `EventChainAdvanced`, `EventChainEnded`, `EventCooldownApplied`, `FlagChanged` |
 | Toparlanma | `RecoveryOpened`, `RecoveryResolved` |
 
@@ -367,7 +401,7 @@ kurulum  = PCG'nin resmî pcg32_srandom adımları; kurulumdaki iki çekim sayac
 | `world` | 0 | Rota önerileri, hava, liman talebi, istihbarat aralıkları |
 | `event_selection` | 0 | Vardiya torbası, olay ve temas seçimi, katılımcı bağlama |
 | `combat` | turdaki savaş sırası (1, 2, 3…) | Kuruluş karıştırması, yeniden karıştırma, izinli niyet varyantı |
-| `crew` | 0 | Mürettebat sahnesi seçimi, kararsız oyların payı, yaralıların kim olduğu |
+| `crew` | 0 | Mürettebat sahnesi seçimi, kararsız oyların payı. Beş kişiden kimin vurulduğu zarla seçilmez (`politics.json` `named_crew_state`) |
 | `loot` | 0 | Ganimet değeri, kart teklifleri |
 
 Savaş akışı her savaşta yeniden kurulur; ilk savaşın uzun sürmesi ikinci savaşın karıştırmasını değiştirmez. Görsel süs (`cosmetic`) çekirdeğin dışındadır, Godot'nun kendi rastgeleliğini kullanır ve durumda yer almaz.
@@ -465,6 +499,18 @@ Bütün özetler küçük harf hex metindir. Zincir durumun içinde tutulmaz, te
 
 Yıldızlı satırlarda dosyanın adı değil, içindeki liste adı (`events`, `chains`, `crew_scenes`…) türü belirler. Yeni bir `events_….json` dosyası koda dokunmadan eklenir. Alanların tam listesi `prototypes/foundation/content/SCHEMA.md` içindedir. Ekipman ve kaptan geçmişleri `progression.json` dosyasındadır, `content/` altında değildir.
 
+**Metnin ikinci hâli.** Okuyucu katı olduğu için şu alanlar tiplerde açıkça tanımlanır; başka `…_if_…` alanı bilinmeyen alandır:
+
+| Dosya | Alan | Tutan hâl |
+|---|---|---|
+| `characters.json`, yay sonucu | `text_if_tarrant_truth_out`, `text_if_page_41_told` | Aynı adlı bayrak `true` |
+| `characters.json`, yay sonucu | `text_if_shaw_absent` | Kişi ölü veya ağır yaralı |
+| `characters.json`, yay | `if_lost_if_cole_absent`, `if_lost_if_mercer_absent` | Aynı |
+| `ports.json`, düşürülme sonu | `text_if_mercer_absent` | Aynı |
+| `ports.json`, düşürülme sonu | `harrow_line` ve `harrow_line_rule` | `harrow_line` anahtarları bayraktır; dosyadaki sırayla ilk doğru olan okunur. `harrow_line_rule` insan içindir (`[DocOnly]`) |
+
+`harrow_line` bu yüzden sıralı liste olarak okunur, `StableMap` olarak değil: kanonik sıralama anlamını bozar. Hâl, seçilen seçeneğin etkileri işlenmeden önce sınanır; ikisi birden tutuyorsa dosyada önce yazılan okunur. Yeni bir hâl gerekirse alanı bu tabloya ve `SCHEMA.md` 3.10'a aynı değişiklikte eklenir.
+
 `prototypes/articles/fixtures/` altındaki kanıt dosyaları (bugün 001–015) içerik değildir, pakete girmez; yalnızca testler okur (TK-15).
 
 Dosyalar yerinde kalır, kopyalanmaz. M4 başında `content/` klasörüne tek commit'le taşınır; taşıma öncesi ve sonrası paket özeti aynı olmalıdır.
@@ -476,7 +522,7 @@ Dosyalar yerinde kalır, kopyalanmaz. M4 başında `content/` klasörüne tek co
 3. **Kimlik.** Tekrar, yanlış önek, silinmiş kimlik.
 4. **Başvuru.** Var olmayan karakter, olay, kart, liman. Aynı sayı iki dosyada yazıldıysa (örneğin vardiya karışımı hem `run.json` hem `voyage.json` içinde) değerler eşit olmalıdır.
 5. **Aralık.** Sütun −5…+5, önem 1…5, süre ≥ 1; koşulun tipi ile değerinin tipi.
-6. **Karar.** Her olayda 2–5 seçenek ve en az bir koşulsuz seçenek.
+6. **Karar.** Her olayda 2–5 seçenek ve en az bir koşulsuz seçenek. Bayrak ve kişi koşulları ne olursa olsun en az iki seçenek görünür kalır.
 7. **Zincir.** Döngü, çıkmaz, ulaşılamayan halka.
 8. **Toparlanma.** Her çöküş durumunun en az iki çıkışı.
 9. **Metin.** TR ve EN dolu, yer tutucular aynı, dilbilgisi geçerli.
@@ -649,6 +695,7 @@ public sealed class GameSession
 - Ekran `GameState`'i göremez. Hangi değerin kesin, aralık, eğilim veya gizli olduğunu `difficulty.json` içindeki görünürlük tablosu söyler. Gizli bilgi projeksiyonda hiç bulunmaz; "gösterme" ricası yetmez.
 - Düğme kapalıysa sebebi yazılır. Ekran kendi başına "param yetiyor mu" hesabı yapmaz.
 - **Kapalı ile gizli ayrıdır.** Sağlanmayan koşulları arasında bir `flag.*` ya da `alive.*` koşulu bulunan seçenek projeksiyona hiç girmez; `needs_role` kişisi olmayan seçenek de girmez. Öbür kapalı seçeneklerin hepsi nedeniyle birlikte görünür. Gizli seçeneğin kimliğini gönderen komut `OPTION_NOT_AVAILABLE` alır.
+- **Beş kişinin tehlikesi önceden yazar.** Savaş projeksiyonu, savaş şimdi bitse vurulacak kişiyi, eşiği ve bu savaştaki kaybı her an taşır. Uyarı satırı `politics.json` `named_crew_state.forecast` kuralıyla görünür (`combat.named_risk`, öldürecekse `combat.named_risk_again`).
 - Önizleme aynı savaş çözücüsünü kopya durumda çalıştırır. Rastgelelik gerekecekse sonuç `unknown` olur; tahmin uydurulmaz.
 - Sunum kuyruğu olayları sırayla oynatır. Komut kabul edildiği anda oyun durumu zaten sonuçtadır; animasyonu atlamak ya da hata vermesi sonucu değiştirmez. Kuyruk doluyken yeni komut alınmaz.
 - Kurallar ana iş parçacığında çalışır; süreleri buna yeter (TK-14). Kayıt ve günlük arka plandadır. Godot'nun `GD.PushError` ve `GD.Print` çağrıları yalnızca ana iş parçacığından yapılır (godot #125795'teki kilitlenmeye karşı).
@@ -836,7 +883,7 @@ Korunan fikirler: Godot'suz çekirdek, test önce, küçük adımlar.
 
 ## 18. Paket listesi nasıl okunur
 
-`gelistirme-paketleri.csv` üç aşama içerir: M1 (25 paket), M2 (42 paket), M3 (28 paket).
+`gelistirme-paketleri.csv` üç aşama içerir: M1 (25 paket), M2 (43 paket), M3 (28 paket).
 
 - **Bir paket = bir oturum + bir inceleme.** Büyük görünen paket bölünür, sınırı aşan iş yeni paket olur.
 - Boy: **S** birkaç dosya, **M** bir alt sistem, **L** bir oturumu dolduran en büyük iş.

@@ -5,6 +5,9 @@ Plays complete runs, origin to end, with rule-following bots. Every number comes
 prototypes/foundation/{economy,politics,pressure,recovery,run,voyage}.json, content/origin.json
 and content/ports.json; this file holds only procedures. Combat is never assumed: every fight is a
 measured battle from combat/outcomes.json that began with nearly the same ship, or the engine itself.
+After a full battle the captain gives one order (voyage.json aftermath_orders), a heavy loss takes one of the
+five named crew off duty (politics.json named_crew_state), and every prize asks what becomes of the ship
+(economy.json prize_disposition). Kept prizes sail on with a prize crew until a port buys ships.
 
   python3 tools/foundation/run_sim.py                      all policies, R1-R9, 10,000 runs each
   python3 tools/foundation/run_sim.py --runs 2000          quicker look
@@ -164,6 +167,11 @@ class Rules:
         self.harrow = sel['harrow_return']['by_flag']
         people = read('content', 'characters.json')['core_crew']
         self.closed_arc = {p['id']: p['arc']['outcomes'][1]['flag'] for p in people}      # a clash that sets this flag ends the arc
+        self.speaks_for = read('content', 'system_texts.json')['cohort_petitions']['speaks_for']      # who takes over a grievance
+        self.falls = self.P['named_crew_state']
+        self.orders = {o['id'][len('aftermath.'):]: o for o in V['aftermath_orders']['orders']}
+        self.prize = self.E['prize_disposition']
+        self.prize_options = {o['id']: o for o in self.prize['options']}
 
     def trust_effect(self, pillars, extra):
         out = {}
@@ -339,7 +347,8 @@ class Run:
         self.pressure = clamp(k.C['start'] + d['pressure_start_delta'], 0, k.C['bounds']['max'])
         self.griev, self.promises = [], []
         self.kept, self.broken = collections.Counter(), collections.Counter()
-        self.lots, self.coin, self.capacity_used = [], 0, 0        # [value, tow_fee, units]
+        self.lots, self.coin, self.capacity_used = [], 0, 0        # [value, tow_fee, units, prize crew]; the prize crew is None for cargo
+        self.out, self.dead, self.struck, self.fresh = {}, None, set(), []      # named crew off duty until a Watch; the one who died; who was hit before; wounds of this battle
         self.harbour, self.bound_for, self.style, self.used, self.acts = 'port.nassau', 'port.nassau', None, {}, 0      # port of the present call; deck style; services used in it
         self.claims, self.wounded = [], []                          # amounts; [hands, port_calls_left]
         self.evidence, self.sealed, self.hush, self.warn_until, self.exposed = 0, False, 0, None, False
@@ -415,6 +424,55 @@ class Run:
         cur = getattr(self, attr)
         setattr(self, attr, clamp(cur + d, min(low, cur), top))
 
+    # -- the five named crew: politics.json named_crew_state
+    def on_duty(self, who):
+        return who != self.dead and who not in self.out
+
+    def front(self, officers, out):
+        """Who stands where the shot falls. The table keeps neither the order of the signature cards nor the last range:
+        with two such cards one is drawn, and the range is read off the outcome."""
+        cards = [c for i, c in enumerate(NAMED) if i and officers >> i & 1]      # Mercer is also praised for ordinary cards
+        post = self.k.falls['hit']['range_post']['alongside' if out == 'capture' else 'chase' if out in ('player_escape', 'enemy_escape') else 'gun']
+        who = self.rng.choice(cards) if len(cards) > 1 else cards[0] if cards else post
+        return next((c for c in [who] + self.k.falls['hit']['next_on_duty'] if self.on_duty(c)), None)
+
+    def struck_down(self, who):
+        """One of the five is hit: off duty the first time, dead the next, but only one of them ever dies."""
+        F = self.k.falls
+        self.n['named_hit'] += 1
+        dies = who in self.struck and self.dead is None
+        self.struck.add(who)
+        for g in self.griev:                    # politics.json owner_unavailable: the cohort takes his grievances over
+            if g[1] == who:
+                g[1] = self.k.speaks_for[who]
+        if not dies:
+            self.out[who] = self.watch + F['first_hit']['off_duty_watches']
+            self.say('%s is badly hurt', who)
+            return
+        self.dead = who
+        self.n['named_dead'] += 1
+        self.say('%s DIES', who)
+        for p in [p for p in self.promises if p[0] == who]:
+            self.promises.remove(p)
+            if p[2]:
+                p[2][5] = False
+        if who in self.leads:
+            self.seen['clash'] = self.seen['clash'] or 1
+        for cid in [c for c in self.open_chains if who in self.k.chains[c]['key_people']]:
+            self.open_chains.discard(cid)
+            steps = {x['id'] for x in self.k.chains[cid]['steps']}
+            self.agenda = [a for a in self.agenda if a[1] not in steps]
+            self.apply(self.k.chains[cid]['if_broken']['effects'])
+
+    def present(self, e):
+        """Is everybody on duty without whom this scene or event does not play?"""
+        need = [e.get('speaker')] + e.get('others', []) + [p['who'] for p in e.get('participants', []) if p['if_absent'] == 'block']
+        return all(self.on_duty(c) for c in need if c in NAMED)
+
+    def total_blocks(self):
+        """share_blocks: the dead leave the next account, the hurt stay in it."""
+        return self.k.total_blocks - (self.k.blocks[self.dead] if self.dead else 0)
+
     # -- politics
     def shift(self, pillars, trust):
         lo, hi = self.k.pillar_bounds
@@ -425,6 +483,8 @@ class Run:
             self.nudge(c, d)
 
     def nudge(self, who, d):
+        if who in self.k.leads and not self.on_duty(who):      # the trust of a person off duty stands still
+            return
         if d < 0:                          # votes this loss puts at risk: a leader pulls the cohort after him
             lead = self.k.leads.get(who)
             self.blame[self.cause] -= d * (self.k.blocks[who] + (self.k.blocks[lead] if lead else 0))
@@ -454,6 +514,8 @@ class Run:
     def grieve(self, gid, owner=None, severity=None):
         g = self.k.gdef[gid]
         own = g['owner'] if g['owner'].startswith('crew.') else (owner or 'crew.mercer')
+        if own in self.k.speaks_for and not self.on_duty(own):
+            own = self.k.speaks_for[own]
         for x in self.griev:
             if x[0] == gid and x[1] == own:
                 x[2] = min(self.k.worst, max(x[2] + self.k.P['grievances']['repeat']['severity_step'], severity or 0))
@@ -481,16 +543,20 @@ class Run:
 
     def challenger(self):
         ch = self.k.P['challenge']
-        if self.trust['crew.shaw'] < ch['shaw_stands_unless_trust_at_least']:
+        if self.on_duty('crew.shaw') and self.trust['crew.shaw'] < ch['shaw_stands_unless_trust_at_least']:
             return 'crew.shaw'
-        order = ch['challenger_order']
+        order = [c for c in ch['challenger_order'] if self.on_duty(c)]
+        if not order:                       # no_named_challenger: one hand of the largest cohort that is against the captain
+            low = self.k.vote['definite_challenger_at_most']
+            rows = [x for x in self.ballots(None)]
+            return max([x for x in rows if x[2] <= low] or [min(rows, key=lambda x: x[2])], key=lambda x: x[1])[0]
         return min(order, key=lambda c: (self.trust[c], order.index(c)))
 
     def ballots(self, rival):
         k, V = self.k, self.k.vote
         out = []
         hist = k.P['promises']['history_score']
-        for v in NAMED + COHORTS:
+        for v in [c for c in NAMED if self.on_duty(c)] + COHORTS:
             blocks = k.blocks[v]
             cohort = v in k.leader
             if cohort:
@@ -507,8 +573,10 @@ class Run:
             g = 0
             lead = k.leader[v] if cohort else v
             for x in self.griev:
-                if x[1] == lead:
-                    g += (k.g_cohort if cohort else k.g_owner)[x[2]]
+                if x[1] == v:
+                    g += k.g_owner[x[2]]
+                elif x[1] == lead:
+                    g += k.g_cohort[x[2]]
             s += max(V['grievance_effect_minimum'], g)
             h = min(hist['kept_max'], hist['kept'] * self.kept[lead]) + max(hist['broken_max'], hist['broken'] * self.broken[lead])
             s += int(h / 2) if cohort else h
@@ -638,10 +706,10 @@ class Run:
             o = self.last_option('give_your_word')
             if 'word' not in used and len(self.promises) < o['requires']['open_promises_below']:
                 for c in NAMED:
-                    if c != rival and not any(p[0] == c for p in self.promises):
+                    if c != rival and self.on_duty(c) and not any(p[0] == c for p in self.promises):
                         options.append(('word', [[v, b, s + (o['score'] if v == c else 0)] for v, b, s in bal], c))
             o = self.last_option('open_the_books')
-            if 'books' not in used and self.evidence == 0:
+            if 'books' not in used and self.evidence == 0 and self.on_duty('crew.rooke'):
                 lo, hi = k.vote['definite_challenger_at_most'], k.vote['definite_captain_at_least']
                 options.append(('books', [[v, b, s + (o['score'] if lo < s < hi else 0)] for v, b, s in bal], None))
             o = self.last_option('buy_a_mess')
@@ -769,13 +837,13 @@ class Run:
             return
         if self.pol.get('promise_everything'):
             who = self.confidant()
-            if len(self.promises) < k.P['promises']['maximum_open'] and not any(p[0] == who for p in self.promises):
+            if self.on_duty(who) and len(self.promises) < k.P['promises']['maximum_open'] and not any(p[0] == who for p in self.promises):
                 self.promise(who)
         self.play_scene(self.pick_scene(place))
 
     def fits(self, e, place):
         """May this scene stand here at all? Place, its list of ports, and step 3 of a lead, which waits for the clash."""
-        if e['place'] not in ('any', place) or e.get('ports_any') and self.harbour not in e['ports_any']:
+        if e['place'] not in ('any', place) or e.get('ports_any') and self.harbour not in e['ports_any'] or not self.present(e):
             return False
         third = e['type'] == 'arc' and e['arc_step'] == 3 and e['speaker'] in self.leads
         return not third or bool(self.seen['clash'])
@@ -788,7 +856,8 @@ class Run:
                 if e['type'] == 'arc' and e['speaker'] == who and e['arc_step'] == 3 and not self.seen[e['id']] and self.open_arc(e) and self.meets(e['eligible']):
                     self.n['crew_scenes'] += 1
                     self.minutes += self.k.sim['minutes']['crew_scene']
-                    self.play_scene(e)
+                    if self.present(e):
+                        self.play_scene(e)
 
     def open_arc(self, e):
         """False when a clash has already given this arc its second outcome."""
@@ -798,6 +867,7 @@ class Run:
         """voyage.json crew_scene_selector: due work, the clash, the arcs of the two leads, first steps of the others, ordinary scenes."""
         k = self.k
         now = lambda e: self.fits(e, place) and self.open_arc(e) and not self.seen[e['id']] and self.meets(e['eligible'])
+        self.agenda = [a for a in self.agenda if a[0] != 'crew_scene' or a[3] > self.watch or self.present(k.scenes[a[1]])]      # dropped after its latest Watch
         for a in self.agenda:
             if a[0] == 'crew_scene' and a[2] <= self.watch and who is None and self.fits(k.scenes[a[1]], place):
                 self.agenda.remove(a)
@@ -827,16 +897,17 @@ class Run:
         self.seen['clash'] += e['type'] == 'clash'
         self.heard[who] += 1
         self.last_words[who] = self.watch
-        o = self.choose(e['options'])
+        o = self.choose(e['options'], e)
         self.say('%s: %s', e['id'], o['id'])
         self.effect_of(o, e.get('chain'))
         if e['type'] == 'arc':
             self.flags['flag.arc_%s_%d' % (who[5:], e['arc_step'])] = True
             self.steps_at[who] = self.watch
 
-    def choose(self, options):
+    def choose(self, options, e):
         """One open option: the bot's liking, or a random one. A risk is weighed at its shown percent."""
-        ok = [o for o in options if self.meets(o['requires'])]
+        gone = {p['role'] for p in e.get('participants', []) if p['if_absent'] == 'drop' and p['who'] in NAMED and not self.on_duty(p['who'])}
+        ok = [o for o in options if self.meets(o['requires']) and o.get('needs_role') not in gone]
         if self.rand:
             return self.rng.choice(ok)
         return max(ok, key=lambda o: self.appeal(o['effects']) + (o['risk']['percent'] * self.appeal(o['risk']['effects']) / 100.0 if 'risk' in o else 0))
@@ -859,9 +930,10 @@ class Run:
         k, tk = self.k, self.tune['talk_choice']
         if self.pol.get('confidant'):
             return self.pol['confidant']
+        here = [c for c in NAMED if self.on_duty(c)] or NAMED
         if self.rand:
-            return self.rng.choice(NAMED)
-        return min(NAMED, key=lambda c: (self.trust[c] - tk['per_block'] * k.blocks[c] - (tk['leader_bonus'] if k.leads[c] else 0) * (self.trust[c] < tk['leader_bonus_below_trust']), NAMED.index(c)))
+            return self.rng.choice(here)
+        return min(here, key=lambda c: (self.trust[c] - tk['per_block'] * k.blocks[c] - (tk['leader_bonus'] if k.leads[c] else 0) * (self.trust[c] < tk['leader_bonus_below_trust']), NAMED.index(c)))
 
     def pay_rooke(self):
         """economy.json concealment.warning: a system screen with two buttons. It takes no Watch and no crew scene."""
@@ -880,7 +952,11 @@ class Run:
     def silence_check(self, extra=0, final=False):
         """Rooke's visible silence rule. A failed check first warns, then exposes."""
         k = self.k.E['concealment']
-        if not self.evidence or self.exposed or (self.sealed and not final):
+        holder = 'crew.mercer' if self.dead == 'crew.rooke' else 'crew.rooke'      # the books pass to Mercer, who finds everything
+        if not self.evidence or self.exposed or (self.sealed and holder == 'crew.rooke' or not self.on_duty(holder)) and not final:
+            return
+        if holder == 'crew.mercer':
+            self.expose()
             return
         need = 99 if self.evidence >= k['evidence_that_always_speaks'] else self.k.silence[self.evidence] + extra
         if self.trust['crew.rooke'] >= need:
@@ -910,6 +986,11 @@ class Run:
         k = self.k
         self.watch += 1
         self.n['watches'] += 1
+        if self.warn_until is not None and not self.on_duty('crew.rooke'):
+            self.warn_until += 1                # the grace stands still while the holder of the books is off duty
+        for who in [c for c, last in self.out.items() if self.watch > last]:
+            del self.out[who]
+            self.say('%s is back on duty', who)
         use = ceil_div(self.crew, k.E['consumption']['crew_per_provision'])
         self.provisions = max(0, self.provisions - use)
         if self.provisions == 0:
@@ -971,8 +1052,12 @@ class Run:
         t, step = self.trust, self.k.P['cohort_drift']['step']
         for c in COHORTS:
             goal = t[self.k.leader[c]]
-            if c == 'cohort.deckhands' and (self.wounded or self.recruited):
+            if c == 'cohort.deckhands' and (self.wounded or self.recruited) and self.dead not in ('crew.mercer', 'crew.baptiste'):
                 goal = (t['crew.mercer'] + t['crew.baptiste']) // 2
+            elif c == 'cohort.deckhands' and (self.wounded or self.recruited) and self.dead == 'crew.mercer':
+                goal = t['crew.baptiste']
+            elif self.k.leader[c] == self.dead:
+                goal = 0
             t[c] += clamp(goal - t[c], -step, step)
 
     def check_acts(self):
@@ -1108,7 +1193,7 @@ class Run:
         k, Q = self.k, self.k.quota
         for a in sorted((a for a in self.agenda if a[0] == 'event' and a[2] <= self.watch), key=lambda a: a[3]):
             self.agenda.remove(a)
-            if self.meets(k.written[a[1]]['eligible']):
+            if self.meets(k.written[a[1]]['eligible']) and self.present(k.written[a[1]]):
                 return k.written[a[1]]
 
         def ready(e):
@@ -1119,7 +1204,7 @@ class Run:
                 return False
             if e['pool'] == 'chain_opener' and (len(self.open_chains) >= k.V['chains']['active_at_once_max'] or self.voyage > k.chains[e['chain']]['last_opening_voyage']):
                 return False
-            if e.get('ports_any') and self.bound_for not in e['ports_any']:
+            if e.get('ports_any') and self.bound_for not in e['ports_any'] or not self.present(e):
                 return False
             return (not e.get('region_any') or self.region in e['region_any']) and (not e.get('tags_any') or self.tags & set(e['tags_any'])) and self.meets(e['eligible'])
 
@@ -1149,7 +1234,7 @@ class Run:
         self.families[e['family']].append(self.event_no)
         if e['pool'] == 'chain_opener':
             self.open_chains.add(e['chain'])
-        o = self.choose(e['options'])
+        o = self.choose(e['options'], e)
         self.say('%s: %s', e['id'], o['id'])
         self.cause = e['id']
         self.effect_of(o, e['chain'])
@@ -1180,7 +1265,7 @@ class Run:
             value = value * max(0, room) // units
             units = max(0, room)
         self.capacity_used += units
-        self.lots.append([value, tow, units])
+        self.lots.append([value, tow, units, None])
         self.j('gross_source', 'source', ('ship.carried_cargo', value), ('external.prize_origin', -value))
 
     def hurt(self, count, grade=None):
@@ -1192,6 +1277,7 @@ class Run:
             if g not in k.serious:
                 continue
             serious += 1
+            self.fresh.append(g)
             self.claims.append(k.comp[g])
             back = k.E['injury_compensation']['return_to_duty_port_calls'][g]
             if back:
@@ -1203,13 +1289,121 @@ class Run:
         self.n['dead'] += gone
         return serious
 
+    def lighten(self):
+        """aftermath.tend_wounded: the worst wound of this battle becomes one grade lighter. Returns the grade it had."""
+        k, ladder = self.k, ['permanent_loss', 'incapacitation', 'treatment', 'light']
+        back = k.E['injury_compensation']['return_to_duty_port_calls']
+        able = [g for g in ladder[:3] if g in self.fresh and (g == 'treatment' or self.on_duty('crew.baptiste'))]
+        if not able:
+            return None
+        was, now = able[0], ladder[ladder.index(able[0]) + 1]
+        self.fresh.remove(was)
+        self.claims.remove(k.comp[was])
+        if back[was]:
+            self.wounded.remove(back[was])
+        else:
+            self.n['dead'] -= 1
+        if now == 'light':
+            self.crew = min(k.max['crew'], self.crew + 1)
+        else:
+            self.fresh.append(now)
+            self.claims.append(k.comp[now])
+            self.wounded.append(back[now])
+        return was
+
+    def aftermath_order(self, fallen):
+        """voyage.json aftermath_orders: one of three orders after a full combat, no Watch, no money."""
+        k, m, r = self.k, self.k.max, self.k.E['sea_repair']
+        full = self.hull >= m['hull'] and self.rigging >= m['rigging']
+        if full and not self.fresh:
+            return
+        surgeon, wright = self.on_duty('crew.baptiste'), self.on_duty('crew.cole')
+        leaks = {e['target'][5:]: e['delta'] for e in k.orders['stop_leaks']['effects']}
+        roof = m['hull'] * r['hull_ceiling_percent'] // 100
+        gain = {'hull': max(0, min(leaks['hull'], roof - self.hull)) if wright else 0, 'rigging': min(leaks['rigging'], m['rigging'] - self.rigging)}
+        ready = min(k.orders['clear_and_reload']['effects'][0]['delta'], m['readiness'] - self.readiness)
+        worst = next((g for g in ('permanent_loss', 'incapacitation', 'treatment') if g in self.fresh and (surgeon or g == 'treatment')), None)
+        sooner = fallen and surgeon and fallen != self.dead
+        open_now = [x for x, ok in (('tend_wounded', worst or sooner), ('stop_leaks', any(gain.values())), ('clear_and_reload', ready > 0)) if ok]
+        if not open_now:
+            return
+        if self.rand:
+            pick = self.rng.choice(open_now)
+        else:
+            w = self.w
+            ladder = ['permanent_loss', 'incapacitation', 'treatment', 'light']
+            price = dict(k.comp, light=0)
+            eased = price[worst] - price[ladder[ladder.index(worst) + 1]] if worst else 0
+            like = {'tend_wounded': w['money'] * eased - w['injury'] * (0.5 if worst else 0) + (w['trust'] if sooner else 0),
+                    'stop_leaks': self.appeal([{'op': 'resource', 'target': 'ship.' + a, 'delta': d} for a, d in gain.items() if d]),
+                    'clear_and_reload': self.appeal([{'op': 'resource', 'target': 'ship.readiness', 'delta': ready}])}
+            pick = max(open_now, key=lambda x: like[x])
+        self.n['order_' + pick] += 1
+        self.say('aftermath order: %s', pick)
+        if pick == 'tend_wounded':
+            self.lighten()
+            if sooner:
+                F = k.falls['first_hit']
+                self.out[fallen] += F['off_duty_watches_when_tended'] - F['off_duty_watches']
+        elif pick == 'stop_leaks':
+            self.hull += gain['hull']
+            self.rigging += gain['rigging']
+        else:
+            self.readiness += ready
+
+    def hands_away(self):
+        return sum(x[3] or 0 for x in self.lots)
+
+    def take_prize(self, tier, value, final):
+        """economy.json prize_disposition: what becomes of the ship. The bots weigh money against the next fight, Pressure and the crew."""
+        k, t = self.k, self.k.E['targets'][tier]
+        vessel = value * t['vessel_percent'] // 100
+        room = max(0, k.max['cargo_capacity_units'] - self.capacity_used)
+        fits = min(room, t['cargo_capacity_units'])
+        cargo = (value - vessel) * fits // t['cargo_capacity_units']
+        hands, fee = k.prize['prize_crew_hands'][tier], k.E['fees']['prize_crew_and_tow'][tier]
+        talks = tier in k.prize_options['strip']['pressure']['tiers']
+        open_now = ['release'] + (['strip', 'scuttle'] if fits else []) + (['keep'] if self.crew - self.hands_away() - hands >= k.R['departure_contract']['crew_at_least'] else [])
+        habit = self.pol.get('prize')
+        if self.rand and not habit:
+            odds = self.tune['random_prize_percent']
+            open_now.sort()
+            pick = self.rng.choices(open_now, [odds[x] for x in open_now])[0]
+        elif habit in open_now:
+            pick = habit
+        else:
+            w, T = self.w or self.k.policies['competent']['weights'], self.tune['prize_choice']
+            coin = 0 if final else w['money']
+            fight = T['fight_final'] if final else T['fight_known'] if self.hunter_due or any(a[0] == 'contact' for a in self.agenda) else T['fight_unknown']
+            buyer = 100 if self.level('sell_vessel', self.bound_for) else T['no_ship_buyer_percent']
+            like = {'keep': coin * (cargo + vessel * buyer // 100 - fee) - w['crew'] * hands * fight / 100.0,
+                    'strip': coin * cargo + (self.appeal([{'op': 'pressure', 'delta': k.src['loose_witness']}]) if talks and not final else 0),
+                    'scuttle': coin * cargo + self.appeal(k.prize_options['scuttle']['effects']),
+                    'release': self.appeal(k.prize_options['release']['effects']) + (0 if final else self.appeal([{'op': 'pressure', 'delta': k.sink['prize_released']['delta']}]))}
+            pick = max(open_now, key=lambda x: (like[x], x == 'keep'))
+        self.n['prize_' + pick] += 1
+        self.say('prize worth %d (vessel %d): %s', value, vessel, pick)
+        if pick != 'release' and cargo:
+            self.capacity_used += fits
+            self.lots.append([cargo, 0, fits, None])
+            self.j('gross_source', 'source', ('ship.carried_cargo', cargo), ('external.prize_origin', -cargo))
+        if pick == 'keep':
+            self.lots.append([vessel, fee, 0, hands])
+            self.j('gross_source', 'source', ('ship.carried_prize', vessel), ('external.prize_origin', -vessel))
+        elif pick == 'strip' and talks:
+            self.witness += 1
+            self.press(k.src['loose_witness'], 'witness')
+        elif pick == 'release':
+            self.press(k.sink['prize_released']['delta'], 'prize released')
+        self.apply(k.prize_options[pick]['effects'])
+
     # -- contacts
     def condition(self):
         """How the captain sees his ship when he decides whether to fight. Battles use the exact numbers instead."""
         c, m = self.k.combat['decision_condition'], self.k.max
         h = min(self.hull * 100.0 / m['hull'], self.rigging * 100.0 / m['rigging'] + c['rigging_allowance_percent'])
         i = 0 if h >= c['healthy_from_percent'] else 1 if h >= c['worn_from_percent'] else 2
-        if self.readiness <= c['readiness_at_or_below'] or self.crew <= c['crew_at_or_below'] or self.powder <= c['powder_at_or_below']:
+        if self.readiness <= c['readiness_at_or_below'] or self.crew - self.hands_away() <= c['crew_at_or_below'] or self.powder <= c['powder_at_or_below']:
             i = min(2, i + 1)
         return ['healthy', 'worn', 'broken'][i]
 
@@ -1288,7 +1482,8 @@ class Run:
         self.hull = clamp(self.hull - r[1], 1, m['hull'])
         self.rigging = clamp(self.rigging - r[2], 0, m['rigging'])
         self.readiness = clamp(self.readiness - r[4], 0, m['readiness'])
-        lost = clamp(r[3], 0, self.crew - 1)
+        lost = clamp(r[3], 0, self.crew - self.hands_away() - 1)
+        self.fresh = []
         serious = self.hurt(lost)
         burnt = min(self.powder, max(0, r[5]))
         ran_dry = self.powder > 0 and (burnt == self.powder or bool(r[8] & DRY and self.powder - burnt <= 1))
@@ -1307,7 +1502,8 @@ class Run:
         elif final and tier == 'patrol' and mind == 'competent':
             stakes, mind = 'landfall', pol.get('landfall_combat', 'competent')
         role = {'pursue': 'pursue', 'evade': 'evade'}.get(mode) or {'quarry': 'pursue', 'wary': 'evade', 'hunter': 'evade', 'either': None}[stance]
-        ship = (self.hull, self.rigging, self.crew, self.readiness, self.powder)
+        aboard = self.crew - self.hands_away()                  # the prize crew is not in this fight
+        ship = (self.hull, self.rigging, aboard, self.readiness, self.powder)
         r = k.arena.fight(ship, 'battle' if mode == 'battle' else 'chase', role, foe, stakes, k.deck_of.get(self.voyage, 'late_21'), mind, self.style, self.rng)
         started, full = mode, mode == 'battle' or bool(r[8] & BATTLE)       # a caught ship that does not submit fights on
         if full:
@@ -1332,7 +1528,6 @@ class Run:
                 self.n['refused_and_lived'] += 1
             else:
                 out = 'player_surrender'
-        before = self.crew
         lost, serious, burnt, dry = self.lose(r)
         left, weight, flags, officers = r[6], r[7], r[8], r[9]
         full = started == 'battle' or bool(flags & BATTLE)
@@ -1351,7 +1546,7 @@ class Run:
         th = k.th
         state = {'outcome': out, 'mode': 'battle' if full else 'chase', 'contact_tier': tier, 'contact_stance': stance, 'prize_percent': left,
                  'parted_at_nightfall': bool(flags & DARK), 'enemy_was_hurt': bool(flags & HURT),
-                 'ship_was_in_danger': self.hull * 100 <= th['retreat_saved_ship_hull_percent'] * k.max['hull'] or before - lost <= th['ship_in_danger_crew'],
+                 'ship_was_in_danger': self.hull * 100 <= th['retreat_saved_ship_hull_percent'] * k.max['hull'] or aboard - lost <= th['ship_in_danger_crew'],
                  'quarter_was_promised': bool(flags & QUARTER), 'surrender_count': self.surrenders, 'previous_battle_escaped': ran, 'crew_lost': lost,
                  'powder_spent': burnt, 'powder_reached_zero': dry, 'refused_to_strike_at_sink_risk': bool(flags & RISK) and out != 'player_surrender'}
         if struck:
@@ -1365,7 +1560,7 @@ class Run:
             if not full:
                 v = v * k.chase_value // 100
             band = next(b for b in k.E['prize_condition_bands'] if left >= b['integrity_percent_at_least'])
-            self.stow(t['cargo_capacity_units'], v * band['value_percent'] // 100, k.E['fees']['prize_crew_and_tow'][tier])
+            worth = v * band['value_percent'] // 100
         elif out == 'enemy_sunk':
             t = k.E['targets'][tier]['appraised_value']
             self.stow(1, (t['min'] + t['max']) // 2 * k.E['sunk_enemy_salvage_percent'] // 100, 0)
@@ -1387,6 +1582,13 @@ class Run:
             if tier != 'soft':
                 self.ease('grievance.coward_command')
                 self.ease('grievance.struck_colours', k.gdef['grievance.struck_colours']['prize_severity_delta'])
+        fallen = self.front(officers, out) if full and lost >= k.falls['hit']['crew_lost_at_least'] else None
+        if fallen:
+            self.struck_down(fallen)
+        if full:
+            self.aftermath_order(fallen)
+        if won:
+            self.take_prize(tier, worth, final)
 
     def credit_counts(self, who, out, mode):
         """conditions.json aftermath.officer_credit: when praise in battle becomes trust."""
@@ -1420,8 +1622,8 @@ class Run:
     def surrender(self, final):
         k, S = self.k, self.k.E['surrender_terms']
         self.n['surrenders'] += 1
-        lost = sum(x[0] for x in self.lots)
-        self.j('carry_cargo', 'loss', ('ship.carried_cargo', -lost), ('external.enemy_concession', lost))
+        cargo, ships = (sum(x[0] for x in self.lots if (x[3] is None) == kind) for kind in (True, False))
+        self.j('carry_cargo', 'loss', ('ship.carried_cargo', -cargo), ('ship.carried_prize', -ships), ('external.enemy_concession', cargo + ships))
         self.lots, self.capacity_used = [], 0
         owed = min(S['company_debt_added'], max(0, self.k.E['loans']['maximum_total_debt'] - self.debt()))
         self.j('fees_and_debts', 'debt_create', ('company.debt_obligation', -owed), ('external.creditor', owed))
@@ -1450,7 +1652,7 @@ class Run:
                 elif s.startswith('trust.'):
                     v = self.trust[s[6:]]
                 elif s.startswith('alive.'):
-                    v = True
+                    v = self.on_duty(s[6:])
                 elif s.startswith('flag.'):
                     v = self.flags.get(s, False)
                 elif s == 'run.watch':
@@ -1599,7 +1801,7 @@ class Run:
     def pick_stance(self, gross, pool):
         t = self.tune
         mode = self.pol['stance']
-        can_hide = gross >= self.k.stance['conceal']['requires'][0]['gross_proceeds_at_least'] and not self.arrested
+        can_hide = gross >= self.k.stance['conceal']['requires'][0]['gross_proceeds_at_least'] and not self.arrested and self.on_duty('crew.rooke')
         if self.word_needs('fact.waived_half_share') and not self.word_needs('fact.divided_by_book'):
             return 'waive_half'
         if mode == 'random':
@@ -1624,7 +1826,7 @@ class Run:
         if mode == 'adaptive':
             if self.pil[0] <= t['adaptive_waive_half_when_fairness_at_most'] or self.watch >= self.k.P['challenge']['first_possible_watch'] and self.rival_can_count():
                 return 'waive_half'
-            if min(self.trust[c] for c in ('crew.mercer', 'crew.shaw')) <= t['adaptive_reward_when_named_trust_at_most'] and self.pil[0] >= 1:
+            if min([self.trust[c] for c in ('crew.mercer', 'crew.shaw') if self.on_duty(c)] or [0]) <= t['adaptive_reward_when_named_trust_at_most'] and self.pil[0] >= 1:
                 return 'reward_one'
             if can_hide and self.trust['crew.rooke'] >= t['adaptive_conceal_min_rooke_trust'] and self.evidence == 0:
                 return 'conceal'
@@ -1663,10 +1865,20 @@ class Run:
         stage = self.stage()
         gross = tow = 0
         room, left = self.allowed('sell_cargo'), []
-        for v, fee, units in sorted(self.lots, key=lambda x: -x[0] / max(1, x[2])):
+        for v, fee, _, hands in sorted((x for x in self.lots if x[3] is not None), key=lambda x: -x[0]):      # vessels: fair demand, few buyers
+            if self.allowed('sell_vessel') <= 0:
+                left.append([v, fee, 0, hands])
+                self.n['vessel_unsold'] += 1
+                continue
+            self.used['sell_vessel'] = self.used.get('sell_vessel', 0) + 1
+            got = v * stage['sale_price_percent'] * prof['sale_percent'] // 10000
+            self.j('liquidate', 'transfer', ('ship.carried_prize', -v), ('company.cash', got), ('external.market_variance', v - got))
+            gross += got
+            tow += fee
+        for v, fee, units, _ in sorted((x for x in self.lots if x[3] is None), key=lambda x: -x[0] / max(1, x[2])):
             n = min(units, room)
             if units and not n:
-                left.append([v, fee, units])
+                left.append([v, fee, units, None])
                 continue
             part = v * n // units if units else v
             room -= n
@@ -1676,7 +1888,7 @@ class Run:
             gross += got
             tow += fee
             if units > n:
-                left.append([v - part, 0, units - n])
+                left.append([v - part, 0, units - n, None])
         self.lots, self.capacity_used = left, sum(x[2] for x in left)
         gross += self.coin
         if not gross and self.voyage <= 5:
@@ -1732,17 +1944,17 @@ class Run:
         bill = sum(self.price(u * p, prof) for _, u, p in items) + (bribe_cost if bribe else 0) + (leave_cost if leave else 0) + (news_cost if news else 0)
         self.n['bill'] += bill
         divided = False
-        if not blocked and gross and self.cash >= k.total_blocks:         # share_blocks.minimum_pool: the current total, 37 here because nobody dies
+        if not blocked and gross and self.cash >= self.total_blocks():         # share_blocks.minimum_pool: 37 while all five live
             res = self.cash * E['reserve']['baseline_basis_points'] // 10000
-            self.cash -= res
-            self.reserve += res
-            self.j('mandatory_reserve', 'reserve', ('company.cash', -res), ('company.common_reserve', res))
             spends = self.roll(self.tune['random_court_percent']) if self.rand else self.pol.get('draws_reserve') and not k.saves_reserve
-            draw = self.reserve * E['reserve']['voluntary_draw_percent_max'] // 100 if spends else 0
-            hold = min(self.cash, max(0, bill * hold_pct // 100 - draw))
-            pool = self.cash - hold
-            if pool >= k.total_blocks:
+            draw = (self.reserve + res) * E['reserve']['voluntary_draw_percent_max'] // 100 if spends else 0
+            hold = min(self.cash - res, max(0, bill * hold_pct // 100 - draw))
+            pool = self.cash - res - hold
+            if pool >= self.total_blocks():         # otherwise FinishPortSales: no reserve is set aside and the money stays in the chest
                 divided = True
+                self.cash -= res
+                self.reserve += res
+                self.j('mandatory_reserve', 'reserve', ('company.cash', -res), ('company.common_reserve', res))
                 self.divide(pool, stance)
                 if hold_pct > E['outfitting_hold']['withheld_accounts_above_percent'] and hold > bill:
                     self.fact('fact.accounts_withheld')
@@ -1761,7 +1973,7 @@ class Run:
             return
         self.check_acts()
         if self.voyage == 2 and len(self.leads) == 1:       # characters.json lead_rule: the second leading arc
-            others = [c for c in NAMED if c not in self.leads]
+            others = [c for c in NAMED if c not in self.leads and c != self.dead]
             self.leads.append(max(others, key=lambda c: (abs(self.trust[c] - k.P['crew'][c]['trust_start']), -others.index(c))))
         self.watch_politics()
         self.crew_scene('port')
@@ -1841,10 +2053,11 @@ class Run:
 
     def divide(self, pool, stance):
         k = self.k
-        unit = pool // k.total_blocks
+        blocks = self.total_blocks()
+        unit = pool // blocks
         cap = unit * k.captain_blocks
-        rest = pool - unit * k.total_blocks
-        crew = unit * (k.total_blocks - k.captain_blocks)
+        rest = pool - unit * blocks
+        crew = unit * (blocks - k.captain_blocks)
         self.cash -= pool
         self.share += cap
         self.reserve += rest
@@ -1873,7 +2086,8 @@ class Run:
             self.share -= x
             self.j('divide_shares', 'captain_grant', ('captain.personal_share', -x), ('crew.distributed_shares', x))
             self.cause = 'reward_one rival'
-            who = self.rng.choice(NAMED) if self.rand else min(('crew.mercer', 'crew.shaw', 'crew.cole'), key=lambda c: self.trust[c])
+            here = [c for c in NAMED if self.on_duty(c)]
+            who = self.rng.choice(here) if self.rand else min([c for c in ('crew.mercer', 'crew.shaw', 'crew.cole') if c in here] or here, key=lambda c: self.trust[c])
             self.nudge(who, s['beneficiary_trust'])
             if k.leads[who]:
                 self.nudge(k.leads[who], s['beneficiary_cohort_trust'])
@@ -2090,7 +2304,8 @@ class Run:
         elif pick == 'answer_grievance':
             self.resolve_grievance(max(sore, key=lambda g: g[2]))
         elif pick == 'repair_at_sea':
-            self.hull = max(self.hull, min(self.hull + r['hull_per_quiet_watch'], lim['hull'] * r['hull_ceiling_percent'] // 100))
+            if self.on_duty('crew.cole'):
+                self.hull = max(self.hull, min(self.hull + r['hull_per_quiet_watch'], lim['hull'] * r['hull_ceiling_percent'] // 100))
             self.add('rigging', r['rigging_per_quiet_watch'])
             self.ease('grievance.neglected_ship', k.gdef['grievance.neglected_ship']['sea_repair_severity_delta'])
         elif pick == 'rest_hands':
@@ -2371,7 +2586,8 @@ def ledger_check(run, legal, accounts_rules):
                 raise AssertionError('wrong side %s' % a)
     want = {'company.cash': run.cash, 'company.common_reserve': run.reserve, 'captain.personal_share': run.share,
             'captain.concealed_hoard': run.hoard, 'company.debt_obligation': -run.debt(), 'company.distributable_pool': 0,
-            'company.rounding_remainder': 0, 'crew.injury_compensation': 0, 'ship.carried_cargo': sum(x[0] for x in run.lots)}
+            'company.rounding_remainder': 0, 'crew.injury_compensation': 0, 'ship.carried_cargo': sum(x[0] for x in run.lots if x[3] is None),
+            'ship.carried_prize': sum(x[0] for x in run.lots if x[3] is not None)}
     for a, v in want.items():
         if bal[a] != v:
             raise AssertionError('%s closes at %s, state says %s' % (a, bal[a], v))
@@ -2389,6 +2605,7 @@ def ledger_rules(k):
 
 
 # ------------------------------------------------------------------- batches
+CHOICES = ['prize_keep', 'prize_strip', 'prize_scuttle', 'prize_release', 'order_tend_wounded', 'order_stop_leaks', 'order_clear_and_reload', 'vessel_unsold']      # how often per run
 _RULES = {}
 
 
@@ -2413,13 +2630,13 @@ def batch(job):
                      r.ready_at or 0, r.pressure, r.share, r.minutes, n['recovery'], n['prizes'], n['exposed'], n['crisis'],
                      n['final_tries'], n['warnings'], n['divisions'], n['pool'], n['final_votes'], n['concealed'], n['audit_broke_settlement'], n['lock'],
                      r.mix['event_or_contact'], r.mix['quiet_command'], r.mix['systemic_observation'], r.mix['crew_politics'],
-                     1 if n['reached'] else 0, n['empty_early'], r.loss, dict(r.blame) if causes and r.over == 'deposed_by_vote' else None))
+                     1 if n['reached'] else 0, n['empty_early'], n['named_hit'], n['named_dead'], [n[x] for x in CHOICES], r.loss, dict(r.blame) if causes and r.over == 'deposed_by_vote' else None))
     return rows
 
 
 FIELDS = ['over', 'voyages', 'watches', 'contacts', 'combats', 'votes', 'surrenders', 'scenes', 'ready_at', 'pressure', 'share', 'minutes',
           'recovery', 'prizes', 'exposed', 'crisis', 'final_tries', 'warnings', 'divisions', 'pool', 'final_votes', 'concealed', 'audit_broke', 'lock',
-          'm_event', 'm_quiet', 'm_obs', 'm_crew', 'reached', 'empty_early', 'loss', 'blame']
+          'm_event', 'm_quiet', 'm_obs', 'm_crew', 'reached', 'empty_early', 'named_hit', 'named_dead', 'choices', 'loss', 'blame']
 FX = {f: i for i, f in enumerate(FIELDS)}
 
 
@@ -2456,6 +2673,10 @@ def summary(rows):
         s['mean_' + f] = statistics.mean(r[FX[f]] for r in rows)
     s['any_vote'] = pct(sum(1 for r in rows if r[FX['votes']]), n)
     s['two_votes'] = pct(sum(1 for r in rows if r[FX['votes']] > 1), n)
+    s['named_hurt_runs'] = pct(sum(1 for r in rows if r[FX['named_hit']]), n)          # runs in which one of the five was hit, and in which one died
+    s['named_dead_runs'] = pct(sum(1 for r in rows if r[FX['named_dead']]), n)
+    for i, x in enumerate(CHOICES):
+        s['mean_' + x] = statistics.mean(r[FX['choices']][i] for r in rows)
     s['max_votes'] = max(r[FX['votes']] for r in rows)
     s['max_voyages'] = max(r[1] for r in rows)
     s['long'] = pct(sum(1 for r in rows if r[1] >= 9), n)          # runs of nine voyages or more
@@ -2745,6 +2966,7 @@ def main():
         print('%s %s  %s  (target: %s)' % (i, 'PASS' if good else 'FAIL', m, target))
     print('winning competent run: %.1f watches, %.1f contacts, %.1f full combats, %.1f crew scenes, %.0f modelled minutes, mix event/quiet/observation/crew %s' % (
         c['win_watches'], c['win_contacts'], c['win_combats'], c['win_scenes'], c['win_minutes_median'], c['mix']))
+    print('named crew, competent: hit in %.1f%% of runs, one dies in %.1f%% | per run: %s' % (c['named_hurt_runs'], c['named_dead_runs'], ', '.join('%s %.2f' % (x, c['mean_' + x]) for x in CHOICES)))
     print('%d runs per policy, seed %d, %.0f s' % (a.runs, a.seed, time.time() - t0))
     save(a, k, out, checks)
     return 0 if all(x[2] for x in checks) else 1

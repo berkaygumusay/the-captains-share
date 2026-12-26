@@ -208,7 +208,7 @@
     "cornered_price": {"player.hull": 3, "player.rigging": 2, "hull_floor": 1}
   },
   "aftermath": {
-    "owner_of_numbers": "politics.json facts hold every pillar, trust and grievance number; economy.json holds money, salvage, condition bands and wounds. Combat only says which fact happened.",
+    "owner_of_numbers": "politics.json facts hold every pillar, trust and grievance number; economy.json holds money, salvage, condition bands, wounds and what becomes of a prize; voyage.json aftermath_orders holds the captain's one order; politics.json named_crew_state decides whether one of the five is hit. Combat only says which fact happened.",
     "extra_operator": {"in": "true when the state equals one entry of the list; used only in this section"},
     "state_paths": {
       "aftermath.outcome": "terminal combat outcome",
@@ -234,6 +234,7 @@
       "ship.readiness": "player.readiness",
       "ship.powder": "player.powder"
     },
+    "prize_crew_rule": "Hands who sail a kept prize are not aboard: at setup player.crew is ship.crew minus them, and they are added back when player.crew is copied to ship.crew (economy.json prize_disposition).",
     "rules": [
       {
         "id": "aftermath.soft_prize_taken",

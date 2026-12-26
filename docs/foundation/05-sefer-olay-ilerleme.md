@@ -28,9 +28,11 @@ Aynı sayı iki yerde yazılıysa denetçi eşit olup olmadığına bakar.
 | Olgular, dertler, söz sınırları | `politics.json` |
 | Kovalamacanın tur kuralları | `combat/conditions.json`, `chase_mode` |
 | Çöküşten çıkışlar | `recovery.json` |
+| Beş kişiden birinin vurulması ve ölümü | `politics.json`, `named_crew_state` |
+| Ganimet gemisine ne olacağı | `economy.json`, `prize_disposition` |
 | Kişilerin sahne sırası, iki öne çıkan kişi | `content/characters.json` |
 | Limanların hizmet düzeyi, dört çıkışın metni | `content/ports.json` |
-| Vardiya düzeni, rota, liman işleri, buyruklar, gözlemler, olay seçici | `voyage.json` |
+| Vardiya düzeni, rota, liman işleri, buyruklar, savaş sonrası emir, gözlemler, olay seçici | `voyage.json` |
 | Deste, talim, donanım, geçmişler, açılış sırası | `progression.json` |
 
 ## 3. Bir turun iskeleti
@@ -155,7 +157,7 @@ Birim süreler tahmindir. Metin sınırlarına ve dakikada 180 sözcük okuma h�
 | 6 sefer | 78,0 | 98,8 | 113,3 |
 | 7 sefer | 85,5 | 108,2 | 124,1 |
 
-Olağan süreler 75–110 bandının içindedir. Her birimde en hızlı veya en yavaş oyuncu bandın dışına çıkabilir. Bağlayıcı ölçü M4'teki gerçek ortancadır. Ortanca 110'u geçerse sıra bellidir: vardiya 24'ten 20'ye, temas 4'ten 3'e, son sefer kısalır, canlandırmalar hızlanır. Siyaset, bölüşme ve savaş sonrası kesilmez.
+"Savaş sonrası" birimi tam savaşın ardından gelen bütün ekranı kapsar: kayıplar, kaptanın tek emri, ganimet kararı ve kart teklifi. Olağan süreler 75–110 bandının içindedir. Sınanan bütçe budur; `run.json` içindeki kaba tahmin yalnızca raporlanır (`04` Bölüm 10). Her birimde en hızlı veya en yavaş oyuncu bandın dışına çıkabilir. Bağlayıcı ölçü M4'teki gerçek ortancadır. Ortanca 110'u geçerse sıra bellidir: vardiya 24'ten 20'ye, temas 4'ten 3'e, son sefer kısalır, canlandırmalar hızlanır. Siyaset, bölüşme ve savaş sonrası kesilmez.
 
 ## 6. Sefer seçimi
 
@@ -245,14 +247,16 @@ Her yer tutucunun tam biçimi (`{to}` lider adıdır, `{percent}` çıplak sayı
 
 ### 9.1 Sıra
 
-1. Varış sonuçları ve tutuklanma tehlikesi
+1. Varış sonuçları, Rooke'un denetimi ve tutuklanma tehlikesi
 2. Yük ve ganimet satışı
 3. Kesinti, borç, yaralı tazminatı
 4. Sefer parası ve bölüşme tutumu
-5. Garantili mürettebat sahnesi
+5. Garantili mürettebat sahnesi, ardından Rooke'un denetimi
 6. Mürettebatın Madde teklifi, zamanı geldiyse. Kaptan cevap vermeden 7. adım açılmaz (`articles-contract` 5.3)
 7. Kaptan işleri, istenen sırayla
 8. Sefer seçimi, erzak, kalkış
+
+2, 3 ve 4. adımlar tek bir ekrandır: hesap masası. Orada satılır, borç alınır veya ödenir, hesap bölünür. Masadan kalkınca satış biter; sonraki satış sonraki limandadır.
 
 ### 9.2 Kaptan işi istemeyenler
 
@@ -345,6 +349,7 @@ Aynı deste, aynı 13 adımlı tur, en çok 3 tur. Tur kuralları `combat/condit
 - Kovalamacada harcanan ve kaybedilen her şey tam savaşa taşınır.
 - Kovalamaca savaşa dönerse el ve kuyruk atılır, deste yeniden karılır, Kaçış 0'lanır.
 - Vazgeçilmeyen her temas desteyi kullanır: kısa kovalamaca, tam savaş ya da art arda ikisi.
+- **Savaş bitince** aynı vardiyada sırayla: beş kişiden biri vurulduysa onun metni, kaptanın tek emri, ganimet kararı, kart teklifi. Kurallar `04` Bölüm 4.6, 2.6 ve 2.7'dedir.
 
 ### 10.3 Hangi gemi gelir
 
@@ -361,7 +366,7 @@ Aynı deste, aynı 13 adımlı tur, en çok 3 tur. Tur kuralları `combat/condit
 1. Zamanı gelmiş devam olayı varsa o kullanılır. En erken dolacak olan öndedir.
 2. Koşulu, sefer aralığı, bölgesi ve etiketi tutan olaylar alınır. Olayın `ports_any` listesi varsa seferin varış limanı o listede olmalıdır.
 3. Tur sınırını dolduranlar ve bekleme süresinde olanlar çıkar.
-4. Zorunlu katılımcısı ölü, kayıp veya ağır yaralı olanlar çıkar.
+4. Zorunlu katılımcısı ölü veya ağır yaralı olanlar çıkar.
 5. Zincir kurallarını bozan açılışlar çıkar.
 6. Aile sınırını aşanlar çıkar: bir aile turda en çok 2 kez, aynı aileden iki olay arasında en az 2 başka olay.
 7. Ağırlıklar çarpılır, liste kimliğe göre sıralanır, tek çekiliş yapılır.
@@ -416,9 +421,9 @@ Bu olay her turda tam bir kez olur. Başlangıç üç bayraktan birini yazar; ha
 
 Bir turda 6 yay adımı, 3 ilk adım ve 1 çarpışma eder: 10 sahne. Dilekçe ve oylama önce genel sahnelerin yerini alır. Aynı kişi üst üste iki kez konuşmaz; bekleyen iş bunun dışındadır.
 
-- **Çarpışma üçüncü adımdan önce gelir.** Öne çıkan iki kişinin üçüncü adımı, zamanı gelmiş olsa bile, aralarındaki çarpışma oynanana veya iptal olana kadar bekler. Çarpışma şu üç durumda iptal olur: ikisinden biri öldü veya kayıp; Cole öne çıkan kişidir, ikinci adımı bitmeden gemi değişti; hesap kapatılıyor ve çarpışma hâlâ oynanmadı.
+- **Çarpışma üçüncü adımdan önce gelir.** Öne çıkan iki kişinin üçüncü adımı, zamanı gelmiş olsa bile, aralarındaki çarpışma oynanana veya iptal olana kadar bekler. Çarpışma şu üç durumda iptal olur: ikisinden biri öldü; Cole öne çıkan kişidir, ikinci adımı bitmeden gemi değişti; hesap kapatılıyor ve çarpışma hâlâ oynanmadı. Biri yalnız ağır yaralıysa çarpışma onu bekler.
 - **Çarpışmanın kapattığı yay.** Çarpışmadaki seçenek bir yayın ikinci sonucunun bayrağını yazdıysa o yayın üçüncü adımı oynanmaz.
-- **Kişi yoksa.** Konuşan veya sahnedeki öteki kişi ölü, kayıp ya da ağır yaralıysa sahne oynamaz. Görevde olmayan kişiye yazılmış güven etkisi hiçbir şey yapmaz.
+- **Kişi yoksa.** Konuşan veya sahnedeki öteki kişi ölü ya da ağır yaralıysa sahne oynamaz. Zamanı dolup düşen yay adımı, kişi dönünce yeniden sıraya girer. Görevde olmayan kişiye yazılmış güven etkisi hiçbir şey yapmaz.
 - **Belli limanların sahnesi.** `ports_any` listesi olan sahne yalnız o limanlarda oynar. Başka limanda bekler, düşmez.
 - **Sonuç metni.** Üçüncü adımda önce kişinin cevabı, hemen ardından yayın sonuç metni okunur.
 
@@ -460,7 +465,7 @@ Batmayla, teslimle veya düşmanın kaçışıyla bitmeyen her tam savaştan son
 
 **Yakalama teklifi:** 4. liman uğrağında deste 16'dan, 5.'de 18'den azsa bedelsiz teklif açılır. Bu tablo planlama hesabıdır; gerçek dağılımı tam tur simülasyonu göstermelidir.
 
-Subay ölür, kaybolur veya ağır yaralanırsa kartı savaştan önce kenara konur. Güveni −3 veya altındaysa kart 1 fazla Komuta ister.
+Subay ölür veya ağır yaralanırsa kartı savaştan önce kenara konur. Güveni −2 veya altındaysa kart 1 fazla Komuta ister (`cards.json`, `officer_card_rules`).
 
 ### 13.3 Talim
 
@@ -481,7 +486,7 @@ Dört yuva vardır: Batarya, Yelken ve arma, Gövde, Kamara. Her yuvada bir par�
 | Cerrah Sandığı | Kamara | 1 | Her savaştan sonra 2 hafif yaralı bedelsiz iyileşir; Baptiste gerekir | En yüksek Erzak −3 |
 | Harita Sandığı | Kamara | 1 | Her limanda bir sefer önerisi yeniden çekilir | Teslimde Baskı +2 |
 
-Donanım ganimetten de çıkabilir: olağan veya daha büyük hedefte %35 kademe 1, zor hedefte %50 kademe 2. Hedef 32 parçadır; kalan 24'ü bu sekizin biçiminde, yuva başına altı parça yazılır.
+Takılı parçanın üstüne yenisi takılırsa silahçı eskisini o anda, satış fiyatından alır. Donanım ganimetten de çıkabilir: olağan veya daha büyük hedefte %35 kademe 1, zor hedefte %50 kademe 2. Hedef 32 parçadır; kalan 24'ü bu sekizin biçiminde, yuva başına altı parça yazılır.
 
 ## 14. Turlar arası
 
@@ -513,17 +518,17 @@ Biten her tur seyir defterine sayfa ekler: bitirmek 1, 4. seferi tamamlamak 1, k
 | 4 | 12 kart: rampa ve gözdağı |
 | 6 | 8 donanım: güverte |
 | 8 | Tüccar Gemisi Zabiti |
-| 10 | 4 Madde: paylar |
+| 10 | 5 Madde: paylar |
 | 12 | 12 kart: yelken ve kaçış |
 | 14 | Donanma Kaçağı |
 | 16 | 8 donanım: ambar |
-| 18 | 4 Madde: görev ve oy |
+| 18 | 5 Madde: görev ve oy |
 | 20 | Kâtip Çocuğu |
 | 22 | 12 kart: top ve barut |
-| 24 | 4 Madde: davranış |
+| 24 | 5 Madde: davranış |
 | 26 | 8 donanım: kamara |
 
-Baştan açık havuz: 72 kart, 8 donanım, 15 Madde, 2 geçmiş, 1 hayal. Ayarlardaki **Her şeyi aç** seçeneği ilk açılıştan başlayarak her şeyi açar ve hiçbir yerde hile sayılmaz.
+Baştan açık havuz: 72 kart, 8 donanım, 12 Madde, 2 geçmiş, 1 hayal. Yazılmış on iki Maddenin hepsi baştan açıktır. 27'lik hedefin kalan 15'i henüz yazılmadı; üç Madde paketi yazıldıkça beşer beşer açacak. Yazılmamış Madde önerilmez. Ayarlardaki **Her şeyi aç** seçeneği ilk açılıştan başlayarak her şeyi açar ve hiçbir yerde hile sayılmaz.
 
 ## 15. İlk saat
 
@@ -542,7 +547,7 @@ Baştan açık havuz: 72 kart, 8 donanım, 15 Madde, 2 geçmiş, 1 hayal. Ayarla
 | 38–40 | Sefer seçimi | Üç kart, rota, Baskı | Baskı paneli burada açılır |
 | 40–60 | 2. sefer ve 3. liman | Dert, tahmin, donanım, talim, bütün tutumlar | Paneller ilk gerektiğinde |
 
-4. limanda Madde önerisi açılır. O andan sonra gizli ekran kalmaz.
+4. limanda Madde önerisi ekranı açılır. Öğretici yalnız kaptanın öneri ekranını erteler: kural ilk turdan açıktır, mürettebat kendi teklifini zamanı gelince getirir. O andan sonra gizli ekran kalmaz.
 
 **Notların kuralı.** Bir not en çok 20 sözcüktür, bir düğmeyle geçer, sözlükten yeniden açılır. Öğretici ayarı: ilk tur, her zaman, kapalı.
 
@@ -552,7 +557,7 @@ Baştan açık havuz: 72 kart, 8 donanım, 15 Madde, 2 geçmiş, 1 hayal. Ayarla
 
 - `python3 tools/verify_foundation.py`: bütün dosyalar, başvurular, sınırlar, süre bütçesi ve 400 turluk ritim denemesi.
 - `python3 tools/verify_foundation.py --pacing`: Bölüm 4.6'daki tablo.
-- `python3 -m unittest tests.test_verify_foundation`: denetçinin kendisi, bozuk örnekler dahil. Yaklaşık 6 saniye sürer.
+- `python3 -m unittest tests.test_verify_foundation`: denetçinin kendisi, bozuk örnekler dahil. Yaklaşık 7 saniye sürer.
 
 **Kanıtlanmamış olanlar.** Birim süreler, destenin gerçek büyümesi, geçmişlerin birbirine denkliği, donanım fiyatı ile faydası ve ilk saatin anlaşılırlığı insanla sınanmadı. Sekiz donanım, talim, rota biçimleri, Madde oyları ve gemi değişimi tur simülasyonuna henüz girmedi.
 

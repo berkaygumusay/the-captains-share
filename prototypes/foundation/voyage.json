@@ -118,17 +118,17 @@
     "step_3_hold": {
       "rule": "Step 3 of either lead waits until the clash between the two leads has been played or cancelled, even when it is due. Then it is due at once.",
       "clash_cancelled_when": [
-        "one of the two leads is dead or missing",
+        "one of the two leads is dead",
         "one of the two leads is crew.cole and flag.flagship_changed is true while his step 2 is not finished",
         "SettleAccounts opens and the clash has not been played"
       ],
       "closed_by_clash": "A clash option that sets the flag of an arc's second outcome (content/characters.json core_crew[].arc.outcomes[1].flag) closes that arc: its step 3 never plays.",
       "why": "The clash can change step 3. A step 3 that came first would contradict it."
     },
-    "unavailable": "A scene does not play while its speaker or anyone in others is dead, missing or incapacitated; a scheduled one is tested again at every later slot until its latest Watch, then dropped. A trust effect on an unavailable person does nothing.",
+    "unavailable": "A scene does not play while its speaker or anyone in others is dead or incapacitated; a scheduled one is tested again at every later slot until its latest Watch, then dropped. A dropped arc step of a lead comes back through lead_arc once the person is on duty. The clash waits for a lead who is only incapacitated. A trust effect on an unavailable person does nothing. How a person becomes unavailable: politics.json named_crew_state.",
     "ports_any": "A scene with ports_any plays only in a port call at one of those ports. While it is due and the port is another one, it waits: port calls elsewhere do not use up its window.",
     "outcome_text": "After step 3 the outcome text (content/characters.json core_crew[].arc.outcomes[].text) is shown on the same screen, directly after the reply of the chosen option.",
-    "never": ["A person who is dead, missing or incapacitated speaks.", "The same person speaks twice in a row, unless it is due work or nobody else has an eligible scene."],
+    "never": ["A person who is dead or incapacitated speaks.", "The same person speaks twice in a row, unless it is due work or nobody else has an eligible scene."],
     "spacing": "An arc step needs at least 2 Watches or one port call after the step before it.",
     "expected_per_run": "Six arc steps of two leads, three first steps of the others and one clash: ten scenes. Petitions and votes take slots from ordinary scenes first.",
     "run_cap_per_scene": 1,
@@ -145,7 +145,7 @@
       "Use a due scheduled event first, oldest latest Watch first, then ID order.",
       "Take events whose eligible conditions, voyages, region_any and tags_any all hold, and whose ports_any, if it has one, names the port this voyage arrives at. Pools follow_up and first_run never enter this list.",
       "Drop events over run_cap or inside cooldown_watches.",
-      "Drop events whose blocking participant is dead, missing or incapacitated.",
+      "Drop events whose blocking participant is dead or incapacitated.",
       "Drop chain openers that break the chain rules.",
       "Drop events whose family breaks the family quota.",
       "Multiply weights, sort by ID, draw once.",
@@ -174,7 +174,7 @@
     "cooldown_default": { "run_cap": 1, "cooldown_watches": 0 },
     "evergreen_rule": { "run_cap": 2, "cooldown_watches": 8, "one_per_family": true },
     "fallback_order": ["Ignore the family quota.", "Use evergreen events only.", "Turn the slot into a systemic_observation and return the event token to the bag."],
-    "participant_states": { "available": ["healthy", "wounded"], "unavailable": ["incapacitated", "missing", "dead"] },
+    "participant_states": { "available": ["healthy"], "unavailable": ["incapacitated", "dead"] },
     "if_absent": {
       "block": "The item is not eligible.",
       "substitute": "The named stand-in takes the role. {speaker} follows the stand-in.",
@@ -232,7 +232,7 @@
       { "id": "storm_sea", "assets": ["env_sky_base", "env_rain", "env_sea_bahama"] },
       { "id": "shoal_water", "assets": ["env_shoal", "env_cay_silhouette"] },
       { "id": "wreck_ground", "assets": ["env_wreck", "env_shoal"] },
-      { "id": "harbour", "assets": ["port_harbour_back"] },
+      { "id": "harbour", "assets": ["port_harbour_back"], "back_by_port": { "port.nassau": "port_nassau_back", "port.harbour_island": "port_harbour_back" }, "back_rule": "The back layer is that of the port the scene stands in: the port of the present call, at sea the arrival port of the voyage. A port without a row uses assets. Each new port picture adds one row." },
       { "id": "quay", "assets": ["port_kit_quay", "port_kit_goods"] },
       { "id": "main_deck", "assets": ["int_main_deck"] },
       { "id": "hold", "assets": ["int_hold"] },
@@ -489,6 +489,49 @@
     ]
   },
 
+  "aftermath_orders": {
+    "command": "ChooseAftermathOption",
+    "rule": "After a full combat that the ship survived, whatever its outcome, the captain gives one of these three orders. It takes no Watch and no money. The exact change stands on every button first. There is no order after a short chase, unless it became a full combat.",
+    "skipped_when": "Hull and Rigging are at their maximum and the battle made no serious wound (economy.json injury_compensation.serious_grades), or no order would change anything.",
+    "closed_rule": "An order that would change nothing is shown closed with its reason.",
+    "orders": [
+      {
+        "id": "aftermath.tend_wounded",
+        "name": { "tr": "Önce yaralılar", "en": "The wounded first" },
+        "line": { "tr": "Masaya en kötü durumdaki yatırılır. Ötekiler sırasını bilir.", "en": "The worst of them goes on the table. The rest know their turn." },
+        "requires": [],
+        "effects": [],
+        "system": [
+          "the worst serious wound of this battle becomes one grade lighter: permanent_loss to incapacitation, incapacitation to treatment, treatment to a light wound; a light hand is back at once and makes no claim",
+          "a named person hit in this battle stays off duty for politics.json named_crew_state.first_hit.off_duty_watches_when_tended Watches",
+          "without crew.baptiste on duty only a wound of grade treatment can be made lighter, and the named person's time does not change"
+        ],
+        "good_when": "Many were hurt: a man who would have been lost lives, and his claim falls."
+      },
+      {
+        "id": "aftermath.stop_leaks",
+        "name": { "tr": "Önce delikler", "en": "The leaks first" },
+        "line": { "tr": "Tulumbanın sesi kesilmeden kimse oturmaz.", "en": "Nobody sits down until the pump stops." },
+        "requires": [],
+        "effects": [{ "op": "resource", "target": "ship.hull", "delta": 2 }, { "op": "resource", "target": "ship.rigging", "delta": 2 }],
+        "system": [
+          "Hull rises only up to economy.sea_repair.hull_ceiling_percent of its maximum",
+          "without crew.cole on duty only Rigging is repaired"
+        ],
+        "good_when": "The ship is badly holed and the next port is still Watches away."
+      },
+      {
+        "id": "aftermath.clear_and_reload",
+        "name": { "tr": "Önce toplar", "en": "The guns first" },
+        "line": { "tr": "Güverte yıkanır, toplar yeniden doldurulur. Ufuk boş, şimdilik.", "en": "The deck is washed and the guns are loaded again. The horizon is empty, for now." },
+        "requires": [],
+        "effects": [{ "op": "resource", "target": "ship.readiness", "delta": 3 }],
+        "system": [],
+        "good_when": "Another fight is likely before a port, and Readiness is close to 3."
+      }
+    ]
+  },
+
   "route_tags": [
     "open_sea",
     "coastal",
@@ -730,7 +773,7 @@
     "always_legal_order": { "quarry": "avoid", "wary": "avoid", "hunter": "engage" },
     "always_legal_rule": "This order is open whatever the Articles, the ship and the pressure stage say, so a contact can never lock. Against a quarry or a wary ship engage and pursue may need an officer's consent (articles-contract 8.1); against a hunter no consent is ever asked.",
     "after": [
-      "Aftermath and prize handling belong to the same Watch.",
+      "Aftermath and prize handling belong to the same Watch, in this order: the person of the five who was hit (politics.json named_crew_state), one order (aftermath_orders), the prize (economy.json prize_disposition), the card offer.",
       "Everything spent or lost in the chase carries into the full combat; hand and queue are discarded and the deck is reshuffled.",
       "Escape progress returns to 0 when a chase becomes a full combat."
     ],
@@ -827,7 +870,7 @@
         "limit": "service_level",
         "requires": [],
         "effects": [],
-        "system": ["while Baptiste is available he treats 2 wounded hands free at every port call, whatever the service level"]
+        "system": ["while Baptiste is on duty he treats 2 wounded hands free at every port call, whatever the service level; otherwise only the port's surgeon treats, for money"]
       },
       {
         "id": "port_action.spend_training",
@@ -1109,7 +1152,8 @@
       }
     },
     "target_minutes": { "min": 75, "max": 110 },
-    "cross_check": "The budget above must stay inside target_minutes; tools/verify_foundation.py checks it. run.json simulation.minutes is a second, rougher and more cautious estimate: it is reported, not tested, and may stand a few minutes higher. The measure that decides is the median of real players at M4."
+    "cross_check": "The budget above must stay inside target_minutes; tools/verify_foundation.py checks it. run.json simulation.minutes is a second, rougher and more cautious estimate: it is reported, not tested, and may stand a few minutes higher. The measure that decides is the median of real players at M4.",
+    "aftermath_unit": "One aftermath covers the whole screen after a full combat: the losses, the captain's one order, the prize choice and the card offer."
   },
 
   "first_run": {
@@ -1133,6 +1177,7 @@
       { "at": "port call 3", "opens": ["equipment", "training", "every division stance", "vote forecast", "cohort panel"] },
       { "at": "port call 4", "opens": ["Article proposals"] }
     ],
+    "article_proposals_rule": "The tutorial delays only the screen of the captain's own Article proposal until port call 4. The rule is open from the first run, and a crew proposal comes at its own time.",
     "rule": "A panel that opens later only postpones its explanation. No rule is switched off and no number differs from a normal run, except voyage 1's fixed outcomes. If a hidden system becomes urgent earlier, its panel opens at that moment."
   }
 }

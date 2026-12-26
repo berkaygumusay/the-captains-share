@@ -4536,7 +4536,7 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
         (root / "docs" / "foundation").mkdir(parents=True)
         kinds = ", ".join(f"`{kind}`" for kind in week3.ARTICLE_EVENT_EXTRA_FIELDS)
         (root / "docs" / "foundation" / "07-teknik-temel.md").write_text(
-            f"| Maddeler | {kinds} |\n| `ProposeArticle` | `replaced_article_instance_id` |\n| `ChooseContactOrder` | `payer` |\n",
+            f"| Maddeler | {kinds} |\n| `ProposeArticle` | `replaced_article_instance_id?` |\n| `ChooseContactOrder` | `payer?` |\n",
             encoding="utf-8",
         )
         (foundation / "content" / "SCHEMA.md").write_text("| `article_action` |", encoding="utf-8")
@@ -4557,6 +4557,7 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
                 },
             },
             "economy.json": {"share_blocks": {"minimum_pool": "current_total_blocks"}},
+            "run.json": {"settlement": {"steps": [{"id": "divide", "text": f"Make the last division. An account that is already open {week3.OPEN_ACCOUNT_RULE}."}]}},
             "recovery.json": {"states": [{"id": "recovery.arrested", "exits": [{"id": "pay_the_magistrate", "effects": [paid, fact]}]}]},
             "politics.json": {
                 "facts": [{"id": week3.BRIBE_FACT, "visibility": "witnesses_only"}],
@@ -4589,6 +4590,8 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
             ("voyage.json", lambda item: item["contact_flow"]["always_legal_order"].update({"quarry": "engage"})),
             ("voyage.json", lambda item: item["port"]["actions"][0].update({"limit": "once_per_port_call"})),
             ("economy.json", lambda item: item["share_blocks"].update({"minimum_pool": 37})),
+            ("run.json", lambda item: item["settlement"]["steps"][0].update({"text": "Make the last division under the current Articles snapshot."})),
+            ("run.json", lambda item: item["settlement"]["steps"].clear()),
             ("recovery.json", lambda item: exit_effects(item).pop(1)),
             ("recovery.json", lambda item: exit_effects(item)[1].update({"visibility": "public"})),
             ("recovery.json", lambda item: lose_fairness(exit_effects(item))),
@@ -4614,8 +4617,10 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
                 self.assertEqual(1, len(week3.verify_neighbour_files(Path(directory))))
         for label, old, new in (
             ("event the game never lists", "`ArticleProposalWithdrawn`, ", ""),
-            ("replaced Article nobody names", "`replaced_article_instance_id`", ""),
-            ("bribe nobody pays", "`payer`", ""),
+            ("replaced Article nobody names", "`replaced_article_instance_id?`", ""),
+            ("replaced Article an amendment must name too", "`replaced_article_instance_id?`", "`replaced_article_instance_id`"),
+            ("bribe nobody pays", "`payer?`", ""),
+            ("payer every order must name", "`payer?`", "`payer`"),
             ("command without a rule", "| `ChooseContactOrder`", "| `InvokeArticle` |\n| `ChooseContactOrder`"),
         ):
             with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:

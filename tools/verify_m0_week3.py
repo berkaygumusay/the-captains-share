@@ -155,6 +155,8 @@ CONTACT_ORDER_ACTIONS = {
 ALWAYS_LEGAL_ORDER = {"quarry": "avoid", "wary": "avoid", "hunter": "engage"}
 ACTION_REQUEST_KEYS = {"game_command", "order", "contact_stance", "article_action"}
 BRIBE_FACT = "fact.bribe_from_chest"
+# run.json, the last division of a settlement. Contract 9.1: an Article that passes later never changes an open account.
+OPEN_ACCOUNT_RULE = "keeps the Articles snapshot it locked"
 BRIBE_SOURCES = [
     {"source": "port_action.bribe_official", "paid_by": "UsePortService payer", "is_bribe": True},
     {"source": "ChooseContactOrder order=buy_off", "paid_by": "ChooseContactOrder payer", "is_bribe": True},
@@ -5134,18 +5136,19 @@ def verify_neighbour_files(root: Path) -> List[str]:
         rows = [line for line in commands.read_text(encoding="utf-8").splitlines() if line.startswith("|")]
         for start, names in (
             ("| Maddeler |", list(ARTICLE_EVENT_EXTRA_FIELDS)),
-            ("| `ProposeArticle` |", ["replaced_article_instance_id"]),
-            ("| `ChooseContactOrder` |", ["payer"]),
+            # The question mark is the table's sign for a parameter that not every use of the command carries.
+            ("| `ProposeArticle` |", ["replaced_article_instance_id?"]),
+            ("| `ChooseContactOrder` |", ["payer?"]),
         ):
             text = " ".join(row for row in rows if row.startswith(start))
             for name in names:
-                if f"`{name}" not in text:
+                if f"`{name}`" not in text:
                     gap(commands.name, f"row {start} lacks {name}")
         if any("`InvokeArticle`" in row for row in rows):
             gap(commands.name, "InvokeArticle is still a command, but no Article defines anything to invoke")
 
     loaded: Dict[str, Any] = {}
-    for name in ("pressure", "economy", "voyage", "recovery", "politics"):
+    for name in ("pressure", "economy", "run", "voyage", "recovery", "politics"):
         path = foundation / f"{name}.json"
         if path.is_file():
             loaded[name], errors = load_json(path)
@@ -5159,6 +5162,11 @@ def verify_neighbour_files(root: Path) -> List[str]:
         shares = loaded["economy"].get("share_blocks") if isinstance(loaded["economy"], dict) else None
         if not isinstance(shares, dict) or shares.get("minimum_pool") != "current_total_blocks":
             gap("economy.json", "share_blocks.minimum_pool must be current_total_blocks, because the total changes with the prize Article and the crew")
+    if "run" in loaded:
+        settlement = loaded["run"].get("settlement") if isinstance(loaded["run"], dict) else None
+        text = str(_find_entry(settlement, "divide").get("text"))
+        if OPEN_ACCOUNT_RULE not in text or "current" in text:
+            gap("run.json", "settlement step=divide must say that an open account keeps the Articles snapshot it locked")
     if "voyage" in loaded:
         text = str(_find_entry(loaded["voyage"], "buy_off").get("hunter"))
         if BRIBE_FACT not in text or "without a fact" in text:

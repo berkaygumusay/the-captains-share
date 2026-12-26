@@ -162,7 +162,7 @@ Her Madde olayı yedi ortak alan taşır: `event_id`, `sequence`, `watch`, `revi
 
 - Kaptan kendi teklifini geri çekebilir.
 - Limandan ayrılınca açık teklif kendiliğinden `withdrawn` olur (`port_departure`). Hiçbir teklif bir limandan ötekine taşınmaz.
-- Kaptan mürettebatın teklifini geri çekemez. Bu teklif bozuk ya da eski kayıt yüzünden oylanamazsa kendiliğinden düşer: sistem reddin ardından ayrı bir işlemle teklifi kapatır ve `ballot_refused` yazar. Oylanabilen bir teklifi bu yolla kapatmak yasaktır.
+- Kaptan mürettebatın teklifini geri çekemez. Bu teklif bozuk ya da eski kayıt yüzünden oylanamazsa kendiliğinden düşer: sistem reddin ardından ayrı bir işlemle teklifi kapatır ve `ballot_refused` yazar. Kanıt dosyası bunu iki girdiyle gösterir; oyunda ikisi tek kabuldür ve yalnızca bu olayı yazar. Oylanabilen bir teklifi bu yolla kapatmak yasaktır.
 
 Olağan oyunda son iki çıkışa gerek kalmaz: masada teklif varken oyun yalnızca kaptanın cevabını bekler, limandan kalkılamaz. Bu iki kural, gemi limandan başka bir yolla çıkarsa ya da kayıt bozuk veya eskiyse çalışır.
 
@@ -177,6 +177,7 @@ Geri çekilen ya da düşen teklif revizyonu ilerletmez, bekleme süresi başlat
 - `[T]` Bir liman uğrağında en çok bir Madde oylanır (`maximum_ballots_per_port_call`). Sayılan şey teklif değil, sonuçlanan oylamadır.
 - `[T]` Oylanan bölüm, geçse de kalsa da üç vardiya kapanır. 6. vardiyada oylanan bölüm 8'de kapalı, 9'da açıktır.
 - `[P]` Kaptanlık için meydan okuma sürerken (`challenge_pending`, `active`, `deferred_for_combat`, `electorate_locked`) Madde teklif edilemez ve oylanamaz.
+- Rakip uyarısını verdiği anda (`ChallengeWarned`) aşama `challenge_pending` olur ve oylama etkinleşene kadar öyle kalır; uyarı vardiyalarında da Madde oylanmaz. Eski siyaset sözleşmesinin `warning` ve `organizing` adımları aynı işlemde geçilir, oyun onlarda beklemez. Rakip geri çekilirse engel kalkar.
 
 ### 5.3 Mürettebatın teklifi `[T]`
 
@@ -515,7 +516,7 @@ On beş dosya, yirmi üç durum, 68 girdi: 55 kabul, 13 ret.
 | `take_article_position` `withdraw` | `TakeArticlePosition` `withdraw` |
 | `take_article_position` `support` ya da `oppose`, ardından `resolve_article_ballot` | Tek komut: `TakeArticlePosition` |
 | `amend_article_snapshot` | Aynı oylama. Yeni revizyonun görüntüsünü de alır |
-| `lapse_refused_proposal` | Komut yok. Bölüm 5.1'deki düşme |
+| `lapse_refused_proposal` | Ayrı komut yok. Bölüm 5.1'deki düşme, `TakeArticlePosition` kabulünün içinde olur |
 | `enter_article_boundary` | `DepartPort` ve limana varış. Yeri ve vardiyayı sefer sistemi yazar |
 | `project_economy_terms`, `open_economy_account` | Ganimet hesabı açılır |
 | `divide_economy_account` | `ChooseDivisionStance` |
@@ -563,8 +564,9 @@ Bu sözleşmenin başka dosyalardan istediği şeyler de aynı betikte denetleni
 | `pressure.json`, `voyage.json`, `recovery.json`, `politics.json`, içerik | Kasadan ödenen rüşvet `fact.bribe_from_chest` yazar, görünürlüğü `witnesses_only`dir |
 | `voyage.json` | Varış sırasında mürettebat teklifinin yeri, sonuçlanan oylamayı sayan liman sınırı, her duruşta hep açık olan emir |
 | `politics.json` | “Değişikliğe destek” sözü, kaptanın desteklediği bir teklif oylanınca tutulur |
-| `economy.json` | En küçük havuz sabit bir sayı değildir, o anki toplam paya bakar |
-| `07-teknik-temel.md` | Bütün Madde olayları, `ProposeArticle` ve `ChooseContactOrder` alanları |
+| `economy.json` | En küçük havuz sabit bir sayı değildir, hesabın kendi görüntüsündeki toplam paya bakar |
+| `run.json` | Hesap kapatmanın son bölüşmesinde açık hesap, kilitlediği görüntüyü korur (bölüm 9.1) |
+| `07-teknik-temel.md` | Bütün Madde olayları. `ProposeArticle` içinde `replaced_article_instance_id?`, `ChooseContactOrder` içinde `payer?`; ikisi de her komutta yazılmadığı için `?` taşır |
 
 ## 14. Tarih ve duyarlılık
 

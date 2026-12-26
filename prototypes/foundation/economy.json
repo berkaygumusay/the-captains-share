@@ -164,7 +164,7 @@
     "captain_blocks_allowed": { "min": 3, "max": 6 },
     "dead_or_departed_named_crew": "The claimant is removed at the next snapshot; the cohort rows keep their blocks.",
     "minimum_pool": "current_total_blocks",
-    "minimum_pool_rule": "If the distributable pool is smaller than the total number of blocks at that moment, no division opens and the money stays in company.cash. The code always adds up the blocks of the claimants in the current snapshot. It is 37 on the first day; it changes when a named crew member is gone or a prize Article changes the captain's blocks."
+    "minimum_pool_rule": "If the distributable pool is smaller than the total share units in the account's own terms snapshot, no division opens and the money stays in company.cash. The code always adds up the blocks of the claimants in that locked snapshot, never in a newer one. The total is 37 on the first day; for accounts opened later it changes when a named crew member is gone or a prize Article changes the captain's blocks."
   },
 
   "reserve": {

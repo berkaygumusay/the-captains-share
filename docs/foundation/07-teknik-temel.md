@@ -182,6 +182,8 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 
 **Mürettebatın Madde teklifi komut değildir.** Limanda garantili mürettebat sahnesi bittikten sonra, kaptan işleri açılmadan önce, sistem Maddeler sözleşmesi 5.3'teki koşula bir kez bakar. Koşul tutuyorsa `ArticleProposed` yazar ve oyun `ArticlePositionPending` durumunda bekler. Bu teklifte `TakeArticlePosition` yalnızca `support` ve `oppose` kabul eder; `withdraw` yalnızca kaptanın kendi teklifinde geçerlidir. Cevap verilmeden `PortActionPending` açılmaz.
 
+Mürettebatın teklifi, kaydı bozuk ya da eski olduğu için oylanamıyorsa (sözleşme 5.1) `TakeArticlePosition` reddedilmez, kabul edilir. Oylama yapılmaz, kaptanın sözü yazılmaz ve bedeli ödenmez; tek olay `ArticleProposalWithdrawn` olur (`reason` değeri `ballot_refused`). Teklif kapanır, `PortActionPending` açılır. Olağan oyunda bu görülmez.
+
 Gözlem vardiyası (`SystemicObservation`) karar istemez; `BeginWatch` içinde çözülür ve oyun yeniden `BeginWatchPending` durumuna gelir. Arayüz gözlemi olaylardan gösterir.
 
 **Tip kuralları.**
@@ -247,7 +249,7 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 | `RecruitCrew` | 24 | `count` | M2 |
 | `TreatInjury` | 24 | `grade`, `count` | M2 |
 | `GatherIntelligence` | 24 | yok (liman tanıdıklarıyla görüşme de budur) | M2 |
-| `ProposeArticle` | 24 | `change_kind` (`amendment`, `replacement`), `definition_id`, `replaced_article_instance_id` (yerine geçeceği yürürlükteki Madde) | M2 |
+| `ProposeArticle` | 24 | `change_kind` (`amendment`, `replacement`), `definition_id`, `replaced_article_instance_id?` (yerine geçeceği yürürlükteki Madde; yalnızca `replacement` ile ve orada zorunlu, `amendment` ile yazılmaz) | M2 |
 | `TakeArticlePosition` | A §15 | `position` (`support`, `oppose`, `withdraw`; mürettebatın teklifinde `withdraw` yok) | M2 |
 | `ChooseObjective` | 24 | `objective_id` | M2 |
 | `ChooseRoute` | 24 | `route_id`, `variant`, `destination_id` | M2 |
@@ -301,7 +303,7 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 
 **Madde için ayrı komut yoktur.** Maddeler kendiliğinden çalışır: engel seçeneği kapatır, ihlali sistem yazar. Eski `InvokeArticle` komutu kaldırıldı, çünkü hiçbir Madde oyuncunun çağıracağı bir iş tanımlamaz.
 
-**Bölüşme sırası.** Oyuncu istediği yükleri satar; hesap bu sırada açıktır ve masraf, borç, pay henüz işlenmemiştir. `ChooseDivisionStance` ile tutumunu seçince defterin kalan bütün adımları (masraf, borç, tazminat, ihtiyat, pay) tek kabulde yürür. "Sakla" tutumu bu yüzden masraflardan önce kaydedilir. Bölünebilir bir hesap açıkken limandan kalkılamaz. Havuz en küçük bölüşme sınırının altındaysa hesap açılmaz, para kasada kalır ve kalkış serbesttir.
+**Bölüşme sırası.** Oyuncu istediği yükleri satar; hesap bu sırada açıktır ve masraf, borç, pay henüz işlenmemiştir. `ChooseDivisionStance` ile tutumunu seçince defterin kalan bütün adımları (masraf, borç, tazminat, ihtiyat, pay) tek kabulde yürür. "Sakla" tutumu bu yüzden masraflardan önce kaydedilir. Bölünebilir bir hesap açıkken limandan kalkılamaz. Havuz, hesabın kendi görüntüsündeki toplam paydan azsa bölüşme açılmaz, para kasada kalır ve kalkış serbesttir.
 
 **Turun başlaması.** `StartRun` önceki bir durum istemez. `GameEngine.Start(StartRun, content)` revizyonu 0 olan ilk durumu üretir; diğer bütün komutlar `Handle` üzerinden geçer.
 

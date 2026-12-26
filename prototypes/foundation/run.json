@@ -87,7 +87,7 @@
       { "order": 1, "id": "liquidate", "text": "Sell every eligible lot at the current port." },
       { "order": 2, "id": "clear", "text": "Pay fees, every debt and every injury claim, using common reserve if cash is short." },
       { "order": 3, "id": "audit", "text": "Run the concealment audit with the raised silence requirement." },
-      { "order": 4, "id": "divide", "text": "Make the last division under the current Articles snapshot. A stance is still chosen; conceal is not offered." },
+      { "order": 4, "id": "divide", "text": "Make the last division. An account that is already open keeps the Articles snapshot it locked; only an account opened now takes the one in force. A stance is still chosen; conceal is not offered." },
       { "order": 5, "id": "own", "text": "Move a passed hoard into the lawful share." },
       { "order": 6, "id": "answer", "text": "Hear every open grievance and promise once. Each may be paid for or refused." },
       { "order": 7, "id": "outfit", "text": "Outfit the final voyage from common reserve first, then cash." },

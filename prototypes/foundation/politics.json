@@ -216,7 +216,7 @@
   "challenge": {
     "maximum_per_term": 2,
     "term_voyages": 8,
-    "term_rule": "The founding Articles bind the company for four voyages and are renewed once by custom, so one paper covers eight voyages. Two formal challenges are the limit inside one term, so a normal run of five to seven voyages can never see a third. A captain who is still sailing on the ninth voyage signs again and the count starts over.",
+    "term_rule": "The founding Articles bind the company for four voyages and are renewed once by custom, so one paper covers eight voyages. Two formal challenges are the limit inside one term, so a normal run of five to seven voyages can never see a third. A captain who is still sailing on the ninth voyage signs the same paper again: the five Articles in force do not change and only the challenge count starts over.",
     "cooldown_watches": 6,
     "first_possible_watch": 8,
     "cause_severity_at_least": 3,
@@ -224,6 +224,8 @@
     "definite_share_needed_percent": 40,
     "definite_rule": "At least 40 percent of the eligible blocks must already be definitely against the captain.",
     "warning_watches": 2,
+    "warning_stage": "challenge_pending",
+    "warning_stage_rule": "ChallengeWarned puts the challenge at challenge_pending, and it stays there through the warning Watches until it is activated or the rival stands down. The steps warning and organizing of crew-politics-contract.md pass in the same transaction. No Article can be proposed or voted on in that time.",
     "stand_down": "If the count falls below the rule before the electorate locks, the rival stands down and no challenge is used.",
     "forced_by": ["fact.surrendered_again"],
     "challenger": "Shaw. If he is dead, absent or trusts the captain at 2 or more, the named crew member with the lowest trust stands instead; ties go to the order Mercer, Cole, Baptiste, Rooke.",

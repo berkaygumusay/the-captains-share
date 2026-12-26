@@ -132,8 +132,7 @@
   },
 
   "arrest": {
-    "rule": "At port arrival the stage's arrest risk is shown on the port card before the player enters. Bribing first removes the risk for that call. If it fires, recovery.arrested opens.",
-    "bribe_first_removes_risk": true
+    "rule": "At port arrival the stage's arrest risk is shown on the port card before the player enters. No bribe is offered at the gate: port_action.bribe_official opens only after arrival and lowers Pressure, so it helps the next call. If the risk fires, recovery.arrested opens."
   },
 
   "patrol_choice": {

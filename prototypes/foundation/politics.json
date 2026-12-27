@@ -192,8 +192,8 @@
     "handler": "grievances.petition",
     "maximum_severity": 5,
     "escalation": { "handler": "grievances.escalation", "severity_step": 1, "owner_trust": -1, "next_deadline_watches": 4, "rule": "A missed deadline adds 1 severity and costs 1 trust with the owner. Severity stops at 5." },
-    "decay": { "handler": "grievances.decay", "max_severity": 2, "every_watches": 6, "step": 1, "rule": "A grievance of severity 1 or 2 whose cause does not recur loses 1 severity every 6 Watches and is withdrawn at 0. Severity 3 or more never fades by itself. On one Watch decay is tested before the deadline: a grievance that fades to 0 is gone and misses nothing; one that is still open is then tested against its deadline." },
-    "repeat": { "handler": "grievances.repeat", "severity_step": 1, "rule": "The same cause again merges into the open grievance and adds 1 severity. If the new effect names a higher severity than that, the higher one holds." },
+    "decay": { "handler": "grievances.decay", "max_severity": 2, "every_watches": 6, "step": 1, "rule": "A grievance of severity 1 or 2 whose cause does not recur loses 1 severity every 6 Watches and is withdrawn at 0. Severity 3 or more never fades by itself. On one Watch decay is tested before the deadline: a grievance that fades to 0 is gone and misses nothing; one that is still open is then tested against its deadline. A stopped deadline does not stop the fading." },
+    "repeat": { "handler": "grievances.repeat", "severity_step": 1, "rule": "The same cause again merges into the open grievance and adds 1 severity. If the new effect names a higher severity than that, the higher one holds. Only a written grievance effect names a severity; a fact adds 1." },
     "petition_at_severity": 3,
     "petition_refused": { "severity_step": 1, "owner_trust": -1 },
     "petition_rule": "At severity 3 or more the owner brings a petition. It takes the next eligible CrewPolitics outcome or port scene. The same grievance is heard once at each severity: an answered or refused petition comes back only when the severity has grown.",
@@ -276,13 +276,13 @@
     "first_possible_watch": 8,
     "timing_rule": "first_possible_watch and cooldown_watches limit the warning, not the vote: no warning before Watch 8, and none until 6 Watches after the last vote. fact.surrendered_again ignores both. The conditions are asked at the end of every Watch and once at departure, after the outfitting.",
     "cause_severity_at_least": 2,
-    "count_rule": "A rival moves only when he can count a win: definite challenger blocks plus undecided blocks must be more than half. The rule is the same for every challenger, Mercer included.",
+    "count_rule": "A rival moves only when he can count a win: definite challenger blocks plus undecided blocks must be more than half. The rule is the same for every challenger, Mercer included. On calm the count stays the same although undecided votes then go to the captain: there a rival may ask for a vote he cannot win.",
     "definite_share_needed_percent": 25,
     "definite_rule": "At least 25 percent of the eligible blocks must already be definitely against the captain.",
     "warning_watches": 2,
     "warning_stage": "challenge_pending",
-    "warning_stage_rule": "ChallengeWarned puts the challenge at challenge_pending, and it stays there through the warning Watches until it is activated or the rival stands down. The steps warning and organizing of crew-politics-contract.md pass in the same transaction. No Article can be proposed or voted on in that time.",
-    "stand_down": "If the count falls below the rule before the electorate locks, the rival stands down and no challenge is used. It is asked at the end of every Watch and once more when the vote is due.",
+    "warning_stage_rule": "ChallengeWarned puts the challenge at challenge_pending, and it stays there through the warning Watches until it is activated or the rival stands down. The steps warning and organizing of crew-politics-contract.md pass in the same transaction. No Article can be proposed or voted on in that time. The one exception is the warning in the confirmation of the final voyage (run.json final_voyage.confidence_test.closing_warning): it writes no challenge and no stage.",
+    "stand_down": "If the count falls below the rule before the electorate locks, the rival stands down and no challenge is used. It is asked at the end of every Watch, at departure together with the conditions of timing_rule, and once more when the vote is due.",
     "roster_rule": "When a vote is taken, also one that was delayed, the list of voters and their weights are built anew from the living people on duty and the present Crew. Only the terms stay as they were locked: the cause, the tie rule and the undecided margin.",
     "forced_by": ["fact.surrendered_again"],
     "forced_rule": "The fact warns at once, whatever the count says, and a forced challenge never stands down. If a challenge is already pending, active or deferred, no second warning is written: that challenge becomes the forced one and keeps its Watches. With no challenge left in the term nothing happens.",
@@ -298,7 +298,7 @@
     "shaw_stands_unless_trust_at_least": 2,
     "winning_clears_grievances": false,
     "after_win": { "fact": "fact.challenge_survived", "unfit_captain_severity": 3 },
-    "vote_place": "The next CrewPolitics outcome or port scene after the warning. Combat danger defers it."
+    "vote_place": "The first Watch after the two warning Watches. A due vote stands first in watch_scheduler.priority and port calls add no Watch, so in version 1.0 it never falls in a port call and combat never defers it; both paths stay in the code only for the frozen M0 examples."
   },
 
   "last_actions": {

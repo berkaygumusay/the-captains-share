@@ -101,6 +101,7 @@ SCENE_PLACES = ["port", "sea", "any", "final"]
 INTENTS = ["reassure", "promise", "threaten", "concede", "lie", "investigate", "defer", "refuse"]
 CONTACT_POOLS = ["standard", "first_run", "follow_up", "final_temptation", "final_hunter"]
 STANCES = ["quarry", "wary", "hunter"]
+CHASE_ROLES = {"quarry": "pursue", "hunter": "evade"}                   # chase_plan.player_role a stance needs; a wary ship may have either
 TIERS = ["soft", "normal", "hard", "patrol"]
 OUTCOMES = ["taken", "sunk", "enemy_escaped", "player_escaped", "player_surrendered", "declined"]
 EPILOGUE_SLOTS = ["company", "crew", "world"]
@@ -955,9 +956,9 @@ class Validator:
         if self.ref("enemy", item["enemy"], at(where, "enemy")):
             enemy = next((e for e in self.f.get("combat/enemies.json", {}).get("enemies", []) if e.get("id") == item["enemy"]), {})
             role = (enemy.get("chase_plan") or {}).get("player_role")
-            if role and item["stance"] != "wary" and role != {"quarry": "pursue", "hunter": "evade"}.get(item["stance"]):
+            if role and item["stance"] != "wary" and role != CHASE_ROLES.get(item["stance"]):
                 self.r.error("CNT-REF-002", at(where, "stance"), "%s kovalamacada %s rolü ister" % (item["enemy"], role))
-            allowed = self.f.get("voyage.json", {}).get("contact_tiers", {}).get("combat_tier", {}).get(item["tier"])
+            allowed = self.enemy_tiers(item["tier"], item["stance"])
             if allowed and enemy.get("tier") and enemy["tier"] not in allowed:
                 self.r.warn("CNT-REF-002", at(where, "enemy"), "%s düşmanı %s kademesine göre alışılmadık" % (enemy["tier"], item["tier"]))
         if (item["stance"] == "wary") != ("parley" in item):
@@ -968,6 +969,11 @@ class Validator:
                 self.closing(item["outcomes"][key], at(where, "outcomes", key))
         if "parley" in item:
             self.closing(item["parley"], at(where, "parley"))
+
+    def enemy_tiers(self, tier, stance):
+        """voyage.json contact_tiers: the tiers of enemies.json behind a contact of this worth. No easy ship hunts, so a hunter may have a line of its own."""
+        rule = self.f.get("voyage.json", {}).get("contact_tiers", {})
+        return (rule.get("hunter_combat_tier", {}).get(tier) if stance == "hunter" else None) or rule.get("combat_tier", {}).get(tier)
 
     def closing(self, node, where):
         if self.fields(node, ["text", "effects"], [], where):
@@ -1518,6 +1524,7 @@ class Validator:
         self.layers(v["event_art"], w("/event_art"))
         self.observation_rules(v["observations"], w("/observations"))
         self.contact_rules(v["contact_flow"], w("/contact_flow"))
+        self.contact_ships(w("/contact_tiers"))
         self.harrow_return(v["event_selector"]["harrow_return"], w("/event_selector/harrow_return"))
         self.flagship(v["flagship_change"], w("/flagship_change"))
         if not any(c["requires"] == [] and "requires_any" not in c and "system_requires" not in c for c in v["captain_commands"]["commands"]):
@@ -1574,6 +1581,18 @@ class Validator:
                 self.r.error("CNT-JSON-004", at(where, "always_legal_order"), "her zaman açık emir yazılmamış: %s" % stance)
             elif order not in orders or str(orders[order][stance]).startswith("Closed"):
                 self.r.error("CNT-REF-002", at(where, "always_legal_order", stance), "%s duruşunda bu emir kapalı: %s" % (stance, order))
+
+    def contact_ships(self, where):
+        """contact_tiers.empty_rule: whatever the content files hold, the game finds a ship for every tier and stance that the rules can ask for."""
+        ships, run = self.f.get("combat/enemies.json", {}).get("enemies", []), self.f.get("run.json", {})
+        if not ships or not run:
+            return
+        drawn = {tier for plan in run["hunt_plans"].values() if isinstance(plan, dict) for tier, percent in plan["tier_percent"].items() if percent}
+        drawn |= {run["learning_voyage"]["replacement"], run["final_voyage"]["temptation"]["tier"]}
+        for tier, stance in [(t, s) for t in sorted(drawn) for s in STANCES] + [("patrol", "hunter")]:      # hunts ask for quarry and wary, an escort for a hunter of the same tiers
+            tiers = self.enemy_tiers(tier, stance) or []
+            if not any(e.get("tier") in tiers and (stance not in CHASE_ROLES or (e.get("chase_plan") or {}).get("player_role") == CHASE_ROLES[stance]) for e in ships):
+                self.r.error("CNT-REF-002", at(where, "hunter_combat_tier" if stance == "hunter" else "combat_tier"), "bu kademe ve duruş için hiçbir düşman yok: %s, %s" % (tier, stance))
 
     def harrow_return(self, node, where):
         for i, row in enumerate(node["by_flag"]):
@@ -1857,7 +1876,9 @@ class Validator:
         self.filled(node, NAMED_LINES, where, "kişinin hâli")
 
     def texts_contact(self, node, where):
-        self.filled(node, {"unknown_sail": []}, where, "yalın temas")
+        self.filled(node, {"unknown_sail": [], "unknown_flag": []}, where, "yalın temas")
+        if "unknown_flag" in node:
+            self.text(node["unknown_flag"], at(where, "unknown_flag"), "short")                     # it stands where flag_shown of a written contact stands
 
     def texts_combat(self, node, where):
         self.filled(node, COMBAT_LINES, where, "savaş uyarısı")

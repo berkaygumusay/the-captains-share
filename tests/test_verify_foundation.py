@@ -335,6 +335,13 @@ class ReferenceTests(ContentCase):
         del self.contact["parley"], self.contact["outcomes"]["declined"]
         self.assertCode("CNT-REF-002")
 
+    def test_a_soft_hunter_is_a_normal_ship(self):
+        self.contact.update(tier="soft", stance="hunter", enemy="enemy.privateer_sloop")
+        del self.contact["parley"], self.contact["outcomes"]["declined"]
+        self.assertEqual(self.found(), [])
+        self.contact["enemy"] = "enemy.hired_sloop"
+        self.assertCode("CNT-REF-002", "warning")
+
     def test_fact_and_pillar_together_count_twice(self):
         self.opener["options"][2]["effects"].append({"op": "fact", "id": "fact.enemy_escaped", "visibility": "public"})
         self.assertCode("CNT-POL-001", "warning")
@@ -553,6 +560,21 @@ class SystemFileTests(ContentCase):
         flow["always_legal_order"] = {"quarry": "avoid", "wary": "avoid", "hunter": "shadow"}
         self.assertIn("CNT-REF-002", self.codes())
 
+    def test_every_tier_and_stance_the_rules_ask_for_has_a_ship(self):
+        def ships():
+            self.setUp()
+            return {e["id"]: e for e in self.change("combat/enemies.json")["enemies"]}
+        self.assertNotIn("CNT-REF-002", self.codes())
+        del self.change("voyage.json")["contact_tiers"]["hunter_combat_tier"]           # an escort asks for a soft hunter, and both easy ships run
+        self.assertIn("CNT-REF-002", self.codes())
+        self.setUp()
+        self.change("voyage.json")["contact_tiers"]["combat_tier"]["patrol"] = ["easy"]
+        self.assertIn("CNT-REF-002", self.codes())
+        found = ships()
+        for name in ("enemy.merchant_snow", "enemy.armed_coaster"):                     # now nothing soft runs from the player
+            found[name]["chase_plan"]["player_role"] = "evade"
+        self.assertIn("CNT-REF-002", self.codes())
+
     def test_only_a_sloop_can_become_the_flagship(self):
         ships = self.change("voyage.json")["flagship_change"]["eligible_enemies"]
         ships[0]["enemy"] = "enemy.register_ship"
@@ -718,6 +740,9 @@ class SystemFileTests(ContentCase):
         self.setUp()
         del self.change("content/system_texts.json")["contact"]["unknown_sail"]
         self.assertIn("CNT-SYS-001", self.codes())
+        self.setUp()
+        self.change("content/system_texts.json")["contact"]["unknown_flag"]["tr"] = "Uzaktaki geminin bayrağı bu ışıkta ve bu mesafeden seçilmiyor"
+        self.assertIn("CNT-LOC-005", V.verify_files(self.files, pacing=False).codes("warning"))
         priority = voyage()["watch_scheduler"]["priority"]
         priority.append(priority.pop(0))                                # the slot list of the final voyage is asked first
         self.assertIn("CNT-DUP-001", self.codes())

@@ -86,19 +86,19 @@
         "id": "oath.short_patience",
         "name": { "tr": "Kısa Sabır", "en": "Short Patience" },
         "text": { "tr": "Dertlerin süresi 1 vardiya kısalır, en az 2 kalır.", "en": "Grievance deadlines are 1 Watch shorter, never below 2." },
-        "change": { "target": "politics.json grievances deadline_watches", "delta": -1, "minimum": 2 }
+        "change": { "target": "politics.json grievances deadline_watches", "delta": -1, "minimum": 2, "note": "Only deadline_watches of the definitions; the deadline after a missed one stays." }
       },
       {
         "order": 4,
         "id": "oath.deep_pockets",
         "name": { "tr": "Derin Cep", "en": "Deep Pockets" },
         "text": { "tr": "Kazanma eşiği 10 sekizlik artar.", "en": "The victory threshold is 10 pieces of eight higher." },
-        "change": { "target": "run.json victory threshold", "delta": 10 }
+        "change": { "target": "run.json victory threshold", "delta": 10, "note": "Added before the ambition's percent." }
       }
     ]
   },
 
-  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run, from the pause panel and after a confirmation. From the next port call the threshold, enemy Hull, undecided votes and the final opening fire are those of calm. Opening cash, trust and pressure are not changed. The run is then recorded as calm.",
+  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run, from the pause panel and after a confirmation. From the next port call the threshold, enemy Hull, undecided votes and the final opening fire are those of calm. Opening cash, trust and pressure are not changed. The run is then recorded as calm, and its oaths end with it.",
 
   "save": {
     "handler": "save_rules.save",
@@ -432,7 +432,7 @@
         "area": "contact",
         "value": "enemy Hull and Crew before identification",
         "level": "range",
-        "how": { "tr": "En düşük ve en yüksek değer: bu kademede çıkabilen bütün düşman gemilerinin (voyage.json contact_tiers.combat_tier) en azı ve en çoğu.", "en": "Lowest and highest value: the least and the most among all enemy ships that can carry this tier (voyage.json contact_tiers.combat_tier)." },
+        "how": { "tr": "En düşük ve en yüksek değer: bu kademede çıkabilen bütün düşman gemilerinin (voyage.json contact_tiers.combat_tier) en azı ve en çoğu. Yumuşak kademeden bir avcıda olağan düşman gemilerininki (hunter_combat_tier).", "en": "Lowest and highest value: the least and the most among all enemy ships that can carry this tier (voyage.json contact_tiers.combat_tier). For a hunter of the soft tier, among the normal enemy ships (hunter_combat_tier)." },
         "becomes_exact": "at identification level 2 or when combat starts"
       },
       {

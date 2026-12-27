@@ -180,7 +180,7 @@ Böylece hangi suya girileceği, yani ne kadar risk alınacağı her limanda bir
 **Güvenceler.**
 
 - Aynı hedef aynı bölgede iki kez önerilmez. Üç kart en az iki ayrı limana varır. Hiçbir liman kapanmaz, bu yüzden her liman varış olabilir.
-- Kasa ve ihtiyat üç kartın hiçbirinin eksik erzağını bu limanın fiyatıyla karşılamıyorsa üçüncü kart, aynı bölgenin öteki limanına 3 vardiyalık geçişe döner.
+- Kasa ve ihtiyat üç kartın hiçbirinin eksik erzağını bu limanın fiyatıyla karşılamıyorsa üçüncü kart, aynı bölgenin öteki limanına 3 vardiyalık geçişe döner. Bu kart yukarıdaki iki güvenceden önce gelir; öbür iki kart değişmez. 1. seferde bu kart da 4 vardiyadır.
 - **Baptiste'in limanı.** Öne çıkan iki kişiden biri Baptiste ise ve ikinci adımı (`scene.baptiste_paper`) bekliyorsa kartlardan en az biri Port Royal'a ya da Charles Town'a varır. Üçünden hiçbiri varmıyorsa, bölgesinde bu limanlardan biri olan en küçük numaralı kartın varışı değişir. 1. ve 3. kart hep ayrı bölgededir, yani böyle bir kart her zaman vardır. Erzak alamayan kumpanyanın geçiş kartı bu kuraldan önce gelir.
 
 **Kartta her zaman yazanlar:** bölge, varış limanı, hedef, vardiya sayısı, gereken ve eldeki erzak, etiketler, temas yüzdesi, avın kademe yüzdeleri, gelir aralığı, varıştaki hizmetler.
@@ -245,7 +245,7 @@ Gözlem karar istemez ve hiçbir şeyi değiştirmez. Karşılığında başka y
 | Liman gözü | Baskı 3. aşama veya üstü | Kesin tutuklanma yüzdesi ve kapalı hizmetlerin adları; kapalı hizmet yoksa "yok" |
 | Kâtibin suskunluğu | Saklama yapıldı | Rooke'un susması için gereken güven ve şimdiki güven |
 | Geri dönecek karar | Bekleyen bir devam var | Hangi kararın, en geç kaç vardiyada döneceği |
-| Sıradaki vardiya | Her zaman | Bir sonraki vardiyanın türü; çekilir ve kilitlenir |
+| Sıradaki vardiya | Her zaman | Bir sonraki vardiyanın türü. Belli değilse çekilir ve kilitlenir; belliyse ve son seferde yalnız adı yazılır |
 
 Her yer tutucunun tam biçimi (`{to}` lider adıdır, `{percent}` çıplak sayıdır, `{value}` iki noktadan sonra durabilen bir addır) `voyage.json` içindeki `observations.kinds[].formats` alanındadır. Yazar için özeti SCHEMA Bölüm 9'dadır.
 
@@ -364,10 +364,11 @@ Aynı deste, aynı 13 adımlı tur, en çok 3 tur. Tur kuralları `combat/condit
 ### 10.3 Hangi gemi gelir
 
 - Avda kademe, girilen suyun tablosundan çekilir. Öbür temaslarda da aynı tablo kullanılır.
-- Av dışındaki her temas önce devriye yüzdesine bakar: Baskı aşamasının yüzdesi artı bölgenin payı (ticaret yolu +4, zengin sular +10; `economy.json` `patrol_percent_add`). Avda bu toplamın yarısı sınanır, iz sürmede hiç.
+- Av dışındaki her temas önce devriye yüzdesine bakar: Baskı aşamasının yüzdesi artı bölgenin payı (ticaret yolu +4, zengin sular +10; `economy.json` `patrol_percent_add`). Avda bu toplamın yarısı sınanır, iz sürmede hiç. Haber ya da gözlem kademeyi önceden kesinleştirirse bu sınama o anda yapılır ve sonuç kilitlenir; devriye de çıkabilir.
 - Devriye yalnızca seni kovalayan gemilerden seçilir (`chase_plan.player_role` alanı `evade`). Senden kaçan zor bir gemi, örneğin Kayıtlı İspanyol Tüccarı, devriye olmaz.
 - 1. seferde zor hedef ve devriye gelmez.
-- Aynı temas bir turda iki kez gelmez. Uygun yeni temas kalmadıysa en eski görülen yeniden gelir; dosyalarda o kademe ve duruşta hiç temas yoksa oyun yalın bir temas kurar (`voyage.json` `contact_tiers.empty_rule`).
+- Refakatte gelen gemi ve her devriye avcıdır. Öbür seferlerde kaçan gemi av, kaçmayan gemi tetiktedir.
+- Aynı temas bir turda iki kez gelmez. Uygun yeni temas kalmadıysa uygun olanlardan en eski görülen yeniden gelir; o da yoksa oyun yalın bir temas kurar: gemisi kademesine ve duruşuna göre çekilir, bayrağının yerinde "Bayrağı seçilmiyor" yazar (`voyage.json` `contact_tiers.empty_rule`). Refakatte yumuşak kademeden bir avcı gerekirse gemi olağan kademenin düşmanlarından seçilir, değeri yumuşak kalır.
 
 ## 11. Olay seçici
 
@@ -444,11 +445,11 @@ Yeni bir profilde bu, turda 6 yay adımı, 3 ilk adım ve 1 çarpışma eder: 10
 | 1 | teklif, avcı, sınav | teklif, olay, avcı, sınav | teklif, olay, hafif, avcı, sınav |
 | 2 | teklif, avcı, avcı, sınav (4 olur) | teklif, avcı, avcı, sınav | teklif, olay, avcı, avcı, sınav |
 
-Bekleyen dilekçe bir sonraki olay ya da hafif vardiyayı alır; teklifin, avcının ve sınavın vardiyasını alamaz. Harrow hâlâ dönmediyse onun olayı dilekçeden önce gelir (Bölüm 11.4). Çöküş aynı vardiyanın sonunda sorulur, ne vardiya ne sıra harcar. Onay ile sınav arasında yeni oylama uyarısı yazılmaz. Sefer, listedeki her şey oynanınca biter; vardiya sayısı onu bitirmez.
+Bekleyen dilekçe bir sonraki olay ya da hafif vardiyayı alır; teklifin, avcının ve sınavın vardiyasını alamaz. Harrow hâlâ dönmediyse onun olayı dilekçeden önce gelir (Bölüm 11.4). Çöküş aynı vardiyanın sonunda sorulur, ne vardiya ne sıra harcar. Onay ile sınav arasında, ikinci teslimin zorunlu uyarısı dışında, yeni oylama uyarısı yazılmaz. Sefer, listedeki her şey oynanınca biter; vardiya sayısı onu bitirmez.
 
 Son seferde kısa kovalamaca yoktur. Son av teklifinde bu yüzden yalnız "Uzak dur", "İzle" ve "Doğrudan saldır" açıktır; tetikte bir gemide "İşaret ver" de açıktır, konuşup geçmek teklifi geri çevirmek sayılır. Hafif vardiyada "Yelken bas", "Rotayı değiştir", "Yelken ara" ve "Ticaret yolunu izle" nedeniyle kapalıdır, çünkü süreyi ve temasları yukarıdaki sıra belirler. "Birini kamarana çağır" ile "Bir derde cevap ver" de kapalıdır, çünkü ardından yalnız avcı ve sınav gelir; çağrılan sahneye vardiya kalmaz.
 
-Koşulu tutan her çıkış önerilir. Hiçbiri tutmuyorsa Uzun Su koşulsuz açılır ve Baskı 2 artar; tur her zaman bitirilebilir. Açık söz son sefere taşınmaz: hesap kapatılırken ya ödenir ya bozulur (`04` Bölüm 8.2). Sığmayan zincir kapanış metniyle biter. Güven sınavında sayım çubuğu her zaman gösterilir, oylama mümkün olmasa da.
+Koşulu tutan her çıkış önerilir. Hiçbiri tutmuyorsa Uzun Su koşulsuz açılır ve Baskı 2 artar; tur her zaman bitirilebilir. Açık söz son sefere taşınmaz: hesap kapatılırken ya ödenir ya bozulur (`04` Bölüm 8.2). Son seferde verilen söz kıyıya varınca hâlâ açıksa düşer: ne tutulmuş ne çiğnenmiş sayılır. Sığmayan zincir kapanış metniyle biter. Güven sınavında sayım çubuğu her zaman gösterilir, oylama mümkün olmasa da.
 
 ## 13. Deste, talim, donanım
 
@@ -495,7 +496,7 @@ Dört yuva vardır: Batarya, Yelken ve arma, Gövde, Kamara. Her yuvada bir par�
 | Uzun Cıvadra | Yelken | 1 | Savaşa ve kovalamacaya Konum +1 | En yüksek Arma −2 |
 | Yedek Yelken Takımı | Yelken | 1 | En yüksek Arma +3, denizde onarım Arma +1 | Yük yeri −1 |
 | Çift Kaplama | Gövde | 2 | En yüksek Gövde +4 | Kovalamacaya Konum −1 |
-| Sahte Bölme | Gövde | 2 | Teslimde 2 birim yük bulunmaz | En yüksek Tayfa −2 |
+| Sahte Bölme | Gövde | 2 | Teslimde 2 birim yük bulunmaz (birim değeri en yüksek yükten) | En yüksek Tayfa −2 |
 | Cerrah Sandığı | Kamara | 1 | Baptiste görevdeyken her tam savaştan sonra tedavilik 2 yaralı hemen göreve döner ve alacağı doğmaz; kaptanın emrinden sonra, alacaklar açılmadan önce işler | En yüksek Erzak −3 |
 | Harita Sandığı | Kamara | 1 | Her limanda bir sefer önerisi yeniden çekilir | Teslimde Baskı +2 |
 

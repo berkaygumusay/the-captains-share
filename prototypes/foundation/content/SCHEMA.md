@@ -305,7 +305,7 @@ Mercer, Baptiste ve Rooke kaptana "siz" der. Shaw ve Cole "sen" der.
 | `outcomes` | evet | `taken`, `sunk`, `enemy_escaped`, `player_escaped`, `player_surrendered`, `declined`. `hunter` için `declined` yazılmaz |
 | `weight`, `voyages`, `region_any`, `tags_any`, `content_tags` | isteğe bağlı | |
 
-`quarry` düşmanın kovalamaca rolü `pursue`, `hunter` düşmanınki `evade` olmalıdır. Alınan ganimetin değeri, savaşın olguları ve Baskı artışı sistemden gelir. `outcomes` içine yalnızca bu temasa özgü ek etki yazılır; çoğu zaman `[]` doğrudur. `outcomes` ve `parley` para ödetemez, çünkü seçenek değildir.
+`quarry` düşmanın kovalamaca rolü `pursue`, `hunter` düşmanınki `evade` olmalıdır. Kolay gemilerin hiçbiri kovalamaz; `soft` kademede bir avcıya bu yüzden olağan bir düşman yazılır (`voyage.json` `hunter_combat_tier`). Alınan ganimetin değeri, savaşın olguları ve Baskı artışı sistemden gelir. `outcomes` içine yalnızca bu temasa özgü ek etki yazılır; çoğu zaman `[]` doğrudur. `outcomes` ve `parley` para ödetemez, çünkü seçenek değildir.
 
 **`taken` metni dört ganimet kararında da doğru olmalıdır.** Oyuncu bu metni gördükten sonra gemiyi götürebilir, soyup bırakabilir, yakabilir ya da dokunmadan salabilir (`economy.json` `prize_disposition`). Metin bu yüzden yalnızca geminin teslim olduğu anı anlatır; yükün alındığını, geminin yakıldığını, götürüldüğünü ya da bırakıldığını söylemez.
 
@@ -837,7 +837,7 @@ Bölüşmede, oylamada, dilekçede ve öğreticide tayfanın söylediği sözler
 | `pressure` | `rises` ve `falls`: `stage`, `speaker`, `text`; `late_voyage` (`speaker`, `text`): uzayan turun uyarısı, 5. seferi kapatan uğrakta pay eşiğin altındaysa bir kez | Her aşama; düşüşte en üst aşama hariç; tek uyarı |
 | `settlement` | `open_promise`: hesap kapanırken açık kalan sözün iki cevabı (`pay`, `refuse`; her birinde `label` ve `reply`) | `AnswerOpenPromise` komutunun iki değeri |
 | `moments` | `moment`, `facts`, `lines` | `first_surrender`, `retreat_saved`, `retreat_early`, `first_prize`, `first_death`, `promise_kept`, `promise_broken` |
-| `contact` | `unknown_sail`: uygun temas kalmadığında kurulan yalın temasın metni (`voyage.json` `contact_tiers.empty_rule`) | Tek metin |
+| `contact` | `unknown_sail`, `unknown_flag`: uygun temas kalmadığında kurulan yalın temasın ilk bakış metni ve `flag_shown` yerine geçen kısa yazısı (`voyage.json` `contact_tiers.empty_rule`) | İkisi de |
 | `named_crew` | `injured`, `recovered`, `dead`: adı bilinen beş kişiden biri vurulunca, işine dönünce, ölünce okunan günlük satırı. Konuşanı yoktur | Üçü de |
 | `combat` | `named_risk`, `named_risk_again`: savaş ekranındaki uyarı. İkincisi, bu vuruş kişiyi öldürecekse okunur | İkisi de |
 | `content_note` | Tek metin: ana menüden önce açılan içerik notu ([08](../../../docs/foundation/08-gorsel-ses-arayuz.md) Bölüm 13, “İçerik notu”). En çok 35 sözcük, yer tutucusuz. Bölüm 3.8'deki etiketlerin konularını adıyla sayar | Tek metin |

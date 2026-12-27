@@ -101,7 +101,7 @@
       { "id": "ambition", "handler": "settlement.requires_ambition", "rule": "the ambition's settlement_requires are met, or the full threshold is reached (victory.ambition_fallback)" }
     ],
     "steps": [
-      { "handler": "settlement.step_liquidate", "order": 1, "id": "liquidate", "text": "Sell every eligible lot at the current port. A vessel nobody buys here is left behind and her crew come back aboard: economy.json prize_disposition.abandon." },
+      { "handler": "settlement.step_liquidate", "order": 1, "id": "liquidate", "text": "Sell every eligible lot at the current port. Where the service level takes only part, the oldest lot goes first. A vessel nobody buys here is left behind and her crew come back aboard: economy.json prize_disposition.abandon." },
       { "handler": "settlement.step_clear", "order": 2, "id": "clear", "text": "Pay the fees of what step 1 sold (economy.json fees.rule), every debt and every injury claim, matured or not, using common reserve if cash is short." },
       { "handler": "settlement.step_audit", "order": 3, "id": "audit", "text": "Run the concealment audit with the raised silence requirement: economy.json concealment.settlement_audit. It names no price. stop_rule is tested right after it." },
       { "handler": "settlement.step_divide", "order": 4, "id": "divide", "text": "Make the last division, if an account can be divided. An account that is already open keeps the Articles snapshot it locked; only an account that a sale of loot equipment opens now takes the one in force. A stance is still chosen; conceal is not offered. outfitting_percent and reserve_draw stay open and start at 100 percent and 0; planned_action_ids must be empty. share_floor closes the stances that would give too much away." },
@@ -144,7 +144,7 @@
     },
     "confidence_test": {
       "handler": "final_voyage.confidence_test",
-      "rule": "After the last hunter the crew is counted. If the challenger could win the count and fewer than two challenges were held, a formal vote follows with two last actions. If two were already held, the crew takes payment instead.",
+      "rule": "After the last hunter the crew is counted. If the challenger could win the count and fewer than two challenges were held, a formal vote follows with two last actions. If two were already held, the crew takes payment instead; the payment takes the place of the vote and of the final scene.",
       "majority_same_as_challenge": true,
       "cooldown_ignored": true,
       "closing_warning": "The confirmation of CommitFinalVoyage always shows the count of that moment. If a rival could win it, ChallengeWarned is written and the confirmation says so. This warning starts no two-Watch clock: the vote it speaks of is this test, and it is held only if the count after the last hunter still allows it. No pending challenge is written for it, so a captain who strikes his colours and comes back can settle again.",

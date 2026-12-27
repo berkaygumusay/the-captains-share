@@ -664,7 +664,7 @@ class Run:
             self.n['warned_early'] = 1
 
     def stands_down(self):
-        """challenge.stand_down: asked at the end of every Watch and once more when the vote is due."""
+        """challenge.stand_down: asked at the end of every Watch, at departure (leave) and once more when the vote is due."""
         if self.chal and not self.chal[1] and not self.rival_can_count():
             self.chal = None
             self.n['stood_down'] += 1
@@ -1503,7 +1503,7 @@ class Run:
         foe = self.rng.choice(k.foes_of[tier])
         if given:
             tier, foe = given['tier'], k.tier_of[given['enemy']]
-        if first and foe == 'hard' or self.objective == 'escort' and foe == 'easy':      # no easy ship hunts
+        if first and foe == 'hard' or self.objective == 'escort' and foe == 'easy':      # no easy ship hunts: contact_tiers.hunter_combat_tier
             foe = 'normal'
         runs = self.objective != 'escort' and self.rng.choice(k.runners[foe])            # a quarry runs, a wary ship or a hunter does not
         if given:

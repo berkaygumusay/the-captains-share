@@ -32,7 +32,7 @@
   "watch_order": [
     { "step": 1, "does": "Advance calendar and route progress." },
     { "step": 2, "does": "Consume provisions: economy.consumption." },
-    { "step": 3, "does": "Advance wounds, promises, grievances and temporary route tags." },
+    { "step": 3, "does": "Advance wounds, then grievances, then promises, and temporary route tags." },
     { "step": 4, "does": "Deliver facts to eligible crew." },
     { "step": 5, "does": "Select exactly one outcome: watch_scheduler." },
     { "step": 6, "does": "Bind the content item, its participants and its variables." },
@@ -63,7 +63,7 @@
       "variant_percent": { "concealed": 50, "opportunistic": 150 },
       "percent_max": 95,
       "percent_max_rule": "percent_max limits only a percent that a route variant has raised. A lead keeps its 100; the variant Concealed halves it to 50.",
-      "blockade": "At pressure stage 5 every voyage has one more planned contact, of tier patrol, on top of its own: pressure.farming_brake. The voyage's own contact still follows its percent. Each is placed by the rule below; when both wait, the patrol comes first. If only one Watch is left for both, the voyage's own contact is dropped.",
+      "blockade": "At pressure stage 5 every voyage has one more planned contact, of tier patrol, on top of its own: pressure.farming_brake. The voyage's own contact still follows its percent. Each is placed by the rule below; when both wait, the patrol comes first. If only one Watch is left for both, the voyage's own contact is dropped. The patrol counts as a planned contact for contact_ahead, command.search_for_sail and command.shadow_lane.",
       "lie_low": "The voyage's own contact is dropped. At stage 5 the extra patrol still comes.",
       "place": "When event_or_contact is drawn and the planned contact has not come yet, it is a contact with 60 percent, otherwise an event. On the last Watch of the voyage an unplaced contact is forced. With two waiting contacts the second-to-last Watch is forced too.",
       "contact_percent_when_drawn": 60
@@ -159,6 +159,7 @@
       "Use a due scheduled event first, oldest latest Watch first, then ID order.",
       "Take events whose eligible conditions, voyages, region_any and tags_any all hold, and whose ports_any, if it has one, names the port this voyage arrives at. Pools follow_up and first_run never enter this list.",
       "Drop events over run_cap or inside cooldown_watches.",
+      "On the final voyage drop events with an option that schedules another item.",
       "Drop events whose blocking participant is dead or incapacitated.",
       "Drop chain openers that break the chain rules.",
       "Drop events whose family breaks the family quota.",
@@ -209,7 +210,7 @@
     }
   },
 
-  "promise_resolution": "Before the account is closed a promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). At SettleAccounts every promise that is still open is paid or refused: run.json settlement.promise_rule. No command of its own makes a promise: an option, a petition answer or a last action gives it. A fact in broken_by_facts breaks it at once. All facts of one battle are written first; then each open promise is tested once, broken_by_facts before kept_by_facts. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call.",
+  "promise_resolution": "Before the account is closed a promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). At SettleAccounts every promise that is still open is paid or refused: run.json settlement.promise_rule. No command of its own makes a promise: an option, a petition answer or a last action gives it. A fact in broken_by_facts breaks it at once. All facts of one battle are written first; then each open promise is tested once, broken_by_facts before kept_by_facts. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call; the end of a port call is the departure or the start of SettleAccounts.",
 
   "participant_names": {
     "handler": "event_selector.participant_names",
@@ -582,7 +583,7 @@
         "handler": "observations.next_watch_sign",
         "relevance": 10,
         "eligible": "Always.",
-        "reveals": "The outcome type of the next Watch. If an entry of watch_scheduler.priority already decides that Watch, its type is named and nothing is drawn; otherwise the type is drawn now from the bag and locked. On the final voyage nothing is drawn or locked: it names the type of the next slot of final_slots.",
+        "reveals": "The outcome type of the next Watch. If an entry of watch_scheduler.priority already decides that Watch, its type is named and nothing is drawn; otherwise the type is drawn now from the bag and locked. On the final voyage nothing is drawn or locked: it names the type of the next slot of final_slots. On the last Watch of a voyage it draws for the first Watch of the next one, where a contact cannot be named.",
         "placeholders": ["value"],
         "formats": { "value": "watch_outcomes[].name of the next Watch: \"Temas\", \"Contact\"." }
       }
@@ -653,7 +654,7 @@
         "effects": [{ "op": "resource", "target": "ship.provisions", "delta": -2 }],
         "system": [
           "if a contact is planned for this voyage it comes in the next Watch",
-          "if none is planned, 50 percent chance that one is added; the percent is shown, the plan is not"
+          "if none is planned, 50 percent chance that one is added; the percent is shown, the plan is not; the added contact takes the tier the card has fixed, if it has one"
         ],
         "system_requires": "no contact has happened in this voyage"
       },
@@ -840,7 +841,7 @@
       "Every proposal names a region to sail in and a port of that region to arrive at, drawn evenly.",
       "No two proposals share both objective and region.",
       "The three proposals name at least two different arrival ports.",
-      "If cash and reserve together cannot pay for the provisions that any of the three proposals still needs (Watches x use per Watch minus ship.provisions, at this port's price), slot 3 becomes a passage of 3 Watches to the other port of the present region.",
+      "If cash and reserve together cannot pay for the provisions that any of the three proposals still needs (Watches x use per Watch minus ship.provisions, at this port's price), slot 3 becomes a passage of 3 Watches to the other port of the present region. This passage comes before the two guarantees above: it is not redrawn, and the other two cards stay as they are. It is a travel card and keeps the drawn tags without protected. In voyage 1 it lasts 4 Watches, like every other card.",
       "While scene.baptiste_paper is due and Baptiste leads an arc, at least one of the voyage proposals ends at port.port_royal or port.charles_town. If none of the three does, the lowest slot whose region has one of these ports arrives there instead. Slots 1 and 3 always lie in two different regions, so there is always such a slot. RedrawProposal keeps this rule; the passage of a company without provisions comes before it."
     ],
     "tag_draw": {
@@ -938,7 +939,7 @@
         "handler": "objectives.escort",
         "tag": "objective_escort",
         "source": "run.json",
-        "rule": "If the contact comes it is a hunter that wants the client. The fee is lost when the player escapes, surrenders or declines; losing the client also fires fact.poor_seamanship."
+        "rule": "If the contact comes it is a hunter that wants the client. The fee is lost when the player escapes, surrenders or declines; a Crown patrol met on the voyage counts like that hunter, and buying it off keeps the fee; losing the client also fires fact.poor_seamanship."
       },
       {
         "id": "salvage",
@@ -979,12 +980,14 @@
     "handler": "contact_tiers.draw",
     "note": "Tier names are those of economy.targets and describe worth. Danger comes from the enemy profile the contact names.",
     "tier_source": "run.json hunt_plans by the region's economy_profile, for every contact that is not a patrol.",
-    "patrol_rule": "Every planned contact outside hunts and leads is first tested against the patrol percent: pressure.stages[].patrol_percent_of_contacts plus patrol_percent_add of the region's economy profile (economy.json regions.profiles). If it hits, the tier is patrol. On a hunt the test uses half that sum, floored. A lead is never tested.",
+    "patrol_rule": "Every planned contact outside hunts and leads is first tested against the patrol percent: pressure.stages[].patrol_percent_of_contacts plus patrol_percent_add of the region's economy profile (economy.json regions.profiles). If it hits, the tier is patrol. On a hunt the test uses half that sum, floored. A lead is never tested. When intelligence reads the tier of a card, or contact_ahead fixes a contact, the whole test is made at that moment with the Pressure of that moment; the result, patrol included, is locked and no second test follows.",
     "first_voyage_rule": "run.json learning_voyage: no hard or patrol tier in voyage 1.",
     "combat_tier": { "soft": ["easy"], "normal": ["easy", "normal"], "hard": ["normal", "hard"], "patrol": ["hard"] },
+    "hunter_combat_tier": { "soft": ["normal"] },
+    "stance_rule": "On an escort the contact is a hunter, and a patrol is a hunter on every voyage. On every other voyage the drawn enemy decides: one that runs is a quarry, one that does not is wary.",
     "patrol_enemy_rule": "A patrol uses only enemies whose chase_plan.player_role is evade. A hard ship that runs from you, such as the register ship, is never a patrol.",
     "run_cap_per_contact": 1,
-    "empty_rule": "If no unmet contact of the tier and stance fits the region, the tags and the voyage, one that was already met in this run comes again, the one met longest ago first. If the files hold none for that tier and stance, the game makes a bare contact: one enemy drawn evenly on the event_selection stream among the profiles that combat_tier allows for the tier and whose chase role fits the stance, cargo_class null, no outcomes, text system_texts.json contact.unknown_sail."
+    "empty_rule": "The planned contact of an ordinary voyage comes from pool standard; every other pool is named by the rule that calls it. If no unmet contact of the tier and stance fits the region, the tags and the voyage, one that was already met in this run and fits comes again, the one met longest ago first. If there is none, the game makes a bare contact: one enemy drawn evenly on the event_selection stream among the profiles that combat_tier allows for the tier and whose chase role fits the stance, cargo_class null, flag_art empty, no outcomes; first_sight and flag_shown are unknown_sail and unknown_flag of system_texts.json contact. No easy ship hunts: for a hunter of a tier that stands in hunter_combat_tier the list there takes the place of combat_tier. The chase role must still fit, and the tier, with its prize value, stays as drawn."
   },
 
   "contact_flow": {
@@ -996,7 +999,7 @@
       { "id": "hunter", "name": { "tr": "Avcı", "en": "Hunter" }, "meaning": "Has come for you." }
     ],
     "identification": [
-      { "level": 1, "exact": ["flag shown", "size class", "tier"], "range": ["Hull", "Crew"], "range_note": "The least and the most among all enemies that contact_tiers.combat_tier allows for this tier: difficulty.json visibility.", "unknown": ["cargo class", "Resolve"] },
+      { "level": 1, "exact": ["flag shown", "size class", "tier"], "range": ["Hull", "Crew"], "range_note": "The least and the most among all enemies that contact_tiers.combat_tier allows for this tier; for a hunter of a tier that stands in hunter_combat_tier, among those listed there: difficulty.json visibility.", "unknown": ["cargo class", "Resolve"] },
       { "level": 2, "exact": ["enemy profile", "all combat maxima", "cargo class", "surrender threshold"], "range": ["prize value"], "unknown": [] }
     ],
     "start_level": 1,
@@ -1381,7 +1384,7 @@
     },
     "exit_offer_rule": "Every exit whose requirements hold is offered. An exit whose share_cost the captain cannot pay counts as not holding. If none holds, long_water is offered without its requirements and pressure rises by 2, so the run can always be ended.",
     "exit_fallback": { "exit": "long_water", "pressure_delta": 2 },
-    "open_promises": "None sails on: settlement step answer pays or refuses every one of them (run.json settlement.promise_rule). A follow-up that was scheduled for such a promise is dropped.",
+    "open_promises": "None sails on: settlement step answer pays or refuses every one of them (run.json settlement.promise_rule). A follow-up that was scheduled for such a promise is dropped. A promise given on the final voyage itself keeps its deadline; one that is still open at landfall counts as released, neither kept nor broken.",
     "open_chains": "A chain whose next step cannot fit closes with if_broken at settlement step answer."
   },
 
@@ -1469,7 +1472,8 @@
       "outcomes": ["authored_event", "naval_contact", "quiet_command", "systemic_observation"],
       "event_pool": "first_run",
       "contact_pool": "first_run",
-      "tokens": "The four outcomes take their tokens from the bag as usual.",
+      "tokens": "The four outcomes take their tokens from the bag as usual. They are fixed: petitions, scheduled scenes and a collapse wait for the port call.",
+      "cards": "Three cards are drawn as usual, but only card 1 is shown and can be taken.",
       "income_note": "The tutorial contact is of tier soft. Voyage 2 proposals then follow the normal rules."
     },
     "disclosure": [

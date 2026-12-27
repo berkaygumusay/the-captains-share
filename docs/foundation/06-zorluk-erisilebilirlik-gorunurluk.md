@@ -40,8 +40,8 @@ Sert Hava kazanıldıktan sonra açılır. Her yemin kendinden öncekileri de i�
 |---:|---|---|
 | 1 | Kalın Tekneler | Düşman Gövdesi %10 artar |
 | 2 | Uzun Hafıza | Her ikinci liman varışında Baskı 1 fazla artar |
-| 3 | Kısa Sabır | Dertlerin süresi 1 vardiya kısalır, en az 2 kalır |
-| 4 | Derin Cep | Kazanma eşiği 10 sekizlik artar |
+| 3 | Kısa Sabır | Dertlerin süresi 1 vardiya kısalır, en az 2 kalır. Kaçan vadeden sonraki süre değişmez |
+| 4 | Derin Cep | Kazanma eşiği 10 sekizlik artar. Hayalin yüzdesi bundan sonra uygulanır |
 
 Her yemin oyunun bir köşesine dokunur: savaş, Kraliyet, siyaset, para.
 
@@ -49,7 +49,7 @@ Her yemin oyunun bir köşesine dokunur: savaş, Kraliyet, siyaset, para.
 
 - Her düzeyde iki kayıp vardır ve bütün toparlanma yolları açıktır.
 - Zorluk öğrenilmiş bir kuralı değiştirmez, yalnızca sayı değiştirir. Tek istisna: Sakin Sular'da kararsız oy kaptanındır. Oylama ekranı bunu kararsız oyun yanında yazar.
-- Tur sırasında yalnızca Sakin Sular'a inilebilir: Duraklat panelinde "Sakin Sular'a geç", ardından onay kutusu. Sıradaki limandan başlayarak eşik, düşman Gövdesi, kararsız oy ve son seferin açılış ateşi Sakin Sular'ınki olur. Başlangıçta verilen kasa, güven ve Baskı değişmez. Tur Sakin Sular olarak kaydedilir.
+- Tur sırasında yalnızca Sakin Sular'a inilebilir: Duraklat panelinde "Sakin Sular'a geç", ardından onay kutusu. Sıradaki limandan başlayarak eşik, düşman Gövdesi, kararsız oy ve son seferin açılış ateşi Sakin Sular'ınki olur. Başlangıçta verilen kasa, güven ve Baskı değişmez. Tur Sakin Sular olarak kaydedilir, o turun yeminleri de biter.
 
 ## 3. Kayıt ve geri alma
 
@@ -139,7 +139,7 @@ Dört düzey vardır:
 | Olay | Kural açan bayrak | **Kesin** | Yalnız kural açan bayrak yazılır: `flag.lead_known` için “sıradaki limanda bir iz”. Hikâye bayrağı gösterilmez. | — |
 | Olay | Kimin gördüğü | **Kesin** | Tanıkların adları. | — |
 | Temas | Geminin bayrağı, boyu, kademesi | **Kesin** | İlk bakışta. | — |
-| Temas | Tanınmamış geminin Gövdesi ve Tayfası | **Aralık** | En düşük ve en yüksek değer: bu kademede çıkabilen bütün düşman gemilerinin (`voyage.json` `contact_tiers.combat_tier`) en azı ve en çoğu. | Tanıma düzeyi 2'de ya da savaşta |
+| Temas | Tanınmamış geminin Gövdesi ve Tayfası | **Aralık** | En düşük ve en yüksek değer: bu kademede çıkabilen bütün düşman gemilerinin (`voyage.json` `contact_tiers.combat_tier`) en azı ve en çoğu. Yumuşak kademeden bir avcıda olağan düşman gemilerininki (`hunter_combat_tier`). | Tanıma düzeyi 2'de ya da savaşta |
 | Temas | Ganimetin değeri | **Aralık** | Kademenin sınırları × kaptanın adı × bölge, aşağı yuvarlanır. Peşine düş düğmesinde ayrıca kovalamaca değeri yazar (%40): yakalanınca teslim olan gemi yükünün gerisini denize atar. | Satıştan sonra |
 | Temas | Ganimet kararının sonucu | **Kesin** | Çekme gideri, giden tayfa, savaşa kalan Tayfa, Baskı ve sütun değişimi, gemi alıcısı. Yalnız satış değeri aralıktır. | — |
 | Savaş | Beş kişiden kimin, hangi kayıpta vurulacağı | **Kesin** | Eşik Tayfa sayısının açıklamasında hep yazar. Kayıp yaklaşınca kişinin adı savaş ekranına gelir. | — |

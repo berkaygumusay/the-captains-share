@@ -22,7 +22,7 @@
     "tutorial": "at and opens repeat voyage.json first_run.disclosure word for word. speaker null means the log. If Mercer is absent the note is shown without a speaker. {threshold} in the goal is the Captain's Share threshold of the run.",
     "parameters": "{threshold} in fill_the_stores is grievance.empty_stores resolved_by.provisions_at_least. {value} in a vote line is the voter's vote_blocks. {watches} and {amount} come from the rule that fires the line.",
     "absent_speaker": "A person who is dead or incapacitated says nothing. Nothing replaces the line except where this file names a substitute.",
-    "contact": "unknown_sail stands on the contact screen when the game has to make a bare contact: voyage.json contact_tiers.empty_rule.",
+    "contact": "unknown_sail and unknown_flag stand on the contact screen when the game has to make a bare contact: voyage.json contact_tiers.empty_rule. unknown_flag takes the place of flag_shown, in the observation contact_ahead too.",
     "named_crew": "Log lines, no speaker. {name} is the one of the five who was hit; the rule is politics.json named_crew_state. injured is read in the aftermath, {watches} is the number of Watches the person stays off duty as things stand; the button of aftermath.tend_wounded shows what the order changes. recovered is read at the start of the first Watch back. dead is read in the aftermath, right after characters.json arc.if_lost (or its variant), which already says that the person has died.",
     "combat": "Forecast lines on the combat screen, shown before the loss can happen. {threshold} is the Crew loss of this battle that touches {name}. named_risk_again replaces named_risk when this hit would kill the person."
   },
@@ -849,7 +849,8 @@
     }
   ],
   "contact": {
-    "unknown_sail": { "tr": "Ufukta bir yelken. Bayrağını henüz seçemiyoruz.", "en": "A sail on the horizon. We can't make out her colours yet." }
+    "unknown_sail": { "tr": "Ufukta bir yelken. Bayrağını henüz seçemiyoruz.", "en": "A sail on the horizon. We can't make out her colours yet." },
+    "unknown_flag": { "tr": "Bayrağı seçilmiyor", "en": "Colours not made out" }
   },
   "named_crew": {
     "injured": {

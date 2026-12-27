@@ -170,7 +170,7 @@ Savaşta kaybedilen Tayfa sabit bir listeyle ayrılır. Zar yoktur; fatura sava�
 
 Rampa bedeli de bu listeye girer. Teslim olmak, hangi yolla olursa olsun, taşınan ganimeti ve bütün yükü, Barutun yarısını götürür ve 20 borç ekler. Ambarda duran takılmamış donanım yükle birlikte gider, takılı parça kalır. Hiçbiri iki kez uygulanmaz.
 
-**Alacağın vadesi.** Yaralı alacağı, denizde de limanda da doğsa, bir sonraki liman uğrağında ödenir. **Yaralının yeri** durur: geri dönecek kişi kadar yatak boş tutulur, tayfa toplarken yalnız kalan yerler dolar.
+**Alacağın vadesi.** Yaralı alacağı, denizde de limanda da doğsa, bir sonraki liman uğrağında ödenir. Alacak ya bütünüyle ödenir ya hiç; önce en eskisi. Para birine yetmiyorsa sıradakine bakılır. Kökende doğan yara temel Maddeyle hesaplanır. **Yaralının yeri** durur: geri dönecek kişi kadar yatak boş tutulur, tayfa toplarken yalnız kalan yerler dolar.
 
 **Kim ölü sayılır?** Savaşta bu listenin verdiği her kalıcı kayıp, kaptanın savaş sonrası emrinden sonra hâlâ kalıcıysa, bir ölüdür. Bir olayın `deaths` alanı da yazdığı sayı kadar ölü ekler. Olayın yazdığı kalıcı kayıp yarası sakat kalan ama yaşayan biridir; Tayfanın başka yoldan azalması gidenleri anlatır (`economy.json` `dead_rule`).
 
@@ -269,7 +269,7 @@ Eski defter kuralları aynen geçerlidir: her kayıt sıfıra toplanır, dağıt
 | `carry_cargo` | `personal_loss` | pay ve kese → `external.enemy_concession` | Son seferde teslim |
 | `close_settlement` | `personal_spend` | kese → `captain.personal_share` | Denetimi geçen para |
 
-Olay ve sahnelerdeki kaynak etkilerinin hangi kayda dönüştüğü `economy.json` içinde `ledger_extension.effect_postings` altındadır. `conceal` bir hesapta en çok bir kez, hesaba en az bir satış ya da ücret yazıldıktan sonra ve ilk ödemeden önce yazılır. Buradaki "ilk ödeme", aynı bölüşmenin masrafıdır. Tam bir `record_only` olgusu üretir ve kayıt tanığı olarak Rooke'u gösterir. **Aşama sırası yalnız aynı hesabın kayıtları arasında aranır:** kaynak, satış, masraf, vadeli borç, alacak, ihtiyat, bölüşme. Kredi, erken borç ödemesi, sus payı, rüşvet, çöküş çıkışı ve yazılmış etkiler hesabın dışında kaydedilir, onun aşamasını oynatmaz. Bölünmeden kalan hesabın sırası, masrafı ve ödemeleri bitince başa döner: denizde alınan ganimet, sonraki ücret ve satış aynı hesaba baştan sırayla yazılır (`journal_rule`).
+Olay ve sahnelerdeki kaynak etkilerinin hangi kayda dönüştüğü `economy.json` içinde `ledger_extension.effect_postings` altındadır. `conceal` bir hesapta en çok bir kez, hesaba en az bir satış ya da ücret yazıldıktan sonra ve ilk ödemeden önce yazılır. Buradaki "ilk ödeme", aynı bölüşmenin masrafıdır. Tam bir `record_only` olgusu üretir ve kayıt tanığı olarak Rooke'u gösterir. **Aşama sırası yalnız aynı hesabın kayıtları arasında aranır:** kaynak, satış, masraf, vadeli borç, alacak, ihtiyat, bölüşme. Kredi, erken borç ödemesi, sus payı, rüşvet, çöküş çıkışı, yazılmış etkiler, kaybedilen yük ve ganimet, bir faturayı ödemek için ihtiyattan alınan para hesabın dışında kaydedilir, onun aşamasını oynatmaz. Bölünmeden kalan hesabın sırası, masrafı ve ödemeleri bitince başa döner: denizde alınan ganimet, sonraki ücret ve satış aynı hesaba baştan sırayla yazılır (`journal_rule`).
 
 **Donanımın kaydı.** Ambardaki ve takılı her parça `ship.installed_equipment` hesabında, satış fiyatıyla durur. Bulunan parça girer, satılan ya da yenisiyle değiştirilen parça çıkar, alımda bedel gider yazılır. Ambardaki parçanın satışı açık hesabın satışıdır; bulma, alma, değiştirme ve teslimde kaybetme hesabın dışındadır (`ledger_extension.equipment_postings`).
 
@@ -431,19 +431,19 @@ Baptiste Cesareti ters okur. Bu, güvenine tablodan değil, can kurtaran veya ca
 
 - **Büyür.** Vadesi kaçan dert 1 şiddet artar, sahibinin güveni 1 düşer, yeni vade 4 vardiyadır. En çok 5 olur.
 - **Söner.** 1 veya 2 şiddetindeki dert, sebebi tekrarlanmazsa 6 vardiyada 1 azalır. 3 ve üstü kendiliğinden geçmez. Sönme ile vade aynı vardiyaya düşerse önce söner; dert hâlâ açıksa vadesi sınanır.
-- **Birleşir.** Aynı sebep tekrarlanırsa yeni dert açılmaz, eskisi 1 artar.
+- **Birleşir.** Aynı sebep tekrarlanırsa yeni dert açılmaz, eskisi 1 artar; yeni sebep daha ağır bir şiddet yazıyorsa o geçerli olur.
 - **Dilekçe.** 3 şiddetinde sahibi dilekçe verir. Dilekçe ilk uygun siyaset vardiyasını veya liman sahnesini alır. Aynı dert her şiddette bir kez dinlenir; şiddet artmadan geri gelmez. Reddedilirse şiddet 1 artar, sahibinin güveni 1 düşer. "Bir sonraki gemide", "limanda onaracağız" gibi işle verilen cevap ret sayılmaz: dert açık kalır, vadesi işler.
 - **Sahibi yoksa.** Derdin sahibi ölü veya ağır yaralıysa onun adına konuşan grup derdi aynı şiddet ve aynı vadeyle devralır: Mercer, Baptiste ve Rooke için güverteciler, Shaw için topçular, Cole için zanaatkârlar. O andan sonra derdin sahibi gruptur; kişi iyileşip dönse de dert geri geçmez.
 
 ### 4.5 Sözler
 
-Kişi başına bir, toplam iki açık söz olabilir. Söz vermek o kişinin güvenini hemen 1 artırır ve bağlı olduğu derdin saatini durdurur. Söz bozulursa dert eski vadesiyle geri döner; o vade geçmişse dert ilk vade sınamasında büyür. Olağan vade 6 vardiyadır. Tutulan söz oyda +1 (en çok +2), çiğnenen −2 (en çok −4) sayılır ve tur boyunca unutulmaz. Kişinin grubu bunun yarısını taşır. Sözü yalnızca verilen kişi geri bırakabilir. O kişi ölürse söz düşer: ne tutulmuş ne çiğnenmiş sayılır. Ağır yaralıysa vade işlemeye devam eder.
+Kişi başına bir, toplam iki açık söz olabilir. Söz vermek o kişinin güvenini hemen 1 artırır ve bağlı olduğu derdin saatini durdurur. Söz bozulursa dert eski vadesiyle geri döner; o vade geçmişse dert ilk vade sınamasında büyür. Olağan vade 6 vardiyadır. Tutulan söz oyda +1 (en çok +2), çiğnenen −2 (en çok −4) sayılır ve tur boyunca unutulmaz. Kişinin grubu bunun yarısını taşır; derdi devralan grup, kendisine verilen sözü tam sayar. Sözü yalnızca verilen kişi geri bırakabilir. O kişi ölürse söz düşer: ne tutulmuş ne çiğnenmiş sayılır. Ağır yaralıysa vade işlemeye devam eder.
 
 Söz ayrı bir komut değildir. Onu bir seçenek, bir dilekçe cevabı ya da oylama öncesi son hamle verir. Hesap kapatılırken hâlâ açık olan her söz ya kaptanın payından 14 sekizliğe tutulur ya da bozulur (8.2). Bir seçenek açık bir sözü tutuyor ya da bozuyorsa bu, seçeneğin altında yazar. Bir savaşın bütün olguları önce yazılır; sonra her açık söz bir kez sınanır ve önce onu bozan olguya bakılır (`voyage.json` `promise_resolution`).
 
-**İlk av sözü** (`promise.first_chase`, 12 vardiya) olağan, zor veya devriye bir gemi yenilince tutulur. Yalnız yeni profilin ilk turunda öğreticinin yumuşak gemisi de yeter.
+**İlk av sözü** (`promise.first_chase`, 12 vardiya) olağan ya da zor bir gemi ele geçirilince ya da devriye yenilince tutulur. Yalnız yeni profilin ilk turunda öğreticinin yumuşak gemisi de yeter.
 
-Dilekçeye verilen üç sözün koşulu, oyuncunun okuyacağı cümleyle düğmenin altında yazar; cümle ve sözün hangi olguyla tutulduğu `politics.json` içindedir: Shaw'a verilen top düzeni sözü olağan, zor veya devriye bir gemi yenilince tutulur, erken veya üst üste kaçışta ve teslimde bozulur; zengin hedef sözü olağan veya zor bir ganimetle. Madde sözü, kaptanın desteklediği bir Madde oylaması sonuçlanınca tutulur: teklif onun olabilir, mürettebatın olabilir, geçebilir veya kalabilir. Geri çekilen teklif ya da kaptanın karşı çıktığı oylama sözü tutmaz.
+Dilekçeye verilen üç sözün koşulu, oyuncunun okuyacağı cümleyle düğmenin altında yazar; cümle ve sözün hangi olguyla tutulduğu `politics.json` içindedir: Shaw'a verilen top düzeni sözü olağan ya da zor bir gemi ele geçirilince ya da devriye yenilince tutulur, erken veya üst üste kaçışta ve teslimde bozulur; zengin hedef sözü olağan veya zor bir ganimetle. Madde sözü, kaptanın desteklediği bir Madde oylaması sonuçlanınca tutulur: teklif onun olabilir, mürettebatın olabilir, geçebilir veya kalabilir. Geri çekilen teklif ya da kaptanın karşı çıktığı oylama sözü tutmaz.
 
 ### 4.6 Beş kişiden biri vurulursa
 
@@ -510,13 +510,13 @@ Ekranda üç sayı hep durur: **senin için, sana karşı, kararsız.** Kesin oy
 
 ### 5.3 Meydan okuma ne zaman gelir
 
-Rakip kazanamayacağı oylamayı istemez. Mercer dahil hiç kimse için istisna yoktur. Üç şart birlikte aranır:
+Rakip kazanamayacağı oylamayı istemez. Mercer dahil hiç kimse için istisna yoktur. Sakin Sular'da kararsız oylar kaptana gider ama sayım aynıdır; orada rakip kazanamayacağı bir oylamayı da isteyebilir. Üç şart birlikte aranır:
 
 1. Şiddeti 2 veya üstü en az bir açık dert var.
 2. Kesin karşı oylar en az %25.
 3. Kesin karşı ve kararsız oylar birlikte yarıdan fazla.
 
-Şartlar oluşunca uyarı başlar. Oylama en erken 2 vardiya sonra, ilk siyaset vardiyasında veya limanda yapılır. Bu arada sayı düzelirse rakip geri çekilir ve hak harcanmaz. Uyarıdan oylamanın sonuna ya da rakibin geri çekilmesine kadar Madde teklif edilmez ve oylanmaz. Savaş tehlikesi oylamayı erteler.
+Şartlar oluşunca uyarı başlar. Oylama, iki uyarı vardiyası dolunca denizde yapılır ve o vardiyayı alır. Bu arada sayı düzelirse rakip geri çekilir ve hak harcanmaz. Uyarıdan oylamanın sonuna ya da rakibin geri çekilmesine kadar Madde teklif edilmez ve oylanmaz. Son seferin onayında yazılan uyarı bunun dışındadır: meydan okuma açmaz. Bayrak indirip dönen kaptan Madde önerebilir ve hesabı yeniden kapatabilir (8.4). Savaş tehlikesi oylamayı erteler; vardiya sırası buna yol vermediği için 1.0'da bu yalnız eski örneklerde görülür.
 
 **Ertelenen oylama günün insanlarını sayar.** Oy verenler ve ağırlıkları, oylama yapıldığı anda yaşayan ve görevde olan kişilerden ve o günkü Tayfadan yeniden kurulur. Yalnız şartlar kilitli kalır: sebep, eşitlik kuralı, kararsız payı.
 
@@ -576,7 +576,7 @@ Kaptan aşağıdakilerden en çok ikisini, her birini bir kez kullanır.
 
 | Yol | Baskı | Bedel | Sınır ve yan etki |
 |---|---:|---|---|
-| Memura rüşvet | −2 | Aşamanın rüşvet bedeli; kendi payından veya kasadan | Liman başına bir. Kasadan ödenirse Adalet −1 |
+| Memura rüşvet | −2 | Aşamanın rüşvet bedeli; kendi payından veya kasadan | Liman başına bir. Kasadan ödenirse Adalet −1; "Sandıktan rüşvet çıkmaz" yürürlükteyse −2 |
 | Gözden kaybol | −3 | Bir ek vardiya ve o vardiyanın erzağı | Seferde bir, av ve iz sürme dışında. Abluka hariç temas olmaz |
 | Tanığı sustur | −1 | 6 sekizlik | Kaçan her tanık için bir kez, ilk limanda |
 | Af iste | −6 | Kendi payından 40 | Turda bir, 4. seferden sonra, en çok Devriye aşamasında. Cesaret −2, Adalet +1; `flag.pardon_held` açılır |
@@ -618,7 +618,7 @@ Kaptan aşağıdakilerden en çok ikisini, her birini bir kez kullanır.
 | **Barutsuzluk**<br>Barut 3'ün altında ve 6 birim alınamıyor | Bir bataryayı gece bas | liman | **yok** | Barut +7, Tayfa −2, Baskı +2 |
 |  | Veresiye barut | liman | borç en çok 100 | Barut +6, borç +18 |
 |  | Barutsuz açıl | liman | **yok** | Denizcilik −2, Shaw güveni −1 |
-| **Tutuklanma**<br>Limanda tutuklanma | Hâkimi satın al | liman | kasa en az 40 | kasa −40; `bribe_from_chest` olgusu, yani Adalet −1 |
+| **Tutuklanma**<br>Limanda tutuklanma | Hâkimi satın al | liman | kasa en az 40 | kasa −40; `bribe_from_chest` olgusu, yani Adalet −1 ("Sandıktan rüşvet çıkmaz" yürürlükteyse −2) |
 |  | Gece kaçır | liman | **yok** | Tayfa −4, Baskı +3, Cesaret +1 |
 |  | Bir dostun adını ver | liman | **yok** | Adalet −3, Baskı −1, bir dost kapısı kapanır |
 | **Sakat gemi**<br>Gövde 6'nın altında veya Arma 0 (savaş dışında) | Issız kumsala çek | her yer | **yok** | Gövde +10, Arma +5, Erzak −6, Baskı +1, sefer biter |
@@ -679,7 +679,7 @@ Sorulacak bir şey yoksa adım atlanır. Eşik iki kez sınanır: kapatmaya baş
 2. **Ara vardiyalar.** Bekleyen dilekçe varsa bu vardiyalardan birini alır; son avın, avcının ve güven sınavının vardiyasını alamaz. Çöküş ne vardiya ne sıra harcar.
 3. **Avcılar.** Sayısı Baskı aşamasından gelir, en az birdir. İlk avcıdan önce aşamanın açılış ateşi yenir; sayıları çıkış onaylanınca kilitlenir. Avcı satın alınmaz ve kısa kovalamaca yoktur; savaşın içinde kaçmak serbesttir.
 4. **Son güven sınavı.** Sayım rakibin kazanabileceğini gösteriyorsa resmî oylama olur; bekleme süresi aranmaz. Sayım çubuğu her zaman önce gösterilir, oylama mümkün olmasa da. Kapanış onayı bugünkü sayımı gösterir; rakip kazanabiliyorsa bu bir uyarıdır (`ChallengeWarned`). İki oylama hakkı bittiyse mürettebat oy yerine kaptan payının %15'ini alır.
-5. **Kıyı.** Sıradaki her vardiya oynandıysa, gemi batmadıysa ve kaptan görevdeyse tur kazanılır. Çöküş ya da dilekçe sırayı kısaltmaz; onay ile güven sınavı arasında yeni oylama uyarısı gelmez.
+5. **Kıyı.** Sıradaki her vardiya oynandıysa, gemi batmadıysa ve kaptan görevdeyse tur kazanılır. Çöküş ya da dilekçe sırayı kısaltmaz; onay ile güven sınavı arasında, ikinci teslimin zorunlu uyarısı dışında, yeni oylama uyarısı gelmez.
 
 **Son seferde teslim** kaptan payının ve kesenin dörtte birini götürür, Baskıyı 2 artırır ve gemiyi son limana döndürür. Tur sürer. Hesap, şartlar yeniden oluşunca tekrar açılır.
 
@@ -977,7 +977,7 @@ Savaş tablosu veya içerik değişince önce komutlar yeniden çalıştırılı
 - **Hiç dövüşmeyen kaptan kazanamaz.** Yalnız yük, yolcu ve batık işiyle yaşayan bot 30.000 turda neredeyse hiç kazanmadı (%0,05). Bu bilinçli bir sınırdır: topçular kazanç kadar savaş da ister. Zayıf gemiye saldıran korkak ise kazanabilir.
 - **Teslim olmayı reddetmek** neredeyse her zaman batmaktır: savaş verisinde yetkin botun reddettiği savaşların %6–12'sinde gemi kurtuluyor. İki yol yine de denktir, çünkü teslim olan kaptan batmaz ama oylamada düşer.
 - **Kimin vurulduğu yaklaşıktır.** Savaş tablosu zabit kartlarının sırasını ve son mesafeyi tutmaz. Araç mesafeyi sonuçtan okur (ele geçirme borda, kaçış takip, gerisi ateş), iki zabit kartı oynandıysa birini çeker. Sıklık bundan etkilenmez, yalnız kişi değişir.
-- **Modelde olmayanlar:** tek tek kartlar (yalnız deste aşaması), donanım ve ganimetten çıkan parça, Madde değişiklikleri ve onların siyasi bedeli (`backed_a_larger_share`), kaptan geçmişleri, limanda fazladan gün, tayfa eğitimi, sefer önerisini yeniden çekmek, rota türleri (hızlı, gizli), temasta gölgeleme ve işaret, gemi değişimi, erzak alamayan kumpanyanın geçiş kartı, özetteki "Son avdan payın" satırı. "Bir derde cevap ver" buyruğu son seferin hafif vardiyasında kuralda kapalı, araçta açıktır; kapatılınca kazanma oranları en çok 0,1 puan oynadı (tohum 1, bot başına 4.000 tur). Bunlar çoğunlukla oyuncuya yeni araç verir. Limanların yük sınıfına göre talebi de yoktur: araç her satışın fiyatını %85, %100 ve %115 arasından çeker. Kapanışın 4. adımındaki son bölüşme oynanmaz; botlar hesabı masada böler.
+- **Modelde olmayanlar:** tek tek kartlar (yalnız deste aşaması), donanım ve ganimetten çıkan parça, Madde değişiklikleri ve onların siyasi bedeli (`backed_a_larger_share`), kaptan geçmişleri, limanda fazladan gün, tayfa eğitimi, sefer önerisini yeniden çekmek, rota türleri (hızlı, gizli), temasta gölgeleme ve işaret, gemi değişimi, erzak alamayan kumpanyanın geçiş kartı, özetteki "Son avdan payın" satırı, haberin devriyeyi önceden göstermesi. Üç işin sırası araçta farklıdır: kalkışta meydan okuma sınaması uzatma bedelinden önce, ikinci öne çıkan kişinin seçimi bölüşmeden sonra, yaralının dönüşü erzak harcanmadan önce gelir; geçerli sıra `07` TK-03'tedir. İlk ikisinin kazanma oranına etkisi 4.000'er turda en çok 1,2 puan ölçüldü, bu örnekte gürültüden ayrılmaz; üçüncüsü ölçülmedi. "Bir derde cevap ver" buyruğu son seferin hafif vardiyasında kuralda kapalı, araçta açıktır; kapatılınca kazanma oranları en çok 0,1 puan oynadı (tohum 1, bot başına 4.000 tur). Bunlar çoğunlukla oyuncuya yeni araç verir. Limanların yük sınıfına göre talebi de yoktur: araç her satışın fiyatını %85, %100 ve %115 arasından çeker. Kapanışın 4. adımındaki son bölüşme oynanmaz; botlar hesabı masada böler.
 - **Denizdeki çöküş araçta daha ucuzdur.** Kuralda toparlanma sahnesi bir vardiya alır, araçta almaz. Ölçülen denge bu yüzden yazılı oyundan biraz daha yumuşaktır.
 - **Profil hafızası kabacadır.** Araç dört turluk profiller kurar. Uzun süre oynayan birinin her şeyi görmüş olduğu durumu ayrıca ölçmez.
 - **Botun tedbiri.** Yetkin bot son denetimin istediği güveni kapatmadan önce okur ve gerekirse Rooke'a öder; bu yüzden onda saklama hiç ortaya çıkmadı. Ekranı okumayan bir oyuncuda çıkar.

@@ -264,7 +264,7 @@ Adımın işareti güvenin işaretidir. Dosyada yalnızca büyüklüğü yazar (
 | Kendi payını artıran bir teklifi destekledi ve teklif geçti | Adalet −2 | `fact.backed_a_larger_share` |
 | Bir karakterin teklifine karşı çıktı | O kişinin güveni −1 | `fact.opposed_a_proposal` |
 
-“Kaptanın riski” bu yüzden bedava değildir. Bedel “Teklifi destekle” düğmesinde önceden yazar. Bedel oylar sayıldıktan sonra işlenir, bu yüzden ekrandaki tahmini değiştirmez. Oylama reddedilirse bedel ödenmez. Aynı sayılar `article-rules.json` `position_effects` içindedir ve bir kez, olgu üzerinden uygulanır.
+“Kaptanın riski” bu yüzden bedava değildir. Bedel “Teklifi destekle” düğmesinde önceden yazar. Bedel oylar sayıldıktan sonra işlenir, bu yüzden ekrandaki tahmini değiştirmez. Oylama reddedilirse bedel ödenmez. Kendi teklifine karşı çıkan kaptan da bedel ödemez; teklif yine de geçerse payı bedelsiz değişir. Aynı sayılar `article-rules.json` `position_effects` içindedir ve bir kez, olgu üzerinden uygulanır.
 
 ### 6.3 Eşik formülleri `[P]`
 
@@ -470,6 +470,8 @@ Son terim davranış kuralının beş alanını birlikte taşır; eylem, şiddet
 - Açık hesap yokken kumpanyaya giren ilk ganimet, yük ya da iş ücreti (refakat, batık arama, geçiş) hesabı açar. Hesap o andaki Madde görüntüsünü ve hak sahiplerini kilitler.
 - Bölüşmeye kadar gelen her ganimet, yük ve ücret aynı hesaba girer; arada Madde değişmiş olsa da.
 - Bölüşmeden sonra gemide satılmamış yük ya da tekne kaldıysa aynı kabulde yeni hesap açılır ve o andaki görüntüyü kilitler. Örnek: bölüşmeden sonra dört birim yük kalır, aynı limanda “Kaptanın riski” geçer. Yük sonraki limanda satılınca eski Maddeyle bölünür, çünkü hesap oydan önce açılmıştır.
+- Ambarda duran donanım hesap açmaz. Açık hesap yokken satılırsa hesabı o satış açar ve o andaki görüntüyü kilitler.
+- Açık hesap, içindeki her şey gitse de açık kalır: kalan tekne bırakılsa ya da yük teslimde kaybedilse bile eski Maddelerini bir sonraki ganimete taşır.
 - Olayların verdiği küçük para hesap açmaz, kasaya girer.
 
 Aynı kural `economy.json` `share_blocks.account_rule` içindedir. Hangi hesabın bölünebilir olduğunu yanındaki `divisible_rule` yazar; ekrandaki karşılığı [07](../foundation/07-teknik-temel.md) TK-03'tedir.
@@ -607,7 +609,7 @@ Bu sözleşmenin başka dosyalardan istediği şeyler de aynı betikte denetleni
 | `pressure.json`, `voyage.json`, `recovery.json`, `politics.json`, içerik | Kasadan ödenen rüşvet `fact.bribe_from_chest` yazar, görünürlüğü `witnesses_only`dir |
 | `voyage.json` | Liman sırası: satış, bölüşme, sahne, mürettebatın teklifi, kaptan işleri. Sonuçlanan oylamayı sayan liman sınırı, her duruşta hep açık olan emir |
 | `politics.json` | Kaptanın payını azaltan ve artıran Maddeye desteğin iki olgusu, `position_effects` ile aynı sayılar (bölüm 6.2). “Değişikliğe destek” sözü, kaptanın desteklediği bir teklif oylanınca tutulur. Kaptanlık oylamasında da ölü ve ağır yaralı karakter oy veremez |
-| `economy.json` | En küçük havuz sabit bir sayı değildir, hesabın kendi görüntüsündeki toplam paya bakar. Ölen karakter sonraki hesapta çıkar, ağır yaralı karakter payını korur. Hesabı neyin açtığı `account_rule` alanında yazar: ganimet, yük ve iş ücreti; bölüşmeden kalan mal; olay parası açmaz (bölüm 9.1). Borç ile yaralı alacağının sırası `payment_order` alanındadır |
+| `economy.json` | En küçük havuz sabit bir sayı değildir, hesabın kendi görüntüsündeki toplam paya bakar. Ölen karakter sonraki hesapta çıkar, ağır yaralı karakter payını korur. Hesabı neyin açtığı `account_rule` alanında yazar: ganimet, yük ve iş ücreti; bölüşmeden kalan yük ya da tekne; ambardaki donanım ancak satılınca; olay parası açmaz (bölüm 9.1). Borç ile yaralı alacağının sırası `payment_order` alanındadır |
 | `run.json` | Hesap kapatmanın son bölüşmesinde açık hesap, kilitlediği görüntüyü korur (bölüm 9.1) |
 | `07-teknik-temel.md` | Bütün Madde olayları. `ProposeArticle` içinde `replaced_article_instance_id?`, `ChooseContactOrder` içinde `payer?`; ikisi de her komutta yazılmadığı için `?` taşır. Satışı ve bölüşmeyi sahneden önce kabul eden `PortAccountPending` durumu (`SellCargo`, `ChooseDivisionStance`, `FinishPortSales`); `PortActionPending` bölüşme kabul etmez; “Liman komutları” listesinde `SellCargo` ve `ChooseDivisionStance` yoktur |
 

@@ -163,8 +163,14 @@ PORT_ACCOUNT_COMMANDS = ["SellCargo", "ChooseDivisionStance", "FinishPortSales"]
 # The line of 07 that lists what PortActionPending accepts, and what it may never list again.
 PORT_COMMAND_LINE = "- **Liman komutları:**"
 CLOSED_AFTER_CREW_PROPOSAL = ("SellCargo", "ChooseDivisionStance")
-# Contract 9.1: what opens an account, what stays in it, what happens to goods left over, what never opens one.
-ACCOUNT_RULE_WORDS = ("prize", "cargo", "wage", "snapshot", "unsold", "event")
+# Contract 9.1: the sentence that opens an account names all of these itself, because the sentences behind it repeat the words;
+# the rest of the rule says what happens to goods left over, to found equipment, and what never opens one.
+ACCOUNT_OPENING = "first prize"
+ACCOUNT_OPENING_WORDS = ("cargo", "wage", "snapshot")
+ACCOUNT_RULE_WORDS = ("unsold", "equipment", "event")
+# Contract 9.1: a wage opens an account, so a purse can be hidden from a wage as well as from a sale.
+CONCEAL_GUARD = "conceal is legal only"
+CONCEAL_GUARD_INCOME = "sale or wage"
 # Contract 9.1 and the economy contract: the order at the account table before the reserve.
 PAYMENT_ORDER_WORDS = ("fees", "debt", "claim")
 # Contract 6.2: the fact that carries each price of the captain's word.
@@ -5213,14 +5219,19 @@ def verify_neighbour_files(root: Path) -> List[str]:
                 gap("economy.json", f"share_blocks.{name} must say: {words}")
         # Contract 9.1: income without a prize opens an account too, and goods left after a division open the next one.
         rule = str(shares.get("account_rule") if isinstance(shares, dict) else "").lower()
-        missing = [word for word in ACCOUNT_RULE_WORDS if word not in rule]
-        if missing:
-            gap("economy.json", f"share_blocks.account_rule must say what opens an account; it does not name: {', '.join(missing)}")
+        opening = next((sentence for sentence in rule.split(".") if ACCOUNT_OPENING in sentence), "")
+        missing = [word for word in ACCOUNT_OPENING_WORDS if word not in opening] + [word for word in ACCOUNT_RULE_WORDS if word not in rule]
+        if missing or not opening:
+            gap("economy.json", f"share_blocks.account_rule must say what opens an account; it does not name: {', '.join(missing or [ACCOUNT_OPENING])}")
         extension = loaded["economy"].get("ledger_extension") if isinstance(loaded["economy"], dict) else None
         order = str(extension.get("payment_order") if isinstance(extension, dict) else "").lower()
         places = [order.find(word) for word in PAYMENT_ORDER_WORDS]
         if -1 in places or places != sorted(places):
             gap("economy.json", "ledger_extension.payment_order must be: fees, matured debts, injury or wound claims")
+        guards = extension.get("guards") if isinstance(extension, dict) else None
+        guard = next((str(item) for item in guards if str(item).startswith(CONCEAL_GUARD)), "") if isinstance(guards, list) else ""
+        if isinstance(extension, dict) and CONCEAL_GUARD_INCOME not in guard:
+            gap("economy.json", f"ledger_extension.guards must open conceal for an account with a {CONCEAL_GUARD_INCOME}, as division_stances does")
     if "run" in loaded:
         settlement = loaded["run"].get("settlement") if isinstance(loaded["run"], dict) else None
         text = str(_find_entry(settlement, "divide").get("text"))

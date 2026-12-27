@@ -4564,9 +4564,12 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
                     "actions": [{"id": "port_action.propose_article", "limit": "one_resolved_ballot_per_port_call"}],
                 },
             },
-            "economy.json": {"ledger_extension": {"payment_order": "Fees, then matured debts, then injury claims."}, "share_blocks": {
+            "economy.json": {"ledger_extension": {
+                "payment_order": "Fees, then matured debts, then injury claims.",
+                "guards": ["conceal is legal only in an account in which at least one sale or wage is booked.", "conceal emits one fact."],
+            }, "share_blocks": {
                 "minimum_pool": "current_total_blocks",
-                "account_rule": "The first prize, cargo or wage opens the account and locks the snapshot. Unsold goods open the next one. Event money opens none.",
+                "account_rule": "One account is open. The first prize, cargo or wage opens the account and locks the snapshot. Every prize, cargo and wage goes into it. Unsold cargo opens the next one. Equipment opens none until it is sold. Event money opens none.",
                 "dead_or_departed_named_crew": "The claimant is left out of the next account that opens.",
                 "incapacitated_named_crew": "A person who is off duty keeps the share in every account.",
             }},
@@ -4597,6 +4600,11 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
         def lose_fairness(effects):
             effects.append({"op": "pillar", "pillar": "fairness", "delta": -1})
 
+        def account_rule(item, old, new):
+            rule = item["share_blocks"]["account_rule"]
+            self.assertIn(old, rule)
+            item["share_blocks"]["account_rule"] = rule.replace(old, new, 1)
+
         exit_effects = lambda item: item["states"][0]["exits"][0]["effects"]
         option_effects = lambda item: item["events"][0]["options"][0]["effects"]
         with tempfile.TemporaryDirectory() as directory:
@@ -4619,7 +4627,13 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
             ("economy.json", lambda item: item["share_blocks"].update({"dead_or_departed_named_crew": "The claimant is removed at the next snapshot."})),
             ("economy.json", lambda item: item["share_blocks"].pop("incapacitated_named_crew")),
             ("economy.json", lambda item: item["share_blocks"].pop("account_rule")),
-            ("economy.json", lambda item: item["share_blocks"].update({"account_rule": "The first prize opens the account and locks the snapshot. Unsold cargo opens the next one. Event money opens none."})),
+            ("economy.json", lambda item: account_rule(item, "first prize, cargo or wage", "first prize")),
+            ("economy.json", lambda item: account_rule(item, "first prize, cargo or wage", "first prize or cargo")),       # the next sentence still names the wage
+            ("economy.json", lambda item: account_rule(item, "opens the account and locks the snapshot", "opens the account")),
+            ("economy.json", lambda item: account_rule(item, "Equipment opens none until it is sold. ", "")),
+            ("economy.json", lambda item: account_rule(item, "Unsold cargo", "Cargo")),
+            ("economy.json", lambda item: item["ledger_extension"]["guards"].pop(0)),
+            ("economy.json", lambda item: item["ledger_extension"]["guards"].__setitem__(0, "conceal is legal only in an account that contains a completed liquidation.")),
             ("economy.json", lambda item: item.pop("ledger_extension")),
             ("economy.json", lambda item: item["ledger_extension"].update({"payment_order": "Fees, then injury claims, then matured debts."})),
             ("run.json", lambda item: item["settlement"]["steps"][0].update({"text": "Make the last division under the current Articles snapshot."})),

@@ -7,7 +7,7 @@
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `docs/foundation/arayuz-taslaklari.html` | 19 ekranın gezilebilen taslağı. Çift tıkla, tarayıcıda açılır. İnternet istemez. |
+| `docs/foundation/arayuz-taslaklari.html` | 23 ekranın gezilebilen taslağı. Çift tıkla, tarayıcıda açılır. İnternet istemez. |
 | `prototypes/foundation/ui-tokens.json` | Renk, yazı, boşluk, hareket değerleri ve hesaplanmış karşıtlık oranları. Kod renkleri buradan okur. |
 | `docs/foundation/ilk-dilim-varlik-listesi.csv` | İlk oynanabilir dilimin 190 satırlık varlık listesi. |
 
@@ -213,7 +213,7 @@ Dünya katmanı yalnızca `ui-tokens.json` içindeki `world_ramps` listesini kul
 | 3440×1440 | 4 | 860×360 | 640×800 (4) |
 | 3840×2160 | 6 | 640×360 | 960×1200 (6) |
 
-**Arayüz sahnesi** 1280×720 u'dur ve o da pencerenin ortasındadır. Üst ve alt şeridin zemini pencerenin kenarına kadar uzar; dünyanın üstünde ve altında kalan boşluğu bu şeritler örter (1680×1050'de altta 20 piksellik koyu bir çizgi kalır). Dünya tam katlarla, arayüz kesintisiz büyüdüğü için dünya arayüzden hiçbir zaman büyük olmaz. Bu yüzden Bölüm 10'da "açık kalır" denen yer her pencerede en az o kadar açıktır.
+**Arayüz sahnesi** 1280×720 u'dur ve o da pencerenin ortasındadır. Üst ve alt şeridin zemini pencerenin kenarına kadar uzar; dünyanın üstünde ve altında kalan boşluğu bu şeritler örter (1680×1050'de altta 20 piksellik koyu bir çizgi kalır). Dünya tam katlarla, arayüz kesintisiz büyüdüğü için dünya arayüzden hiçbir zaman büyük olmaz. Bu yüzden Bölüm 10'da "açık kalır" denen yer her pencerede en az o kadar açıktır. İki istisna vardır, çünkü orada panelin kenarı ekranın ortasını aşar. Sohbette söz panelinin solunda, yukarıdaki tablonun her penceresinde açık kalan yer x=155'e kadardır. Köken ekranında yazı panelinin üstünde açık kalan yer y=143'e kadardır; orada duran eşyanın en alttaki birkaç pikseli panelin arkasında kalabilir.
 
 **Büst dünya katmanında değil, arayüz katmanındadır.** Yuvası x 36–356 u'dur, alt kenarı alt şeridin üstüdür (y=686 u). `k = max(1, floor(min(320u / 160, 400u / 200)))` tam katıyla büyür ve alt orta dayanağıyla yuvanın altına oturur. Burada `u`, yazı ölçeği %100 iken bir birimin kaç piksel ettiğidir; büst yazı ölçeğiyle büyümez. Söz paneli x=390 u'da başlar, büst ona hiçbir pencerede değmez. Köken ekranında yuva x 140–460 u, alt kenarı y=388 u'dur; yazı paneli büstün altını örter. Değerler `ui-tokens.json` `layout_u.portrait_slot` içindedir.
 
@@ -226,7 +226,7 @@ Dünya katmanı yalnızca `ui-tokens.json` içindeki `world_ramps` listesini kul
 3. **Merdiven:** eğride basamak uzunluğu düzenli artar (1-1-2-3). Karışık basamak düzeltilir.
 4. **Noktalama (dithering):** 4×4 Bayer düzeni. Gök, deniz ve büyük ahşap yüzeyde serbest. Yüzde, elde, simgede ve silüet kenarında yasak.
 5. **Kenar yumuşatma:** elle, en çok bir ara ton. Yarı saydam piksel yok; saydamlık ya vardır ya yoktur. Karartma ve ışık çarpanını motor uygular; çizim dosyasında yarı saydam piksel olmaz. Fener halesi 4×4 Bayer halkasıdır, figürün önüne değil arkasına çizilir.
-6. **Dönme ve küçültme:** motor piksel resmi döndürmez, küçültmez. Uzak gemi ayrıca çizilir.
+6. **Dönme, küçültme ve yön:** motor piksel resmi döndürmez, küçültmez. Uzak gemi ayrıca çizilir. Bütün gemi resimleri (gövde, arma, takım, bayrak, güverte figürü, uzak gemi) pruvası sağa bakacak ve ışığı sağdan alacak biçimde çizilir. Motor yalnızca gemi takımını, bayrağı, figürleri ve dumanıyla birlikte tek parça olarak yatay aynalar: temasta ve savaşta karşı gemi, ganimette alınan gemi, limanda Good Intent. Başka hiçbir resim aynalanmaz.
 7. **Yazı:** resmin içinde yazı yoktur. İlan, tabela ve defter satırı karalama olarak çizilir. Okunacak yazı arayüzdedir.
 
 ### 4.3 Ölçekler
@@ -234,7 +234,7 @@ Dünya katmanı yalnızca `ui-tokens.json` içindeki `world_ramps` listesini kul
 | Ölçek | 1 metre | İnsan boyu | Good Intent | Nerede |
 |---|---:|---:|---|---|
 | S | 2,5 px | 4–5 px | 88×66 px | Takip mesafesi, liman açığı |
-| M | 5 px | 9 px | tekne 100 px, yelkenle 150×125 px | Top mesafesi, borda borda, deniz vardiyası |
+| M | 5 px | 9 px | tekne 100 px, yelkenle 150×125 px | Ateş mesafesi, borda, deniz vardiyası |
 | L | 10 px | 18 px | yalnızca bir parça | Rıhtım insanları |
 | Portre | — | büst 160×200 px | — | Konuşma |
 | Jeton | — | 64×64 px | — | Liste ve oylama |
@@ -283,7 +283,7 @@ Silüet önce sınıfı söyler: direk sayısı ve yelken biçimi yeter. 14 dü�
 | Snov | `ship_snow_*` | Tüccar Snovu |
 | Kıyı gemisi | `ship_coaster_*` | Silahlı Kıyı Gemisi |
 | Üç direkli tüccar | `ship_merchantman_*` + `ship_register_kit` | Silahlı Tüccar Gemisi, Kayıtlı İspanyol Tüccarı |
-| Korvet | İlk dilimin varlık listesinde yok; M4'te çizilir | Donanma Korveti |
+| Korvet | İlk dilimin varlık listesinde yok; M4'te çizilir. O güne kadar Bölüm 19'daki geçici eşleme geçerlidir | Donanma Korveti |
 
 Bayrağı temas söyler: veride `contacts[].flag_art` alanı, değerleri `voyage.json` `event_art.flags` listesindedir. Yazılmış on temasın bayrağı:
 
@@ -297,11 +297,12 @@ Bayrağı temas söyler: veride `contacts[].flag_art` alanı, değerleri `voyage
 | `navy_pennant` | `officer_with_a_paper`, `washing_on_the_stay` |
 | bayrak çizilmez | `dry_casks` |
 
-Fark; boya, yelken, bayrak ve güverte kalabalığından gelir. Sonra yazılacak altı düşman bu altı takımdan birini kullanır, yeni gövde açmaz. Donanma gemisi en düzenli olandır: ip gergin, yelken temiz. Tehdit düzenden gelir, korkunç süsten değil. Kotra ve kırmızı ceketli asker çizilmez: ikisi de bu yılların donanmasında yoktur.
+Aynı gövdeyi kullanan gemilerin farkı boyadan, küpeşteden, bayraktan ve güverte kalabalığından gelir. Gövde takımı (`_kit`) yalnızca gövdenin üstüne çizilir, yelkeni değiştirmez. Sonra yazılacak altı düşman bu altı takımdan birini kullanır, yeni gövde açmaz. Donanma gemisi en düzenli olandır: ip gergin, yelken temiz. Tehdit düzenden gelir, korkunç süsten değil. Kotra ve kırmızı ceketli asker çizilmez: ikisi de bu yılların donanmasında yoktur.
 
 ### 5.4 İnsanlar limanda ve gemide
 
 - Karışık ten, yaş ve cinsiyet. Kadınlar iş görür: terazici, tüccar, mavnacı.
+- **Figürler bir kez çizilir.** `ship_deck_hands` ve `port_people` kumaşı `madder_cloth`, teni `skin_weathered` rampasıyla çizilir. Motor iki rampayı figürün sırasına göre başka rampayla değiştirir, ek dosya olmaz. Sıra 0'dan başlar: kumaş `sıra mod 4` ile `madder_cloth`, `indigo_cloth`, `ochre_cloth`, `verdigris_cloth`; ten `(sıra + sıra ÷ 4) mod 4` ile `skin_weathered`, `skin_brown`, `skin_deep`, `skin_olive`. Bölme aşağı yuvarlanır. `[T]`
 - Köleleştirilmiş insanlar mal gibi, arka plan süsü gibi ya da kalabalık dokusu gibi çizilmez. Hikâye gerektiriyorsa yüzü, adı ve işi olan bir kişi çizilir. İskeledeki satış gösterilmez; bakışlardan ve metinden anlaşılır. Bağlayıcı kural: `01-dunya-ve-hikaye.md` bölüm 10.
 - Yerli halktan bir kişi yalnızca adı olan bir karakterse çizilir. Yerli düşman çizilmez.
 
@@ -330,15 +331,17 @@ Silüet kuralı: beş kişi siyah boyandığında bile ayırt edilir. Onaydan ö
 
 Ayrıntıların sahibi `02-karakterler.md` ve `characters.json` dosyasıdır. Aşağısı çizerin kısa listesidir.
 
-| Kişi | Silüet | Değişmez eşya | İfadeler |
-|---|---|---|---|
-| Mercer | Uzun, ince, omuzları direk gibi düz | Porsun düdüğü, düğümlü çetele ipi | sayarken, bekleyen, hayal kırıklığı, utanç, nadir gülümseme |
-| Shaw | Geniş, başı geride, sağ yanını döner | Kolsuz kırmızı yelek, yanağında barut beneği | sırıtan, duymayıp gülümseyen, öfke, top başında, yorgun |
-| Baptiste | Dik, dar omuz, elleri önde | Sapsız, köprüsü tel onarımlı yuvarlak gözlük, meşin defter | dinleyen, kuru gülümseme, ameliyatta, soğuk öfke, kâğıdı uzatan |
-| Cole | Kısa, eğik, iri elli | Tahta tokmak, kulak arkasında kalem | dinleyen, çocuksu sevinç, kaçamak, karaya bakan, yas |
-| Rooke | İnce, yan duran | Kilitli evrak çantası, mürekkepli manşet | hesaplayan, ince alay, yakalanmış, heyecan, utanç |
-| Harrow | Dik, geniş, elleri arkada | Kökende bakımlı lacivert ceket, bir düğmesi eksik. Dönüşünde düz gri ceket | sakin otorite, yakalanmış, gurur, yorgun kabul; dönüşünde karada, rahat (`ashore`) |
-| Kaptan | Altı hazır gövde, ortak omuz çizgisi. Tarifleri ve kimlikleri (`body_a`–`body_f`) `02-karakterler.md` bölüm 9'dadır; komut da bu kimlikleri taşır | Sade ceket, seyir defteri | tek ifade: dinleyen |
+| Kişi | Silüet | Değişmez eşya | Ten rampası | Saç | İfadeler |
+|---|---|---|---|---|---|
+| Mercer | Uzun, ince, omuzları direk gibi düz | Porsun düdüğü, düğümlü çetele ipi | `skin_weathered` | gri, kısa kesilmiş | sayarken, bekleyen, hayal kırıklığı, utanç, nadir gülümseme |
+| Shaw | Geniş, başı geride, sağ yanını döner | Kolsuz kırmızı yelek, yanağında barut beneği | `skin_weathered` | koyu kestane, ensede bağlı | sırıtan, duymayıp gülümseyen, öfke, top başında, yorgun |
+| Baptiste | Dik, dar omuz, elleri önde | Sapsız, köprüsü tel onarımlı yuvarlak gözlük, meşin defter | `skin_deep` | siyah, kısa; şakakları kır | dinleyen, kuru gülümseme, ameliyatta, soğuk öfke, kâğıdı uzatan |
+| Cole | Kısa, eğik, iri elli | Tahta tokmak, kulak arkasında kalem | `skin_brown` | seyrek, kırlaşmış | dinleyen, çocuksu sevinç, kaçamak, karaya bakan, yas |
+| Rooke | İnce, yan duran | Kilitli evrak çantası, mürekkepli manşet | `skin_weathered` | düz kahverengi, ensede bağlı | hesaplayan, ince alay, yakalanmış, heyecan, utanç |
+| Harrow | Dik, geniş, elleri arkada | Kökende bakımlı lacivert ceket, bir düğmesi eksik. Dönüşünde düz gri ceket | `skin_weathered` | kır, düzgün taranmış | sakin otorite, yakalanmış, gurur, yorgun kabul; dönüşünde karada, rahat (`ashore`) |
+| Kaptan | Altı hazır gövde, ortak omuz çizgisi. Tarifleri ve kimlikleri (`body_a`–`body_f`) `02-karakterler.md` bölüm 9'dadır; komut da bu kimlikleri taşır | Sade ceket, seyir defteri | gövdeye göre, aynı bölümde | gövdeye göre, aynı bölümde | tek ifade: dinleyen |
+
+**Ten ve saç sahibin onayını bekler** (`approval: owner`, `02-karakterler.md` bölüm 1), altı kaptan gövdesi gibi. Onaydan önce bu altı kişinin büstü ve jetonu çizilmez.
 
 Kaptanın yüzü duygu göstermez, çünkü kaptanın ne hissettiğini oyuncu bilir. Gövde seçimi hiçbir sayıyı değiştirmez. Ten ayrı bir seçim değildir; her gövdenin teni sabittir. Zamir de gövdeden ayrı seçilir.
 
@@ -359,22 +362,25 @@ Kart arayüz katmanındadır. Ölçü 142×226 u, yazı sütunu 122 u; Türkçe 
 | Üst kenar | Aile rengi, 6 u şerit ve aileye özgü kesik | Aile önce kesikten, sonra renkten anlaşılır |
 | Sol üst | Komuta bedeli, tuz renginde daire | En büyük sayı budur |
 | Sağ üst | Barut bedeli, simge + sayı | Bedel yoksa hiç çizilmez |
-| Resim | 128×84 px piksel resim | Güvenli alan 96×63 |
+| Resim | 128×84 px piksel resim | Güvenli alan 96×63. Güvenli alanın sağ alttaki 16×16 pikseline önemli şey konmaz, amblem örter |
+| Resmin sağ alt köşesi | Aile amblemi, 20×20 u katran kare içinde 16 u çizgi simge, aile renginde | `crd_frame` çiziminin parçasıdır |
 | Ad | 15 u, en çok iki satır | |
 | Metin | Kartın `face` alanı: 13 u, en çok dört satır, her dilde en çok 70 karakter | Yalnızca etki ve "Tutmazsa" bölümü. Kesin sayı yazılır; "biraz", "güçlü" gibi söz yok |
-| Alt sol | Yasal mesafe: üç `ico_range` simgesi (takip, top, borda borda). Yasal olmayan soluk ve üstü çizgilidir | Her kartta üçü de durur |
+| Alt sol | Yasal mesafe: üç `ico_range` simgesi (takip, ateş, borda). Yasal olmayan soluk ve üstü çizgilidir | Her kartta üçü de durur |
 | Alt sol, simgelerin yanı | Şart çipleri: "Konum +2", "düşman arması ≤ yarı". Bir kez kullanılanda `ico_combat_core` `exhaust` | En çok iki çip. Sağlanan şart düz, sağlanmayan taralı |
 | Alt sağ | Sıradaysa sıra numarası | |
 
 Aile adı kartta yazmaz; üst kesikten ve amblemden okunur, ekran okuyucu adını söyler. **Odaktaki kartın tam metni** (`text`) emir sırası panelinin üstünde açılır: şart, etki, tutmazsa ne olacağı, kartın nereye gideceği. Odak karttan çıkınca ve tur oynarken kapanır, çünkü düşman gemisinin kıç yarısını örter. `face` metninin sahibi `combat/cards.json` dosyasıdır; kısaltmayı arayüz yapmaz.
 
-| Aile | Kart türü (`archetype`) | Üst kesik | Renk |
-|---|---|---|---|
-| Yelken | `maneuver`, `evasion` | Sağa yükselen tek eğik | `#8DB4D9` |
-| Ateş | `gunnery` | Üç kısa diş | `#E58F5B` |
-| Rampa | `boarding` | Ortada tek V | `#DB8093` |
-| Gözdağı | `intimidation` | Bayrak kuyruğu | `#E4E2C8` |
-| El | `support`, `defense` | Düz | `#A9C66B` |
+| Aile | Kart türü (`archetype`) | Üst kesik | Amblem | Renk |
+|---|---|---|---|---|
+| Yelken | `maneuver`, `evasion` | Sağa yükselen tek eğik | üçgen yelken | `#8DB4D9` |
+| Ateş | `gunnery` | Üç kısa diş | gülle ve üç kıvılcım | `#E58F5B` |
+| Rampa | `boarding` | Ortada tek V | çapraz iki pala | `#DB8093` |
+| Gözdağı | `intimidation` | Bayrak kuyruğu | çatal uçlu flama | `#E4E2C8` |
+| El | `support`, `defense` | Düz | açık el | `#A9C66B` |
+
+Kesik, şeridin altına 8 u iner ve aile rengiyle doludur. Üç diş 12'şer u, V 24 u, bayrak kuyruğu 36 u geniştir; üçü de kartın ortasındadır. Bayrak kuyruğunun alt kenarı iki sivri uçla biter. Tek eğik kartın bütün genişliğinde soldan sağa 8 u yükselir. `[T]`
 
 **Durumlar.** Oynanabilir: düz. Sırada: 14 u yukarı çıkar ve numara alır. Kapalı: çapraz taralı zemin, metnin yerine **neden oynanamadığı** yazılır. Subay kartı: sağ altta kişinin jetonu. Yükseltilmiş: ad yanında çentik. Geçici hasar veya yorgunluk kartı: sol kenarı yırtık, "kalkma koşulu" satırı zorunlu.
 
@@ -395,8 +401,8 @@ Köken kararları ve seçim de `art` taşır; yanlarındaki büstü `bust` alan�
 | Eşya kutusu | 64×64 px; sandal, top ve sis kümesi gibi geniş olanlar 96×48 ya da 96×64 px. Dayanak alt orta |
 | Ölçek | Yakın plan. Geminin ölçeğine bağlı değildir, sahnenin içindeki eşyayla yarışmaz |
 | Olayda yeri | y=236 çizgisinde üç yer: x=180, 80, 280. İlk yazılan eşya ortaya (x=180) konur ve en önde çizilir |
-| Gemili sahnede yeri | `open_sea`, `storm_sea`, `shoal_water`, `wreck_ground`: eşya yerleri x=300, 40, 236. Gemi x=86–214 arasındadır |
-| Mürettebat sahnesinde yeri | Yalnızca ilk eşya görünür: x=146, y=142 çizgisi, büstün üstündeki raf. `main_deck`, `quay` ve deniz sahnelerinde mürettebat sahnesinin eşyası çizilmez, çünkü orada raf yoktur |
+| Gemili sahnede yeri | `open_sea`, `storm_sea`, `shoal_water`, `wreck_ground`: eşya yerleri x=300, 40, 236. Gemi x=86–214 arasındadır. `boat`, `bird` ve `fog_bank` dışında bir eşya varsa eşyanın altına, tuvalin bütün genişliğinde bir güverte kenarı çizilir: `port_kit_quay` `planks` karosunun üst 8 pikseli, y=236–244. Böylece eşya suyun üstünde durmaz, yeni çizim de gerekmez |
+| Mürettebat sahnesinde yeri | Yalnızca ilk eşya görünür: x=104, y=142 çizgisi, büstün üstündeki raf. `main_deck`, `quay`, `harbour`, `chart_table`, `capstan_head` ve dört deniz sahnesinde mürettebat sahnesinin eşyası çizilmez, çünkü orada raf yoktur |
 | Köken ekranında yeri | Yazı panelinin üst kenarı: y=150 çizgisinde x=280, 352, 424 |
 | Çizilmemiş eşya | M3 ve M4 yapımında sahne o eşyasız açılır, yer tutucu basılmaz. Sürüm yapımında 48'i de bulunur |
 
@@ -595,6 +601,7 @@ Niyet ayrıca düşmanın kendi gövdesini ya da armasını onarıyorsa ilk simg
 | Parlama | Saniyede en çok 2, ekranın en çok %25'i. Parlama ayarı %50'de karenin küçüğünü (`small`) kullanır; %0'da parlama kareleri atlanır ve yalnızca duman çizilir |
 | Sprite hızı | 8 kare/sn, deniz 6 kare/sn |
 
+- **Yağmur ve bulut.** Karo ya da bant kayar, ayrı kare çizilmez. Hafif yağmur saniyede 192 piksel aşağı ve 48 piksel sola, sağanak 224 aşağı ve 112 sola kayar; ikisi de saniyede 8 adımla. Uzak bulut bandı saniyede 2, yakın bant 4 piksel sola kayar. Az hareket açıkken hepsi yerinde durur. `[T]`
 - Her onay tuşu süren adımı bitirir. Basılı tutmak bütün gösterimi bitirir. Sonuç aynıdır.
 - **Az hareket** açıkken her şey yerinde değişir, 80 ms geçiş kalır. Sarsıntı, parlama, bulut kayması ve paralaks kapanır.
 - Hiçbir karar süreyle sınırlı değildir. `[P]`
@@ -603,7 +610,7 @@ Niyet ayrıca düşmanın kendi gövdesini ya da armasını onarıyorsa ilk simg
 
 ## 10. Dört hedef kare
 
-Bunlar M3'ten önce son kalitede bitirilecek dört karedir. Koordinatlar 640×360 güvenli alandadır. Boyama 864×408 tuvalde yapılır. Arayüzün kapattığı yerler 1280×720 penceredeki taslak HTML'den alınmıştır; başka pencerede açık yer küçülmez (Bölüm 4.1).
+Bunlar M3'ten önce son kalitede bitirilecek dört karedir. Koordinatlar 640×360 güvenli alandadır. Boyama 864×408 tuvalde yapılır. Arayüzün kapattığı yerler 1280×720 penceredeki taslak HTML'den alınmıştır; başka pencerede açık yer küçülmez, sohbet ve köken ekranı dışında (Bölüm 4.1).
 
 Her istem taslağının sonuna aynı kuyruk eklenir:
 
@@ -645,17 +652,17 @@ Elle temizlik:
 | Konu | Karar |
 |---|---|
 | Amaç | "Burada kural yok, iş var." Nassau, İlan aşaması: yarık %25, `port_nassau_back` `open`, kapıda okunmaz bir kâğıt. |
-| Kadraj | Ufuk y=150. Baraka sırası y 130–172, rıhtım y 172–205. Solda tepede bakımsız kale. Good Intent S ölçekte, x=520. |
+| Kadraj | Ufuk y=150. Baraka sırası y 130–172, rıhtım y 172–205. Tepede bakımsız kale, iş listesinin hemen sağında: x 232–288, y 98–122. Good Intent S ölçekte, x=520, pruvası sola. |
 | Arayüz | Solda x 16–204 iş listesi. Altta x 216–624, y 213–336 iki panel. |
 | Işık | Yarık x=470, y=90. Barakalar arkadan aydınlanır, ön yüzler gölgede. Pencereler açık, üçünde fener. |
 | Palet | `wood`, `sail`, `sand`, `storm`. Giysi rengi en çok dört. |
 | Odak | Terazi başındaki kalabalık, x=300. İkinci bakış: gemi. |
 | Okunmalı | Baraka ve çadır karışımı, boş topların baktığı kale, çalışan insanlar, bayraksız tekneler. |
-| Oyunda kurulumu | Gök, `port_nassau_back` (−112, −28), rıhtım, eşya ve insanlar Bölüm 7.3'ün `quay` tablosundaki gibi; eşya ve insanlar 170 piksel sağa kayar, kâğıt x=236'daki kapıya asılır. Kulübe ve çadırların dayanağı alt orta, y=172; x=215'ten başlayarak 47 arayla sekiz yer. Nassau: `port_kit_shack` `small`, `port_kit_tent` `closed`, `port_kit_shack` `open_front`, `port_kit_shack` `wide`, `port_kit_tent` `open`, `port_kit_shack` `small`, `port_kit_shack` `wide`, `port_kit_tent` `closed`. Harbour Adası: `port_kit_white_house` `large`, `small`, `small`, `large`, `small`, `large`, `small`, sonda `port_kit_shack` `small`. Limanda ayrıca `spars` x=400, `net` x=450, `crate` x=560, `anchor` x=600, hepsi y=206; `port_palm` x=205, 372, 470, y=176, rotada `storm` varsa `wind`, yoksa `still`. Good Intent `ship_good_intent_far`, su çizgisi y=172 |
+| Oyunda kurulumu | Gök, `port_nassau_back` (−112, −28), rıhtım, eşya ve insanlar Bölüm 7.3'ün `quay` tablosundaki gibi; eşya ve insanlar 170 piksel sağa kayar, kâğıt x=236'daki kapıya asılır. Sıra arkadan öne: gök, yarık, liman arkası, Good Intent, kulübe ve çadırlar, palmiye, sandal, rıhtım, eşya, insanlar, yağmur. Kulübe ve çadırların dayanağı alt orta, y=172. İlk altısı x=215'ten başlayarak 47 arayla, son ikisi x=590 ve 618'de durur; aradaki açıklık Good Intent'indir. Nassau: `port_kit_shack` `small`, `port_kit_tent` `closed`, `port_kit_shack` `open_front`, `port_kit_shack` `wide`, `port_kit_tent` `open`, `port_kit_shack` `small`, `port_kit_shack` `wide`, `port_kit_tent` `closed`. Harbour Adası: `port_kit_white_house` `large`, `small`, `small`, `large`, `small`, `large`, `small`, sonda `port_kit_shack` `small`. Öbür limanlar Harbour Adası'nın sırasını kullanır. Limanda ayrıca `spars` x=400, `net` x=450, `crate` x=560, `anchor` x=600, hepsi y=206; `port_palm` x=205, 372, 440, y=176, rotada `storm` varsa `wind`, yoksa `still`. Good Intent `ship_good_intent_far`, aynalı (Bölüm 4.2), su çizgisi y=172 |
 
 İstem taslağı:
 
-> `Early 18th century makeshift harbour town on low sandy ground: plank shacks with gabled roofs, tents of old sailcloth, barrels and rope on a sand landing, a neglected small stone fort on a low ridge at left, many small sloops at anchor without flags. Working people carrying and weighing goods, women and men, mixed ages. Heavy storm sky, one gap of pale gold light behind the anchored masts at right.`
+> `Early 18th century makeshift harbour town on low sandy ground: plank shacks with gabled roofs, tents of old sailcloth, barrels and rope on a sand landing, a neglected small stone fort on a low ridge left of the centre, many small sloops at anchor without flags. Working people carrying and weighing goods, women and men, mixed ages. Heavy storm sky, one gap of pale gold light behind the anchored masts at right.`
 
 Elle temizlik:
 
@@ -671,14 +678,32 @@ Elle temizlik:
 | Konu | Karar |
 |---|---|
 | Amaç | Mesafe ve niyet bir bakışta anlaşılır. |
-| Kadraj | Ufuk y=150. Top mesafesinde sen solda x=220, düşman sağda x=428, su çizgisi y=214, M ölçek. Aralarında en az 60 piksel boş su. |
-| Öbür mesafeler | Takip: S ölçek, x=180 ve x=460. Borda borda: M ölçek, x=262 ve x=386. Su çizgisi hep y=214 |
+| Kadraj | Ufuk y=150. Ateş mesafesinde sen solda x=220, düşman sağda x=428, su çizgisi y=214, M ölçek. Aralarında en az 60 piksel boş su. |
+| Öbür mesafeler | Takip: S ölçek, x=180 ve x=460. Borda: M ölçek, x=262 ve x=386. Su çizgisi hep y=214 |
 | Arayüz | Üstte üç panel, y 34–136. Altta kartlar ve emir sırası, y 216–336. |
-| Görünen pencere | x 140–500, y 110–214. Sınıfı, hasarı ve bayrağı anlatan her şey bu pencerenin içinde kalır: bayrak kıç direğinde, su çizgisinden en çok 60 piksel yukarıda; yırtık alt yelkendedir; direk sayısı 100 pikselin altında da okunur. Direk uçları panelin arkasında kalabilir |
+| Görünen pencere | x 140–500, y 110–214; y=136'dan aşağıda ekranın bütün genişliği. Sınıfı, hasarı ve bayrağı anlatan her şey bu pencerenin içinde kalır: bayrak kıç gönderinde, su çizgisinden en çok 60 piksel yukarıda; yırtık alt yelkendedir; direk sayısı 100 pikselin altında da okunur. Direk uçları panelin arkasında kalabilir |
 | Işık | Yarık iki geminin arasında, x=324, y=126. İki yelken de iç yandan aydınlanır. |
 | Palet | `sea_*` koyu yarısı, `sail`, `wood`, `storm`. Ateş anında `light`. |
 | Odak | Namlu dumanının iki gemi arasındaki şeridi. |
 | Okunmalı | Kim solda, kim sağda; bordalar; yırtık yelken; güvertedeki adam sayısı. |
+| Oyunda kurulumu | Arkadan öne: `env_sky_base` (−112, −24); `env_light_break` ortası (324, 126); `env_horizon_haze` (−112, 144); `env_sea_<bölge>` `far` y=150, `middle` y=184, `near` y=248; `env_sea_glint` x=324, y=152 (`narrow`), 184 ve 216 (`by_glint`); soldaki gemi; sağdaki gemi, aynalı; `vfx_wake`; duman ve öbür efektler; `env_rain`; `vfx_night_mask`. Dayanak, `repeat` ve `by_` sözleri Bölüm 7.3'ün deniz tablosundakiyle aynıdır. Bir geminin kendi sırası: gövde, gövde takımı, arma, figürler, bayrak |
+
+**Gemideki yerler.** Hepsi M ölçekte, geminin dayanağından (ortası, su çizgisi) ölçülür. Eksi x kıç yanıdır, eksi y yukarıdır. Aynalanan gemide x'in işareti döner. `[T]`
+
+| Ne | x | y | Not |
+|---|---|---|---|
+| Güverte figürü, ayak altı | −4, −30, 22, −43, 35, −17, 9 | Küpeşte: 32 piksel yüksek gövdede −15, 36'da −17, 44'te −22 | Listenin ilk 7, 5 ya da 3 yeri. Gövde, küpeştesi ortada bu yüksekliğe gelecek biçimde çizilir |
+| Bayrak, gönderin tepesindeki köşe | Good Intent, beratlı, rakip ve kıyı gemisi −56; kiralık şalopa −64; snov −64; üç direkli −80 | −60; snovda −57 | Bayrak bu köşeden kıça doğru uzanır. Gönder arma resminin parçasıdır ve her durumunda çizilir. Temas iki bayrak söylüyorsa flama bu köşede, sancak 14 piksel altındadır |
+| Namlu alevi, ortası; duman `puff`, alt ortası | −25, −10, 5, 20 | −8 | Geminin kaç topu olursa olsun dört yer |
+| Gövdeye isabet, `vfx_splinters` `hull`, ortası | 0 | −8 | Vurulan gemide |
+| Armaya isabet, `vfx_splinters` `spar` ve `vfx_rope_snap`, ortası | 0 | −70 | Vurulan gemide |
+| Suya düşen gülle, `vfx_splash`, alt ortası | 0 | 6 | Hedef gemide. M ölçekte `near`, S ölçekte `far` |
+| Köpük, `vfx_wake`, alt ortası | 0 | 8 | Rotada `storm` varsa `fast`, yoksa `slow` |
+| Yangın, `vfx_fire_small`, alt ortası | 50 | Küpeşte | Yangın koşulu sürerken |
+
+İki şey gemiye değil sahneye bağlıdır: duman `bank`, son toptan sonra iki geminin arasında, alt ortası (324, 222); `vfx_hook_line`, borda bordayken, ortası (324, 190).
+
+**Takip mesafesinde** (S ölçek) bütün sayılar yarıya iner ve sıfıra doğru yuvarlanır. Bayrak aynı resimdir, küçültülmez. Alev orada hep `small` durumudur. Güverte figürü, köpük ve yangın çizilmez, çünkü yalnızca M ölçekte vardır.
 
 İstem taslağı:
 
@@ -781,7 +806,7 @@ licensed/<tür>/<asset_id>__<durum>[_<kare>].<ogg|wav|png|ttf>
 
 - Ad küçük harf, alt çizgi, İngilizce. Örnek: `chr_baptiste_bust__cold_anger.png`, `ship_snow_rig__torn_03.png`.
 - `_final`, `_new`, `_latest`, sürüm numarası ve kişi adı yasaktır.
-- Piksel PNG: kayıpsız, en yakın komşu süzgeci, mipmap kapalı. Dayanak noktası gemide su çizgisinin ortası, figürde ayak altı, büstte alt orta.
+- Piksel PNG: kayıpsız, en yakın komşu süzgeci, mipmap kapalı. Dayanak noktası gemide su çizgisinin ortası, figürde ayak altı, büstte alt orta, bayrakta sağ üst köşedir. Gemi dosyasında dayanak x'te resmin ortasıdır; su çizgisi alt kenardan M ölçekte 6, S ölçekte 3 piksel yukarıdadır.
 - Ses: kaynak 48 kHz 24 bit WAV. Oyunda müzik ve ortam OGG, kısa sesler WAV.
 
 ### 11.3 Manifest alanları
@@ -843,11 +868,13 @@ Kurallar:
 |---|---|
 | Üst şerit, sol | Yer ve zaman |
 | Üst şerit, orta | Gemi değerleri **veya** dört sütun. Ekran seçer; oyuncu H ile çevirir |
-| Üst şerit, sağ | Ortak kasa, Kaptanın Payı (eşiğe göre çubuk), Baskı. Tur ekranlarının hepsinde durur; ilk açılış, ana menü, yeni tur, kaptan, özet ve ayarlarda yoktur |
+| Üst şerit, sağ | Ortak kasa, Kaptanın Payı (eşiğe göre çubuk), Baskı. Tur ekranlarının hepsinde durur; ilk açılış, içerik notu, ana menü, profil, seyir defteri, künye, yeni tur, kaptan, özet ve ayarlarda yoktur |
 | Alt şerit | O ekranda çalışan tuşlar. Kullanılan aygıta göre resim değişir |
 | Orta | Bir ana soru, bir ana düğme |
 
-Gemi değerleri: köken, satış, liman, deste ve talim, donanım, harita, vardiya başı, vardiya olayı, sakin vardiya, gözlem, temas, savaş sonu, ganimet, kart teklifi, toparlanma, hesap kapatma, kapanış. Sütunlar: bölüşme, sohbet, dilekçe, meydan okuma uyarısı, oylama, Maddeler, mürettebat paneli, kaptanın hesabı, Rooke'un bedeli. Savaşta orta bölmede hazırlık, barut ve ganimet bütünlüğü durur, çünkü öbür değerler yan panellerdedir.
+Gemi değerleri: köken, satış, liman, deste ve talim, donanım, harita, vardiya başı, vardiya olayı, sakin vardiya, gözlem, temas, savaş sonu, ganimet, kart teklifi, toparlanma, hesap kapatma, kapanış. Sütunlar: bölüşme, sohbet, dilekçe, meydan okuma uyarısı, oylama, kurucu Maddeler, Maddeler, mürettebat paneli, kaptanın hesabı, Rooke'un bedeli. Savaşta orta bölmede hazırlık, barut ve ganimet bütünlüğü durur, çünkü öbür değerler yan panellerdedir.
+
+**Ortak kasaya basınca** "Neden değişti?" penceresinin yerinde üç satır açılır: kasa, ihtiyat ve borç. Her borcun yanında vadesine kaç liman uğrağı kaldığı yazar. Satıra basınca o sayının geçmişi açılır.
 
 ### 12.4 Yazı
 
@@ -892,8 +919,9 @@ Caslon, döneme yakın bir İngiliz harf ailesinin soyundandır; kumpanyanın se
 | Hesap kapatma | İki yol, Çıkışlar, Kapanış hesabı |
 | Kapanış | O adımın sorusu, Biten adımlar |
 | Özet | Anlar, Son hesap, Açılanlar |
+| Seyir defteri | Turlar, Açılanlar |
 | Ayarlar | Bölümler, Ayarlar, Örnek |
-| İlk açılış, Ana menü, Yeni tur, Kaptan, Vardiya başı, Sakin vardiya, Gözlem, Kaptanın hesabı, Meydan okuma uyarısı, Duraklat | Tek sayfa, dikey kayar |
+| İlk açılış, İçerik notu, Ana menü, Profil, Künye, Yeni tur, Kaptan, Kurucu Maddeler, Vardiya başı, Sakin vardiya, Gözlem, Kaptanın hesabı, Meydan okuma uyarısı, Tur günlüğü, Duraklat | Tek sayfa, dikey kayar |
 
 Örnek: taslaktaki "Olay %150" ve "Bölüşme %200" ekranları.
 
@@ -915,7 +943,7 @@ Caslon, döneme yakın bir İngiliz harf ailesinin soyundandır; kumpanyanın se
 - Bütün tuşlar değiştirilebilir. Fare her yerde çalışır, hiçbir yerde zorunlu değildir.
 - **Odak kaybolmaz.** Ekran açılınca ilk anlamlı seçenekte durur. Pencere kapanınca eski yerine döner.
 - "Öne al" düğmesi yalnızca sıraya konmuş kart odaktayken görünür ve sıranın ikinci kartından başlayarak açıktır. İki tuşa birden basmak hiçbir iş için şart değildir.
-- **Odak = önizleme, onay = seçim, basılı tutma = geri dönülmez.** Basılı tutma iki biçimde gelir. **Doğrudan:** denize açılmak ve paraları dağıtmak. **Onay kutusunun içinde:** oylamayı başlatmak, bayrak indirmek, saklamak, Madde oylatmak, hesabı kapatmak, son sefere çıkmak, turu bırakmak, turu silmek. Kutu üç satırda ne olacağını sayar, ilk odak "Vazgeç"tedir ve hiçbir ayarla kapatılamaz. "İki kez bas" ayarı basılı tutmanın yerine geçer; hiçbir iş basılı tutmayı zorunlu kılmaz.
+- **Odak = önizleme, onay = seçim, basılı tutma = geri dönülmez.** Basılı tutma iki biçimde gelir. **Doğrudan:** denize açılmak ve paraları dağıtmak. **Onay kutusunun içinde:** oylamayı başlatmak, bayrak indirmek, saklamak, Madde oylatmak, hesabı kapatmak, son sefere çıkmak, turu bırakmak, Sakin Sular'a geçmek. Kutu üç satırda ne olacağını sayar, ilk odak "Vazgeç"tedir ve hiçbir ayarla kapatılamaz. "İki kez bas" ayarı basılı tutmanın yerine geçer; hiçbir iş basılı tutmayı zorunlu kılmaz.
 - Odaklanan her öğenin ekran okuyucuya okunacak bir cümlesi vardır: ad, değer, değişim, kapalıysa neden.
 
 ---
@@ -926,9 +954,13 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 
 | Ekran | Oyuncunun sorusu | Kesin | Tahmini | Gizli | Ana eylem |
 |---|---|---|---|---|---|
-| İlk açılış | Rahat okuyor ve oynuyor muyum? | Dört ayar: yazı boyu, karşıtlık, hareket, tuşlar. Her birinin örneği anında | — | — | Oyuna geç |
-| Ana menü | Kaldığım yere mi döneyim? | Son turun yeri, vardiyası, bekleyen karar | — | — | Devam et |
-| Yeni tur | Nasıl bir tur oynuyorum? | Geçmiş, zorluk farkları, eşik, yeminler | — | — | Tura başla |
+| İlk açılış | Rahat okuyor ve oynuyor muyum? | Üstte dil düğmesi; dört ayar: yazı boyu, karşıtlık, hareket, tuşlar. Her birinin örneği anında | — | — | Oyuna geç |
+| İçerik notu | Bu oyun neye değiniyor? | Tek kâğıt | — | — | Devam; yanında "Bir daha gösterme" işareti |
+| Ana menü* | Kaldığım yere mi döneyim? | Son turun yeri, vardiyası, bekleyen karar | — | — | Devam et |
+| Profil | Kim oynuyor? | Üç yuva: son turun yeri, sayfa sayısı | — | — | Seç |
+| Seyir defteri | Ne yaptım, sırada ne açılacak? | Sayfa sayısı, açılış sırası (`progression.json` `between_runs.order`), son yirmi tur ve tohumları | — | — | Turu aç |
+| Künye | Kim yaptı, hangi lisansla? | Adlar, yazı tipi ve kitaplık lisans metinleri | — | — | Geri |
+| Yeni tur | Nasıl bir tur oynuyorum? | Geçmiş, zorluk farkları, eşik, yeminler; "Ayrıntı" altında tohum | — | — | Tura başla |
 | Kaptan | Ben kimim, ne için gidiyorum? | Ad, zamir, portre, hayal; hayalin eşiği ve şartı | — | — | Devam |
 | Köken* | Hangi borçla kaptan oluyorum? | Sütun ve para etkisi | Güvenin yönü | Sonraki köken kararı | Bir seçenek seç |
 | Kurucu Maddeler | Hangi kuralla başlıyoruz? | Beş Maddenin metni ve sayısı | — | — | İmzala |
@@ -937,12 +969,12 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 | Deste ve talim | Hangi kartı değiştireyim? | Bütün kartlar, talim puanı, işin bedeli, 12 kart alt sınırı, uğrakta tek çıkarma hakkı | — | — | Geliştir ya da çıkar |
 | Donanım | Bu yuvaya ne takayım? | Dört yuva; parçanın verdiği, istediği, bağlı kartı, fiyatı; eskinin satış fiyatı | — | — | Al ve tak |
 | Kaptanın hesabı | Bende ne var, neyi borçluyum? | Pay, saklı kese, Rooke'un bedeli ve süresi, son denetimin istediği güven ve bugünkü | — | — | Öde ya da kapat |
-| Harita* | Bu sefer neyi göze alıyorum? | Süre, erzak, karşılaşma yüzdesi, yol etiketleri, gidişin bedeli, kaptanın adının bu ve sonraki seferdeki yüzdesi | Kazanç aralığı | Vardiyaların sırası | Denize açıl |
-| Vardiya başı | Devam etmeden bakmam gereken bir şey var mı? | Vardiya no, hava, erzak, açık sözler; Rooke'un bedeli açıksa ödeme düğmesi | — | Sıradaki vardiyanın türü | Vardiyayı başlat |
+| Harita* | Bu sefer neyi göze alıyorum? | Süre, erzak, karşılaşma yüzdesi, yol etiketleri, gidişin ve kalkışın bedeli, kaptanın adının bu ve sonraki seferdeki yüzdesi, varıştaki hizmetler ve alıcı | Avın ve işin gelir aralığı | Vardiyaların sırası | Denize açıl |
+| Vardiya başı* | Devam etmeden bakmam gereken bir şey var mı? | Vardiya no, hava, erzak, açık sözler; Rooke'un bedeli açıksa ödeme düğmesi | — | Sıradaki vardiyanın türü | Vardiyayı başlat |
 | Vardiya olayı* | Kimi veya neyi feda ederim? | Kaynak, para, Baskı, sütun; kim gördü | Güvenin yönü | Devamı ("Bunun devamı olabilir") | Bir seçenek seç |
 | Sakin vardiya | Bu boşluğu neye harcıyorum? | Her emrin bedeli ve sonucu | — | — | Bir emir ver veya vardiyayı bitir |
 | Gözlem | Bundan ne öğrendim? | Tek bir doğru bilgi | — | — | Devam |
-| Temas | Bu gemiye bulaşayım mı? | Bayrak, boy, değer sınıfı | Gövde ve tayfa aralığı | Yük, Direnç (tanıma 1'de) | Emir ver |
+| Temas* | Bu gemiye bulaşayım mı? | Bayrak, boy, değer sınıfı | Gövde ve tayfa aralığı | Yük, Direnç (tanıma 1'de) | Emir ver |
 | Savaş* | Bu tur neyi kazanıp neyi göze alıyorum? | Kural kitabı bölüm 12'nin tamamı; beş kişiden birinin vurulacağı kayıp sınırı ve yaklaşınca o kişinin adı | Limandaki satış değeri | Sonraki niyetler, destenin sırası | Turu oyna |
 | Savaş sonu | Önce neye el atalım? | Kayıp, yaralı, harcanan, siyasi olgular; vurulan kişinin adı ve kaç vardiya yatacağı; üç emrin her birinin etkisi | — | — | Bir emir ver; emir gerekmiyorsa ganimete geç |
 | Ganimet* | Bu gemiyle ne yapacağız? | Masraf, gemiyi götürecek adam, Baskı ve sütun etkisi, kapalı kararın nedeni | Yükün ve geminin satış aralığı | Kesin fiyat | Dört karardan birini ver |
@@ -956,40 +988,59 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 | Oylama* | Kimi ikna edersem kalırım? | Ağırlık, puan, her satır, çoğunluk | — | Kararsızın son adımı | Oylamayı başlat |
 | Maddeler* | Hangi kuralla yaşıyoruz? | Eski ve yeni metin, sayı, evet ve hayır | — | — | Oylat |
 | Toparlanma | Hangi bedelle kurtuluyorum? | En az iki çıkış ve bedeli | Süre aralığı | — | Bir çıkış seç |
-| Hesap kapatma* | Şimdi mi, bir sefer daha mı? | Kapanış hesabı, son denetimin istediği güven, açık her sözün bedeli, fazladan seferin bedeli, dört çıkışın avcısı, açılış ateşi ve bedeli | Beklenen ek pay | Son seferin ayartması | Hesabı kapat |
+| Hesap kapatma* | Şimdi mi, bir sefer daha mı? | Kapanış hesabı, son denetimin istediği güven, açık her sözün bedeli, fazladan seferin bedeli, son donatımdan sonra geminin hâli, dört çıkışın avcısı, açılış ateşi, ateşten sonra kalan Gövde ve bedeli | Beklenen ek pay | Son seferin ayartması | Hesabı kapat |
 | Kapanış* | Geride kime ne borçlu kalıyorum? | Biten adımların sonucu, son bölüşme, açık her derdin cevapları, kalan pay ve eşik | — | — | Sıradaki adıma cevap ver |
 | Kapanış, söz adımı* | Bu sözün karşılığını veriyor muyum? | Söz, kime verildiği, bedeli, ödeyince kalan pay, reddedince ne olacağı | — | — | Öde ya da reddet |
 | Kapanış, çıkış adımı* | Hangi kapıdan çıkıyorum? | Her çıkışın vardiyası, payı, Baskısı, güveni, avcısı, açılış ateşi, varış limanı; kapalıysa nedeni; bugünkü sayım | — | Son seferin ayartması | Son sefere çık |
-| Özet* | Bu tur neden böyle bitti? | Altı an, son hesap, son oylama, varsa "Son avdan payın" | — | — | Yeni tura başla |
+| Özet* | Bu tur neden böyle bitti? | Altı an, son hesap, son oylama, varsa "Son avdan payın", tohum | — | — | Yeni tura başla |
 | Ayarlar* | Oyunu bana nasıl uydururum? | Anında örnek | — | — | Değiştir |
-| Duraklat | Ne yapıyordum? | Bekleyen karar, son üç olay | — | — | Devam et |
+| Duraklat* | Ne yapıyordum? | Bekleyen karar, son üç olay | — | — | Devam et |
+| Tur günlüğü | Bu turda ne değişti? | Turun bütün değişimleri, yeniden eskiye | — | — | Geri |
 
-`*` işaretli ekranların taslağı HTML dosyasındadır. Öbürleri aynı parçalardan kurulur:
+`*` işaretli ekranların taslağı HTML dosyasındadır. Öbürleri aynı parçalardan kurulur. Yeri ölçüyle yazılması gerekenler ve taslağı olmayanlar:
 
-- **İlk açılış:** ayarlar ekranının dört satırı ve örnek kutusu. Bir kez açılır, "Oyuna geç" ile hiçbir şey değiştirmeden de geçilir.
-- **Ana menü:** solda tek dar panel (x 32–352 u): Devam et, Yeni tur, Seyir defteri, Ayarlar, Çık. Gerisi deniz.
-- **Yeni tur:** ayarlar ekranının üç sütunu: solda geçmişler, ortada zorluk ve yeminler, sağda seçilenin farkları ve eşik.
+- **İlk açılış:** ayarlar ekranının dört satırı ve örnek kutusu, üstünde dil düğmesi. Bir kez açılır, "Oyuna geç" ile hiçbir şey değiştirmeden de geçilir.
+- **İçerik notu:** ortada tek kâğıt (`system_texts.json` `content_note`). Oyun her açılışta ana menüden önce, ilk açılışta ayarlardan sonra gösterir. "Bir daha gösterme" işaretlenirse kendiliğinden açılmaz; Künye ekranından yeniden okunur.
+- **Ana menü:** sağda tek dar panel: x 928–1248 u, üst kenarı y=72 u, yüksekliği içeriği kadar, en çok y=672 u. Sırayla Devam et, Yeni tur, Seyir defteri, Profil, Ayarlar, Künye, Çık. Seçili yuva Profil düğmesinde yazar ("Profil 2"). Süren tur yoksa "Devam et" kapalıdır, nedeni yazar. Süren tur varken "Yeni tur" önce Turu bırak onayını açar, çünkü bir yuvada tek tur sürer. Geçici ad yazısı (`ui_wordmark_temp`) x 32–672 u, y 496–656 u'da, geminin altındaki sakin suda durur. Gerisi deniz.
+- **Profil:** ana menünün paneli, aynı yerde. Üç yuva alt alta; boş yuvada "Boş" yazar. Süren tur kendi yuvasında bekler.
+- **Seyir defteri:** harita masasının üstünde tek kâğıt, iki sayfa. *Turlar:* son yirmi turun geçmişi, zorluğu, sonucu, payı, sayfası ve tohumu; "Turu aç" o turun özetini açar. *Açılanlar:* sayfa sayısı, açılanlar ve sıradaki paket.
+- **Künye:** tek kâğıt, dikey kayar. İki yazı tipinin OFL metni ve kitaplıkların lisansları tam olarak okunur. Altında "İçerik notu" düğmesi durur.
+- **Yeni tur:** ayarlar ekranının üç sütunu: solda geçmişler, ortada zorluk ve yeminler, sağda seçilenin farkları ve eşik. En altta kapalı duran "Ayrıntı" açılınca isteğe bağlı tohum alanı çıkar. Alan boşsa tohumu oyun seçer (`07` TK-10).
 - **Kaptan:** yeni tur ekranının ikinci sayfası; dört satır yukarıdan aşağı: ad, zamir, portre, hayal. Ad hazır listeden seçilir (`characters.json` `captain.ready_names`): Ashby, Brandt, Corrigan, Delacroix, Eames, Hallam, Lisle, Maddock, Orme, Pascoe, Thorne, Wyatt. İsteyen kendi adını yazar (en çok 24 karakter); kumandada ekran klavyesi açılır. Yazmak zorunlu değildir.
 - **Kurucu Maddeler:** Maddeler ekranının kâğıdı; beş Madde alt alta, tek düğme.
-- **Vardiya başı:** vardiya ekranının deniz görünümü ve tek dar panel (x 32–352 u). Sağda seçenek sütunu yoktur. Odak "Vardiyayı başlat"tadır.
-- **Gözlem:** vardiya başı ekranının paneli. Bir cümle, onun söylediği tek bilgi ve "Devam".
+- **Vardiya başı:** vardiya ekranının deniz görünümü ve sağda tek dar panel: x 928–1248 u, üst kenarı y=72 u, yüksekliği içeriği kadar, en çok y=672 u. Seçenek sütunu yoktur. Odak "Vardiyayı başlat"tadır.
+- **Gözlem:** vardiya başı ekranının paneli, aynı yerde (x 928–1248 u, y=72 u'dan başlar). Bir cümle, onun söylediği tek bilgi ve "Devam".
 - **Sakin vardiya:** vardiya ekranının seçenek sütunu; seçenekler `voyage.json` `captain_commands` listesidir, sonuncusu "Vardiyayı bitir". Ödenemeyen buyruk kapalı durur ve nedeni yazar.
 - **Deste ve talim:** liman ekranının sol listesi yerine kart ızgarası, sağda odaktaki kartın eski ve yeni metni. Limandaki "Talim puanı harca" satırından açılır.
 - **Kart teklifi:** üç kart yan yana, tam metinleri altında; Al, Geç. 22 karttan sonra "Değiştir" de çıkar ve hangi kartın gideceğini sorar. 26 kartta yalnızca Değiştir ve Geç açıktır.
 - **Donanım:** liman ekranının sol listesinde dört yuva (Batarya, Yelken ve arma, Gövde, Kamara), ayrıntı panelinde parça. Yuva adıyla yazılır, ayrı simgesi yoktur. Kartı 26 sınırını aşacaksa önce hangi kartın çıkacağı sorulur.
 - **Kaptanın hesabı:** bölüşme ekranının kâğıdı, tek sütun. Üst şeritteki Kaptanın Payından açılır. Rooke'un bedeli açıkken "Öde" düğmesi buradadır; satışta, limanda, vardiya başında ve sakin vardiyada basılır, başka ekranda nedeniyle kapalıdır.
-- **Temas:** savaş ekranının yan panelleri ve vardiya ekranının seçenekleri. Tanıma 1'de gemi ufukta tek yelkendir (`env_far_sail` `unknown`, x=300, y=158); tanıma 2'de S ölçekli resmi aynı yerde, su çizgisi y=170'te görünür.
+- **Temas:** solda savaş ekranının kendi gemi paneli (x 32–278 u, y 68–272 u), sağda x 712–1248 u, y 68–272 u'da görülen geminin paneli (bayrak, boy, değer, gövde ve tayfa aralığı), onun altında y 284–672 u'da emirler. Temasın metni solda altta durur (x 32–688 u, alt kenarı y=672 u). Bu ekranda "kim görecek" paneli yoktur. Tanıma 1'de gemi ufukta tek yelkendir (`env_far_sail` `unknown`, x=300, y=158); tanıma 2'de S ölçekli resmi aynı yerde, aynalı, su çizgisi y=170'te, bayrağıyla görünür (Bölüm 10.3).
 - **Toparlanma:** vardiya ekranının aynısı.
 - **Mürettebat paneli:** kişi dosyasının beşli listesi, altında üç grup ve oy çubuğu. Çubuğun altında tek satır, meydan okuma için neyin eksik olduğunu yazar (`06` Bölüm 4).
 - **Meydan okuma uyarısı:** oylama ekranının üst çubuğu ve sağ dökümü. Şerit ve son söz yoktur, çünkü oylama başlamadı; onların yerinde kalan vardiya ve sebep olan dert durur.
-- **Duraklat:** altındaki ekranın üstünde tek dar panel.
-- **Satış:** liman ekranının sol listesi ve bölüşme ekranının defteri. Limana varınca liman işlerinden önce açılır (`07` TK-03, `PortAccountPending`). Yalnızca düşük donatımla bölünebilen hesapta "Bölüşmeye geç" ile "Satışı bitir" yan yana durur. Bu limanın almadığı gemi satırında "Gemiyi bırak" düğmesi vardır; aynı düğme Liman ekranında da kalır.
+- **Duraklat:** altındaki ekranın üstünde tek dar panel, vardiya başı panelinin yerinde. Üstte bekleyen karar ve son üç olay, altında bu sırayla düğmeler. Arkalarındaki çağrılar `07` TK-10'dadır.
+
+  | Düğme | Ne yapar |
+  |---|---|
+  | Devam et | Paneli kapatır |
+  | Ayarlar | Ayarlar ekranını açar |
+  | Sözlük | Sözlük penceresini bütün terimlerle açar |
+  | Tur günlüğü | Tur günlüğü ekranını açar |
+  | Son karara dön | Yalnızca kararı geri alma yardımı açıksa vardır, "Geri Dönüş Yok" turunda hiç yoktur. Son üç noktayı listeler; seçilen noktaya dönülür (`difficulty.json` `rewind_assist`) |
+  | Sakin Sular'a geç | Onay kutusu, sıradaki limandan başlayarak neyin değişeceğini yazar. "Geri Dönüş Yok" turunda ve Sakin Sular'da nedeniyle kapalıdır |
+  | Turu bırak | Her an açıktır. Onay kutusu kaç sayfa geleceğini yazar. Sonra ana menüye dönülür; tur seyir defterine "bırakıldı" diye girer, kayıp sayılmaz |
+  | Ana menü | Tur kayıtta bekler |
+
+- **Tur günlüğü:** altındaki ekranın üstünde tek kâğıt, dikey kayar. Satırları "Neden değişti?" penceresininkiyle aynıdır (Bölüm 16). Duraklat'tan ve o penceredeki "Bütün kayıt" düğmesinden açılır.
+- **Satış:** liman ekranının sol listesi ve bölüşme ekranının defteri. Borç al (20, 40, 60) ve Borcu öde satırları listenin sonundadır; aynı iki satır Liman ekranında "Çarşı" bölümünün sonundadır. Limana varınca liman işlerinden önce açılır (`07` TK-03, `PortAccountPending`). Yalnızca düşük donatımla bölünebilen hesapta "Bölüşmeye geç" ile "Satışı bitir" yan yana durur. Bu limanın almadığı gemi satırında "Gemiyi bırak" düğmesi vardır; aynı düğme Liman ekranında da kalır.
 - **Savaş sonu:** ganimet ekranının kâğıdı ve vardiya ekranının seçenekleri, arkada cerrah köşesinin savaş sonrası hâli. Emirlerin adı, cümlesi ve sayısı `voyage.json` `aftermath_orders` içindedir. Bir şey değiştirmeyecek emir kapalı durur ve nedeni yazar. Kısa kovalamacadan sonra, bir de gemi sağlam ve ağır yaralı yokken, emir sorulmaz.
 - **Rooke'un bedeli:** sohbet ekranının aynısı. Rooke'un `calculating` büstü, tek cümlesi ve iki düğme (`system_texts.json` `division.concealed` ve `concealed_answers`). “Öde” düğmesi bedelin hangi cepten çıkacağını sorar: Kaptanın Payı ya da saklanan kese. Yetmeyen cep kapalı durur. Reddedersen süre işler; o sürede aynı düğme kaptanın kendi hesabında da durur.
 
 **Kendi ekranı olmayan pencereler:**
 
-- **Baskı paneli:** üst şeritteki Baskıya basınca "Neden değişti?" penceresinin yerinde açılır. Aşama, sonraki aşamaya kalan, aşamanın fiyat etkisi, beş aşamanın her birinde "bugün kapatsan" kaç avcı ve ne kadar açılış ateşi. 5. limandan başlayarak uzayan turun bedeli de yazar (`06` Bölüm 4).
+- **Baskı paneli:** üst şeritteki Baskıya basınca "Neden değişti?" penceresinin yerinde açılır. Aşama, sonraki aşamaya kalan, aşamanın fiyat etkisi, beş aşamanın her birinde "bugün kapatsan" kaç avcı ve ne kadar açılış ateşi. 5. seferi kapatan limandan başlayarak uzayan turun bedeli de yazar (`06` Bölüm 4).
+- **Sözlük:** "Neden değişti?" penceresinin yerinde açılır; solda terimler, sağda açıklaması (`content/glossary.json`). F1 ya da sol tetik yalnızca ekrandaki metinlerin terimlerini, Duraklat'taki düğme hepsini listeler.
 - **Öğretici notu:** anlattığı panelin yanında, katran zeminde tek kutu, tek düğme. Ekranın geri kalanını kapatmaz ve karartmaz. Metinler `system_texts.json` `tutorial` içindedir.
 - **Dönüş özeti:** 12 saatten uzun aradan sonra "Devam et" basılınca, bekleyen kararın ekranından önce tek kâğıt. Beş satır, bir düğme (`accessibility.json` `recap`).
 
@@ -997,10 +1048,12 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 
 | Adım | Ne sorulur | Kural |
 |---|---|---|
-| Son bölüşme | Tutum. "Sakla" yoktur | Bölüm 14 ile aynı; öbekler tek satır sayı olarak durur |
+| Son bölüşme | Tutum, donatım payı ve ihtiyattan sayılan. "Sakla" ve "bu limanda yapacakların" yoktur | Bölüm 14 ile aynı; öbekler tek satır sayı olarak durur. Donatım payı yüzde 100'de, ihtiyattan sayılan 0'da açılır (`run.json` `settlement.steps`) |
 | Açık dertler | Her dert için bir kez, dilekçenin cevapları | Artık yapılamayacak iş ve yeni söz kapalıdır, nedeni yazar (`run.json` `settlement.closed_answers`) |
 | Açık sözler | Her söz için bir kez: öde ya da reddet | Cümleler `system_texts.json` `settlement.open_promise`, bedel `run.json` `settlement.promise_price`. Pay yetmiyorsa "öde" kapalıdır |
 | Çıkış | Dört çıkış ve varış limanı | "Son sefere çık" onay kutusu açar. Kutu bugünkü sayımı yazar; rakip kazanabiliyorsa bunu uyarı olarak söyler (`06` Bölüm 4) |
+
+**Denetimden sonra yalnızca eşiğin üstündeki para harcanır.** Payı eşiğin altına indirecek tutum, paydan ödenen sahne seçeneği, dert cevabı ve söz ödemesi kapalıdır; nedeni yazar: "Payın eşiğin altına iner." Harfiyen bölmek ve reddetmek hep açıktır. Çıkışın bedeli indirebilir. Kural `run.json` `settlement.share_floor` alanındadır.
 
 Denetimden sonra pay eşiğin altına düştüyse kapanış durur: ekran nedenini tek cümleyle yazar ve Liman ekranına döner. Ödenen ve satılan öyle kalır. Soru kalmayan adım atlanır.
 
@@ -1044,16 +1097,18 @@ Taslağı olan iki ekranın taslakta görünmeyen düğmeleri:
 | Köken, Vardiya olayı, Sohbet, Toparlanma | İçeriğin kendi `art` alanı |
 | Vardiya başı, Sakin vardiya, Gözlem, Temas | Rotada `storm` varsa `storm_sea`, yoksa `shoals` varsa `shoal_water`, yoksa `wreck_ground` varsa `wreck_ground`, hiçbiri yoksa `open_sea` |
 | Satış, Liman, Deste ve talim, Donanım | Liman karesi (Bölüm 10.2) |
-| Harita, Kurucu Maddeler, Maddeler, Kapanış, Ayarlar | `chart_table` |
+| Harita, Kurucu Maddeler, Maddeler, Kapanış, Ayarlar, Seyir defteri | `chart_table` |
 | Bölüşme | `capstan_head` |
 | Oylama | `top_deck_plan`; limanda `day`, denizde `lamplit` |
 | Meydan okuma uyarısı | `main_deck` |
 | Dilekçe, Mürettebat paneli, Kaptanın hesabı, Rooke'un bedeli, Yeni tur, Kaptan | `captain_cabin`; Yeni tur ve Kaptan ekranında `origin` hâliyle |
-| Savaş, Ganimet, Kart teklifi | Savaş karesi (Bölüm 10.3) |
+| Savaş | Savaş karesi (Bölüm 10.3) |
+| Ganimet, Kart teklifi | Savaş karesinin gök ve denizi, ufuk y=176: deniz sıraları y=176, 210, 274; yarık (282, 116); ışık yolu x=282, y=178, 210, 242. Yalnızca alınan gemi: M ölçek, `struck`, aynalı, x=306, su çizgisi y=262, bayraksız. Kendi gemin çizilmez. Kâğıt ile kararların arasında x 226–376 açıktır; geminin sınıfı ve hasarı orada okunur. Gemi batmış ya da kaçmışsa kart teklifinde deniz boştur |
 | Savaş sonu | `surgeon_corner`, `after_battle` hâliyle |
-| İlk açılış, Ana menü | `open_sea`, Fısıltı aşamasıyla |
+| İlk açılış, İçerik notu, Ana menü, Profil, Künye | `open_sea`, Fısıltı aşamasıyla |
 | Hesap kapatma | `open_sea` |
-| Duraklat | Altındaki ekran, karartılmış |
+| Duraklat, Tur günlüğü | Altındaki ekran, karartılmış |
+| Özet | Bitişe göre; aşağıda "Üç bitiş" |
 
 **Beş kişiden biri vurulunca** yeni ekran açılmaz. Kural `politics.json` `named_crew_state`, cümleler `system_texts.json` `combat` ve `named_crew` içindedir.
 
@@ -1071,9 +1126,11 @@ Taslağı olan iki ekranın taslakta görünmeyen düğmeleri:
 
 **Son avdan payın.** Son seferde ganimet alındıysa özetin son hesabında ayrı bir satırdır (`run.json` `final_voyage.final_score`). Eşiğe eklenmez, hiçbir şey açmaz. Ayartmanın emir düğmesinde önceden aralık olarak yazar: "Sana düşecek: yaklaşık {min}–{max}, eşiğe sayılmaz."
 
-**Yedinci seferden sonra** pay eşiğin altındaysa Liman ekranında "Rota seç" düğmesinin üstünde tek satır durur (`progression.json` `between_runs.abandoned_run.port_line`). Yanındaki "Turu burada bırak" düğmesi onay kutusu açar ve kaç sayfa geleceğini yazar.
+**Özetin alt düğmeleri.** "Yeni tura başla" ana düğmedir. "Aynı tohumla oyna" Yeni tur ekranını, tohum alanı bu turun tohumuyla dolu olarak açar. "Kaptanın defterini aç" Seyir defteri ekranını açar. Tohum alanı ve "Aynı tohumla oyna" 1.0'da herkese açıktır.
 
-**Ayarlar sekmeleri** `accessibility.json` `group` alanından kurulur: Yazı ve görme (`text`, `vision`), Hareket (`motion`), Kumanda (`input`), Ses (`sound`), Anlama ve yardım (`understanding`, `assist`), Görüntü ve dil (pencere, çözünürlük, dil). Liste dikey kayar.
+**Yedinci seferden sonra** Liman ekranında "Rota seç" düğmesinin üstünde "Turu burada bırak" düğmesi de durur; Duraklat'taki "Turu bırak" ile aynı onay kutusunu açar. Pay ile kese eşiğin altındaysa yanında tek satır yazar (`progression.json` `between_runs.abandoned_run.port_line`).
+
+**Ayarlar sekmeleri** `accessibility.json` `group` alanından kurulur: Yazı ve görme (`text`, `vision`), Hareket (`motion`), Kumanda (`input`), Ses (`sound`), Anlama ve yardım (`understanding`, `assist`), Görüntü ve dil (`display`). Liste dikey kayar.
 
 **En küçük düğme** 44×36 u'dur, içindeki yazı küçük de olsa. Yazı boyu yalnızca `ui-tokens.json` `type.scale_u` içindeki on bir değerden biridir.
 
@@ -1126,7 +1183,7 @@ Oyunun kimliği iki ekrandır; birincisi budur. Sahne ırgat başıdır: yuvarla
 
 | Bölüm | İçerik |
 |---|---|
-| Sol, kâğıt | **Hesap defteri.** Yukarıdan aşağı tek yol: satış, kesinti, borç, tazminat, kalan, ihtiyat, donatım, bölüşülecek, pay başına değer, artan. Sıra defterin kendi sırasıdır (`04` Bölüm 2.1) |
+| Sol, kâğıt | **Hesap defteri.** Yukarıdan aşağı tek yol: kasada duran, satış ve ücret, kesinti, borç, tazminat, kalan, ihtiyat, donatım, bölüşülecek, pay başına değer, ihtiyata dönen artan. "Kasada duran", hesaptan önce kasada olan paradır; 0 ise satırı çizilmez. Satırların toplamı böylece hep tutar. Sıra defterin kendi sırasıdır (`04` Bölüm 2.1) |
 | Kâğıdın altı | **Üç ayar.** Donatım payı, ihtiyattan faturaya sayılan, bu limanda yapmayı düşündüğün işler (14.2, madde 5) |
 | Orta, ırgat başı | **Dokuz öbek.** Üç grup, beş kişi, sen. Üstünde güven değişimi, altında tutar, pay sayısı, ad |
 | Orta alt | Tek cümle, Kaptanın Payı ve ortak kasanın eski ve yeni değeri |
@@ -1139,8 +1196,8 @@ Sikke resminin değeri `ceil(dört tutumdaki en büyük öbek / 22)` sekizliktir
 
 1. Ekran "Harfiyen böl" önizlemesiyle açılır, ama hiçbir şey onaylanmış değildir.
 2. Odak bir tutuma gelince masa hemen değişir: sikke öbekleri, defter satırları, güven işaretleri, iki kasa. Farklar + ve − ile yazılır. Odaktaki tutum açık bir sözü tutuyor ya da bozuyorsa düğmede yazar: "Mercer'a verdiğin söz tutulur" ya da "bozulur" (`voyage.json` `promise_rules`).
-3. "Payından vazgeç" alt seçeneği yarısıdır. Krizde (açık bir dert 3 ya da daha ağırsa veya rakip uyarısını verdiyse) "tamamı" da çıkar. Para mürettebata gider, ortak kasaya değil. "Birini ödüllendir" kişiyi sorar ve **rakibini adıyla** yazar.
-4. **Sakla** düğmesi, seçilmeden önce tutarı ve sınırı yazar: "33 sekizlik. Bir kese en çok 35 alır." Tutar ikisinden küçük olandır: satışın yüzde 12'si ya da kesenin aldığı (`economy.json` `purse_holds_at_most`). Seçilince defter eksik tutarla yeniden yazılır, saklanan sikkeler senin öbeğinde kesik çizgiyle durur ve kâğıdın altında "Deftere girmeyen" satırı çıkar. Rooke'un göreceği **kesin** yazılır. Susma koşulu ve Rooke'un şu anki güveni yan yana durur.
+3. "Payından vazgeç" alt seçeneği yarısıdır. Krizde (açık bir dert 3 ya da daha ağırsa veya rakip uyarısını verdiyse) "tamamı" da çıkar. Para mürettebata gider, ortak kasaya değil. "Birini ödüllendir" kişiyi sorar ve **rakibini adıyla**, rakibin açılacak ya da büyüyecek derdini de şiddetiyle ("Kayırma") yazar.
+4. **Sakla** düğmesi, seçilmeden önce tutarı ve sınırı yazar: "33 sekizlik. Bir kese en çok 35 alır." Tutar ikisinden küçük olandır: satış ve ücretin yüzde 12'si ya da kesenin aldığı (`economy.json` `purse_holds_at_most`). Seçilince defter eksik tutarla yeniden yazılır, saklanan sikkeler senin öbeğinde kesik çizgiyle durur ve kâğıdın altında "Deftere girmeyen" satırı çıkar. Rooke'un göreceği **kesin** yazılır. Susma koşulu ve Rooke'un şu anki güveni yan yana durur. Düğme ve onay kutusu, kese saklanmadan önce iki sayıyı da söyler: "Rooke'un susması için {n}, hesap kapanırken {n+1} güven gerekir. Sus payı son denetimi atlatmaz." Üçüncü kesede şu cümle eklenir: "Güven en çok 5 olur. Bu keseler son denetimi geçemez."
 5. **Üç ayar tutumdan bağımsızdır** ve hepsi defteri hemen yeniden yazar. Kuralları `economy.json` `outfitting_hold` ve `reserve` içindedir; komuttaki karşılıkları `outfitting_percent`, `reserve_draw`, `planned_action_ids`.
    - **Donatım payı:** dört düğme, yüzde 0, 50, 100, 125. Ekran 100'de açılır. 125'te "para kasada tutuldu" uyarısı ve Adalet kaybı görünür. Bölüşülecek tutarı toplam payın altına düşüren yüzde kapalıdır ve nedeni yazar.
    - **İhtiyattan say:** 0'dan başlar, oyun kaptan adına artırmaz. Üç düğme: 0, sınırın yarısı, sınırın tamamı; sayıyla yazar. Sınır, bu hesabın ihtiyatı ayrıldıktan sonra ihtiyatta duranın yarısıdır.
@@ -1152,15 +1209,15 @@ Sikke resminin değeri `ceil(dört tutumdaki en büyük öbek / 22)` sekizliktir
 
 | Durum | Ekran |
 |---|---|
-| Donatım %0 iken bile bölüşülecek tutar o günkü toplam paydan az (herkes gemideyken ve kaptan 4 pay alırken 37) | Öbekler boş, tek açıklama satırı, düğme "Satışı bitir" olur |
+| Donatım %0 iken bile bölüşülecek tutar hesabın toplam payından az (herkes gemideyken ve kaptan 4 pay alırken 37) | Öbekler boş, tek açıklama satırı, düğme "Satışı bitir" olur |
 | Hesap yalnızca düşük bir donatımla bölünebiliyor | Tutmayan yüzdeler kapalı. "Paraları dağıt" düğmesinin yanında "Satışı bitir" de açık durur |
 | Ödenmemiş vadeli borç veya tazminat var | Bölüşme açılmaz; o satır işaretlenir ve ödeme düğmesi çıkar |
 | Kaptanın payı 8'den az | "Birini ödüllendir" kapalı: "Vereceğin kadar payın yok. En az 8 gerekir, payın {available}." (`07` TK-04, `allocation_too_small`) |
-| Satış 100'den az veya Rooke yok | "Sakla" kapalı, nedeni yazılı |
+| Satış ve ücret 100'den az veya Rooke yok | "Sakla" kapalı, nedeni yazılı |
 | Açık dertlerin en ağırı 3'ün altında ve uyarı verilmemiş | "Payının tamamı" alt seçeneği **hiç görünmez**, yalnızca "yarısı" kalır |
 | Beş kişiden biri öldü | Açık hesapta öbeği durur. Bir sonraki hesapta kalkar, pay toplamı ve defterdeki pay sayısı değişir |
 | Beş kişiden biri ağır yaralı | Payını alır; öbeği durur, jetonu sargılıdır, tepki satırı söylemez |
-| Son hesap (hesap kapatılırken) | Kapanış ekranında sorulur (Bölüm 13). "Sakla" sunulmaz |
+| Son hesap (hesap kapatılırken) | Kapanış ekranında sorulur; "Sakla" sunulmaz, farkları Bölüm 13 sayar |
 
 ---
 
@@ -1249,6 +1306,8 @@ Ekrandaki **her sayı** bu soruyu cevaplar. `[P]`
 | `mus_politics` | Dilekçe, uyarı | `bed`, `tension`, `release` | Dilekçede `bed`, uyarıda `tension`. Oylama başlayınca **susar**. Kaptan kalırsa `VoteResolved` sonunda `release` |
 | `mus_ends` | Üç bitiş | `won`, `sunk`, `deposed` | Her biri 40–60 sn |
 
+Her parçanın uzunluğu, hızı ve tonu varlık listesinin `notes` sütunundadır `[T]`. Ton hepsinde re minördür, böylece bir işaret öbürüne bağlanır.
+
 Toplam hedef 1.0 için 30–45 dakika müzik. İlk dilimde 14 dosya, öncelikli 8. Bir müzik en çok iki tur döner, sonra 60–120 saniye yalnızca ortam sesi kalır.
 
 ### 17.3 Karıştırma
@@ -1265,7 +1324,8 @@ Toplam hedef 1.0 için 30–45 dakika müzik. İlk dilimde 14 dosya, öncelikli 
 - Yollar: Ana, Müzik, Deniz (ortam), Efekt, Arayüz, Ses. Altısının da ayrı ayarı var.
 - Aynı anda en çok 24 ses. Aynı ses en çok 3 kopya. Top ateşinde kopyalar 40–90 ms arayla başlar.
 - Hedef: bütünleşik −24 LUFS (±2), en çok −1 dBTP, 30 dakikalık oynanışta ölçülür. Bu sayı konsol önerisinden alındı; bağlayıcı bir PC ölçütü bulunmadı.
-- Pencere odağı kaybolunca ses 200 ms'de kısılır, ayar kapatabilir. Mono seçeneği vardır.
+- Pencere odağı kaybolunca ses 200 ms'de susar; `accessibility.mute_in_background` bunu kapatır. `accessibility.mono` bütün yolları tek kanala indirir.
+- **Kanal ve boy.** Kısa sesler (`sfx_*`, `voc_*`) tek kanal, ortam ve müzik iki kanaldır. En uzun boylar `[T]`: arayüz sesi 250 ms (odak 40 ms, basılı tutma sesi 700 ms); sikke, kâğıt, kilit ve adım 800 ms; kişi sesi 900 ms; isabet, su, halat, yelken, tulumba ve rampa 1,5 sn; top, tüfek, çan, tahta ve kalabalık 3 sn; `sfx_water_rising` 8 sn.
 
 ### 17.4 Kritik sesler ve yazıları
 
@@ -1277,10 +1337,10 @@ Aşağıdaki seslerin her biri aynı anda **görünür**. "Önemli" ayarı bunla
 | `sfx_ship_bell__alarm` | `ContactSighted` | [Çan hızlı çalıyor] | [The bell rings fast] | Temas paneli açılır |
 | `sfx_ship_bell__last` | `SunkLatched`, `ship` değeri `player` | [Çan son kez çalıyor] | [The bell rings for the last time] | Gövde 0, ekran kararır |
 | `sfx_gun_fire` | `CardMoved` (`from: queue`), top kartı | [Bizim borda ateşi] | [Our broadside] | Namlu dumanı, kendi bordanda |
-| `sfx_gun_far` | Düşman niyetinin ilk `DamageApplied` olayı: hedef `player.hull` ya da `player.rigging`, mesafe takip ya da top | [Düşman topları] | [Enemy guns] | Namlu dumanı, düşman bordasında |
+| `sfx_gun_far` | Düşman niyetinin ilk `DamageApplied` olayı: hedef `player.hull` ya da `player.rigging`, mesafe takip ya da ateş | [Düşman topları] | [Enemy guns] | Namlu dumanı, düşman bordasında |
 | `sfx_shot_hull` | `DamageApplied`, hedef `player.hull`, gerçek hasar 0'dan büyük | [Gövdeye isabet] | [Hit on the hull] | Gövde çubuğu değişir |
 | `sfx_shot_rig` | `DamageApplied`, hedef `player.rigging`, gerçek hasar 0'dan büyük | [Armaya isabet] | [Hit in the rigging] | Arma çubuğu değişir |
-| `sfx_boarders` | `RangeChanged`, yeni mesafe `alongside`; ya da rampa kartının `CardMoved` olayı | [Rampacılar güvertede] | [Boarders on deck] | Mesafe "Borda borda" olur |
+| `sfx_boarders` | `RangeChanged`, yeni mesafe `alongside`; ya da rampa kartının `CardMoved` olayı | [Rampacılar güvertede] | [Boarders on deck] | Mesafe "Borda" olur |
 | `sfx_pump__fast` | Savaşta `DamageApplied` (`player.hull`), savaş dışında `HullChanged`; `after` ilk kez %33 veya altına inince | [Tulumba hızlandı] | [The pump quickens] | Gövde simgesi yanıp sönmez, çerçeve alır |
 | `sfx_feet_cross` | `VoteResolved` gösteriminde bir kişinin adımı | [{name} senin yanına geçti] ya da [{name}, {rival} tarafına geçti] | [{name} crosses to your side] or [{name} crosses to {rival}] | Jeton şerit değiştirir |
 | `sfx_feet_group` | `VoteResolved` gösteriminde bir grubun adımı | [{group} senin yanına geçti] ya da [{group}, {rival} tarafına geçti] | [The {group} cross to your side] or [The {group} cross to {rival}] | Jeton şerit değiştirir |
@@ -1300,7 +1360,7 @@ Yazı alt şeridin üstünde, koyu zeminde durur. Kendiliğinden kaybolmaz: yeni
 | Ses | Ne zaman | Türkçe yazı | English caption |
 |---|---|---|---|
 | `sfx_shot_water` | Top kartının `CardMoved` olayından aynı kartın `DamageApplied` olayı çıkmadıysa; `card.warning_shot` oynanınca | [Gülle suya düştü] | [Shot falls in the water] |
-| `sfx_muskets` | `small_arms` etiketli kartın `CardMoved` olayı (`from: queue`); düşman niyetinin `player.crew` hedefli `DamageApplied` olayı, mesafe borda borda değilse | [Tüfek yaylımı] | [Musket volley] |
+| `sfx_muskets` | `small_arms` etiketli kartın `CardMoved` olayı (`from: queue`); düşman niyetinin `player.crew` hedefli `DamageApplied` olayı, mesafe borda değilse | [Tüfek yaylımı] | [Musket volley] |
 | `sfx_sail_handling` | `maneuver` etiketli kartın `CardMoved` olayı, top kartları dışında; `DepartedPort` | [Halatlar ve yelken] | [Ropes and canvas] |
 | `sfx_rope_part` | `SystemConditionApplied`, `condition.system.torn_rigging` ya da `condition.system.dismasted` | [Bir halat koptu] | [A line parts] |
 | `sfx_wood_strain` | Denizde Gövde %66 ve altındayken her 40–90 saniyede bir | [Kaburgalar gıcırdıyor] | [The timbers creak] |
@@ -1344,17 +1404,30 @@ Yazıların veri dosyası `ui.tr.po` ve `ui.en.po`'dur (paket M3-06); anahtar `c
 | H | Üst şeridi çevir |
 | G | Klavye veya kumanda resimleri |
 | B | Alttaki taslak çubuğunu gizle |
-| Esc | Pencereyi kapat |
+| Esc | Pencereyi kapat; pencere yoksa Duraklat panelini aç |
 
-Çalışan parçalar: savaşta kart sırası, sıra değiştirme ve odaktaki kartın tam metni; düşmanın teslim çağrısı; bölüşmede dört tutum, donatım, ihtiyat ve işaretlenen iş; sohbette ve çarpışmada satırların akışı; oylamada son sözler ve sonuç; haritada rotalar; kapanışta dört soru; ayarlarda altı sekme, karşıtlık, renk takımı, yazı tipi ve arka plan karartma. Belli bir durumu açan adres ekleri (`#bolusme?crisis=true`, `#kapanis?k=2`, `#hesap?audit=fail` ve öbürleri) dosyanın başındaki açıklamada yazar. Taslakta iki ekran büyük yazıyı gösterir: "Olay %150" ve "Bölüşme %200". Dosya, yazı tipleri kurulu değilse bilgisayardaki benzer tipleri kullanır; satır kırılmaları gerçek tiplerde biraz değişir.
+Çalışan parçalar: savaşta kart sırası, sıra değiştirme ve odaktaki kartın tam metni; düşmanın teslim çağrısı; bölüşmede dört tutum, donatım, ihtiyat ve işaretlenen iş; sohbette ve çarpışmada satırların akışı; oylamada son sözler ve sonuç; haritada rotalar; kapanışta dört soru ve son bölüşmenin iki ayarı; Duraklat panelinin düğmeleri; ayarlarda altı sekme, karşıtlık, renk takımı, yazı tipi ve arka plan karartma. Belli bir durumu açan adres ekleri (`#bolusme?crisis=true`, `#kapanis?k=2`, `#hesap?audit=fail` ve öbürleri) dosyanın başındaki açıklamada yazar. Taslakta iki ekran büyük yazıyı gösterir: "Olay %150" ve "Bölüşme %200". Dosya, yazı tipleri kurulu değilse bilgisayardaki benzer tipleri kullanır; satır kırılmaları gerçek tiplerde biraz değişir.
 
-**Yapılan denetim.** 19 ekran, 74 durumda betikle tarandı: taşan, panelinden çıkan ya da üst üste binen yazı yok; 44×36 u'dan küçük düğme yok; yazı boyları `type.scale_u` içindeki değerler. Karşıtlık çiftleri `ui-tokens.json` içinde ayrıca hesaplıdır. Düğmelere yalnızca oklarla ulaşıldığı 19 ekranın hepsinde sınandı; gerçek arayüzde M3-05'te yeniden bakılır. Tarama yedek yazı tipleriyle yapıldı; gerçek yazı tipiyle M3-06'da yinelenir. **İnsanla kullanım testi yapılmadı.**
+**Yapılan denetim.** 23 ekran, 103 durumda betikle tarandı: taşan, panelinden çıkan ya da üst üste binen yazı yok; 44×36 u'dan küçük düğme yok; yazı boyları `type.scale_u` içindeki değerler (ana menüdeki ad yazısı yazı değil resimdir). Karşıtlık çiftleri `ui-tokens.json` içinde ayrıca hesaplıdır. Düğmelere yalnızca oklarla ulaşıldığı 23 ekranın hepsinde sınandı; gerçek arayüzde M3-05'te yeniden bakılır. Tarama yedek yazı tipleriyle yapıldı; gerçek yazı tipiyle M3-06'da yinelenir. **İnsanla kullanım testi yapılmadı.**
 
 ---
 
 ## 19. İlk oynanabilir dilimin varlık toplamı
 
 Kapsam: Bahama Sığlıkları, Nassau ve Harbour Adası, 36 kart, üç zorunlu düşman gövdesi, beş ana karakter, Harrow, iki kaptan gövdesi. Kıyı gemisinin armasına ve uzaktan çizilen her düşmana ayrı satır açıldı, çünkü motor gemi resmini küçültmez.
+
+**Kapsam yalnızca çizimi sınırlar.** M3 yapımı üç bölgeyi, altı limanı ve yazılmış bütün temasları kurallarıyla taşır. Çizimi olmayan yerin geçici eşlemesi aşağıdadır; M4'te silinir.
+
+| Çizimi olmayan | M3'te yerine geçen |
+|---|---|
+| Öbür iki bölgenin denizi, `env_sea_<bölge>` | `env_sea_bahama` |
+| Öbür iki bölgenin haritası | `map_bahama_chart` |
+| Öbür dört limanın arkası, ev sırası ve sesi | `port_harbour_back`, Harbour Adası'nın sırası (Bölüm 10.2), `amb_harbour_island` |
+| Donanma Korveti | `ship_hired_sloop_*` |
+| Kıyı gemisi, üç direkli tüccar, Kayıtlı İspanyol Tüccarı; çizimleri öncelik 2'dir | `ship_snow_*` |
+| Rakip korsan; çizimi öncelik 2'dir | `ship_privateer_*` |
+
+Öncelik 2 çizim M3'te hazırsa eşleme değil çizimin kendisi kullanılır. Yerine geçen gemi, bayrak ve figür yerlerini de kendi gövdesinden alır (Bölüm 10.3).
 
 | Tür | Satır | Çıktı (kare veya dosya) | Öncelik 1 satırı |
 |---|---:|---:|---:|
@@ -1372,7 +1445,7 @@ Kapsam: Bahama Sığlıkları, Nassau ve Harbour Adası, 36 kart, üç zorunlu d
 | Ses ve müzik | 45 | 120 | 32 |
 | **Genel toplam** | **190** | **800** | **146** |
 
-CSV'de `states` alanı noktalı virgülle ayrılır; `durum*kare` biçimi hareket karesi sayısıdır. Her `state` için onu seçen bir kural vardır: sahne katmanlarında Bölüm 7.3, gemide 5.2 ve 5.3, büstte 6.1, simgede 8, seste 17. `size_px` içinde `u` ile biten ölçü arayüz birimidir. `source_method`: `ai_draft_cleanup`, `hand_pixel`, `hand_vector`, `engine_drawn`, `recorded_foley`, `licensed_library`, `composed`.
+CSV'de `states` alanı noktalı virgülle ayrılır; `durum*kare` biçimi hareket karesi sayısıdır. Her `state` için onu seçen bir kural vardır: sahne katmanlarında Bölüm 7.3, gemide 5.2 ve 5.3, büstte 6.1, simgede 8, efektte 9 ve 10.3, seste 17. `size_px` içinde `u` ile biten ölçü arayüz birimidir. Notlardaki x ve y, 640×360 güvenli alanın sol üst köşesinden ölçülür (Bölüm 7.3). `source_method`: `ai_draft_cleanup`, `hand_pixel`, `hand_vector`, `engine_drawn`, `recorded_foley`, `licensed_library`, `composed`.
 
 **Üretim sırası.** (1) dört hedef kare, (2) beş jeton ve simgeler, (3) Good Intent ve üç düşman, (4) beş büst, (5) kart resimleri, (6) ikinci liman ve öncelik 2.
 
@@ -1385,7 +1458,7 @@ CSV'de `states` alanı noktalı virgülle ayrılır; `durum*kare` biçimi hareke
 | Kod | Ölçüt | Nasıl bakılır | Durum |
 |---|---|---|---|
 | V1 | Metin çiftleri 4,5:1, yüksek karşıtlıkta 7:1 | `ui-tokens.json` hesabı (235 çift) ve taslakta betik | Hesap geçti; en düşük yazı 4,52, yüksek karşıtlıkta 7,78 |
-| V2 | Taslakta taşma, binme, ulaşılamayan düğme yok | Betikle tarama | Taşma ve binme geçti (hedef yazı tipleriyle M3-06'da yinelenir). Oklarla ulaşma 19 ekranın hepsinde geçti; gerçek arayüzde M3-05'te yinelenir |
+| V2 | Taslakta taşma, binme, ulaşılamayan düğme yok | Betikle tarama | Taşma ve binme geçti (hedef yazı tipleriyle M3-06'da yinelenir). Oklarla ulaşma 23 ekranın hepsinde geçti; gerçek arayüzde M3-05'te yinelenir |
 | V3 | Dünya görselinde palet dışı ve yarı saydam piksel yok | `tools/check_art.py` | M1-26'da yazılır, ilk hedef kareden önce biter; M3-22 onu CI'da çağırır |
 | V4 | Dört hedef kare gri tonda okunur, tarih listesi temiz | İki kişi, ayrı ayrı | Kareler çizilince |
 | V5 | 1280×800'de en küçük harf yüksekliği 9 pikselin üstünde | Ekran görüntüsünde ölçüm | M3-06 |

@@ -98,7 +98,7 @@
     ]
   },
 
-  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run. From the next port call the threshold, enemy Hull, undecided votes and the final opening fire are those of calm. Opening cash, trust and pressure are not changed. The run is then recorded as calm.",
+  "changing_level": "Fixed when the run starts. calm may be chosen in the middle of a run, from the pause panel and after a confirmation. From the next port call the threshold, enemy Hull, undecided votes and the final opening fire are those of calm. Opening cash, trust and pressure are not changed. The run is then recorded as calm.",
 
   "save": {
     "handler": "save_rules.save",
@@ -110,7 +110,7 @@
     "same_choice_same_result": "Random state is part of the save. Loading and repeating a choice gives the same result.",
     "quit_anywhere": "Quitting inside a decision returns to that same decision with everything already shown.",
     "ended_run": "The active save becomes an archive record when the run ends.",
-    "abandoned_run": "The player may abandon a run at any time. It is archived as abandoned and is not a loss: the two losses stay the only two. It gives pages only when the seventh voyage was completed before it was abandoned (progression.json between_runs.earned_per_run)."
+    "abandoned_run": "The player may abandon a run at any time, from the pause panel; from the end of voyage 7 the port screen offers it as well. The confirmation says how many pages it will give. It is archived as abandoned and is not a loss: the two losses stay the only two. It gives pages only when the seventh voyage was completed before it was abandoned (progression.json between_runs.earned_per_run)."
   },
 
   "undo": [
@@ -120,7 +120,7 @@
     { "where": "voyage, variant and supplies on the departure screen", "free": true, "until": "DepartPort" },
     { "where": "event, scene, command and contact choice, aftermath order, prize choice, petition answer, answer to an open promise at settlement, answer to Rooke's price, a prize left behind", "free": false, "until": "the press that confirms; confirm_choices adds a second press" },
     {
-      "where": "vote, surrender, concealment, Article vote, SettleAccounts, CommitFinalVoyage",
+      "where": "vote, surrender, concealment, Article vote, SettleAccounts, CommitFinalVoyage, leaving the run, lowering the difficulty",
       "free": false,
       "until": "a separate confirmation lists the consequences, in every setting"
     }
@@ -176,7 +176,7 @@
         "area": "money",
         "value": "company.cash, company.reserve, company.debt",
         "level": "exact",
-        "how": { "tr": "Üç ayrı satır. Borcun vadesi liman sayısıyla yazılır.", "en": "Three separate lines. Debt shows its due date in port calls." }
+        "how": { "tr": "Üst şeritte ortak kasa; basınca üç ayrı satır: kasa, ihtiyat, borç. Borcun vadesi liman sayısıyla yazılır.", "en": "The chest in the top strip; pressing it opens three separate lines: chest, reserve, debt. Debt shows its due date in port calls." }
       },
       {
         "area": "money",
@@ -206,7 +206,7 @@
         "area": "money",
         "value": "port prices, service limits and the stage surcharge",
         "level": "exact",
-        "how": { "tr": "Limanda her işin toplam tutarı ve sınırı, basmadan önce. Baskı aşamasının zammı adıyla yazar.", "en": "In port the total and the limit of each service, before the press. The surcharge of the pressure stage is named." },
+        "how": { "tr": "Limanda her işin toplam tutarı ve sınırı, basmadan önce. Baskı aşamasının zammı adıyla yazar. Varış limanında yük ya da gemi alıcısı yoksa sefer kartı uyarı rengiyle “burada ganimet satılmaz” yazar.", "en": "In port the total and the limit of each service, before the press. The surcharge of the pressure stage is named. If the arrival port buys no cargo or no ships, the voyage card says “no prize can be sold here” in the warning colour." },
         "first_seen": { "tr": "Varış limanının hizmet düzeyleri sefer kartında, fiyatlar limana girince.", "en": "The service levels of the arrival port on the voyage card, the prices on entering the port." }
       },
       {
@@ -260,6 +260,13 @@
       },
       {
         "area": "politics",
+        "value": "the grievance a choice opens",
+        "level": "exact",
+        "how": { "tr": "Düğmenin altında derdin adı, sahibi ve şiddeti: kalkışta, teslimde, birini ödüllendirirken, saklarken (ortaya çıkarsa), açık bir sözü reddederken, grievance etkisi olan ya da dert açan bir olgu yazan seçenekte ve riskte.", "en": "Under the button, the name, owner and severity of the grievance: at departure, on surrender, when one person is rewarded, when a purse is hidden (if it comes out), when an open promise is refused, on an option or a risk with a grievance effect or with a fact that opens one." },
+        "first_seen": { "tr": "O karardan önce, düğmesinin altında.", "en": "Before that choice, under its button." }
+      },
+      {
+        "area": "politics",
         "value": "forming grievance",
         "level": "trend",
         "how": { "tr": "Kişinin yanında bir ünlem: aklında bir şey var.", "en": "A mark beside the person: something is on their mind." },
@@ -274,13 +281,13 @@
           "tr": "Seninle, karşında, kararsız blok sayısı; her oyun toplamı satır satır açılır.",
           "en": "Blocks for you, against you and undecided; every ballot opens into its parts."
         },
-        "first_seen": { "tr": "İlk limandan sonra mürettebat panelinde; dilekçede, uyarıda ve oylamadan önce yeniden.", "en": "In the crew panel from the first port on; again in a petition, in the warning and before the vote." }
+        "first_seen": { "tr": "İlk limandan sonra mürettebat panelinde, ilk turda 3. liman uğrağında; dilekçede, uyarıda ve oylamadan önce yeniden.", "en": "In the crew panel from the first port on, in the first run at port call 3; again in a petition, in the warning and before the vote." }
       },
       {
         "area": "politics",
         "value": "what a formal challenge still needs",
         "level": "exact",
-        "how": { "tr": "Mürettebat panelinde tek satır: gereken dert şiddeti, gereken kesin karşı oy, en erken kaç vardiya sonra gelebileceği, bu dönemde kaç tane kaldığı (politics.json challenge).", "en": "One line in the crew panel: the severity a grievance must have, the votes that must be definitely against you, how many Watches off the earliest one is, how many are left in this term (politics.json challenge)." },
+        "how": { "tr": "Mürettebat panelinde tek satır: gereken dert şiddeti, gereken kesin karşı oy, uyarının en erken kaç vardiya sonra gelebileceği, bu dönemde kaç tane kaldığı (politics.json challenge). 8. vardiya ve bekleme süresi oylamayı değil uyarıyı sınırlar.", "en": "One line in the crew panel: the severity a grievance must have, the votes that must be definitely against you, how many Watches off the earliest warning is, how many challenges are left in this term (politics.json challenge). Watch 8 and the cooldown limit the warning, not the vote." },
         "first_seen": { "tr": "İlk söylenmiş dertle birlikte.", "en": "With the first grievance that is presented." }
       },
       {
@@ -311,8 +318,8 @@
         "area": "politics",
         "value": "trust Rooke needs at the last audit, and his trust today",
         "level": "exact",
-        "how": { "tr": "Kaptanın kendi hesabında ve “Hesabı kapat” ekranında: gereken sayı, bugünkü sayı, tutmazsa ne olacağı. Denetim fiyat söylemez.", "en": "In the captain's own account and on the “Settle accounts” screen: the number needed, the number today, and what happens if it falls short. The audit names no price." },
-        "first_seen": { "tr": "Kese saklandığı anda; en geç hesap kapatmayı onaylamadan önce.", "en": "The moment a purse is concealed; at the latest before settling is confirmed." }
+        "how": { "tr": "“Sakla” düğmesinde ve onay kutusunda, kese saklanmadan önce: susması için gereken ve hesap kapanırken gereken, bir fazlası. Üçüncü kesede: “Güven en çok 5 olur. Bu keseler son denetimi geçemez.” Sonra kaptanın kendi hesabında ve “Hesabı kapat” ekranında: gereken sayı, bugünkü sayı, tutmazsa ne olacağı. Denetim fiyat söylemez.", "en": "On the “Keep some off the books” button and in its confirmation, before a purse is concealed: the trust that keeps him quiet, and the one more he needs when the account is settled. On the third purse: “Trust ends at 5. These purses cannot pass the last audit.” Later in the captain's own account and on the “Settle accounts” screen: the number needed, the number today, and what happens if it falls short. The audit names no price." },
+        "first_seen": { "tr": "İlk saklamadan önce, “Sakla” düğmesinde.", "en": "Before the first concealment, on the “Keep some off the books” button." }
       },
       {
         "area": "pressure",
@@ -331,14 +338,14 @@
         "area": "pressure",
         "value": "the surcharge of a run that drags on",
         "level": "exact",
-        "how": { "tr": "5. limandan başlayarak Baskı panelinde: “7. seferden başlayarak her kalkış +9”.", "en": "From the fifth port on, in the pressure panel: “From the seventh voyage on, every departure +9”." },
+        "how": { "tr": "5. seferi kapatan limandan başlayarak Baskı panelinde: “7. seferden başlayarak her kalkış +9”. 8. seferi kapatan limandan başlayarak aynı satır kalkışın derdini de yazar: “Bitmeyen sefer”, şiddet 3; Adalet −2.", "en": "From the port that closes the fifth voyage on, in the pressure panel: “From the seventh voyage on, every departure +9”. From the port that closes the eighth voyage on, the same line also names the grievance of the departure: “One voyage too many”, severity 3; Fairness −2." },
         "first_seen": { "tr": "5. seferi kapatan limanda; 7. seferin kalkışına bir tam sefer varken.", "en": "In the port that closes the fifth voyage, with one whole voyage left before the seventh departure." }
       },
       {
         "area": "pressure",
         "value": "the surcharge of one more voyage after the threshold",
         "level": "exact",
-        "how": { "tr": "Hesap kapatma ekranında, “Bir sefer daha” düğmesinde: kalkışın ve varışın artışı, varılacak aşama, giden Adalet ve güven.", "en": "On the settlement screen, on the “One more voyage” button: the rise at departure and at arrival, the stage it leads to, the Fairness and trust it costs." },
+        "how": { "tr": "Hesap kapatma ekranında, “Bir sefer daha” düğmesinde: kalkışın ve varışın artışı, varılacak aşama, Adalet −2, Mercer, Baptiste, Güverteciler ve Zanaatkârlar −1, Mercer'ın derdi “Bitmeyen sefer”, şiddet 3. Aynı liste Harita ekranında “Denize açıl” düğmesinin üstünde de yazar.", "en": "On the settlement screen, on the “One more voyage” button: the rise at departure and at arrival, the stage it leads to, Fairness −2, trust −1 with Mercer, Baptiste, the deckhands and the artisans, and Mercer's grievance “One voyage too many”, severity 3. The same list stands above the “Put to sea” button of the chart screen." },
         "first_seen": { "tr": "Eşik aşıldığı limanda, kalkıştan önce.", "en": "In the port where the threshold is passed, before departure." }
       },
       {
@@ -356,6 +363,14 @@
         "first_seen": { "tr": "Sefer kartında, varış limanının adının yanında.", "en": "On the voyage card, beside the name of the arrival port." }
       },
       { "area": "route", "value": "Watches, tags, contact percent, tier percents", "level": "exact", "how": { "tr": "Sefer kartında.", "en": "On the voyage card." }, "first_seen": { "tr": "Kalkıştan önce, üç öneride birden.", "en": "Before departure, on all three proposals." } },
+      {
+        "area": "route",
+        "value": "income band of a voyage",
+        "level": "range",
+        "how": { "tr": "Sefer kartında. Avda “Ganimet, yaklaşık {min}–{max}”: kademelerin sınırları × kaptanın adı × bölge, aşağı yuvarlanır. Ücretli işte ücretin aralığı.", "en": "On the voyage card. For a hunt “Prize, about {min}–{max}”: the bounds of its tiers × the captain's name × the region, rounded down. For hired work the range of the fee." },
+        "becomes_exact": "a hunt after the sale, hired work on arrival",
+        "first_seen": { "tr": "Kalkıştan önce, üç öneride birden.", "en": "Before departure, on all three proposals." }
+      },
       {
         "area": "route",
         "value": "outcome type of the coming Watches",
@@ -395,6 +410,12 @@
       },
       {
         "area": "event",
+        "value": "wounds, deaths and cards of an option",
+        "level": "exact",
+        "how": { "tr": "Seçeneğin altında: kaç kişi, hangi derece (“1 kişi iş göremez”), kaç ölü, desteye giren ya da çıkan kartın adı.", "en": "Under the option: how many hands and which grade (“1 hand out of action”), how many dead, the name of the card that joins or leaves the deck." }
+      },
+      {
+        "area": "event",
         "value": "later consequence",
         "level": "trend",
         "how": { "tr": "“Bunun devamı olabilir” yazısı. Ne zaman ve ne olduğu yazmaz.", "en": "The words “this may come back”. Not when, nor what." }
@@ -411,7 +432,7 @@
         "area": "contact",
         "value": "enemy Hull and Crew before identification",
         "level": "range",
-        "how": { "tr": "En düşük ve en yüksek değer.", "en": "Lowest and highest value." },
+        "how": { "tr": "En düşük ve en yüksek değer: bu kademede çıkabilen bütün düşman gemilerinin (voyage.json contact_tiers.combat_tier) en azı ve en çoğu.", "en": "Lowest and highest value: the least and the most among all enemy ships that can carry this tier (voyage.json contact_tiers.combat_tier)." },
         "becomes_exact": "at identification level 2 or when combat starts"
       },
       {
@@ -470,7 +491,7 @@
         "area": "combat",
         "value": "what a surrender costs, and an enemy demand with its expiry",
         "level": "exact",
-        "how": { "tr": "Teklif kâğıdında ve onay kutusunda: ne gider, ne kalır, kaç tur geçerli, reddedersen ne olur, ikinci teslimin ne getireceği.", "en": "On the demand and in the confirmation: what goes, what stays, how many turns it stands, what a refusal means, what a second surrender brings." },
+        "how": { "tr": "Teklif kâğıdında ve onay kutusunda: ne gider, ne kalır, kaç tur geçerli, reddedersen ne olur. Onay kutusu ayrıca Cesaret, Talih ve güven kaybını, Shaw'ın derdini (ilk teslimde “İndirilen bayrak”, şiddet 3; ikincisinde “Yeni kaptan isteği”, şiddet 5) ve ikinci teslimin getirdiği resmî meydan okumayı yazar.", "en": "On the demand and in the confirmation: what goes, what stays, how many turns it stands, what a refusal means. The confirmation also names the loss of Courage, Fortune and trust, Shaw's grievance (“The colours struck”, severity 3, on the first surrender; “The call for another captain”, severity 5, on the second), and the formal challenge a second surrender brings." },
         "first_seen": { "tr": "İlk savaşta, “Teslim ol” düğmesinin onay kutusunda.", "en": "In the first battle, in the confirmation of the “Strike your colours” button." }
       },
       {
@@ -504,21 +525,21 @@
         "area": "settlement",
         "value": "a run still below the threshold after the seventh voyage",
         "level": "exact",
-        "how": { "tr": "Limanda “Rota seç” düğmesinin üstünde tek satır: eksik pay, ganimetin yüzdesi, kalkışın Baskısı, turun burada bırakılabileceği ve sayfaların sayılacağı.", "en": "One line above the “Choose a course” button in port: the share still missing, the prize percent, the pressure of a departure, that the run may be given up here and its pages count." },
+        "how": { "tr": "Limanda “Rota seç” düğmesinin üstünde tek satır: eksik pay, ganimetin yüzdesi, kalkışın Baskısı, turun burada bırakılabileceği ve sayfaların sayılacağı. 8. seferin sonundan başlayarak kalkışın derdi de (progression.json port_line_ninth).", "en": "One line above the “Choose a course” button in port: the share still missing, the prize percent, the pressure of a departure, that the run may be given up here and its pages count. From the end of voyage 8 on also the grievance of the departure (progression.json port_line_ninth)." },
         "first_seen": { "tr": "7. seferi kapatan limanda.", "en": "In the port that closes the seventh voyage." }
       },
       {
         "area": "settlement",
-        "value": "what closing costs: bills, last division, open promises",
+        "value": "what closing costs: bills, last division, open promises, the ship of the last fight",
         "level": "exact",
-        "how": { "tr": "Hesap kapatma ekranında, onaydan önce: satılacaklar, borç, tazminat, son bölüşmeden sana düşecek, her açık sözün bedeli (run.json settlement.promise_price) ve ödeyince kalan pay. Eşik son denetimden sonra bir daha sınanmaz.", "en": "On the settlement screen, before confirming: what is sold, debts, claims, your part of the last division, the price of each open promise (run.json settlement.promise_price) and the share left after paying it. The threshold is not tested again after the last audit." },
+        "how": { "tr": "Hesap kapatma ekranında, onaydan önce: satılacaklar, borç, tazminat, son bölüşmeden sana düşecek, her açık sözün bedeli (run.json settlement.promise_price) ve ödeyince kalan pay; son donatımdan sonraki Gövde, Arma, Tayfa ve Barut. Denetimden sonra payı eşiğin altına indirecek vazgeçme, ödül, sahne seçeneği, dert ve söz ödemesi nedeniyle kapalıdır (run.json settlement.share_floor); yalnız çıkışın bedeli indirebilir.", "en": "On the settlement screen, before confirming: what is sold, debts, claims, your part of the last division, the price of each open promise (run.json settlement.promise_price) and the share left after paying it; the Hull, Rigging, Crew and Powder after the last outfitting. After the audit a waived share, a reward, a scene option, a grievance answer or a promise paid from the share is closed with its reason when it would take the share below the threshold (run.json settlement.share_floor); only the exit cost may take it below." },
         "first_seen": { "tr": "Hesap kapatma ekranı ilk açıldığında.", "en": "When the settlement screen is first opened." }
       },
       {
         "area": "settlement",
         "value": "what each exit costs",
         "level": "exact",
-        "how": { "tr": "Hesap kapatma ekranında ve son çıkış ekranında: vardiya, pay, Baskı, güven, avcı sayısı, açılış ateşi, kapalıysa nedeni.", "en": "On the settlement screen and on the last exit screen: Watches, share, pressure, trust, hunters, opening fire, and the reason if it is closed." },
+        "how": { "tr": "Hesap kapatma ekranında ve son çıkış ekranında: vardiya, pay, Baskı, güven, avcı sayısı, açılış ateşi ve ondan sonra kalan Gövde, kapalıysa nedeni.", "en": "On the settlement screen and on the last exit screen: Watches, share, pressure, trust, hunters, opening fire and the Hull left after it, and the reason if it is closed." },
         "first_seen": { "tr": "Hesap kapatma ekranı ilk açıldığında; onarım hâlâ yapılabilirken.", "en": "When the settlement screen is first opened, while repairs are still possible." }
       },
       {

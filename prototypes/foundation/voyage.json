@@ -68,15 +68,15 @@
       "contact_percent_when_drawn": 60
     },
     "priority": [
+      { "id": "final_slot", "rule": "In the final voyage only final_voyage.slots decides. A due petition takes the next authored_event or light slot instead of its content, never temptation, hunter or confidence, and never the slot in which Harrow's return is still owed (event_selector.harrow_return). An open collapse opens RecoveryPending at the end of the same Watch, before WatchCompleted; it uses no slot and no Watch. No ChallengeWarned is written between CommitFinalVoyage and the confidence slot, unless a second surrender forces one: that surrender has already ended the final voyage. The voyage ends when the list is empty, never by watches_done." },
       { "id": "pending_challenge", "rule": "A formal challenge or vote that is due takes the Watch." },
       {
         "id": "pending_politics",
         "rule": "Any other due crew politics takes the Watch. After two crew politics Watches in a row the next item becomes eligible one Watch later."
       },
       { "id": "collapse_recovery", "rule": "An open collapse state takes the Watch as authored_event with a recovery scene." },
-      { "id": "final_slot", "rule": "In the final voyage final_voyage.slots decides." },
       { "id": "overdue_schedule", "rule": "A scheduled event or contact whose latest Watch has come takes the Watch." },
-      { "id": "locked_next", "rule": "If an observation already revealed the next outcome type, that type is used." },
+      { "id": "locked_next", "rule": "If an observation already revealed the next outcome type, that type is used. The lock lives for one Watch only: when an entry above takes that Watch, the lock is dropped and its token goes back to the bag." },
       { "id": "last_watch_contact", "rule": "When no more Watches are left than unplaced planned contacts, a contact takes the Watch. With one planned contact that is the last Watch of the voyage." },
       { "id": "bag_draw", "rule": "Otherwise draw one token from the bag among the types the filters allow." }
     ],
@@ -92,7 +92,7 @@
     "filter_values": { "same_type_in_a_row_max": 2, "light_in_a_row_max": 2, "major_in_a_row_max": 3, "majors_per_voyage_min": 2, "politics_in_a_row_max": 2 },
     "filter_scope": "Counters restart at each departure, because the port call has broken the rhythm. Filters limit the bag draw only; forced outcomes ignore them. The final voyage ignores them.",
     "refill": "When no allowed type has a token left, add one full bag to what remains, minus token debt.",
-    "token_debt": "A forced outcome takes its token. If none is left the type owes one, and the next refill pays the debt. Forced politics therefore delays other politics instead of adding to it without limit.",
+    "token_debt": "A forced outcome takes its token; one that next_watch_sign drew and locked has paid it already. If none is left the type owes one, and the next refill pays the debt. Forced politics therefore delays other politics instead of adding to it without limit.",
     "random_draw": "One integer below the number of allowed tokens, by rejection sampling, counted over draw_order. The same seed and the same choices give the same Watches."
   },
 
@@ -141,7 +141,7 @@
     "ports_any": "A scene with ports_any plays only in a port call at one of those ports. While it is due and the port is another one, it waits: port calls elsewhere do not use up its window.",
     "outcome_text": "After step 3 the outcome text (content/characters.json core_crew[].arc.outcomes[].text) is shown on the same screen, directly after the reply of the chosen option.",
     "never": ["A person who is dead or incapacitated speaks.", "The same person speaks twice in a row, unless it is due work or nobody else has an eligible scene."],
-    "spacing": "An arc step needs at least 2 Watches or one port call after the step before it.",
+    "spacing": "A finished step of a lead schedules the next one with after_watches 3, unless the option that ended it writes its own schedule for that scene. A step that comes through lead_arc needs at least 2 Watches after the step before it, or a port call in between.",
     "expected_per_run": "Six arc steps of two leads, three first steps of the others and one clash: ten scenes. Petitions and votes take slots from ordinary scenes first.",
     "run_cap_per_scene": 1,
     "scene_weight_default": 10,
@@ -208,7 +208,7 @@
     }
   },
 
-  "promise_resolution": "Before the account is closed a promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). At SettleAccounts every promise that is still open is paid or refused: run.json settlement.promise_rule. No command of its own makes a promise: an option, a petition answer or a last action gives it. A fact in broken_by_facts breaks it at once. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call.",
+  "promise_resolution": "Before the account is closed a promise is kept or broken in one of three ways. Its giver schedules a follow-up whose options hold resolve_promise kept and broken; or a promise_rules entry, here or in a content file, names the facts or conditions that keep it; or it was the answer to a petition, and politics.json grievances.definitions[].resolutions names what keeps or breaks it (promise, kept_by_facts, broken_by_facts, kept_by_event). At SettleAccounts every promise that is still open is paid or refused: run.json settlement.promise_rule. No command of its own makes a promise: an option, a petition answer or a last action gives it. A fact in broken_by_facts breaks it at once. All facts of one battle are written first; then each open promise is tested once, broken_by_facts before kept_by_facts. At the deadline an unkept promise breaks by itself. kept_when is tested at the end of every Watch and port call.",
 
   "participant_names": {
     "handler": "event_selector.participant_names",
@@ -219,7 +219,7 @@
   },
 
   "promise_rules": [
-    { "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "kept_by_facts_first_run": ["fact.soft_prize_taken"], "note": "Given in content/origin.json. kept_by_facts_first_run counts only while first_run applies: the tutorial ship keeps the word and teaches what a kept promise looks like." },
+    { "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken", "fact.hard_prize_taken", "fact.hunter_beaten"], "kept_by_facts_first_run": ["fact.soft_prize_taken"], "note": "Given in content/origin.json. kept_by_facts_first_run counts only while first_run applies: the tutorial ship keeps the word and teaches what a kept promise looks like. In that run the option and the promise show their text_first_run, which asks for no more than that." },
     {
       "id": "promise.missing_purse",
       "kept_by_facts": ["fact.waived_half_share", "fact.waived_whole_share"],
@@ -258,7 +258,7 @@
     "prop_places": {
       "event": { "y": 236, "x": [180, 80, 280] },
       "event_with_ship": { "scenes": ["open_sea", "storm_sea", "shoal_water", "wreck_ground"], "y": 236, "x": [300, 40, 236] },
-      "crew_scene": { "y": 142, "x": [146], "not_in": ["main_deck", "quay", "open_sea", "storm_sea", "shoal_water", "wreck_ground"] },
+      "crew_scene": { "y": 142, "x": [104], "not_in": ["main_deck", "quay", "harbour", "chart_table", "capstan_head", "open_sea", "storm_sea", "shoal_water", "wreck_ground"] },
       "origin": { "y": 150, "x": [280, 352, 424] }
     },
     "scenes": [
@@ -671,7 +671,7 @@
         "id": "command.search_coast",
         "handler": "command.search_coast",
         "name": { "tr": "Kıyıyı ara", "en": "Search the coast" },
-        "line": { "tr": "Filika iner. Kumsalda bir şey parlıyor.", "en": "The boat goes down. Something is shining on the sand." },
+        "line": { "tr": "Sandal iner. Kumsalda bir şey parlıyor.", "en": "The boat goes down. Something is shining on the sand." },
         "limit": "once_per_voyage",
         "requires": [],
         "requires_any": [{ "state": "route.tag", "operator": "equals", "value": "coastal" }, { "state": "route.tag", "operator": "equals", "value": "wreck_ground" }],
@@ -811,15 +811,22 @@
     "handler": "route_generation.propose",
     "rng_stream": "world",
     "proposals_per_port_call": 3,
+    "when": "Drawn after the crew Article proposal, before PortActionPending opens; in the first port after ArticleSetFounded.",
     "base_watches": { "same_region": 4, "neighbour_region": 4, "far_region": 5 },
     "neighbours": [["region.bahama_banks", "region.carolina_coast"], ["region.bahama_banks", "region.windward_passage"]],
     "neighbour_rule": "The Bahama Banks lie between the other two regions. Carolina and the Windward Passage are far from each other.",
-    "first_voyage": "Voyage 1 always lasts 4 Watches and offers no far region.",
+    "first_voyage": "Voyage 1 always lasts 4 Watches and offers no far region. What would change its length stands closed with first_voyage_closed.reason.",
+    "first_voyage_closed": {
+      "variants": ["fast", "cautious"],
+      "departure": ["lie_low"],
+      "commands": ["command.press_on", "command.change_heading"],
+      "reason": { "tr": "İlk sefer hep dört vardiya sürer.", "en": "The first voyage always lasts four Watches." }
+    },
     "slots": [
       {
         "slot": 1,
         "draw_percent": { "hunt": 100 },
-        "rule": "A hunt in a region drawn evenly. With flag.lead_known this slot is a lead instead."
+        "rule": "A hunt in a region drawn evenly. With flag.lead_known this slot is a lead instead. If the flag becomes true later in the same port call, the proposal is rewritten as a lead in the same acceptance: region and port stay, the tier is drawn, and a choice of this slot is cleared."
       },
       {
         "slot": 2,
@@ -937,7 +944,7 @@
         "handler": "objectives.salvage",
         "tag": "objective_salvage",
         "source": "run.json",
-        "rule": "The first authored_event of the voyage comes from family coast_wreck. The income arrives as cargo."
+        "rule": "The first authored_event of the voyage comes from family coast_wreck. The income is paid in coin on arrival."
       },
       {
         "id": "travel",
@@ -987,7 +994,7 @@
       { "id": "hunter", "name": { "tr": "Avcı", "en": "Hunter" }, "meaning": "Has come for you." }
     ],
     "identification": [
-      { "level": 1, "exact": ["flag shown", "size class", "tier"], "range": ["Hull", "Crew"], "unknown": ["cargo class", "Resolve"] },
+      { "level": 1, "exact": ["flag shown", "size class", "tier"], "range": ["Hull", "Crew"], "range_note": "The least and the most among all enemies that contact_tiers.combat_tier allows for this tier: difficulty.json visibility.", "unknown": ["cargo class", "Resolve"] },
       { "level": 2, "exact": ["enemy profile", "all combat maxima", "cargo class", "surrender threshold"], "range": ["prize value"], "unknown": [] }
     ],
     "start_level": 1,
@@ -1070,6 +1077,8 @@
       "Outfitting hold and division stance",
       "Guaranteed crew scene, then Rooke's check",
       "Crew Article proposal, if one is due (articles-contract 5.3)",
+      "Catch-up card offer at port calls 4 and 5, if it is due (progression.json deck.sources)",
+      "The three voyage proposals are drawn (route_generation.when)",
       "Captain actions in any order; a port collapse other than recovery.arrested opens here, when the captain asks to depart and the state still holds",
       "Voyage choice, supplies and departure"
     ],
@@ -1086,7 +1095,7 @@
       },
       {
         "id": "port_action.divide",
-        "name": { "tr": "Hesabı kapat ve bölüş", "en": "Close the account and divide" },
+        "name": { "tr": "Bölüşmeye geç", "en": "Go to the division" },
         "captain_actions": 0,
         "service": null,
         "price": "economy.division_stances",
@@ -1358,11 +1367,15 @@
     },
     "hunters": "pressure.stages[].final_voyage.hunters at departure + the exit's hunters_delta, at least run.json final_voyage.hunters_minimum. The first hunter is preceded by the opening fire of that pressure stage (run.json final_voyage.opening_fire_rule). Final hunters open as full combat: no short chase and no buying off.",
     "slot_content": {
-      "temptation": "naval_contact with pool final_temptation, tier hard, stance quarry or wary. Declining fires fact.temptation_refused instead of the usual fact.",
+      "temptation": "naval_contact with pool final_temptation, tier hard, stance quarry or wary. There is no short chase on the final voyage, so pursue is closed, and signal is closed to a quarry; avoid, shadow and engage stay open. To a wary ship signal is open too: her parley ends the contact. Avoid and parley both count as declining and fire fact.temptation_refused instead of the usual fact.",
       "authored_event": "a due chain step first, otherwise the event selector",
       "light": "quiet_command or systemic_observation, one integer draw below 2",
       "hunter": "naval_contact with pool final_hunter, stance hunter",
       "confidence": "crew_politics. The count bar is always shown first, also when no challenge is possible. If the count allows a challenge it is the formal vote; otherwise a crew scene with place final."
+    },
+    "closed_commands": {
+      "commands": ["command.press_on", "command.change_heading", "command.search_for_sail", "command.shadow_lane"],
+      "rule": "In a light slot of the final voyage these commands are closed with their reason: the slot list alone fixes its length and its contacts."
     },
     "exit_offer_rule": "Every exit whose requirements hold is offered. An exit whose share_cost the captain cannot pay counts as not holding. If none holds, long_water is offered without its requirements and pressure rises by 2, so the run can always be ended.",
     "exit_fallback": { "exit": "long_water", "pressure_delta": 2 },
@@ -1471,6 +1484,6 @@
     ],
     "moment_rule": "first battle with a sinking risk: the first turn of the profile whose revealed intent could sink the ship (combat/conditions.json aftermath.refused_to_strike_at_sink_risk). first time SettleAccounts is legal: run.json settlement.requires. Both may come after the first run; the note is then shown once, the first time it applies.",
     "article_proposals_rule": "The tutorial delays only the screen of the captain's own Article proposal until port call 4. The rule is open from the first run, and a crew proposal comes at its own time.",
-    "rule": "A panel that opens later only postpones its explanation. No rule is switched off and no number differs from a normal run, except voyage 1's fixed outcomes and one promise: the tutorial ship keeps promise.first_chase (promise_rules, kept_by_facts_first_run). If a hidden system becomes urgent earlier, its panel opens at that moment."
+    "rule": "A panel that opens later only postpones its explanation. Every legal division stance, reward_one and conceal included, stands on its button from the first division; only the note about them waits for port call 3. No rule is switched off and no number differs from a normal run, except voyage 1's fixed outcomes and one promise: the tutorial ship keeps promise.first_chase (promise_rules, kept_by_facts_first_run). If a hidden system becomes urgent earlier, its panel opens at that moment."
   }
 }

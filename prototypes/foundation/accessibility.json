@@ -10,7 +10,7 @@
     "Every setting is reachable before the first line of story, from the first screen.",
     "Every setting can be changed during a run and applies at once.",
     "No setting reduces rewards or blocks unlocks. The only trace a setting leaves is the archive note that rewind was used.",
-    "The first launch asks four questions: text size, contrast, motion, input device. It reads system settings where the platform offers them."
+    "The first launch asks four questions: text size, contrast, motion, input device. It reads system settings where the platform offers them. A language button stands above the questions: see display.language."
   ],
 
   "baseline": [
@@ -33,7 +33,7 @@
     { "id": "base.flash", "rule": "Nothing flashes more than three times in one second, in any setting.", "source": "WCAG 2.3.1" },
     { "id": "base.no_text_in_art", "rule": "No text inside pictures, except the logo.", "source": "XAG 102" },
     { "id": "base.reason", "rule": "A closed option stays visible with its reason in words. One exception: an option closed by a flag.* or alive.* condition is not shown at all, because its reason would give away other content.", "source": "product decision" },
-    { "id": "base.plain_words", "rule": "Every sea or money term has a short glossary entry, opened from the word itself.", "source": "product decision" }
+    { "id": "base.plain_words", "rule": "Every sea or money term has a short glossary entry, opened with F1 or the left trigger from the screen on which the word stands.", "source": "product decision" }
   ],
 
   "settings": [
@@ -234,8 +234,28 @@
       "type": "map",
       "default": "80",
       "values": ["master", "music", "sea", "effects", "interface", "voices"],
-      "rule": "Six separate sliders and a mono switch.",
+      "rule": "Six separate sliders.",
       "source": "XAG 105"
+    },
+    {
+      "id": "accessibility.mono",
+      "name": { "tr": "Tek kanal (mono)", "en": "Mono sound" },
+      "group": "sound",
+      "type": "toggle",
+      "default": false,
+      "values": [false, true],
+      "rule": "Plays both channels as one in each ear.",
+      "source": "XAG 105"
+    },
+    {
+      "id": "accessibility.mute_in_background",
+      "name": { "tr": "Arka planda sustur", "en": "Mute in background" },
+      "group": "sound",
+      "type": "toggle",
+      "default": true,
+      "values": [true, false],
+      "rule": "While the window has no focus all sound fades to silence, and it returns with the focus. The fade time is in docs/foundation/08-gorsel-ses-arayuz.md, section 17.3.",
+      "source": "product decision"
     },
     {
       "id": "accessibility.glossary_hints",
@@ -295,6 +315,36 @@
       "default": false,
       "values": [false, true],
       "rule": "See progression.json between_runs.unlock_all.",
+      "source": "product decision"
+    },
+    {
+      "id": "display.language",
+      "name": { "tr": "Dil", "en": "Language" },
+      "group": "display",
+      "type": "choice",
+      "default": "system",
+      "values": ["system", "en", "tr"],
+      "rule": "system holds until the player picks a language, on the first launch or here. It means: the language Steam reports for the game; without Steam, tr if the operating system is in Turkish; en in every other case.",
+      "source": "product decision"
+    },
+    {
+      "id": "display.window",
+      "name": { "tr": "Pencere", "en": "Window" },
+      "group": "display",
+      "type": "choice",
+      "default": "fullscreen",
+      "values": ["fullscreen", "borderless", "window"],
+      "rule": "Applies at once. The layout follows the window by the scale rule of ui-tokens.json.",
+      "source": "product decision"
+    },
+    {
+      "id": "display.resolution",
+      "name": { "tr": "Çözünürlük", "en": "Resolution" },
+      "group": "display",
+      "type": "choice",
+      "default": "native",
+      "values": ["native", "any size the screen reports"],
+      "rule": "native is the size of the screen the window stands on. The list holds only sizes this screen reports.",
       "source": "product decision"
     }
   ],

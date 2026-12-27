@@ -567,7 +567,7 @@
         {
           "id": "enemy.rival_pirate.intent.scatter",
           "name": {"tr": "Dağılma", "en": "Losing Heart"},
-          "telegraph": {"tr": "Tayfası filikalara bakmaya başladı.", "en": "Her people have started looking at the boats."},
+          "telegraph": {"tr": "Tayfası sandallara bakmaya başladı.", "en": "Her people have started looking at the boats."},
           "target_system": "none",
           "static_requirements": [],
           "dynamic_requirements": [],

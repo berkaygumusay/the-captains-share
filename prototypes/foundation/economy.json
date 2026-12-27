@@ -77,6 +77,8 @@
   },
 
   "fees": {
+    "handler": "fees.port_bill",
+    "rule": "Due when the account table closes and once more at settlement step 2, for what that step sold: floor(port_fee_percent_of_proceeds percent of what this port call brought in, sales and wages together) + prize_crew_and_tow of every hull sold here + anchorage. Anchorage is paid once per port call, when the account table closes, and only when that income is above 0. Cash pays first, then the common reserve; a rest that neither can pay is not owed. Income of an earlier port call has paid its fees and is never charged again. The background rule port_fee_percent_of_normal scales the percent itself before the floor (8 becomes 4); tow and anchorage stay as they are.",
     "port_fee_percent_of_proceeds": 8,
     "anchorage": 4,
     "prize_crew_and_tow": { "soft": 4, "normal": 10, "hard": 16, "patrol": 16 }
@@ -125,6 +127,13 @@
     "hired_work_rule": "The income of escort, salvage and passage is multiplied by the same entry, but never by more than hired_work_at_most. Nobody trusts an unknown captain with a rich client; a famous one is not paid more for carrying salt."
   },
   "sunk_enemy_salvage_percent": 15,
+  "cargo_defaults": {
+    "handler": "cargo_defaults.load",
+    "rule": "Cargo that no prize decision brings aboard has a class and a number of units too, and cargo_demand.percent applies to it like to any other. What does not fit in the hold is left behind: its value counts only for the units that fit, floored.",
+    "sunk_enemy": { "units": 1, "cargo_class_when_null": "ship_stores", "value": "sunk_enemy_salvage_percent of the ship's value after the captain's name and the region, without a condition band. The class is the contact's own." },
+    "effect_cargo": { "cargo_class_when_missing": "ship_stores", "value": "Units and value stand in the effect." },
+    "salvage_voyage_note": "A salvage voyage brings no cargo: its income is paid in coin (voyage.json objectives). As four units of ship_stores it left the random bot at 4.8 percent, below the floor of R2; 20,000 runs, seed 1."
+  },
 
   "prize_condition_bands": [
     { "id": "intact", "integrity_percent_at_least": 75, "value_percent": 100, "name": { "tr": "Sağlam", "en": "Intact" } },
@@ -249,6 +258,8 @@
     "authority_note": "This list is the only rule that turns Crew lost in combat into wounds and claims.",
     "casualty_rule": "Crew points lost in one battle are sorted in the aftermath by walking this list from its start, repeating it after twenty. Light wounds return to duty at once and make no claim. The other three make one injury claim each. No roll is made, so the bill is known as soon as the battle ends.",
     "dead_rule": "The run's count of dead rises by 1 for every permanent_loss that casualty_sequence makes in a battle, counted after the captain's aftermath order, and by the number in the optional field deaths (1 to 4) of a content option or risk. A permanent_loss written by an injury effect is a maimed hand who lives. Any other fall of ship.crew means hands who left. The five named crew are counted apart: politics.json named_crew_state.",
+    "due_rule": "An injury claim is due at the next port call, wherever it opens: due_port_call = calendar.port_calls + 1 at that moment, at sea and in port.",
+    "berth_rule": "A wounded hand who will come back keeps his berth: RecruitCrew fills only the crew maximum minus ship.crew minus the hands who will return.",
     "serious_grades": ["treatment", "incapacitation", "permanent_loss"],
     "return_to_duty_port_calls": { "treatment": 1, "incapacitation": 2, "permanent_loss": null }
   },
@@ -269,7 +280,7 @@
     "captain_blocks_allowed": { "min": 3, "max": 6 },
     "dead_or_departed_named_crew": "The claimant is left out of the next account that opens; an account already open keeps its claimants. Nobody else's blocks change.",
     "incapacitated_named_crew": "A person who is off duty keeps the share in every account.",
-    "account_rule": "At most one account is open. With no account open, the first prize, cargo or wage (escort, salvage, passage) that enters the company opens it and locks the Article snapshot and the entitled hands of that moment. Every prize, cargo and wage until the division goes into the same account, even when an Article has changed in between. Cargo or a hull left unsold after a division opens a new account at once, with the snapshot of that moment. Small money from events opens none.",
+    "account_rule": "At most one account is open. With no account open, the first prize, cargo or wage that enters the company opens it and locks the Article snapshot and the entitled hands of that moment. The income of escort, salvage and passage is a wage. Every prize, cargo and wage until the division goes into the same account, even when an Article has changed in between. Cargo or a hull left unsold after a division opens a new account at once, with the snapshot of that moment. Equipment found on a prize opens no account while it lies in the hold; if it is sold while no account is open, that sale opens one. Small money from events opens none. An account stays open even when everything in it has been lost or left behind: it carries its Articles to the next prize.",
     "divisible_rule": "An account can be divided when at least one sale or wage is booked in it and, after fees, matured debts, injury claims and the reserve, the pool at 0 percent outfitting still covers the account's own total share units. A matured debt or claim that stays unpaid closes the division. An outfitting percentage that would push the pool below the total is closed. When the account is divisible at 100 percent, only the division leads on; when only a lower percentage makes it divisible, FinishPortSales stays legal beside it.",
     "minimum_pool": "current_total_blocks",
     "minimum_pool_rule": "If the distributable pool is smaller than the total share units in the account's own terms snapshot, no division opens and the money stays in company.cash. The code always adds up the blocks of the claimants in that locked snapshot, never in a newer one. The total is 37 on the first day; for accounts opened later it changes when a named crew member is gone or a prize Article changes the captain's blocks."
@@ -281,13 +292,13 @@
     "allowed_basis_points": { "min": 500, "max": 2500 },
     "voluntary_draw_percent_max": 50,
     "voluntary_draw_rule": "At each division the captain may set part of the reserve against the outfitting bill: ChooseDivisionStance reserve_draw, a whole number from 0 to floor((company.reserve + the reserve step of this account) * voluntary_draw_percent_max / 100). It starts at 0; the game never chooses it for him. The rest moves only when cash cannot cover a repair, stores, wounds or a debt.",
-    "may_pay_for": ["repair", "provisions", "powder", "recruits", "injury_compensation", "debt"],
+    "may_pay_for": ["fees", "repair", "provisions", "powder", "recruits", "injury_compensation", "debt"],
     "may_not_pay_for": ["division", "captain_share", "bribe"]
   },
 
   "outfitting_hold": {
     "handler": "outfitting_hold.bill",
-    "rule": "Before the pool is funded the game prices the next voyage bill: full repair, full powder, provisions for the planned Watches plus two, recruits up to the opening crew, and the price of the captain actions the player has marked for this call. The captain keeps back between 0 and 125 percent of that bill in company.cash, less the reserve he sets against it.",
+    "rule": "Before the pool is funded the game prices the next voyage bill: full repair, full powder, provisions for the planned Watches plus two, counted at the larger of the present Crew and the opening Crew, recruits up to the opening crew, and the price of the captain actions the player has marked for this call. The captain keeps back between 0 and 125 percent of that bill in company.cash, less the reserve he sets against it.",
     "planned_watches": 4,
     "planned_watches_rule": "The next voyage is not chosen yet, so the bill always assumes this many Watches.",
     "planned_actions": ["port_action.bribe_official", "port_action.shore_leave", "port_action.intelligence"],
@@ -346,6 +357,10 @@
       "beneficiary_trust": 2,
       "beneficiary_cohort_trust": 1,
       "rival_trust": -1,
+      "rival_grievance": "grievance.passed_over",
+      "rival_grievance_severity": 1,
+      "rival_grievance_severity_max": 3,
+      "rival_grievance_rule": "If the rival is on duty, the reward opens this grievance with the rival as owner. While that person still holds it, another reward that passes him over raises it by 1, at most to rival_grievance_severity_max. A reward to its owner resolves it first (resolution reward_them_too).",
       "rivals": {
         "crew.mercer": "crew.shaw",
         "crew.shaw": "crew.mercer",
@@ -364,11 +379,11 @@
       "requires": [
         { "gross_proceeds_at_least": 100 },
         { "alive": "crew.rooke" },
-        { "state": "flag.mercer_counts_alone", "operator": "not_equals", "value": true, "reason": { "tr": "Bölüşmeyi artık Mercer sayıyor.", "en": "Mercer counts every division now." } }
+        { "state": "flag.mercer_counts_alone", "operator": "not_equals", "value": true, "reason": { "tr": "Artık her bölüşme bir kere de herkesin önünde sayılıyor.", "en": "Every division is counted in the open now." } }
       ],
       "concealed_percent_of_gross_proceeds": 12,
       "purse_holds_at_most": 35,
-      "purse_rule": "The captain hides the smaller of the two: the percent of the proceeds, or what one purse holds. A richer prize does not make a richer secret.",
+      "purse_rule": "The captain hides the smaller of the two: the percent of the sales and wages booked in the account, or what one purse holds. A richer prize does not make a richer secret.",
       "fact": "fact.divided_by_book",
       "record_fact": "fact.prize_concealed",
       "evidence_added": 1,
@@ -381,10 +396,10 @@
     "counts_toward_threshold": true,
     "evidence_holder": "crew.rooke",
     "evidence_rule": "Each concealment gives Rooke one record-channel receipt. Nobody else learns of it until he speaks.",
-    "silence_rule": "Rooke stays silent while trust.crew.rooke >= silence_trust_required[evidence]. The check runs at every port arrival, after every crew scene, at sea or in port, and once at settlement. The requirement is shown on the stance button before the player commits.",
+    "silence_rule": "Rooke stays silent while trust.crew.rooke >= silence_trust_required[evidence]. The check runs at every port arrival, after every crew scene, at sea or in port, and once at settlement. The requirement, and the higher one of the settlement audit, are shown on the stance button before the player commits.",
     "silence_trust_required": { "1": 2, "2": 4, "3": 5 },
     "evidence_that_always_speaks": 4,
-    "evidence_that_always_speaks_rule": "From this number on no trust is enough. The price can still be paid while payments are left; the settlement audit then always fails.",
+    "evidence_that_always_speaks_rule": "With three receipts the settlement audit asks for 6, and trust ends at 5: a captain who has hidden three purses cannot pass it. From the fourth receipt on no trust keeps Rooke quiet at all; only the price delays him, while payments are left.",
     "warning": {
       "handler": "concealment.price",
       "rule": "The first failed check at a port arrival or after a crew scene never exposes the captain. Rooke names his price on a system screen, not in a crew scene: it opens right after the check, takes no Watch, no crew scene slot and no captain action. The captain has three Watches or until the next port arrival, whichever is later.",
@@ -425,9 +440,9 @@
     "extends": "prototypes/economy/ledger-rules.json",
     "extends_rules_version": 1,
     "rules_version": 2,
-    "rule": "Everything in version 1 still holds. Version 2 adds one account and six transaction kinds. Each posting list still sums to zero and every balance check still applies.",
+    "rule": "Everything in version 1 still holds. Version 2 adds one account and six transaction kinds, and lets equipment be found, sold and lost: where a stage and kind of version 1 stand below again, the accounts are added to its list. Each posting list still sums to zero and every balance check still applies.",
     "payment_order": "Fees, then matured debts, then injury claims, then the reserve, then outfitting, then the division. The priority numbers of version 1 order payments inside one of these steps only.",
-    "journal_rule": "Stage order is checked only among the records of one account: its sources, sales, fees, matured debts, claims, reserve and division. Loans, early debt payments, hush money, bribes, recovery costs and written effects are booked outside the account and never move its stage. An account left open by FinishPortSales returns to liquidate at the next port.",
+    "journal_rule": "Stage order is checked only among the records of one account: its sources, sales, fees, matured debts, claims, reserve and division. Loans, early debt payments, hush money, bribes, recovery costs, written effects and the finding, buying, replacing and losing of equipment are booked outside the account and never move its stage. An account that stays open after its fees, debts and claims are paid starts again at gross_source: the next prize, wage or sale, at sea, in a later port or at settlement, is booked in the same order from the top.",
     "accounts": {
       "captain.concealed_hoard": {
         "scope": "personal",
@@ -440,8 +455,9 @@
     },
     "transaction_kinds": ["conceal", "restitution", "captain_grant", "personal_spend", "personal_loss", "personal_gain"],
     "legal_stage_kind_accounts": {
-      "liquidate": { "conceal": ["company.cash", "captain.concealed_hoard"] },
-      "carry_cargo": { "personal_loss": ["captain.personal_share", "captain.concealed_hoard", "external.enemy_concession"] },
+      "gross_source": { "source": ["ship.installed_equipment"] },
+      "liquidate": { "conceal": ["company.cash", "captain.concealed_hoard"], "transfer": ["ship.installed_equipment"] },
+      "carry_cargo": { "personal_loss": ["captain.personal_share", "captain.concealed_hoard", "external.enemy_concession"], "loss": ["ship.installed_equipment"] },
       "fees_and_debts": {
         "restitution": ["captain.concealed_hoard", "captain.personal_share", "company.cash"],
         "personal_spend": ["captain.personal_share", "captain.concealed_hoard", "company.cash", "crew.distributed_shares", "external.port_fees", "external.creditor"],
@@ -451,9 +467,9 @@
       "close_settlement": { "personal_spend": ["captain.concealed_hoard", "captain.personal_share"] }
     },
     "guards": [
-      "conceal is legal only in an account that contains a completed liquidation, only once per account and only before the fees of the same division.",
+      "conceal is legal only in an account in which at least one sale or wage is booked, only once per account and only before the fees of the same division.",
       "conceal must emit exactly one fact.prize_concealed with visibility record_only and must name Rooke as the record-channel observer.",
-      "conceal may not exceed concealed_percent_of_gross_proceeds of the proceeds booked in the same account, nor purse_holds_at_most.",
+      "conceal may not exceed concealed_percent_of_gross_proceeds of the sales and wages booked in the same account, nor purse_holds_at_most.",
       "personal_gain comes only from an effect captain.share above 0 of a written event, scene or origin choice. It is at most 10 per effect and counts toward the threshold.",
       "captain_grant may not exceed the captain allocation of the division it follows.",
       "personal_spend at close_settlement is the only path from the hoard to the lawful share. It requires a passed settlement audit.",
@@ -472,6 +488,15 @@
       "captain.share below 0": "fees_and_debts x personal_spend: the hoard first, then captain.personal_share; external.creditor +X",
       "cargo": "gross_source x source: external.prize_origin -X, ship.carried_cargo +X"
     },
+    "equipment_postings": {
+      "rule": "ship.installed_equipment holds every piece of the ship, in the hold (lot status held) or in its slot (installed). A piece is carried at S, its sell price in equipment_prices.",
+      "found": "gross_source x source: external.prize_origin -S, ship.installed_equipment +S",
+      "sold": "liquidate x transfer: ship.installed_equipment -S, company.cash +S. A piece from the hold is sold by SellCargo and counts as a sale of the open account.",
+      "replaced": "The same posting, inside the InstallEquipment transaction of the new piece. It is no sale of an account: it opens none and pays no fee.",
+      "bought": "fees_and_debts x expense: company.cash -B, external.port_fees +B, B the buy price; then the posting of found for the new lot",
+      "installed": "From the hold only the lot status changes; nothing is posted.",
+      "lost": "carry_cargo x loss: ship.installed_equipment -S, external.enemy_concession +S. In a surrender the pieces in the hold go with the carried cargo; an installed piece stays."
+    },
     "player_visibility": "The captain's own account view always shows concealed money. The company view shows the declared proceeds only."
   },
 
@@ -481,7 +506,7 @@
     "interest_percent": 20,
     "due_port_calls": 2,
     "maximum_total_debt": 120,
-    "late_rule": "An unpaid matured debt blocks division under the ledger contract and grows by 10 percent, rounded up, at each port arrival, but never past the maximum.",
+    "late_rule": "An unpaid matured debt blocks division under the ledger contract and grows by 10 percent, rounded up, at each port arrival after the one at which it fell due, but never past the maximum.",
     "late_growth_percent": 10
   },
 

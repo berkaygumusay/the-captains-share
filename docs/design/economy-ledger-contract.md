@@ -6,11 +6,13 @@
 
 > **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Prices, targets, share blocks, division stances, concealment and ledger version 2 live in `prototypes/foundation/economy.json`, explained in `docs/foundation/04-ekonomi-siyaset-baski.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
 >
-> **Three rules the foundation layer adds (added 2026-12-26).** They live in `prototypes/foundation/economy.json`; this contract keeps its text.
+> **Five rules the foundation layer adds (added 2026-12-26, the last two 2026-12-27).** They live in `prototypes/foundation/economy.json`; this contract keeps its text.
 >
 > - *Payment order.* The order between a debt and an injury claim is `ledger_extension.payment_order`: fees, then matured debts, then injury claims. The priority numbers of section 8 order payments inside one stage only.
-> - *Stage order.* `ledger_extension.journal_rule`: the stages of section 4 are checked only among the records of one account. Loans, early debt payments, hush money, bribes, recovery costs and written effects are booked outside the account and never move its stage.
-> - *Opening an account.* The "prize-secure/open-account boundary" of section 9 is `share_blocks.account_rule`: the first prize, cargo or wage opens the account, and cargo or a hull left unsold after a division opens the next one at once.
+> - *Stage order.* `ledger_extension.journal_rule`: the stages of section 4 are checked only among the records of one account. Loans, early debt payments, hush money, bribes, recovery costs and written effects are booked outside the account and never move its stage. An account that stays open after its payments starts again at `gross_source`.
+> - *Opening an account.* The "prize-secure/open-account boundary" of section 9 is `share_blocks.account_rule`: the first prize, cargo or wage opens the account, and cargo or a hull left unsold after a division opens the next one at once. Loot equipment in the hold opens none until it is sold.
+> - *Port fees.* `fees.rule`: the percent is taken once, from what the present port call brought in, sales and wages together. An account left open does not pay it again on earlier income.
+> - *Equipment.* `ledger_extension.equipment_postings`: `ship.installed_equipment` also holds loot that lies in the hold, and three legal paths of `legal_stage_kind_accounts` are opened to it, so that a piece can be found, sold and lost.
 
 ## 1. Scope and authority
 

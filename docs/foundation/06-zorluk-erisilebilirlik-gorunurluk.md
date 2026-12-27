@@ -49,7 +49,7 @@ Her yemin oyunun bir köşesine dokunur: savaş, Kraliyet, siyaset, para.
 
 - Her düzeyde iki kayıp vardır ve bütün toparlanma yolları açıktır.
 - Zorluk öğrenilmiş bir kuralı değiştirmez, yalnızca sayı değiştirir. Tek istisna: Sakin Sular'da kararsız oy kaptanındır. Oylama ekranı bunu kararsız oyun yanında yazar.
-- Tur sırasında yalnızca Sakin Sular'a inilebilir. Sıradaki limandan başlayarak eşik, düşman Gövdesi, kararsız oy ve son seferin açılış ateşi Sakin Sular'ınki olur. Başlangıçta verilen kasa, güven ve Baskı değişmez. Tur Sakin Sular olarak kaydedilir.
+- Tur sırasında yalnızca Sakin Sular'a inilebilir: Duraklat panelinde "Sakin Sular'a geç", ardından onay kutusu. Sıradaki limandan başlayarak eşik, düşman Gövdesi, kararsız oy ve son seferin açılış ateşi Sakin Sular'ınki olur. Başlangıçta verilen kasa, güven ve Baskı değişmez. Tur Sakin Sular olarak kaydedilir.
 
 ## 3. Kayıt ve geri alma
 
@@ -60,7 +60,7 @@ Her yemin oyunun bir köşesine dokunur: savaş, Kraliyet, siyaset, para.
 - Vardiyanın ne getirdiği görüldüğü anda kayda geçer. Çıkıp girmek onu değiştirmez.
 - Rastgelelik kaydın parçasıdır. Aynı seçim aynı sonucu verir.
 - Karar ortasında çıkan oyuncu aynı karara döner.
-- Tur istenen anda bırakılabilir. Bırakılan tur kayıp sayılmaz; yedinci sefer bitmeden bırakılırsa sayfa vermez. Yedinci seferi bitirdikten sonra bırakılan tur bitmiş tur gibi sayfa verir ([05](05-sefer-olay-ilerleme.md) Bölüm 14.3).
+- Tur istenen anda, Duraklat panelinden bırakılabilir; 7. seferin sonundan başlayarak Liman ekranında da düğmesi durur. Onay kutusu kaç sayfa geleceğini yazar. Bırakılan tur kayıp sayılmaz; yedinci sefer bitmeden bırakılırsa sayfa vermez. Yedinci seferi bitirdikten sonra bırakılan tur bitmiş tur gibi sayfa verir ([05](05-sefer-olay-ilerleme.md) Bölüm 14.3).
 
 Dosya biçimi [07-teknik-temel.md](07-teknik-temel.md) TK-09'dadır.
 
@@ -73,11 +73,11 @@ Dosya biçimi [07-teknik-temel.md](07-teknik-temel.md) TK-09'dadır.
 | Donatım payı, ihtiyattan alınan, işaretlenen işler ve bölüşme tutumu | Evet | Tutumu onaylama |
 | Sefer, rota, erzak | Evet | Kalkış |
 | Olay, sahne, buyruk, temas emri, savaş sonrası emir, ganimet kararı, dilekçe cevabı, kapanışta açık söze cevap, Rooke'a cevap, satılmayan ganimet gemisini bırakma | Hayır | Onaylanan basış. "Kararlarda onay iste" ikinci basış ekler |
-| Oylama, teslim, saklama, Madde oyu, hesabı kapatma, son çıkış | Hayır | Sonuçları sayan ayrı onay ekranı; her ayarda çıkar |
+| Oylama, teslim, saklama, Madde oyu, hesabı kapatma, son çıkış, turu bırakma, Sakin Sular'a geçme | Hayır | Sonuçları sayan ayrı onay ekranı; her ayarda çıkar |
 
 ### 3.3 Geri alma yardımı
 
-- Kapalı gelir, ayarlardan açılır.
+- Kapalı gelir, ayarlardan açılır. Açıkken düğmesi Duraklat panelindedir: "Son karara dön".
 - Bulunduğun sefere veya limana ait son üç kayıt noktasından birine döner.
 - Kalkışın, varışın, oylama sonucunun ve tur sonunun ötesine geçmez.
 - Bedeli yoktur. Açılışlar ve zafer olağan sayılır, arşiv yalnızca not düşer.
@@ -100,43 +100,46 @@ Dört düzey vardır:
 |---|---|---|---|---|
 | Gemi | Gövde, Arma, Tayfa, Hazırlık, Barut, Erzak | **Kesin** | Değer / en yüksek değer. Eşiğe yaklaşınca eşiğin ne yapacağı yazılır. | — |
 | Gemi | Erzağın yettiği vardiya | **Kesin** | Bugünkü tayfayla kaç vardiya yeteceği. | — |
-| Para | Ortak kasa, ihtiyat, borç | **Kesin** | Üç ayrı satır. Borcun vadesi liman sayısıyla yazılır. | — |
+| Para | Ortak kasa, ihtiyat, borç | **Kesin** | Üst şeritte ortak kasa; basınca üç ayrı satır: kasa, ihtiyat, borç. Borcun vadesi liman sayısıyla yazılır. | — |
 | Para | Kaptanın Payı ve eşik | **Kesin** | Pay / eşik. Deftere girmeyen kese yalnız kaptanın kendi hesabında görünür. | — |
 | Para | Kaptanın adı | **Kesin** | Bu seferin yüzdesi ve sonraki seferinki, sefer kartında: "Adın: %60, sonra %75". | — |
 | Para | Donatım faturası, ihtiyattan alınan, bölüşmeyi açan en az tutar | **Kesin** | Hesap masasında. İhtiyattan alınan 0'dan başlar, kaptan artırır. | — |
-| Para | Liman fiyatı, hizmet sınırı, aşama zammı | **Kesin** | Basmadan önce toplam tutar ve sınır. Zam, aşamanın adıyla yazar. | — |
+| Para | Liman fiyatı, hizmet sınırı, aşama zammı | **Kesin** | Basmadan önce toplam tutar ve sınır. Zam, aşamanın adıyla yazar. Varış limanının hizmet düzeyleri sefer kartındadır; yük ya da gemi alıcısı yoksa kart uyarı rengiyle "burada ganimet satılmaz" yazar. | — |
 | Para | Taşınan ganimet ve yük değeri | **Aralık** | En düşük ve en yüksek satış geliri. | Satış limanında ya da gözlemle |
 | Para | Her tutumun bölüşme sonucu | **Kesin** | Onaydan önce herkesin payı satır satır yazılır. | — |
 | Siyaset | Dört sütun | **Kesin** | −5 ile +5 arası sayı ve son üç neden. | — |
 | Siyaset | Güven | **Kesin** | Önce bir söz: Düşman (−5…−3), Soğuk (−2, −1), Kararsız (0), Yakın (1, 2), Sadık (3…5). Üzerine gelince sayı ve son üç neden. | — |
 | Siyaset | Grubun sıradaki adımı | **Eğilim** | Yukarı veya aşağı ok ve kime doğru kaydığı. | Gözlemle |
 | Siyaset | Söylenmiş dert | **Kesin** | Sahibi, nedeni, şiddeti, son vardiyası ve çözüm yolları. | — |
+| Siyaset | Kararın açacağı dert | **Kesin** | Düğmenin altında derdin adı, sahibi ve şiddeti: kalkışta, teslimde, birini ödüllendirirken, saklarken (ortaya çıkarsa), açık bir sözü reddederken, `grievance` etkisi olan ya da dert açan bir olgu yazan seçenekte ve riskte. | — |
 | Siyaset | Biriken dert | **Eğilim** | Kişinin yanında bir ünlem: aklında bir şey var. | Gözlemle ya da söylenince |
 | Siyaset | Sözler | **Kesin** | Kime, ne, kaç vardiya kaldı. Bir seçenek açık bir sözü tutuyor ya da bozuyorsa seçeneğin altında yazar (`promise_rules`). | — |
 | Siyaset | Oy tahmini | **Kesin** | Seninle, karşında, kararsız blok sayısı; her oyun toplamı satır satır açılır. | — |
-| Siyaset | Meydan okumanın gelmesi için ne eksik | **Kesin** | Mürettebat panelinde tek satır: gereken dert şiddeti, gereken kesin karşı oy, en erken kaç vardiya sonra, bu dönemde kaç tane kaldığı (`politics.json` `challenge`). | — |
+| Siyaset | Meydan okumanın gelmesi için ne eksik | **Kesin** | Mürettebat panelinde tek satır: gereken dert şiddeti, gereken kesin karşı oy, uyarının en erken kaç vardiya sonra gelebileceği, bu dönemde kaç tane kaldığı (`politics.json` `challenge`). 8. vardiya ve bekleme süresi oylamayı değil uyarıyı sınırlar; oylama uyarıdan en erken 2 vardiya sonra gelir. | — |
 | Siyaset | Kararsız oyun payı | **Gizli** | Kararsızların payı oylama anında açılır. Gizli olduğu yazılır. | Sayım anında |
 | Siyaset | Arkandan konuşulanlar | **Gizli** | Yalnız sana ulaşan söz gösterilir. Söylenti güven değiştirmez; güveni değiştiren her olgunun nedeni açıktır. | — |
 | Siyaset | Rooke'un suskunluğu | **Eğilim** | Güvende, sallantıda, kırılmak üzere. | Saklama düğmesinde ve gözlemle |
-| Siyaset | Son denetimde Rooke'un istediği güven | **Kesin** | Kaptanın kendi hesabında ve "Hesabı kapat" ekranında: gereken, bugünkü, tutmazsa ne olacağı. Denetim fiyat söylemez. | — |
+| Siyaset | Son denetimde Rooke'un istediği güven | **Kesin** | "Sakla" düğmesinde ve onay kutusunda, kese saklanmadan önce: susması için gereken ve hesap kapanırken gereken (bir fazlası). Üçüncü kesede: "Güven en çok 5 olur. Bu keseler son denetimi geçemez." Sonra kaptanın kendi hesabında ve "Hesabı kapat" ekranında: gereken, bugünkü, tutmazsa ne olacağı. Denetim fiyat söylemez. | — |
 | Baskı | Baskı, aşama, sıradaki eşik | **Kesin** | Sayı, aşama adı, sonraki aşamaya kalan. | — |
 | Baskı | Kararların Baskıya etkisi | **Kesin** | Her kararın Baskıya etkisi karardan önce yazılır. | — |
-| Baskı | Uzayan turun bedeli | **Kesin** | 5. limandan başlayarak Baskı panelinde: "7. seferden başlayarak her kalkış +9". | — |
-| Baskı | Eşikten sonra bir seferin bedeli | **Kesin** | Hesap kapatma ekranında, "Bir sefer daha" düğmesinde: Baskı, varılacak aşama, Adalet ve güven. | — |
+| Baskı | Uzayan turun bedeli | **Kesin** | 5. seferi kapatan limandan başlayarak Baskı panelinde: "7. seferden başlayarak her kalkış +9". 8. seferi kapatan limandan başlayarak aynı satır kalkışın derdini de yazar: "Bitmeyen sefer", şiddet 3; Adalet −2. | — |
+| Baskı | Eşikten sonra bir seferin bedeli | **Kesin** | Hesap kapatma ekranında, "Bir sefer daha" düğmesinde: Baskı, varılacak aşama, Adalet −2, Mercer, Baptiste, Güverteciler ve Zanaatkârlar −1, Mercer'ın derdi "Bitmeyen sefer", şiddet 3. Aynı liste Harita ekranında "Denize açıl" düğmesinin üstünde de yazar. | — |
 | Baskı | Son seferin avcı sayısı ve açılış ateşi | **Kesin** | Baskı panelinde, her aşama için: "Bugün kapatsan: 1 avcı, Gövde −14, Arma −5". Kapanış ekranında her çıkış için ayrı yazar. | — |
 | Baskı | Tutuklanma tehlikesi | **Kesin** | Yüzde olarak, limana girmeden önce. | — |
 | Rota | Seferin süresi, etiketleri, temas ve kademe yüzdeleri | **Kesin** | Sefer kartında. | — |
+| Rota | Seferin geliri | **Aralık** | Sefer kartında. Avda "Ganimet, yaklaşık {min}–{max}": kademelerin sınırları × kaptanın adı × bölge. Ücretli işte ücretin aralığı. | Avda satıştan sonra, işte varışta |
 | Rota | Gelecek vardiyaların türü | **Gizli** | Sıra bilinmez. | Gözlemle, bir vardiya önceden |
 | Rota | Bu seferde temas olup olmadığı | **Gizli** | Yalnız yüzdesi bilinir. | Gözlemle ya da gelince |
 | Olay | Seçeneğin gemi ve para etkisi | **Kesin** | Seçeneğin altında sayı olarak. | — |
 | Olay | Seçeneğin sütun etkisi | **Kesin** | Sütunun simgesi, adı ve sayısı. | — |
 | Olay | Seçeneğin güven etkisi | **Eğilim** | Kimin sevineceği veya darılacağı ok ile. Sayı seçimden sonra yazılır. | Seçimden sonra |
 | Olay | Seçeneğin riski | **Kesin** | Yüzde ve kötü sonucun sayıları. | — |
+| Olay | Seçeneğin yarası, ölümü ve kartı | **Kesin** | Seçeneğin altında: kaç kişi, hangi derece ("1 kişi iş göremez"), kaç ölü, giren ya da çıkan kartın adı. | — |
 | Olay | Seçeneğin devamı | **Eğilim** | “Bunun devamı olabilir” yazısı. Ne zaman ve ne olduğu yazmaz. | — |
 | Olay | Kural açan bayrak | **Kesin** | Yalnız kural açan bayrak yazılır: `flag.lead_known` için “sıradaki limanda bir iz”. Hikâye bayrağı gösterilmez. | — |
 | Olay | Kimin gördüğü | **Kesin** | Tanıkların adları. | — |
 | Temas | Geminin bayrağı, boyu, kademesi | **Kesin** | İlk bakışta. | — |
-| Temas | Tanınmamış geminin Gövdesi ve Tayfası | **Aralık** | En düşük ve en yüksek değer. | Tanıma düzeyi 2'de ya da savaşta |
+| Temas | Tanınmamış geminin Gövdesi ve Tayfası | **Aralık** | En düşük ve en yüksek değer: bu kademede çıkabilen bütün düşman gemilerinin (`voyage.json` `contact_tiers.combat_tier`) en azı ve en çoğu. | Tanıma düzeyi 2'de ya da savaşta |
 | Temas | Ganimetin değeri | **Aralık** | Kademenin sınırları × kaptanın adı × bölge, aşağı yuvarlanır. Peşine düş düğmesinde ayrıca kovalamaca değeri yazar (%40): yakalanınca teslim olan gemi yükünün gerisini denize atar. | Satıştan sonra |
 | Temas | Ganimet kararının sonucu | **Kesin** | Çekme gideri, giden tayfa, savaşa kalan Tayfa, Baskı ve sütun değişimi, gemi alıcısı. Yalnız satış değeri aralıktır. | — |
 | Savaş | Beş kişiden kimin, hangi kayıpta vurulacağı | **Kesin** | Eşik Tayfa sayısının açıklamasında hep yazar. Kayıp yaklaşınca kişinin adı savaş ekranına gelir. | — |
@@ -145,14 +148,14 @@ Dört düzey vardır:
 | Savaş | İki geminin savaş değerleri | **Kesin** | Kural kitabı 12. bölüm. | — |
 | Savaş | Bu tur batma tehlikesi | **Kesin** | Niyet panelinde. Sıraya konan her kartla yeniden hesaplanır. | — |
 | Savaş | Etkin koşullar ve önleme havuzu | **Kesin** | Mesafe şeridinin altında simge satırı; odaklanınca adı, etkisi ve süresi. | — |
-| Savaş | Teslimin bedeli, düşmanın teslim çağrısı ve süresi | **Kesin** | Teklif kâğıdında ve onay kutusunda: ne gider, ne kalır, kaç tur geçerli, reddedersen ne olur. | — |
+| Savaş | Teslimin bedeli, düşmanın teslim çağrısı ve süresi | **Kesin** | Teklif kâğıdında ve onay kutusunda: ne gider, ne kalır, kaç tur geçerli, reddedersen ne olur. Onay kutusu ayrıca Cesaret, Talih ve güven kaybını ve Shaw'ın derdini yazar: ilk teslimde "İndirilen bayrak", şiddet 3; ikincisinde "Yeni kaptan isteği", şiddet 5, ve resmî meydan okuma. | — |
 | Savaş | Havanın kararacağı tur | **Kesin** | Tur sayacının açıklamasında. | — |
 | Savaş | Düşmanın sonraki niyetleri | **Gizli** | Yalnız bu turun niyeti görünür. | Sırası gelince |
 | Savaş | Çekme destesinin sırası | **Gizli** | İçindeki kartlar görünür, sırası görünmez. | — |
 | Kapanış | Hesabın kapanması için ne eksik | **Kesin** | Limanda, kapalı duran "Hesabı kapat" düğmesinde: eksik pay, kalan sefer, açık borç ya da alacak (`run.json` `settlement.requires`). | — |
-| Kapanış | 7. seferden sonra eşiğin altında kalan tur | **Kesin** | "Rota seç" düğmesinin üstünde tek satır: eksik pay, ganimetin yüzdesi, kalkışın Baskısı, turun burada bırakılabileceği ve sayfaların sayılacağı. | — |
-| Kapanış | Kapatmanın bedeli | **Kesin** | Hesap kapatma ekranında: satılacaklar, borç, tazminat, son bölüşmeden sana düşecek, açık her sözün bedeli ve ödeyince kalan pay. Eşik son denetimden sonra bir daha sınanmaz. | — |
-| Kapanış | Her çıkışın bedeli | **Kesin** | Vardiya, pay, Baskı, güven, avcı, açılış ateşi; kapalıysa nedeni. | — |
+| Kapanış | 7. seferden sonra eşiğin altında kalan tur | **Kesin** | "Rota seç" düğmesinin üstünde tek satır: eksik pay, ganimetin yüzdesi, kalkışın Baskısı, turun burada bırakılabileceği ve sayfaların sayılacağı. 8. seferin sonundan başlayarak kalkışın derdi de. | — |
+| Kapanış | Kapatmanın bedeli | **Kesin** | Hesap kapatma ekranında: satılacaklar, borç, tazminat, son bölüşmeden sana düşecek, açık her sözün bedeli ve ödeyince kalan pay; bir de son savaşa çıkacak gemi: donatımdan sonraki Gövde, Arma, Tayfa ve Barut. Denetimden sonra payı eşiğin altına indirecek vazgeçme, ödül, sahne seçeneği, dert ve söz ödemesi kapalıdır: "Payın eşiğin altına iner." Yalnız çıkışın bedeli indirebilir. | — |
+| Kapanış | Her çıkışın bedeli | **Kesin** | Vardiya, pay, Baskı, güven, avcı, açılış ateşi ve ondan sonra kalan Gövde; kapalıysa nedeni. | — |
 | Kapanış | Mürettebatın bugünkü sayımı | **Kesin** | Son çıkışın onay kutusunda: "Bugün sayılsa: 21 seninle, 6 karşında". Rakip kazanabiliyorsa kutu bunu uyarı olarak yazar. Son seferdeki sayımın çubuğu her turda gösterilir. | — |
 | Kapanış | Son avdan payın | **Aralık** | Ayartmanın emir düğmesinde: "Sana düşecek: yaklaşık 178–228, eşiğe sayılmaz". | Tur özetinde, kendi satırında |
 | İlerleme | Açılış sırası | **Kesin** | Sonraki paketin ne açtığı baştan yazılıdır. | — |
@@ -173,16 +176,20 @@ Bir turu kazandıran ya da bitiren sayı, oyuncu ona karşı bir şey yapabilirk
 |---|---|---|---|
 | Kazanma eşiği | Yeni tur ekranı | Zorluk ve hayal seçilir | `run.json` `victory` |
 | Kaptanın adının yüzdesi | İlk sefer kartı | Av ya da ücretli iş seçilir | `economy.json` `captain_name_value_percent` |
+| Seferin gelir aralığı, varışta alıcı olup olmadığı | Sefer kartı | Başka sefer seçilir | `voyage.json` `route_generation.always_shown` |
 | Ganimetin değeri, kovalamacanın %40'ı | Gemi görününce, emirden önce | Peşine düşülür, saldırılır ya da vazgeçilir | `economy.json` `targets`, `conditions.json` `chase_mode` |
 | Bu tur batma tehlikesi | Turun başı | Siper, onarım, kaçış, teslim | Kural kitabı 12 |
 | Teslimin bedeli | İlk savaş, "Teslim ol" onay kutusu | Savaşı sürdürmek hâlâ mümkündür | `economy.json` `surrender_terms` |
 | Meydan okuma için ne eksik | İlk söylenmiş dert | Dert kapatılır, söz tutulur, pay bölünür | `politics.json` `challenge` |
-| Oyların bugünkü dağılımı | İlk limandan sonra, mürettebat paneli | Aynı | `politics.json` `vote` |
-| Rooke'un susması için gereken güven | İlk saklamadan önce, "Sakla" düğmesi | Saklanmaz | `economy.json` `concealment` |
-| Son denetimin istediği güven | Kese saklandığı an, sonra hesap kapatma ekranı | Rooke'un güveni kazanılır, açık bedel ödenir | `economy.json` `settlement_audit` |
+| Kararın açacağı dert | O karardan önce, düğmesinin altı | Başka seçenek seçilir, kalkılmaz | `politics.json` `grievances` |
+| Oyların bugünkü dağılımı | İlk limandan sonra, mürettebat paneli; ilk turda 3. liman uğrağında | Aynı | `politics.json` `vote` |
+| Rooke'un susması için gereken güven | İlk saklamadan önce, "Sakla" düğmesinde | Saklanmaz | `economy.json` `concealment` |
+| Son denetimin istediği güven | İlk saklamadan önce, "Sakla" düğmesinde | Saklanmaz; saklandıysa Rooke'un güveni kazanılır | `economy.json` `settlement_audit` |
 | Uzayan turun Baskısı | 5. seferi kapatan liman | Bir tam sefer daha vardır | `pressure.json` `farming_brake` |
+| Eşikten sonraki kalkışın ve 9. seferden başlayan her kalkışın Baskısı, güveni ve derdi | O kalkıştan önce: Hesap kapatma, Harita ve Liman ekranları | Hesap kapatılır ya da tur bırakılır | `politics.json` `fact.overlong_cruise` |
 | Avcı sayısı ve açılış ateşi | Baskı paneli ilk açıldığında | Rüşvet, onarım, daha erken kapatma | `pressure.json` `stages`, `final_voyage` |
 | Kapatmanın ve her çıkışın bedeli | Hesap kapatma ekranı ilk açıldığında | Limandaki bütün işler hâlâ açıktır | `run.json` `settlement`, `final_voyage.exits` |
+| Son savaşa çıkacak geminin Gövdesi, donatımdan ve açılış ateşinden sonra | Hesap kapatma ekranı ilk açıldığında | Gemi önce onarılır, başka limana gidilir | `run.json` `settlement.shown_before_start` |
 | Mürettebatın bugünkü sayımı | Hesap kapatma ekranı ve son çıkışın onayı | Kapatmaktan vazgeçilir; son çıkışta yalnız çıkış değişir | `run.json` `final_voyage.confidence_test` |
 
 ## 5. Erişilebilirlik tabanı
@@ -202,7 +209,7 @@ Bunlar ayar değildir, her ekranda her zaman geçerlidir.
 | Parlama | Hiçbir şey bir saniyede üçten çok yanıp sönmez |
 | Resim | Resmin içinde yazı yoktur, logo dışında |
 | Kapalı seçenek | Görünür kalır ve nedeni yazar. Tek istisna Bölüm 5.1 |
-| Terim | Denizcilik ve para sözleri metnin içinden sözlüğe açılır |
+| Terim | Denizcilik ve para sözleri, durdukları ekrandan F1 ya da sol tetikle sözlükte açılır |
 
 Yazı, karşıtlık ve süre sayıları Xbox Erişilebilirlik Kılavuzu 101, 102 ve 116'dan alındı. Parlama sınırı WCAG 2.3.1'dir.
 
@@ -222,6 +229,8 @@ Her listede koşulsuz bir seçenek bulunduğu için gizleme listeyi boşaltamaz.
 ## 6. Ayarlar
 
 İlk açılış dört soru sorar: yazı boyutu, karşıtlık, hareket, tuşlar. Bütün ayarlar hikâyenin ilk satırından önce açılabilir ve tur sırasında hemen işler.
+
+İlk açılışın dili: Steam'in bildirdiği dil, yoksa işletim sisteminin dili Türkçe ise Türkçe, öbür her durumda İngilizce. İlk açılış ekranının üstünde dil düğmesi durur.
 
 | Bölüm | Ayar | Başlangıç | Değerler |
 |---|---|---|---|
@@ -245,12 +254,17 @@ Her listede koşulsuz bir seçenek bulunduğu için gizleme listeyi boşaltamaz.
 | Ses | Ses yazıları | önemli olanlar | kapalı, önemli olanlar, hepsi |
 | Ses | Altyazı zemini | %80 | %0, %50, %80, %100 |
 | Ses | Ses düzeyleri | %80 | ana, müzik, deniz, etkiler, arayüz, sesler |
+| Ses | Tek kanal (mono) | kapalı | kapalı, açık |
+| Ses | Arka planda sustur | açık | açık, kapalı |
 | Anlama | Sözlük ipuçları | açık | açık, kapalı |
 | Anlama | Öğretici | ilk tur | ilk tur, her zaman, kapalı |
 | Anlama | Dönüş özeti | aradan sonra | aradan sonra, her zaman, kapalı |
 | Anlama | Ayrıntılı günlük | kapalı | kapalı, açık |
 | Yardım | Kararı geri alma | kapalı | kapalı, açık |
 | Yardım | Her şeyi aç | kapalı | kapalı, açık |
+| Görüntü | Dil | sistemin dili | sistemin dili, İngilizce, Türkçe |
+| Görüntü | Pencere | tam ekran | tam ekran, çerçevesiz, pencere |
+| Görüntü | Çözünürlük | ekranınki | ekranınki, ekranın bildirdiği öbür boylar |
 
 ## 7. Söz verilmeyenler
 

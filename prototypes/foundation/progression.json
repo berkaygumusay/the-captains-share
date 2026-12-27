@@ -102,7 +102,7 @@
       },
       { "id": "event", "handler": "fittings.source_event", "rule": "An authored event reward: an armourer offer without the captain action." }
     ],
-    "replace": "Installing over an item removes it, and the armourer takes the old one at once for economy.equipment_prices.sell: the money is booked in the same InstallEquipment transaction. SellCargo sells only equipment that lies in the hold as loot.",
+    "replace": "Installing over an item removes it, and the armourer takes the old one at once for economy.equipment_prices.sell: the money is booked in the same InstallEquipment transaction. SellCargo sells only equipment that lies in the hold as loot. The old item's linked card leaves with it even when the deck then holds fewer than deck.smallest_allowed cards; that limit closes only remove_card. An item that would leave the hold with less room than the cargo aboard takes cannot be installed (CAPACITY_EXCEEDED).",
     "maximum_rule": "A changed maximum applies at once. If the current value is above the new maximum it falls to it. A raised maximum does not repair anything.",
     "effect_vocabulary": {
       "maximum": "target, delta: changes a ship maximum of economy.ship_limits while installed",
@@ -193,10 +193,10 @@
         "name": { "tr": "Cerrah Sandığı", "en": "Surgeon's Chest" },
         "slot": "cabin",
         "tier": 1,
-        "line": { "tr": "Baptiste kilidini kendine saklar. İçindekileri senden iyi bilir.", "en": "Baptiste keeps the key. He knows what is inside better than you do." },
+        "line": { "tr": "Kilidi sağlam, içi tam. İçindekileri bilen biri gerekir.", "en": "A good lock and nothing missing. It wants somebody who knows what is inside." },
         "gives": [{ "op": "rule", "id": "free_treatment", "count": 2 }],
         "costs": [{ "op": "maximum", "target": "ship.provisions", "delta": -3 }],
-        "text_gives": { "tr": "Her tam savaştan sonra tedavilik 2 yaralı hemen göreve döner ve alacağı doğmaz.", "en": "After every full battle, 2 hands who need treatment return to duty at once and make no claim." },
+        "text_gives": { "tr": "Baptiste görevdeyken her tam savaştan sonra tedavilik 2 yaralı hemen göreve döner ve alacağı doğmaz.", "en": "While Baptiste is on duty, 2 hands who need treatment return to duty at once after every full battle and make no claim." },
         "text_costs": { "tr": "En yüksek Erzak 3 azalır.", "en": "Maximum Provisions falls by 3." },
         "works_while": [{ "state": "alive.crew.baptiste", "operator": "equals", "value": true }]
       },
@@ -234,11 +234,16 @@
     "abandoned_run": {
       "handler": "log_pages.abandoned_run",
       "pays_from_voyages_completed": 7,
-      "rule": "The captain may leave a run in any port call. It is archived as abandoned: it is no loss, and the two losses stay the only two. The menu of the run says before the confirmation how many pages it will give.",
+      "rule": "The player may leave a run at any time, from the pause panel; from the end of voyage 7 the port screen offers it as well. It is archived as abandoned: it is no loss, and the two losses stay the only two. The menu of the run says before the confirmation how many pages it will give.",
       "port_line": {
         "tr": "Eşiğe {missing} sekizlik var. Ganimet artık %120, her kalkış Baskı +9. Turu burada bırakabilirsin; sayfaların sayılır.",
         "en": "You are {missing} short of the threshold. Prizes now bring 120%, and every sailing adds 9 Pressure. You may leave the run here, and your pages will count."
       },
+      "port_line_ninth": {
+        "tr": "Bu kalkış bir dert de açar: Bitmeyen sefer, şiddet 3; Adalet −2.",
+        "en": "This sailing also opens a grievance: One voyage too many, severity 3; Fairness −2."
+      },
+      "port_line_ninth_rule": "Follows port_line from the end of voyage 8 on, because the next departure writes fact.overlong_cruise (pressure.json farming_brake.late_voyage_fact_from). The Pressure panel adds the same sentence to its line about the next departure. 3 is the severity of grievance.overlong_cruise, -2 the Fairness of the fact.",
       "port_line_rule": "One line above the voyage choice in every port call from the end of voyage 7 on, while share plus hoard are below the threshold. 120 is the last entry of economy.json captain_name_value_percent.by_voyage, 9 is pressure.json farming_brake.late_voyage_delta."
     },
     "unlock_all": {
@@ -350,7 +355,7 @@
         "name": { "tr": "Tüccar Gemisi Zabiti", "en": "Merchant's Mate" },
         "line": { "tr": "Fiyatı kokusundan bilirsin. Korsanlar bunu ayıp sayar.", "en": "You know a price by its smell. Pirates think that is indecent." },
         "strength": {
-          "text": { "tr": "Liman kesintisi yarıya iner.", "en": "Port fees are halved." },
+          "text": { "tr": "Liman kesintisi yarıya iner.", "en": "The port's cut is halved." },
           "changes": [{ "op": "rule", "id": "port_fee_percent_of_normal", "amount": 50 }]
         },
         "liability": {

@@ -16,7 +16,7 @@
   "resolution_order": ["recovery.arrested", "recovery.crippled", "recovery.starving", "recovery.short_handed", "recovery.no_powder", "recovery.in_debt", "recovery.penniless"],
   "order_rule": "When several states are open they are answered one at a time in this order. An exit may open a later state; it may not reopen an earlier one.",
   "port_moment": "recovery.arrested opens at arrival, before the sale. Every other port collapse opens after the crew Article proposal: when the captain sends DepartPort and the state still holds. Until then he may repair, buy, recruit and borrow it away. A part of departure_contract that is missing and cannot be bought in this port, for lack of money or because the service is closed or used up, counts as its collapse: hull and rigging as recovery.crippled, provisions for less than one Watch as recovery.starving. In one port call a state is asked once; only recovery.crippled, recovery.starving and recovery.short_handed may open again, because they alone can block the departure contract. Several open states are answered in resolution_order; then he departs or goes on with the port call.",
-  "sea_moment": "voyage.json watch_scheduler priority collapse_recovery.",
+  "sea_moment": "voyage.json watch_scheduler priority collapse_recovery; on the final voyage final_slot.",
   "ends_voyage_rule": "An exit with ends_voyage, chosen at sea, takes the ship to the voyage's own arrival port; the Watches that are left are not played. In port the field does nothing. On the final voyage only the effects apply and the voyage goes on.",
   "line_rule": "An exit whose line names one of the five carries line_person and line_without. line_without is shown while that person is dead or incapacitated.",
   "repeat_cost": {
@@ -71,7 +71,7 @@
       "id": "recovery.penniless",
       "name": { "tr": "Beş parasız", "en": "Penniless" },
       "places": ["port"],
-      "trigger": { "handler": "recovery_flow.trigger_penniless", "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and stores for three Watches, 60 percent repair or a working crew still cannot be bought" },
+      "trigger": { "handler": "recovery_flow.trigger_penniless", "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and stores for three Watches, 60 percent repair or a working crew (economy.json opening.crew) still cannot be bought" },
       "while_open": [],
       "exits": [
         { "id": "carry_freight", "place": "port", "requires": [], "name": { "tr": "Bir tüccarın yükünü taşı", "en": "Carry a merchant's freight" }, "line": { "tr": "Korsan gemisi, tuz çuvalı. Topçular gülmüyor.", "en": "A pirate ship and sacks of salt. The gunners are not laughing." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": 35 }, { "op": "pillar", "pillar": "fortune", "delta": -2 }, { "op": "pressure", "delta": 1 } ] },
@@ -109,6 +109,7 @@
       "places": ["port"],
       "trigger": { "state": "flag.arrested", "operator": "equals", "value": true },
       "while_open": [],
+      "sets_flags_on_any_exit": [{ "id": "flag.arrested", "value": false }],
       "exits": [
         { "id": "pay_the_magistrate", "place": "port", "requires": [ { "state": "company.cash", "operator": "greater_than_or_equal", "value": 40 } ], "name": { "tr": "Hâkimi satın al", "en": "Buy the magistrate" }, "line": { "tr": "Fiyatı kapıda söylüyor, gerekçeyi salonda.", "en": "He names the price at the door and the reason in the courtroom." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": -40 }, { "op": "fact", "id": "fact.bribe_from_chest", "visibility": "witnesses_only" } ] },
         { "id": "break_out", "place": "port", "requires": [], "name": { "tr": "Gece kaçır", "en": "Break out at night" }, "line": { "tr": "Seni almaya geldiler. Hepsi dönmedi.", "en": "They came for you. Not all of them went back." }, "effects": [ { "op": "resource", "target": "ship.crew", "delta": -4 }, { "op": "pressure", "delta": 3 }, { "op": "pillar", "pillar": "courage", "delta": 1 } ] },
@@ -123,7 +124,7 @@
       "while_open": [],
       "exits": [
         { "id": "careen_on_a_beach", "place": "any", "requires": [], "ends_voyage": true, "name": { "tr": "Issız kumsala çek", "en": "Careen on an empty beach" }, "line": { "tr": "Gemi yan yatmışken kaçamazsın. Herkes bunu biliyor.", "en": "A ship on her side cannot run. Everyone knows it." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 10 }, { "op": "resource", "target": "ship.rigging", "delta": 5 }, { "op": "resource", "target": "ship.provisions", "delta": -6 }, { "op": "pressure", "delta": 1 } ] },
-        { "id": "cut_up_the_boats", "place": "any", "requires": [], "name": { "tr": "Filikaları kes", "en": "Cut up the boats" }, "line": { "tr": "Cole filikaya baltayı kendi vuruyor.", "en": "Cole takes the axe to the longboat himself." }, "line_person": "crew.cole", "line_without": { "tr": "Filika bu gemiden yaşlı. Balta ilk vuruşta sekiyor.", "en": "The longboat is older than the ship. The axe skids off at the first blow." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 6 }, { "op": "resource", "target": "ship.rigging", "delta": 4 }, { "op": "resource", "target": "ship.readiness", "delta": -3 }, { "op": "pillar", "pillar": "seamanship", "delta": -1 } ] },
+        { "id": "cut_up_the_boats", "place": "any", "requires": [], "name": { "tr": "Sandalları kes", "en": "Cut up the boats" }, "line": { "tr": "Cole sandala baltayı kendi vuruyor.", "en": "Cole takes the axe to the longboat himself." }, "line_person": "crew.cole", "line_without": { "tr": "Sandal bu gemiden yaşlı. Balta ilk vuruşta sekiyor.", "en": "The longboat is older than the ship. The axe skids off at the first blow." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 6 }, { "op": "resource", "target": "ship.rigging", "delta": 4 }, { "op": "resource", "target": "ship.readiness", "delta": -3 }, { "op": "pillar", "pillar": "seamanship", "delta": -1 } ] },
         { "id": "yard_on_credit", "place": "port", "requires": [ { "state": "company.debt", "operator": "less_than_or_equal", "value": 85 } ], "name": { "tr": "Veresiye tersane", "en": "The yard on credit" }, "line": { "tr": "Tersaneci gemiye bakıyor, sonra sana.", "en": "The shipwright looks at the ship, and then at you." }, "effects": [ { "op": "resource", "target": "ship.hull", "delta": 15 }, { "op": "resource", "target": "ship.rigging", "delta": 8 }, { "op": "resource", "target": "company.debt", "delta": 35 } ] }
       ]
     }

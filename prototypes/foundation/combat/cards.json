@@ -246,8 +246,8 @@
       "id": "card.board_and_seize",
       "name": {"tr": "Rampala ve Zapt Et", "en": "Board and Seize"},
       "text": {
-        "tr": "Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2.",
-        "en": "Needs Position +2 or better and enemy Rigging at half or less. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If it fails: Readiness −2."
+        "tr": "Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Mercer görevdeyse bunu hanesine yazar. Tutmazsa: Hazırlık −2.",
+        "en": "Needs Position +2 or better and enemy Rigging at half or less. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If Mercer is on duty, he takes the credit. If it fails: Readiness −2."
       },
       "face": {"tr": "Gemiyi al. Kaybın: düşman tayfasının 1/6’sı. Tutmazsa Hazırlık −2.", "en": "Take the ship. Lose Crew equal to 1/6 of hers. Fails: Readiness −2."},
       "pool": "starter",
@@ -310,8 +310,8 @@
       "order_hint": 9,
       "upgrade": {
         "text": {
-          "tr": "Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2. Oynanana kadar elde kalır.",
-          "en": "Needs Position +2 or better and enemy Rigging at half or less. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If it fails: Readiness −2. Retain."
+          "tr": "Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Mercer görevdeyse bunu hanesine yazar. Tutmazsa: Hazırlık −2. Oynanana kadar elde kalır.",
+          "en": "Needs Position +2 or better and enemy Rigging at half or less. Capture the ship. Lose Crew equal to one sixth of the enemy Crew, rounded up. If Mercer is on duty, he takes the credit. If it fails: Readiness −2. Retain."
         },
         "face": {"tr": "Elde kalır. Gemiyi al; kaybın tayfasının 1/6’sı. Tutmazsa Hazırlık −2.", "en": "Retain. Take her. Lose Crew equal to 1/6 of hers. Fails: Readiness −2."},
         "changes": {"retain": true}
@@ -504,8 +504,8 @@
     {
       "id": "card.rally_hands",
       "name": {"tr": "Tayfayı Topla", "en": "Rally Hands"},
-      "text": {"tr": "Hazırlık +3. Mercer bunu hanesine yazar.", "en": "Readiness +3. Mercer takes the credit."},
-      "face": {"tr": "Hazırlık +3. Mercer bunu hanesine yazar.", "en": "Readiness +3. Mercer takes the credit."},
+      "text": {"tr": "Hazırlık +3. Mercer görevdeyse bunu hanesine yazar.", "en": "Readiness +3. If Mercer is on duty, he takes the credit."},
+      "face": {"tr": "Hazırlık +3. Mercer görevdeyse bunu hanesine yazar.", "en": "Readiness +3. If Mercer is on duty, he takes the credit."},
       "pool": "starter",
       "archetype": "support",
       "rarity": "common",
@@ -532,8 +532,8 @@
       "tags": ["command", "officer_method"],
       "order_hint": 5,
       "upgrade": {
-        "text": {"tr": "Hazırlık +5. Mercer bunu hanesine yazar.", "en": "Readiness +5. Mercer takes the credit."},
-        "face": {"tr": "Hazırlık +5. Mercer bunu hanesine yazar.", "en": "Readiness +5. Mercer takes the credit."},
+        "text": {"tr": "Hazırlık +5. Mercer görevdeyse bunu hanesine yazar.", "en": "Readiness +5. If Mercer is on duty, he takes the credit."},
+        "face": {"tr": "Hazırlık +5. Mercer görevdeyse bunu hanesine yazar.", "en": "Readiness +5. If Mercer is on duty, he takes the credit."},
         "changes": {
           "effects": [
             {"op": "add", "target": "player.readiness", "value": 5},
@@ -1128,7 +1128,7 @@
         "tr": "Direnç −1. Düşman tayfası senden kalabalık değilse Direnç −1 daha. Ganimet −1.",
         "en": "Resolve −1. If the enemy Crew does not outnumber yours, Resolve −1 more. Prize −1."
       },
-      "face": {"tr": "Direnç −1. Düşman senden kalabalık değilse −1 daha. Ganimet −1.", "en": "Resolve −1, or −2 unless her Crew outnumbers yours. Prize −1."},
+      "face": {"tr": "Direnç −1. Düşman senden kalabalık değilse −1 daha. Ganimet −1.", "en": "Resolve −1, or −2 if her Crew doesn’t outnumber yours. Prize −1."},
       "pool": "intimidation",
       "archetype": "intimidation",
       "rarity": "common",
@@ -1166,7 +1166,7 @@
           "tr": "Direnç −1. Düşman tayfası senden kalabalık değilse Direnç −2 daha. Ganimet −1.",
           "en": "Resolve −1. If the enemy Crew does not outnumber yours, Resolve −2 more. Prize −1."
         },
-        "face": {"tr": "Direnç −1. Düşman senden kalabalık değilse −2 daha. Ganimet −1.", "en": "Resolve −1, or −3 unless her Crew outnumbers yours. Prize −1."},
+        "face": {"tr": "Direnç −1. Düşman senden kalabalık değilse −2 daha. Ganimet −1.", "en": "Resolve −1, or −3 if her Crew doesn’t outnumber yours. Prize −1."},
         "changes": {
           "effects": [
             {"op": "add", "target": "enemy.resolve", "value": -1},

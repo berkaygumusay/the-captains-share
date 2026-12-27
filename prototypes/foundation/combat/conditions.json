@@ -224,8 +224,8 @@
       "aftermath.quarter_was_promised": "true when combat.fact.quarter_promised was emitted",
       "aftermath.surrender_count": "player surrenders this run, this one included",
       "aftermath.previous_battle_escaped": "true when the full battle before this one ended in player_escape",
-      "aftermath.crew_lost": "Crew at setup minus Crew at the end, never below 0",
-      "aftermath.powder_spent": "Powder paid in this combat",
+      "aftermath.crew_lost": "Crew at setup minus Crew at the end, never below 0. When a chase became a full combat, setup is that of the chase",
+      "aftermath.powder_spent": "Powder paid in this combat, a chase that led into it included",
       "aftermath.powder_reached_zero": "true when Powder was 0 at any step 13",
       "aftermath.refused_to_strike_at_sink_risk": "true when a revealed intent could sink the ship, the captain did not strike, and the ship survived"
     },

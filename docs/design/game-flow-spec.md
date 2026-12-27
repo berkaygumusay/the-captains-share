@@ -1,12 +1,14 @@
 # The Captain's Share — Game Flow Specification
 
 **Version:** 0.1  
-**Status:** Upstream flow draft. Implementation remains blocked until the design contracts listed in `docs/production/game-development-master-plan.md` are approved.
+**Status:** Flow authority for 1.0. Rules added later live in `docs/foundation/`. Work starts in the order of `docs/foundation/09-uretim-ve-hazirlik.md`, section 2.2.  
 **Scope:** Game rules and player flow only. UI, visual composition, LLM providers, balancing algorithms, storage format, and engine-specific implementation are downstream concerns.
 
 > **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Numbers, names and rules added later live in `docs/foundation/` and `prototypes/foundation/`; the full command and event list is in `docs/foundation/07-teknik-temel.md`, TK-04. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
 >
 > **Names this document uses and the game no longer does (added 2026-12-26).** `ChooseObjective` and `ChooseRoute` are one command, `ChooseVoyage`. `MakePromise` is no command: an option, a petition answer or a last action gives the promise. `SettleAccounts` starts the settlement of section 21.2, and `CommitFinalVoyage` ends it with the exit and the destination. TK-04 of `docs/foundation/07-teknik-temel.md` holds the parameters.
+>
+> **What 1.0 does not build (added 2026-12-27).** *8.1:* there is no memory of flags, factions or captives per port. The world answers through Crown Pressure (`prototypes/foundation/pressure.json`), witnesses, debts, the one pardon and content flags; no port closes. *7, 7.2 and 15.3, items 5 to 7:* nobody is appointed or replaced. A dead officer leaves the place empty (`docs/foundation/04-ekonomi-siyaset-baski.md`, 4.6), and ports offer ordinary hands only. *30:* all eight questions are answered in `docs/foundation/00`, `05` and `06`.
 
 ## 1. Purpose
 
@@ -627,6 +629,8 @@ and share arithmetic. The flow consumes the structural
 `article_terms_snapshot` recorded for the division. Article adoption, categories, and conflicts remain incomplete and belong to the next Track A package; Week 2
 does not define or simulate those later Article rules.
 
+> **Article rules are written (added 2026-12-27).** "Remain incomplete" above describes Week 2. Adoption, categories and conflicts now stand in the [Articles contract](articles-contract.md); its numbers and texts are in `prototypes/articles/`.
+
 Articles determine:
 
 - Ordinary and officer shares
@@ -709,7 +713,7 @@ the activation lease stores the validated weighted roster, and resolution derive
 totals from one ballot per named voter plus one aggregate ballot per cohort.
 Each challenge transition also rebinds roster authority and identity roles.
 
-> **Two foundation rules for these leases (added 2026-12-26).** *Account:* a prize is not the only thing that opens one. The first prize, cargo or wage does, and goods left unsold after a division open the next one at once (`share_blocks.account_rule` in `prototypes/foundation/economy.json`). *Challenge:* only the terms stay locked. When a delayed vote is taken, the roster and the weights are rebuilt from the living named crew on duty and the present Crew (`challenge` in `prototypes/foundation/politics.json`; [Articles contract](articles-contract.md), section 9.1).
+> **Two foundation rules for these leases (added 2026-12-26).** *Account:* a prize is not the only thing that opens one. The first prize, cargo or wage does, and cargo or a hull left unsold after a division opens the next one at once; equipment in the hold opens none until it is sold (`share_blocks.account_rule` in `prototypes/foundation/economy.json`). *Challenge:* only the terms stay locked. When a delayed vote is taken, the roster and the weights are rebuilt from the living named crew on duty and the present Crew (`challenge` in `prototypes/foundation/politics.json`; [Articles contract](articles-contract.md), section 9.1).
 
 ### 15.2 Ship Development Flow
 

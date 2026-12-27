@@ -11,6 +11,8 @@ must use; it does not define their content. Numeric defaults are duplicated in
 > **Where the current numbers live (added 2026-12-26).** The rules below stay frozen. Cards, enemies, system conditions and the short chase live in `prototypes/foundation/combat/`, explained in `docs/foundation/03-savas.md`. Where a `[T]` value, a name or an added rule differs, the foundation layer wins; no `[P]` rule changes. File owners are listed in `docs/foundation/00-omurga.md`, section 2.
 >
 > **Two rules the foundation layer adds (added 2026-12-26).** *Section 3.1, step 2:* the Crew maximum of a battle is the Crew aboard at setup, which is `ship.crew` minus the hands away on prizes. A card can bring back hands lost in this battle, never add hands (`prize_crew_rule` in `prototypes/foundation/combat/conditions.json`). *Section 11:* a player surrender costs the carried prize, the cargo and company debt 20 by its terms; the aftermath then takes half the Powder. Nothing is applied twice (`surrender_terms` in `prototypes/foundation/economy.json`).
+>
+> **A planned order can be taken back (added 2026-12-27).** *Section 7.1:* a set `planning_system_order`, `ConcedeBattle` included, may be cleared until `CommitCombatTurn` is accepted, as a queued card may be withdrawn. It is an Accepted planning transition: revision once, one audit entry, no Command, Powder, turn or RNG. A pending enemy offer stays pending. The command is `OfferOrDemandSurrender` with mode `withdraw` (`docs/foundation/07-teknik-temel.md`, TK-04).
 
 ## 1. Purpose and authority
 

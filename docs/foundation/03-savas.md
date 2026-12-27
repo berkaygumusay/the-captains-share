@@ -73,7 +73,9 @@ Arayüz talep düğmesini her zaman gösterir ve sonucunu baştan söyler: "Kabu
 
 ### 3.2 Sen teslim olursan
 
-Teslim olmak her planlama adımında mümkündür ve gemiyi kurtarır. Kendin bayrak indirsen de düşmanın çağrısını kabul etsen de bedel aynıdır: **taşınan ganimet ve yük gider, borç +20, Barutun yarısı gider.** Sayıların sahibi `economy.json` içindeki `surrender_terms` bölümüdür. İlk üçünü savaşın teslim şartı, Barutu savaş sonrası işler; hiçbiri iki kez uygulanmaz.
+Teslim olmak her planlama adımında mümkündür ve gemiyi kurtarır. Kendin bayrak indirsen de düşmanın çağrısını kabul etsen de bedel aynıdır: **taşınan ganimet ve yük gider, borç +20, Barutun yarısı gider.** Sayıların sahibi `economy.json` içindeki `surrender_terms` bölümüdür. İlk üçünü savaşın teslim şartı, Barutu savaş sonrası işler; hiçbiri iki kez uygulanmaz. Ambarda duran takılmamış donanım yükle gider, takılı parça kalır.
+
+Teslim emri de turun bütün emridir, yanına kart konmaz. Tur onaylanana kadar geri alınabilir; geri alınca yeniden kart dizilebilir.
 
 Düşmanın çağrısı Gövden zayıflayınca bir kez gelir. O tur sana ateş etmez; bu yüzden çağrı aynı zamanda bir nefes turudur. Siyasi sonuç da her yolda aynıdır (bölüm 7).
 
@@ -102,13 +104,13 @@ Tablolardaki kısaltmalar: **takip** `chase`, **ateş** `gun`, **borda** `alongs
 | Kart (TR / EN) | Komuta | Barut | Evre | Mesafe | Etki | Geliştirilmiş hali |
 |---|---:|---:|---|---|---|---|
 | **Rotayı Koru** / Hold Course<br>`card.hold_course` | 1 | 0 | Yelken | takip, ateş | Takip mesafesindeyken: Kaçış +1. Bu tur düşman mesafeyi zorla değiştiremez. | Takip mesafesindeyken: Kaçış +1. Konum +1. Bu tur düşman mesafeyi zorla değiştiremez. |
-| **Rampala ve Zapt Et** / Board and Seize<br>`card.board_and_seize` | 2 | 0 | Rampa ve onarım | borda | Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2. | Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Tutmazsa: Hazırlık −2. Oynanana kadar elde kalır. |
+| **Rampala ve Zapt Et** / Board and Seize<br>`card.board_and_seize` | 2 | 0 | Rampa ve onarım | borda | Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Mercer görevdeyse bunu hanesine yazar. Tutmazsa: Hazırlık −2. | Konum en az +2 ve düşman arması yarı veya altında olmalı. Gemiyi ele geçir. Düşman tayfasının altıda biri kadar (yukarı yuvarlanır) kendi tayfandan kayıp ver. Mercer görevdeyse bunu hanesine yazar. Tutmazsa: Hazırlık −2. Oynanana kadar elde kalır. |
 | **Yelken Ayarla** / Trim Sails ×2<br>`card.trim_sails` | 1 | 0 | Yelken | hepsi | Konum +1. Takip mesafesinden başladıysan Kaçış +1. Sonra bir kademe yaklaş. | Konum +2. Takip mesafesinden başladıysan Kaçış +1. Sonra bir kademe yaklaş. |
 | **Tramola** / Come About<br>`card.come_about` | 1 | 0 | Yelken | hepsi | Konum +2. Hazırlık −1. | Konum +3. |
 | **Gülle Ateşi** / Fire Round ×2<br>`card.fire_round` | 1 | 1 | Ateş ve emir | ateş, borda | Düşman gövdesine 4, armasına 4 hasar. Ganimet −2. | Düşman gövdesine 5, armasına 5 hasar. Ganimet −1. |
 | **Zincirli Gülle** / Chain Shot<br>`card.chain_shot` | 1 | 1 | Ateş ve emir | ateş | Düşman armasına 4 hasar. Konum +1. | Düşman armasına 7 hasar. Konum +1. |
 | **Siper Al** / Brace ×2<br>`card.brace` | 1 | 0 | Rampa ve onarım | hepsi | Bu tur gövdene veya tayfana gelecek ilk 4 hasarı önle. | Bu tur gövdene veya tayfana gelecek ilk 6 hasarı önle. |
-| **Tayfayı Topla** / Rally Hands<br>`card.rally_hands` | 1 | 0 | Ateş ve emir | hepsi | Hazırlık +3. Mercer bunu hanesine yazar. | Hazırlık +5. Mercer bunu hanesine yazar. |
+| **Tayfayı Topla** / Rally Hands<br>`card.rally_hands` | 1 | 0 | Ateş ve emir | hepsi | Hazırlık +3. Mercer görevdeyse bunu hanesine yazar. | Hazırlık +5. Mercer görevdeyse bunu hanesine yazar. |
 | **Eğreti Arma** / Jury Rig<br>`card.jury_rig` | 1 | 0 | Rampa ve onarım | hepsi | Kendi armana +4. Güvertedeki yangını söndür. Hazırlık −1. | Kendi armana +6. Güvertedeki yangını söndür. |
 | **Teması Kes** / Break Off<br>`card.break_off` | 1 | 0 | Yelken | hepsi | Mesafeyi bir kademe aç. Kaçış +1. Konum 0 veya üstündeyse Kaçış +1 daha. | Mesafeyi bir kademe aç. Kaçış +2. |
 
@@ -171,7 +173,7 @@ Uyarı Atışı en çok savaş başlamadan önce, takip mesafesinde korkutur. Ya
 - Karakter görevde değilse (ölü ya da ağır yaralı) kart savaş kurulurken kenara konur, o dönünce desteye geri gelir.
 - Karakterin güveni −2 veya altındaysa kartın Komuta bedeli 1 artar. Kart ekranda nedenini yazar.
 - Kartı son oynanan zabit en öndedir: savaş çok kişiye mal olursa vurulan o olur (bölüm 3.5).
-- Kart oynanınca o zabit övgü alır: savaş başına en çok bir kez güven +1. Rampala ve Zapt Et ile Tayfayı Topla da Mercer'a yazar.
+- Kart oynanınca o zabit övgü alır: savaş başına en çok bir kez güven +1. Rampala ve Zapt Et ile Tayfayı Topla da, Mercer görevdeyse, ona yazar.
 
 ### 4.7 Deste nasıl büyür
 

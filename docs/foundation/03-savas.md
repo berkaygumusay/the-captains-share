@@ -5,7 +5,7 @@
 **Veri:** `prototypes/foundation/combat/` altında `cards.json`, `enemies.json`, `conditions.json`, `outcomes.json`.
 **Ölçüm aracı:** `tools/foundation/combat_sim.py`.
 
-Tur sırası, görünürlük, maliyet ödeme, sonuç sırası ve teslim teklifinin ömrü kural kitabındaki gibidir. Bu belge o kuralları doldurur ve genişlettiği yerleri tek tek yazar (bölüm 9). Çelişki olursa `[P]` kuralında kural kitabı, sayıda buradaki veri dosyası geçerlidir.
+Tur sırası, görünürlük, maliyet ödeme, sonuç sırası ve teslim teklifinin ömrü kural kitabındaki gibidir. Bu belge o kuralları doldurur ve genişlettiği yerleri tek tek yazar (bölüm 9). Çelişki olursa `[P]` kuralında kural kitabı, sayıda buradaki veri dosyası geçerlidir; istisna sahibin 27 Aralık 2026 kararlarıdır (DEC-COMBAT-038, 039, 041), orada bu belge geçerlidir. DEC-COMBAT-043 ve 044 sahibin onayını bekler.
 
 ## 1. Bir savaş neye benzer
 

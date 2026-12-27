@@ -617,7 +617,7 @@
       "match": { "tr": ["oylama", "oylan"], "en": ["vote"] },
       "text": {
         "tr": "Kaptanlık ya da bir Madde için yapılır. Herkesin oyu aynı ağırlıkta değildir. Kaptanlıkta eşitlik sana yeter; kaybedersen tur biter.",
-        "en": "Held on the captaincy or on an Article. Not every vote weighs the same. A tie keeps you captain. Lose, and the run ends."
+        "en": "Held on the captaincy or on an Article. Votes differ in weight. A tie keeps you captain; lose the captaincy and the run ends."
       }
     },
     {

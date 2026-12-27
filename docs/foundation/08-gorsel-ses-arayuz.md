@@ -804,7 +804,7 @@ licensed/<tür>/<asset_id>__<durum>[_<kare>].<ogg|wav|png|ttf>
 - **Dış çizer** dosyayı sahibin açtığı kapalı paylaşım klasörüne koyar. Sahip onu `incoming/<asset_id>/` altına indirir, `tools/check_art.py` ile denetler, kaynağı `source/` altına taşır; depoya PR'ı sahip açar. Çizer depoya ve özel klasöre doğrudan yazmaz. Hangi paylaşım hizmetinin kullanılacağını sahip seçer.
 - Özel klasör git'te olmadığı için yedeği ayrıca alınır: haftada bir, iki ayrı şifreli diske. Disklerden biri evin dışında durur.
 
-- Ad küçük harf, alt çizgi, İngilizce. Örnek: `chr_baptiste_bust__cold_anger.png`, `ship_snow_rig__torn_03.png`.
+- Ad küçük harf, alt çizgi, İngilizce. Örnek: `chr_baptiste_bust__cold_anger.png`, `ship_snow_rig__torn_03.png`. Kare numarası iki hanelidir ve `01`'den başlar: `torn*4` dört dosyadır, `torn_01`…`torn_04`. Tek kareli durumda numara yazılmaz. `type` değeri `ui` olan piksel dosyada (`ui_paper_grain`) yalnız ad ve boy denetlenir, palet aranmaz.
 - `_final`, `_new`, `_latest`, sürüm numarası ve kişi adı yasaktır.
 - Piksel PNG: kayıpsız, en yakın komşu süzgeci, mipmap kapalı. Dayanak noktası gemide su çizgisinin ortası, figürde ayak altı, büstte alt orta, bayrakta sağ üst köşedir. Gemi dosyasında dayanak x'te resmin ortasıdır; su çizgisi alt kenardan M ölçekte 6, S ölçekte 3 piksel yukarıdadır.
 - Ses: kaynak 48 kHz 24 bit WAV. Oyunda müzik ve ortam OGG, kısa sesler WAV.
@@ -1201,7 +1201,7 @@ Sikke resminin değeri `ceil(dört tutumdaki en büyük öbek / 22)` sekizliktir
 5. **Üç ayar tutumdan bağımsızdır** ve hepsi defteri hemen yeniden yazar. Kuralları `economy.json` `outfitting_hold` ve `reserve` içindedir; komuttaki karşılıkları `outfitting_percent`, `reserve_draw`, `planned_action_ids`.
    - **Donatım payı:** dört düğme, yüzde 0, 50, 100, 125. Ekran 100'de açılır. 125'te "para kasada tutuldu" uyarısı ve Adalet kaybı görünür. Bölüşülecek tutarı toplam payın altına düşüren yüzde kapalıdır ve nedeni yazar.
    - **İhtiyattan say:** 0'dan başlar, oyun kaptan adına artırmaz. Üç düğme: 0, sınırın yarısı, sınırın tamamı; sayıyla yazar. Sınır, bu hesabın ihtiyatı ayrıldıktan sonra ihtiyatta duranın yarısıdır.
-   - **Bu limanda yapacakların:** rüşvet, karaya izin, haber. İşaretlemek yalnızca faturayı büyütür, para ayırtmaz ve işi yaptırmaz. Rüşveti kimin ödeyeceği seçilirken kasa düğmesi Adalet kaybını yazar: −1, "Sandıktan rüşvet çıkmaz" yürürlükteyse −2; kendi payın düğmesinde kayıp yoktur. Limanın sunmadığı iş görünmez.
+   - **Bu limanda yapacakların:** rüşvet, karaya izin, haber. İşaretlemek yalnızca faturayı büyütür, para ayırtmaz ve işi yaptırmaz. Kimin ödeyeceği burada sorulmaz; Liman ekranında memura rüşvet verirken, Temas ekranında devriyeyi satın alırken sorulur. Orada kasa düğmesi bedeli yazar: Adalet −1; "Sandıktan rüşvet çıkmaz" yürürlükteyse Adalet −2 ve "Sözün 6 vardiya Madde oylarında sayılmaz". Kendi payın düğmesinde bu bedel yoktur. Limanın sunmadığı iş görünmez.
 6. Onaydan sonra gösterim: defter satırları sırayla kapanır, öbekler soldan sağa konur, **senin payın en son** konur. Bu canlandırma en çok 4 saniye sürer ve bir tuşla atlanır. Sonra en çok üç kişinin tek satırlık tepkisi (`system_texts.json` `division`) masanın üstünde belirir. Tepkiler **kendiliğinden kaybolmaz**; oyuncu "Devam" diyene kadar kalır.
 7. Kaptanın Payı hiçbir zaman ortak kasayla toplanmaz. İkisi farklı simge, farklı renk, farklı sikke resmidir.
 

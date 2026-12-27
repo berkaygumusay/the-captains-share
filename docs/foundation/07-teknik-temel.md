@@ -253,7 +253,7 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 - **`FinishPortSales`** masraf, vadesi gelen borç ve yaralı alacaklarını aynı sırayla öder. İhtiyat ayrılmaz, bölüşme açılmaz, kalan para kasada durur. Hesap açık kalır ve bir sonraki limanda sürer.
 - **Aşama sırası** yalnızca bir hesabın kendi kayıtları arasında denetlenir (`ledger_extension.journal_rule`). Kredi, erken borç ödemesi, sus payı, rüşvet, toparlanma bedeli, yazılmış etkiler, kaybedilen ya da bırakılan yük ve ganimet, bir faturayı ödemek için ihtiyattan alınan para ve donanımın bulunması, alınması, değişmesi, kaybı hesabın dışında yazılır. Bu yüzden kaptan satıştan önce de borç alabilir ve sonra yine satıp saklayabilir. Masrafı ve ödemeleri yazıldıktan sonra açık kalan hesap `gross_source` aşamasına döner; denizde alınan ganimet, sonraki ücret ve satış aynı hesaba baştan sırayla yazılır.
 
-**Rooke'un fiyatı.** Susma kuralı (`economy.json` `concealment`) iki yerde sınanır: liman varışında satıştan önce ve her mürettebat sahnesinden sonra. İlk bozulduğunda `ConcealmentPriceNamed` yazılır ve oyun `ConcealmentPricePending` durumunda bekler. `refuse` hiçbir şeyi değiştirmez. Süre dolana kadar aynı komut `pay` cevabıyla `PortAccountPending`, `PortActionPending`, `BeginWatchPending` ve `QuietCommandPending` durumlarında da açıktır; kaptanın kendi hesap ekranındaki düğme budur. Vardiya ve kaptan işi harcamaz. Süre dolduğunda kural hâlâ bozuksa `fact.concealment_exposed` yazılır; denizde dolan süreye vardiya başında bakılır. Hesap kapatılırken yapılan son denetim ayrıdır: fiyat söylemez; kalırsa saklama hemen ortaya çıkar ve kesenin tamamı aynı kabulde ortak kasaya döner. Ödenmiş suskunluk o denetimi atlatmaz.
+**Rooke'un fiyatı.** Susma kuralı (`economy.json` `concealment`) iki yerde sınanır: liman varışında satıştan önce ve her mürettebat sahnesinden, dilekçeden ve kaptanlık oylamasından sonra. İlk bozulduğunda `ConcealmentPriceNamed` yazılır ve oyun `ConcealmentPricePending` durumunda bekler. `refuse` hiçbir şeyi değiştirmez. Süre dolana kadar aynı komut `pay` cevabıyla `PortAccountPending`, `PortActionPending`, `BeginWatchPending` ve `QuietCommandPending` durumlarında da açıktır; kaptanın kendi hesap ekranındaki düğme budur. Vardiya ve kaptan işi harcamaz. Süre dolduğunda kural hâlâ bozuksa `fact.concealment_exposed` yazılır; denizde dolan süreye vardiya başında bakılır. Hesap kapatılırken yapılan son denetim ayrıdır: fiyat söylemez; kalırsa saklama hemen ortaya çıkar ve kesenin tamamı aynı kabulde ortak kasaya döner. Ödenmiş suskunluk o denetimi atlatmaz.
 
 **Hesap kapatma.** Adımların ve sayıların sahibi `run.json` `settlement` bölümüdür. `SettleAccounts` ilk üç adımı tek kabulde yürütür; oyun sonra yalnızca soru olan adımlarda durur.
 
@@ -299,9 +299,9 @@ Gözlem vardiyası (`SystemicObservation`) karar istemez; `BeginWatch` içinde �
 | Liman varışı | 1 seferin ücreti (refakat, batık arama, geçiş) · 2 `ArrivedAtPort` · 3 Baskı, `calendar` · 4 geciken borç büyür: vadesi önceki bir uğrakta gelmiş her borç, kimlik sırasıyla · 5 istenmişse zorluk düşer · 6 Hazırlık, `port_rest_readiness` · 7 yaralılar döner · 8 değişmeyen sütun söner · 9 `fact.guns_stayed_cold` · 10 ikinci öne çıkan kişi (2. seferi kapatan uğrakta) · 11 gruplar kayar · 12 Rooke'un denetimi · 13 tutuklanma zarı, `ArrestTested`; tuttuysa `FlagChanged` |
 | Limandan kalkış | 1 kalkış şartı ve çöküşler · 2 `kept_when` sınaması · 3 seferi uzatmanın bedeli · 4 rota biçiminin etkileri · 5 gözden kaybolma · 6 `fact.sailed_broken` · 7 meydan okuma şartları · 8 temas planı · 9 `DepartedPort`; `calendar.voyage` burada artar. Son seferde 1–8 yoktur; yerine çıkışın bedeli ve etkileri işler |
 | Vardiya başı | 1 takvim ve rota · 2 erzak, açlık · 3 görevden uzak kişiler, dertler (her dertte önce sönme, sonra vade), sözler, sırası geldiyse grup kayması; en son, Rooke'un süresi dolduysa ve kural hâlâ bozuksa `fact.concealment_exposed` · 4 bekleyen tanıklıklar · 5 vardiyanın sonucu |
-| Vardiya sonu | 1 olgular ve tepkiler · 2 `kept_when` sınaması · 3 siyaset sırası, meydan okuma şartları; son seferde uyarı yazılmaz · 4 son seferde açık çöküş varsa `RecoveryPending`; sonra `WatchCompleted` · 5 varış sınaması; son seferde `final_slots` boşsa zafer |
+| Vardiya sonu | 1 olgular ve tepkiler · 2 `kept_when` sınaması · 3 siyaset sırası, meydan okuma şartları; son seferde uyarı yazılmaz · 4 son seferde açık çöküş varsa `RecoveryPending`; sonra `WatchCompleted` · 5 varış sınaması; son seferde `final_slots` boşsa açık her söz için `PromiseResolved` (`released`), sonra zafer |
 | Savaş ya da kovalamaca sonu | 1 `CombatClosed`, gemi değerleri, giden tayfa geri · 2 zabit övgüsü · 3 teslimde Barut; son seferde ayrıca `run.json` `final_voyage.surrender` bedeli · 4 batan gemiden kurtarılan yük · 5 olgular, `conditions.json` sırasıyla; refakatte müşteri kaybedildiyse sonra `fact.poor_seamanship`; en son sözler, aşağıda · 6 Baskı kaynakları: kademe, `protected_target`, `pardon_broken`, `loose_witness`, teslimde `pressure_on_surrender` · 7 `ContactEnded` ve temasın `outcomes` etkileri · 8 beş kişiden birinin vurulması · 9 savaş sonrasının ilk açık adımı |
-| Mürettebat sahnesi, dilekçe ya da oylama sonu | 1 seçeneğin etkileri · 2 zabit kartı teklifi · 3 Rooke'un denetimi |
+| Mürettebat sahnesi, dilekçe ya da kaptanlık oylaması sonu | 1 seçeneğin etkileri · 2 zabit kartı teklifi · 3 Rooke'un denetimi |
 | Bir olgu | 1 `FactEmitted` · 2 sütunlar (Adalet, Talih, Cesaret, Denizcilik) · 3 güvenler, kimlik sırasıyla · 4 dert · 5 bu olgunun tuttuğu ya da bozduğu sözler · 6 Madde ihlali, ardından alındıları (önce tanıklar, sonra oyuncu) · 7 zorunlu meydan okuma, `ChallengeWarned`; süren bir meydan okuma varsa yalnızca o zorunlu olur, olay yazılmaz |
 
 **Savaşın olguları ve sözler.** Bir savaşın olguları sözleri tek tek sınamaz. Savaş sonunun 5. adımındaki olguların hepsi yazıldıktan sonra her açık söz için, `politics.promises` sırasıyla, önce `broken_by_facts`, sonra `kept_by_facts` bir kez bakılır (`voyage.json` `promise_resolution`). Savaş dışındaki tek olguda da önce bozan, sonra tutan listeye bakılır. `kept_when` koşulu her vardiyanın ve her liman uğrağının sonunda sınanır; uğrağın sonu kalkıştır, hesap kapatılıyorsa `SettleAccounts` kabulünün başıdır.
@@ -358,7 +358,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `options.seed` | hex16 | `StartRun` | — |
 | `options.difficulty_id` | id | `StartRun` | Liman varışı, düşürme istenmişse |
 | `options.lower_difficulty_requested` | bool | `false` | `LowerDifficulty` yazar, liman varışı siler |
-| `options.oath_order` | int 0–4 | `StartRun` | — |
+| `options.oath_order` | int 0–4 | `StartRun` | Liman varışı, düşürme istenmişse 0 olur |
 | `options.ironman` | bool | `StartRun` | — |
 | `options.unlocked_ids` | [id] | `StartRun` | — |
 | `options.first_run` | bool | `StartRun` | — |
@@ -503,7 +503,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `Challenge.challenge_id`, `.challenger_id`, `.cause_grievance_id` | iid, id, iid? | — | Oy günü rakip yeniden seçilebilir |
 | `Challenge.forced` | bool | — | `fact.surrendered_again`. Zaten süren bir meydan okuma varsa yenisi açılmaz, onun bu alanı `true` olur: rakip artık geri çekilemez (`politics.json` `challenge.forced_rule`) |
 | `Challenge.stage` | `challenge_pending`, `active`, `deferred_for_combat`, `electorate_locked` | `challenge_pending` | Akış |
-| `Challenge.warned_watch`, `.earliest_vote_watch` | int | — | Güven sınavında açılan kayıtta ikisi de o vardiyadır |
+| `Challenge.warned_watch`, `.earliest_vote_watch` | int | — | Olağan uyarıda `earliest_vote_watch` = `warned_watch` + `warning_watches`. Güven sınavında açılan kayıtta ikisi de o vardiyadır |
 | `Challenge.article_snapshot_id`, `.projection` | iid?, üç alanlı kayıt? | `null` | Etkinleşme |
 | `Challenge.last_actions` | [{`last_action_id`, `target_id`}] | [] | `RespondToChallenge` |
 | `Challenge.score_bonuses` | {id: int} | {} | Aynı |
@@ -618,6 +618,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `VoyageContext.tags` | [ad], kimlik sırasıyla | Öneri ve rota biçimi | `command.change_heading` |
 | `VoyageContext.watches_planned`, `.watches_done` | int | Kalkış, 0 | Buyruklar; her vardiya. Son seferi bitirmez, onu `final_slots` bitirir |
 | `VoyageContext.lay_low` | bool | `DepartPort` | — |
+| `VoyageContext.fixed_tier` | ad? | Seçilen önerinin `fixed_tier` değeri | Kalkışta kopyalanır; `command.search_for_sail` eklediği temasın `tier` alanına bunu yazar |
 | `VoyageContext.planned_contact` | PlannedContact? | Kalkış | Temas gelince silinir |
 | `PlannedContact.tier`, `.contact_id`, `.value_place` | ad?, id?, int? | `null` | İlk gereken anda çekilir |
 | `PlannedContact.start_level`, `.start_position` | int | 1, 0 | `shadow_lane`, `lead` |
@@ -899,7 +900,7 @@ Her komutta önce ortak denetim yapılır: revizyon, turun bitmediği, bekleyen 
 | `UseCaptainCommand` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`final_voyage`, `condition`, `contact_already_met`, `no_known_grievance`) | `CaptainCommandUsed`, etkiler, `system` satırlarının işi; vardiya sonu |
 | `ChangeCourse` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`first_voyage`, `final_voyage`, `condition`, `last_watch`, `longest_voyage`, `no_such_tag`) | `CaptainCommandUsed`, etkiler, `RouteProgressed`; vardiya sonu |
 | `InitiateCrewConversation` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`no_captain_actions`, `person_off_duty`, `nothing_to_say`) | Denizde `CaptainCommandUsed`, `CrewPoliticsScheduled`; limanda `CaptainActionsChanged`, `DialogueStarted` |
-| `ChooseContactOrder` | `OPTION_NOT_AVAILABLE` (`wrong_stance`, `already_used`, `final_voyage`, `stage_too_high`, `not_a_patrol`), `ARTICLE_HARD_GUARD`, `INSUFFICIENT_CASH`, `INSUFFICIENT_SHARE` | `ContactOrderChosen`; `shadow`: `ReadinessChanged`, `ContactIdentified`; savaş açan emir: `CombatStarted` ve ilk turun 1–4. adımı; temas bittiyse `ContactEnded`, olgular, vardiya sonu |
+| `ChooseContactOrder` | `OPTION_NOT_AVAILABLE` (`wrong_stance`, `already_used`, `final_voyage`, `stage_too_high`, `not_a_patrol`), `ARTICLE_HARD_GUARD`, `INSUFFICIENT_CASH`, `INSUFFICIENT_SHARE` | `ContactOrderChosen`; `buy_off`: `LedgerTransactionPosted`, kaptan ödediyse `CaptainsShareChanged`; `shadow`: `ReadinessChanged`, `ContactIdentified`; savaş açan emir: `CombatStarted` ve ilk turun 1–4. adımı; temas bittiyse `ContactEnded`, olgular, vardiya sonu |
 | `PlayCombatCard`, `AttemptEscape` | Aşağıdaki `COMBAT_*` kodları | `CardQueued` |
 | `WithdrawCombatCard` | — | `CardWithdrawn` |
 | `ReorderCombatQueue` | `COMBAT_QUEUE_MEMBERSHIP` | `QueueReordered` |
@@ -1133,7 +1134,7 @@ Bir değerin ekranda kesin mi aralık mı görüneceğini görünürlük değil,
 | `PillarChanged` | *Değişim* | |
 | `RelationshipChanged` | *Değişim*. Hedef `trust.<kimlik>` | |
 | `CohortDrifted` | *Değişim*, `toward_id`: id; `toward_trust`: int | |
-| `GrievanceAdded` | `grievance_id`: iid; `definition_id`, `owner_id`: id; `severity`, `deadline_watch`: int; `fact_instance_id`: iid?; `known_to_player`: bool | `known_to_player` ise `public`, değilse `record_only` |
+| `GrievanceAdded` | `grievance_id`: iid; `definition_id`, `owner_id`: id; `severity`, `deadline_watch`: int; `fact_instance_id`: iid; `known_to_player`: bool | `known_to_player` ise `public`, değilse `record_only` |
 | `GrievanceStageChanged` | `grievance_id`: iid; `stage_before`, `stage_after`: ad; `severity_before`, `severity_after`, `deadline_watch`: int; `owner_before`, `owner_after`: id; `cause_kind`: ad; `cause_id`: id ya da iid. Şiddet, vade ve sahip değişimi de bu olaydır; kapanan dertte `stage_after` `resolved` ya da `withdrawn` olur | `known_to_player` ise `public`, değilse `record_only` |
 | `PromiseMade` | `promise_id`, `beneficiary_id`, `source_id`: id; `deadline_watch`: int; `grievance_id`: iid? | |
 | `PromiseResolved` | `promise_id`, `beneficiary_id`: id; `result`: `kept`, `broken`, `released`; `cause_kind`: ad; `cause_id`: id ya da iid | |
@@ -1179,7 +1180,7 @@ Bir etki ya aşağıdaki olayları yazar ya da seçenek baştan kapalıdır. Yar
 | `trust` | `RelationshipChanged`. Kişi görevde değilse olay yazılmaz |
 | `pressure` | `PressureChanged`, aşama değiştiyse `PressureStageChanged` ve `PortAccessChanged` |
 | `promise`, `resolve_promise` | `PromiseMade`, `PromiseResolved` |
-| `grievance`, `resolve_grievance` | `GrievanceAdded` ya da birleştiyse `GrievanceStageChanged` |
+| `grievance`, `resolve_grievance` | `GrievanceAdded` ya da birleştiyse `GrievanceStageChanged`. Kanıtsız dert açılmaz (DEC-POLITICS-002): aynı seçenek ya da risk derdi açan bir olgu yazmıyorsa önce sütun, güven ve söz oynatmayan bir `FactEmitted` yazılır. `fact_id` değeri o seçeneğin, riskin ya da kökenin kimliğidir ve `politics.json` içinde aranmaz; kayıt `politics.facts` içine girmez, yalnız derdin `fact_instance_ids` alanında durur |
 | `fact` | `FactEmitted` ve olgunun `politics.json` satırındaki sonuçlar |
 | `flag` | `FlagChanged`; limanda `flag.lead_known` doğru olduysa ardından `VoyagesProposed` (TK-03) |
 | `schedule` | `ContentScheduled` |
@@ -1292,7 +1293,7 @@ Büyük harf ve alt çizgi. Savaşta kural kitabının, Maddelerde sözleşmenin
 
 **Sonuç.** Arayüz, bot, test ve tekrar aynı kapıdan girer; gizli yol yoktur.
 
-**Nasıl doğrulanır.** `check_contracts.py` bu bölümün tablolarını `contracts/` ile karşılaştırır: her olayın yükü, her komutun yasal değerleri ve kodları, her kodun iki dilde metni vardır. Özellik testleri rastgele geçerli ve geçersiz komut dizileri üretir: ret sonrası kanonik özet aynı kalır, kabul sonrası revizyon tam bir artar.
+**Nasıl doğrulanır.** `check_contracts.py` bu bölümün tablolarını `contracts/` ile karşılaştırır: her olayın yükü, her komutun yasal değerleri ve kodları, bir düğmenin yol açabileceği her kodun iki dilde metni vardır, öbürleri `player_visible: false` taşır. Özellik testleri rastgele geçerli ve geçersiz komut dizileri üretir: ret sonrası kanonik özet aynı kalır, kabul sonrası revizyon tam bir artar.
 
 ## TK-05. Rastgele sayılar
 
@@ -1889,7 +1890,7 @@ En düşük bilgisayar hedefi: Windows 10 64 bit, 4 çekirdek, Intel UHD 620 sı
 
 - **Olaylar.** Yalnızca Madde ve meydan okuma olayları karşılaştırılır; oyunun aralarına yazdığı öbür olaylar atlanır. Örnekte bulunmayan alan ve `event_id` karşılaştırılmaz. `sequence` değerinin kendisi değil, verdiği sıra karşılaştırılır.
 - **Kimlikler.** İçerik kimliği harfiyen, çalışırken doğan kimlik bire bir eşlenerek karşılaştırılır: örnekteki aynı kimlik oyunda hep aynı kimliğe, ayrı kimlik ayrı kimliğe denk gelir.
-- **Adımın beklenen sonucu.** Girdinin içindeki `expected_projection`, `expected_fact`, `expected_receipts`, `expected_player_exposure`, `expected_action_id` ve `expected_agreeing_officers`, çekirdeğin o adımda döndürdüğü sonuçla alan alan karşılaştırılır. Yaralı projeksiyonu durumda durmadığı için yalnızca burada sınanır. `expected_projections` satırları aynı projeksiyonların kimliğini ve okuduğu görüntüyü yazar.
+- **Adımın beklenen sonucu.** Girdinin içindeki `expected_projection`, `expected_fact`, `expected_receipts`, `expected_player_exposure`, `expected_action_id` ve `expected_agreeing_officers`, çekirdeğin o adımda döndürdüğü sonuçla alan alan karşılaştırılır. Yaralı projeksiyonu durumda durmadığı için yalnızca burada sınanır. `expected_projections` satırları aynı projeksiyonların kimliğini ve okuduğu görüntüyü yazar. `project_economy_terms`, `project_injury_terms` ve `project_formal_vote_terms` yalnızca projeksiyonu hesaplayan işlevi çağırır: hesap açmaz, meydan okumayı etkinleştirmez, olay yazmaz.
 - **Durum.** Aşağıdaki tablo her alanın karşılığını yazar.
 
 | Örnekte | Oyunda |
@@ -1901,8 +1902,8 @@ En düşük bilgisayar hedefi: Windows 10 64 bit, 4 çekirdek, Intel UHD 620 sı
 | `article_proposal` | `articles.proposal`. Kaptanın sözünden sonraki `ballot_ready` aşaması oyunda kaydedilmez (sözleşme 13) |
 | `article_snapshots`, `current_article_snapshot_id` | `articles.snapshots` ve son görüntü. Oyunun sildiği eski görüntü aranmaz |
 | `economy_leases` | `company.account` içindeki `article_snapshot_id`, `article_set_revision` ve `projection`. `divided` `true` ise hesap silinmiştir; `context` girdidir |
-| `formal_vote_leases`, `challenge_stage`, `challenge_id` | `politics.challenge` içindeki `article_snapshot_id`, `projection` ve `stage`; oylama bitince kayıt `null` olur. `article_set_revision` kilitli görüntüden okunur, `pre_lock_roster` liste kuran işlevin sonucuyla, `eligible_weight` ve `outcome` olaylarla karşılaştırılır; `context` girdidir |
-| `political_facts_v2`, `observation_receipts_v2` | `politics.article_violations`, `politics.receipts` |
+| `formal_vote_leases`, `challenge_stage`, `challenge_id` | `politics.challenge` içindeki `article_snapshot_id`, `projection` ve `stage`; oylama bitince kayıt `null` olur. `article_set_revision` kilitli görüntüden okunur, `pre_lock_roster` içinden yalnızca oy verenlerin kimliği, ağırlığı (grupta üyelerin toplamı) ve dışarıda kalanlar, sıraya bakılmadan, liste kuran işlevin sonucuyla karşılaştırılır; öbür alanları M0 biçimidir. `eligible_weight` ve `outcome` olaylarla karşılaştırılır; `context` girdidir |
+| `political_facts_v2`, `observation_receipts_v2` | `politics.article_violations`, `politics.receipts`. Alındının `id` alanı oyunda `receipt_id` olur |
 | `player_exposure_fact_ids` | Kaptanın alındı aldığı ihlallerin kimlikleri |
 | `grievances`, `ledger_obligations`, `pending_challenges`, `resolved_votes` | İhlali yazan işlev bunların hiçbirine dokunmaz (sözleşme 8.3) |
 | `run_loss`, `loss_reason` | `RunOutcome`. Hiçbir Madde örneği turu bitirmez |

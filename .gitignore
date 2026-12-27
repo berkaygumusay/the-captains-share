@@ -2,6 +2,11 @@
 .godot/
 *.tmp
 
+# Build output and private assets
+bin/
+obj/
+game/assets_private/
+
 # Local configuration and secrets
 .env
 .env.*

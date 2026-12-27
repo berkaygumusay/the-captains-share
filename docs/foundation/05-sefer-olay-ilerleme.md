@@ -173,9 +173,9 @@ Limanda her zaman üç sefer kartı vardır.
 
 Böylece hangi suya girileceği, yani ne kadar risk alınacağı her limanda bir karardır. Hesabı kapatma düğmesi kart değildir; Liman ekranında, "Rota seç" düğmesinin üstünde durur (`04` Bölüm 8.2).
 
-**Ne zaman çekilir.** Mürettebatın Madde teklifinden sonra, kaptan işleri açılmadan önce. Kaptan aynı limanda sonradan iz haberi alırsa 1. kart o anda iz sürmeye döner: bölgesi ve limanı kalır, kademesi çekilir, seçilmişse seçim silinir.
+**Ne zaman çekilir.** Mürettebatın Madde teklifinden sonra, kaptan işleri açılmadan önce. Kaptan aynı limanda sonradan iz haberi alırsa 1. kart o anda iz sürmeye döner: bölgesi ve limanı kalır, kademesi haberle belli olmadıysa çekilir, seçilmişse seçim silinir.
 
-**Süre.** Aynı bölge veya komşu bölge 4 vardiya, uzak bölge 5. Bahama Sığlıkları ortadadır; Carolina ile Rüzgârüstü Geçidi birbirine uzaktır. 1. sefer hep 4 vardiyadır ve uzak bölge önermez. Süresini değiştirecek her şey o seferde nedeniyle kapalı durur: Hızlı ve Temkinli biçim, "Gözden kaybol", "Yelken bas", "Rotayı değiştir".
+**Süre.** Aynı bölge veya komşu bölge 4 vardiya, uzak bölge 5. Bahama Sığlıkları ortadadır; Carolina ile Rüzgârüstü Geçidi birbirine uzaktır. 1. sefer hep 4 vardiyadır ve uzak bölge önermez. Süresini değiştirecek her şey o seferde nedeniyle kapalı durur: Hızlı ve Temkinli biçim, "Gözden kaybol", "Yelken bas", "Rotayı değiştir". Yalnız denizde seçilen ve seferi bitiren bir toparlanma çıkışı onu kısaltabilir.
 
 **Güvenceler.**
 
@@ -191,7 +191,7 @@ Böylece hangi suya girileceği, yani ne kadar risk alınacağı her limanda bir
 |---|---|---|---|
 | Av | `run.json` | Ganimet | Temas bir av veya tetikte bir gemidir |
 | İz sürme | %100 | Ganimet | Haber harcar. Kademe önceden kesin yazılır; temas tanıma düzeyi 2 ve Konum +1 ile başlar |
-| Refakat | `run.json` | Sabit ücret | Temas gelirse müşterini isteyen bir avcıdır. Kaçar, teslim olur veya çekilirsen ücret gider |
+| Refakat | `run.json` | Sabit ücret | Temas gelirse müşterini isteyen bir avcıdır. Kaçar, teslim olur veya çekilirsen ücret gider; yolda çıkan kraliyet devriyesi de bu avcı gibi sayılır, onu satın alırsan ücret kalır |
 | Batık arama | `run.json` | Para, varışta | İlk olay "Kıyı ve batık" ailesinden gelir |
 | Geçiş | %30 | 10–25 sekizlik | Varış limanında bir kaptan işi fazla |
 | Alacaklının işi | `run.json` | Borçtan düşer | Yalnızca borç çıkışından sonra |
@@ -416,7 +416,7 @@ Bu olay her turda tam bir kez olur. Başlangıç üç bayraktan birini yazar; ha
 | `flag.harrow_lost` | `event.six_receipts` | 5. sefer |
 | `flag.harrow_ashore` | `event.harrow_on_the_jetty` | 5. sefer |
 
-- O sefere kadar olay ötekiler gibi çekilir. Son seferin kalkışında hâlâ gelmediyse çağrılmış olay sayılır ve en geç sondan bir önceki vardiyada gelir.
+- O sefere kadar olay ötekiler gibi çekilir. Tablodaki sefer başlarken hâlâ gelmediyse çağrılmış olay sayılır ve en geç sondan bir önceki vardiyada gelir.
 - Sefer yarıda biterse sonraki seferin ilk vardiyasında gelir. Son sefer daha önce başlarsa oradaki ilk olay yeri onundur; yer yoksa avcılardan önce bir olay vardiyası eklenir.
 - Olay denizde, kıyıda bir iskelede geçer. Liman uğrağı değildir.
 

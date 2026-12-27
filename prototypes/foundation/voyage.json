@@ -817,7 +817,7 @@
     "base_watches": { "same_region": 4, "neighbour_region": 4, "far_region": 5 },
     "neighbours": [["region.bahama_banks", "region.carolina_coast"], ["region.bahama_banks", "region.windward_passage"]],
     "neighbour_rule": "The Bahama Banks lie between the other two regions. Carolina and the Windward Passage are far from each other.",
-    "first_voyage": "Voyage 1 always lasts 4 Watches and offers no far region. What would change its length stands closed with first_voyage_closed.reason.",
+    "first_voyage": "Voyage 1 always departs with 4 Watches and offers no far region. What would change its length stands closed with first_voyage_closed.reason.",
     "first_voyage_closed": {
       "variants": ["fast", "cautious"],
       "departure": ["lie_low"],
@@ -828,12 +828,12 @@
       {
         "slot": 1,
         "draw_percent": { "hunt": 100 },
-        "rule": "A hunt in a region drawn evenly. With flag.lead_known this slot is a lead instead. If the flag becomes true later in the same port call, the proposal is rewritten as a lead in the same acceptance: region and port stay, the tier is drawn, and a choice of this slot is cleared."
+        "rule": "A hunt in a region drawn evenly. With flag.lead_known this slot is a lead instead. If the flag becomes true later in the same port call, the proposal is rewritten as a lead in the same acceptance: region and port stay, the tier is drawn unless news has already fixed it (a fixed patrol stays a patrol), and a choice of this slot is cleared."
       },
       {
         "slot": 2,
         "draw_percent": { "escort": 40, "salvage": 40, "travel": 20 },
-        "rule": "One earning choice with less fighting. After recovery exit work_it_off this slot is an errand."
+        "rule": "One earning choice with less fighting. After recovery exit work_it_off this slot is an errand: region, port, Watches, tags and a tier that news has fixed stay, the contact percent becomes that of the errand and it brings no income."
       },
       { "slot": 3, "draw_percent": { "hunt": 100 }, "rule": "A hunt in another region than slot 1, so that the risk of the waters is always a choice." }
     ],
@@ -841,7 +841,7 @@
       "Every proposal names a region to sail in and a port of that region to arrive at, drawn evenly.",
       "No two proposals share both objective and region.",
       "The three proposals name at least two different arrival ports.",
-      "If cash and reserve together cannot pay for the provisions that any of the three proposals still needs (Watches x use per Watch minus ship.provisions, at this port's price), slot 3 becomes a passage of 3 Watches to the other port of the present region. This passage comes before the two guarantees above: it is not redrawn, and the other two cards stay as they are. It is a travel card and keeps the drawn tags without protected. In voyage 1 it lasts 4 Watches, like every other card.",
+      "If cash and reserve together cannot pay for the provisions that any of the three proposals still needs (Watches x use per Watch minus ship.provisions, at this port's price), slot 3 becomes a passage of 3 Watches to the other port of the present region. This passage comes before the two guarantees above: the guarantees do not change it, and the other two cards stay as they are; RedrawProposal may name it, and the rule is then tested again. It is a travel card and keeps the drawn tags without protected. In voyage 1 it lasts 4 Watches, like every other card.",
       "While scene.baptiste_paper is due and Baptiste leads an arc, at least one of the voyage proposals ends at port.port_royal or port.charles_town. If none of the three does, the lowest slot whose region has one of these ports arrives there instead. Slots 1 and 3 always lie in two different regions, so there is always such a slot. RedrawProposal keeps this rule; the passage of a company without provisions comes before it."
     ],
     "tag_draw": {
@@ -1376,7 +1376,7 @@
       "authored_event": "a due chain step first, otherwise the event selector",
       "light": "quiet_command or systemic_observation, one integer draw below 2",
       "hunter": "naval_contact with pool final_hunter, stance hunter",
-      "confidence": "crew_politics. The count bar is always shown first, also when no challenge is possible. If the count allows a challenge it is the formal vote; otherwise a crew scene with place final."
+      "confidence": "crew_politics. The count bar is always shown first, also when no challenge is possible. If the rival could win the count and fewer than two challenges were held, it is the formal vote; if two were held, the crew takes payment and no scene follows (run.json final_voyage.confidence_test); otherwise a crew scene with place final."
     },
     "closed_commands": {
       "commands": ["command.press_on", "command.change_heading", "command.search_for_sail", "command.shadow_lane", "command.send_for_officer", "command.answer_grievance"],

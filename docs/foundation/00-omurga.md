@@ -36,7 +36,7 @@
 | Metin ve karakterler | `01-…`, `02-…` | `prototypes/foundation/content/` (biçim: `SCHEMA.md`) |
 | Renk ve ölçü | `08-gorsel-ses-arayuz.md` | `prototypes/foundation/ui-tokens.json` |
 
-M0'ın eski örnek verileri (`prototypes/combat`, `economy`, `politics`) **donmuş kanıttır**: kuralların çelişmediğini gösterir, oyunun dengesi değildir. Oyunu kodlayan kişi sayıları `prototypes/foundation/` altından, Madde tanımlarını `prototypes/articles/` altındaki üç dosyadan alır. `prototypes/articles/fixtures/` kural kanıtıdır, içerik değildir. Eski `[T]` sayıları burada değişir, `[P]` kuralları değişmez.
+M0'ın eski örnek verileri (`prototypes/combat`, `economy`, `politics`) **donmuş kanıttır**: kuralların çelişmediğini gösterir, oyunun dengesi değildir. Oyunu kodlayan kişi sayıları `prototypes/foundation/` altından, Madde tanımlarını `prototypes/articles/` altındaki üç dosyadan alır. `prototypes/articles/fixtures/` kural kanıtıdır, içerik değildir. Eski `[T]` sayıları burada değişir, `[P]` kuralları yalnızca sahibin kararıyla değişir; savaşta bugüne kadar değişenler DEC-COMBAT-038, 039 ve 041'dir.
 
 ## 3. Çözülmesi gereken sorunlar
 
@@ -118,7 +118,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 
 ## 7. Tempo
 
-6 sefer, sefer başına 4 vardiya, toplam 24. Yeni karışım: yazılmış olay veya temas %45, sakin vardiya %20, gözlem %15, mürettebat siyaseti %20. Ayrıca her liman uğrağında garantili bir mürettebat sahnesi vardır; tur başına yaklaşık 10 siyasi sahne, karakter başına 2. Yeni içerik kalemi: **mürettebat sahnesi, hedef 40, taban 30.** Bu, on kararın içerik listesine eklenen tek kalemdir.
+6 sefer, sefer başına 4 vardiya, toplam 24. Yeni karışım: yazılmış olay veya temas %45, sakin vardiya %20, gözlem %15, mürettebat siyaseti %20. Ayrıca her liman uğrağında garantili bir mürettebat sahnesi vardır; tur başına yaklaşık 10 siyasi sahne, karakter başına 2. Yeni içerik kalemi: **mürettebat sahnesi, hedef 40, taban 30.** Ajanların bu listeye eklediği öbür hedefler gözlem 30, toparlanma sahnesi 14 ve kapanış 24'tür; dördü de sahibin itirazına açıktır ve on kararın sayılarını değiştirmez.
 
 ## 8. Kraliyet Baskısı ve toparlanma
 
@@ -199,6 +199,7 @@ Seçeneğin ve riskin `deaths` alanı (1–4) etki değildir: yalnızca turun ö
 | `06-zorluk-erisilebilirlik-gorunurluk.md` | Zorluk, erişilebilirlik, bilgi görünürlüğü |
 | `07-teknik-temel.md` | Teknik kararlar ve ilk kodlama paketleri |
 | `08-gorsel-ses-arayuz.md`, `arayuz-taslaklari.html` | Sanat yönü, ekranlar, ses |
+| `okuma/ilk-parti.md` | Sahibin okuyacağı ilk metinler; veriden üretilir, elle düzeltilmez |
 | `09-uretim-ve-hazirlik.md`, `gelistirme-paketleri.csv`, `sablonlar/` | İş sırası, riskler, hazırlık kararı, paket listesi, formlar |
 | `ilk-dilim-varlik-listesi.csv`, `tarih-denetimi.md` | İlk dilimin varlıkları; tarih iddialarının kaynağı |
 

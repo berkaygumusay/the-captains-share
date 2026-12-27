@@ -6,8 +6,8 @@
     {
       "id": "promise.mast_first",
       "kept_by_facts": [],
-      "kept_when": [ { "state": "ship.rigging", "operator": "greater_than_or_equal", "value": 16 } ],
-      "note": "Given to Cole in event.chalk_lines. Any repair that brings Rigging to 16 keeps it, at sea or in port."
+      "kept_when": [ { "state": "ship.rigging", "operator": "greater_than_or_equal", "value": 15 } ],
+      "note": "Given to Cole in event.chalk_lines. Any repair that brings Rigging to 15 keeps it, at sea or in port. 15 is the lowest maximum that two items can leave; the change of flagship in M4 must test it again."
     },
     {
       "id": "promise.fill_the_watch",
@@ -360,7 +360,7 @@
           "label": { "tr": "Yarım yelkenle gideriz. Limanda önce direk. Söz.", "en": "Half sail till port, and there the mast comes first. My word." },
           "requires": [],
           "effects": [
-            { "op": "promise", "id": "promise.mast_first", "to": "crew.cole", "due_watches": 8, "text": { "tr": "Armayı sekiz vardiya içinde 16'ya çıkar.", "en": "Bring the Rigging up to 16 within eight Watches." } },
+            { "op": "promise", "id": "promise.mast_first", "to": "crew.cole", "due_watches": 8, "text": { "tr": "Armayı sekiz vardiya içinde 15'e çıkar.", "en": "Bring the Rigging up to 15 within eight Watches." } },
             { "op": "resource", "target": "ship.provisions", "delta": -3 }
           ],
           "result": {

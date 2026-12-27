@@ -298,9 +298,9 @@ Gözlem vardiyası (`SystemicObservation`) karar istemez; `BeginWatch` içinde �
 |---|---|
 | Liman varışı | 1 seferin ücreti (refakat, batık arama, geçiş) · 2 `ArrivedAtPort` · 3 Baskı, `calendar` · 4 geciken borç büyür: vadesi önceki bir uğrakta gelmiş her borç, kimlik sırasıyla · 5 istenmişse zorluk düşer · 6 Hazırlık, `port_rest_readiness` · 7 yaralılar döner · 8 değişmeyen sütun söner · 9 `fact.guns_stayed_cold` · 10 ikinci öne çıkan kişi (2. seferi kapatan uğrakta) · 11 gruplar kayar · 12 Rooke'un denetimi · 13 tutuklanma zarı, `ArrestTested`; tuttuysa `FlagChanged` |
 | Limandan kalkış | 1 kalkış şartı ve çöküşler · 2 seferi uzatmanın bedeli · 3 rota biçiminin etkileri · 4 gözden kaybolma · 5 `fact.sailed_broken` · 6 meydan okuma şartları · 7 temas planı · 8 `DepartedPort`; `calendar.voyage` burada artar. Son seferde 1–7 yoktur; yerine çıkışın bedeli ve etkileri işler |
-| Vardiya başı | 1 takvim ve rota · 2 erzak, açlık · 3 görevden uzak kişiler, sözler, dertler, sırası geldiyse grup kayması; en son, Rooke'un süresi dolduysa ve kural hâlâ bozuksa `fact.concealment_exposed` · 4 bekleyen tanıklıklar · 5 vardiyanın sonucu |
+| Vardiya başı | 1 takvim ve rota · 2 erzak, açlık · 3 görevden uzak kişiler, sözler, dertler (her dertte önce sönme, sonra vade), sırası geldiyse grup kayması; en son, Rooke'un süresi dolduysa ve kural hâlâ bozuksa `fact.concealment_exposed` · 4 bekleyen tanıklıklar · 5 vardiyanın sonucu |
 | Vardiya sonu | 1 olgular ve tepkiler · 2 `kept_when` sınaması · 3 siyaset sırası, meydan okuma şartları; son seferde uyarı yazılmaz · 4 son seferde açık çöküş varsa `RecoveryPending`; sonra `WatchCompleted` · 5 varış sınaması; son seferde `final_slots` boşsa zafer |
-| Savaş ya da kovalamaca sonu | 1 `CombatClosed`, gemi değerleri, giden tayfa geri · 2 zabit övgüsü · 3 teslimde Barut; son seferde ayrıca `run.json` `final_voyage.surrender` bedeli · 4 batan gemiden kurtarılan yük · 5 olgular, `conditions.json` sırasıyla; refakatte müşteri kaybedildiyse sonra `fact.poor_seamanship`; en son sözler, aşağıda · 6 Baskı kaynakları: kademe, `protected_target`, `pardon_broken`, `loose_witness` · 7 `ContactEnded` ve temasın `outcomes` etkileri · 8 beş kişiden birinin vurulması · 9 savaş sonrasının ilk açık adımı |
+| Savaş ya da kovalamaca sonu | 1 `CombatClosed`, gemi değerleri, giden tayfa geri · 2 zabit övgüsü · 3 teslimde Barut; son seferde ayrıca `run.json` `final_voyage.surrender` bedeli · 4 batan gemiden kurtarılan yük · 5 olgular, `conditions.json` sırasıyla; refakatte müşteri kaybedildiyse sonra `fact.poor_seamanship`; en son sözler, aşağıda · 6 Baskı kaynakları: kademe, `protected_target`, `pardon_broken`, `loose_witness`, teslimde `pressure_on_surrender` · 7 `ContactEnded` ve temasın `outcomes` etkileri · 8 beş kişiden birinin vurulması · 9 savaş sonrasının ilk açık adımı |
 | Mürettebat sahnesi sonu | 1 seçeneğin etkileri · 2 zabit kartı teklifi · 3 Rooke'un denetimi |
 | Bir olgu | 1 `FactEmitted` · 2 sütunlar (Adalet, Talih, Cesaret, Denizcilik) · 3 güvenler, kimlik sırasıyla · 4 dert · 5 bu olgunun tuttuğu ya da bozduğu sözler · 6 Madde ihlali · 7 zorunlu meydan okuma, `ChallengeWarned`; süren bir meydan okuma varsa yalnızca o zorunlu olur, olay yazılmaz |
 
@@ -430,8 +430,8 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `company.concealment.fact_instance_ids` | [iid] | [] | Aynı |
 | `company.concealment.payments_made` | int | 0 | `AnswerConcealmentPrice` `pay` |
 | `company.concealment.silenced` | bool | `false` | Ödeme `true`, yeni saklama `false` |
-| `company.concealment.grace_until_watch` | int? | `null` | Fiyat söylenince vardiya + `grace_watches`; defteri tutan görevde değilken her vardiya +1. Vardiya sayısı buna ulaşınca dolar |
-| `company.concealment.grace_port_passed` | bool | `false` | Fiyattan sonraki ilk varış. Süre, ikisi de dolunca biter |
+| `company.concealment.grace_until_watch` | int? | `null` | Fiyat söylenince vardiya + `grace_watches`; defteri tutan görevde değilken her vardiya +1. Vardiya sayısı buna ulaşınca dolar. Ödeme, saklamanın ortaya çıkması ve kuralın yeniden tuttuğu denetim `null` yapar (`economy.json` `warning.reset_rule`) |
+| `company.concealment.grace_port_passed` | bool | `false` | Fiyattan sonraki ilk varış. Süre, ikisi de dolunca biter. Yukarıdaki üç durumda yeniden `false` olur |
 | `company.voyages_without_division` | int | 0 | Hesap masası kapanınca ya da atlanınca: bölüşme olduysa 0, olmadıysa +1. Kurucu uğrak sayılmaz |
 
 **`deck`** (`DeckState`)
@@ -495,7 +495,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `Promise.made_watch`, `.deadline_watch` | int | — | — |
 | `Promise.grievance_id`, `.resolution_id` | iid?, ad? | `null` | Dilekçeye verilen sözde bağlı dert ve çözüm kimliği |
 | `politics.promise_history` | {id: {`kept`: int, `broken`: int}} | {} | `PromiseResolved` |
-| `politics.challenge` | Challenge? | `null` | Uyarı yazar; geri çekilme ve oylama siler |
+| `politics.challenge` | Challenge? | `null` | Uyarı yazar; geri çekilme ve oylama siler. Son onayda yazılan uyarı (`closing_warning`) kayıt açmaz, alan `null` kalır |
 | `Challenge.challenge_id`, `.challenger_id`, `.cause_grievance_id` | iid, id, iid? | — | Oy günü rakip yeniden seçilebilir |
 | `Challenge.forced` | bool | — | `fact.surrendered_again`. Zaten süren bir meydan okuma varsa yenisi açılmaz, onun bu alanı `true` olur: rakip artık geri çekilemez (`politics.json` `challenge.forced_rule`) |
 | `Challenge.stage` | `challenge_pending`, `active`, `deferred_for_combat`, `electorate_locked` | `challenge_pending` | Akış |

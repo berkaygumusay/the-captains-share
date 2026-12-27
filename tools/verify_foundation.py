@@ -1284,6 +1284,10 @@ class Validator:
                 self.one_of(command, commands, self.where("voyage.json", key + "/%d" % i), "buyruk")
             if not {"command.press_on", "command.change_heading"} <= set(node):
                 self.r.error("CNT-DUP-001", self.where("voyage.json", key), "seferin uzunluğu sabit, onu değiştiren iki buyruk da kapalı olmalı")
+        if not {"command.send_for_officer", "command.answer_grievance"} <= set(last["closed_commands"]["commands"]):
+            self.r.error("CNT-DUP-001", self.where("voyage.json", "/final_voyage/closed_commands/commands"), "son seferin hafif vardiyasından sonra sahne gelmez, sahne çağıran iki buyruk da kapalı olmalı")
+        if "patrol_percent_add" not in str(v["contact_tiers"]["patrol_rule"]):
+            self.r.error("CNT-DUP-001", self.where("voyage.json", "/contact_tiers/patrol_rule"), "devriye kuralı bölgenin payını (economy.json patrol_percent_add) anmıyor")
         self.same(sorted(closed["variants"]), sorted(r["id"] for r in v["route_variants"] if r["watches"]), self.where("voyage.json", "/route_generation/first_voyage_closed/variants"), "1. seferde kapalı rota biçimleri")
         if v["watch_scheduler"]["priority"][0]["id"] != "final_slot":
             self.r.error("CNT-DUP-001", self.where("voyage.json", "/watch_scheduler/priority/0"), "son seferde yalnızca final_voyage.slots karar verir; bu satır en üstte durmalı")
@@ -1689,7 +1693,7 @@ class Validator:
     # ---- system texts
     def system_texts(self):
         """Every grievance, answer, voter, stance, stage and first-run note has its words, and no line stands twice."""
-        parts = ["petitions", "cohort_petitions", "closed_by_deed", "challenge", "division", "pressure", "settlement", "moments", "named_crew", "combat", "content_note", "tutorial"]
+        parts = ["petitions", "cohort_petitions", "closed_by_deed", "challenge", "division", "pressure", "settlement", "moments", "contact", "named_crew", "combat", "content_note", "tutorial"]
         data, where = self.f[SYSTEM_TEXTS], self.where(SYSTEM_TEXTS)
         self.fields(data, ["schema_version", "id", "authority", "notes"] + parts, [], where)
         for part in parts:
@@ -1852,6 +1856,9 @@ class Validator:
     def texts_named_crew(self, node, where):
         self.filled(node, NAMED_LINES, where, "kişinin hâli")
 
+    def texts_contact(self, node, where):
+        self.filled(node, {"unknown_sail": []}, where, "yalın temas")
+
     def texts_combat(self, node, where):
         self.filled(node, COMBAT_LINES, where, "savaş uyarısı")
 
@@ -1993,7 +2000,9 @@ def layers_of_the_table(text):
 RULES_OF_TWO_FILES = [                                                  # sentences without which one of the two sides has to guess
     ("economy.json", ("injury_compensation", "berth_rule")), ("economy.json", ("ledger_extension", "equipment_postings", "rule")), ("politics.json", ("challenge", "timing_rule")),
     ("politics.json", ("challenge", "forced_rule")), ("voyage.json", ("route_generation", "when")), ("voyage.json", ("final_voyage", "closed_commands", "rule")),
-    ("run.json", ("settlement", "share_floor", "rule")), ("run.json", ("final_voyage", "opening_fire_rule"))]
+    ("run.json", ("settlement", "share_floor", "rule")), ("run.json", ("final_voyage", "opening_fire_rule")),
+    ("voyage.json", ("contact_tiers", "empty_rule")), ("voyage.json", ("watch_scheduler", "contact_plan", "percent_max_rule")),
+    ("economy.json", ("concealment", "warning", "reset_rule")), ("politics.json", ("grievances", "decay", "rule"))]
 
 
 SEEN_BEFORE_THE_CHOICE = ["the grievance a choice opens", "income band of a voyage", "wounds, deaths and cards of an option"]

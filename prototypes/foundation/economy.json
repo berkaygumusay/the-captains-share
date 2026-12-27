@@ -258,7 +258,7 @@
     "authority_note": "This list is the only rule that turns Crew lost in combat into wounds and claims.",
     "casualty_rule": "Crew points lost in one battle are sorted in the aftermath by walking this list from its start, repeating it after twenty. Light wounds return to duty at once and make no claim. The other three make one injury claim each. No roll is made, so the bill is known as soon as the battle ends.",
     "dead_rule": "The run's count of dead rises by 1 for every permanent_loss that casualty_sequence makes in a battle, counted after the captain's aftermath order, and by the number in the optional field deaths (1 to 4) of a content option or risk. A permanent_loss written by an injury effect is a maimed hand who lives. Any other fall of ship.crew means hands who left. The five named crew are counted apart: politics.json named_crew_state.",
-    "due_rule": "An injury claim is due at the next port call, wherever it opens: due_port_call = calendar.port_calls + 1 at that moment, at sea and in port.",
+    "due_rule": "An injury claim is due at the next port call, wherever it opens: due_port_call = calendar.port_calls + 1 at that moment, at sea and in port. A claim is paid whole or not at all, the oldest first; one that is left blocks the division.",
     "berth_rule": "A wounded hand who will come back keeps his berth: RecruitCrew fills only the crew maximum minus ship.crew minus the hands who will return.",
     "serious_grades": ["treatment", "incapacitation", "permanent_loss"],
     "return_to_duty_port_calls": { "treatment": 1, "incapacitation": 2, "permanent_loss": null }
@@ -291,7 +291,7 @@
     "baseline_basis_points": 1000,
     "allowed_basis_points": { "min": 500, "max": 2500 },
     "voluntary_draw_percent_max": 50,
-    "voluntary_draw_rule": "At each division the captain may set part of the reserve against the outfitting bill: ChooseDivisionStance reserve_draw, a whole number from 0 to floor((company.reserve + the reserve step of this account) * voluntary_draw_percent_max / 100). It starts at 0; the game never chooses it for him. The rest moves only when cash cannot cover a repair, stores, wounds or a debt.",
+    "voluntary_draw_rule": "At each division the captain may set part of the reserve against the outfitting bill: ChooseDivisionStance reserve_draw, a whole number from 0 to floor((company.reserve + the reserve step of this account) * voluntary_draw_percent_max / 100). It starts at 0; the game never chooses it for him. The rest moves only when cash cannot cover port fees, a repair, stores, wounds or a debt.",
     "may_pay_for": ["fees", "repair", "provisions", "powder", "recruits", "injury_compensation", "debt"],
     "may_not_pay_for": ["division", "captain_share", "bribe"]
   },
@@ -403,6 +403,7 @@
     "warning": {
       "handler": "concealment.price",
       "rule": "The first failed check at a port arrival or after a crew scene never exposes the captain. Rooke names his price on a system screen, not in a crew scene: it opens right after the check, takes no Watch, no crew scene slot and no captain action. The captain has three Watches or until the next port arrival, whichever is later.",
+      "reset_rule": "The named price is forgotten when it is paid, when fact.concealment_exposed is written, and when a check (port arrival, after a crew scene, or the test at the start of a Watch) finds the silence rule holding again. The next failed check then names a new price and gives a new grace.",
       "screen": "content/system_texts.json division.concealed: rooke_names_price, then the buttons pay and refuse.",
       "command": "AnswerConcealmentPrice: answer pay or refuse; with pay also payer personal_share or hoard. The button in the captain's own account sends the same command.",
       "events": { "opens": "ConcealmentPriceNamed", "answered": "ConcealmentPriceAnswered" },
@@ -442,7 +443,7 @@
     "rules_version": 2,
     "rule": "Everything in version 1 still holds. Version 2 adds one account and six transaction kinds, and lets equipment be found, sold and lost: where a stage and kind of version 1 stand below again, the accounts are added to its list. Each posting list still sums to zero and every balance check still applies.",
     "payment_order": "Fees, then matured debts, then injury claims, then the reserve, then outfitting, then the division. The priority numbers of version 1 order payments inside one of these steps only.",
-    "journal_rule": "Stage order is checked only among the records of one account: its sources, sales, fees, matured debts, claims, reserve and division. Loans, early debt payments, hush money, bribes, recovery costs, written effects and the finding, buying, replacing and losing of equipment are booked outside the account and never move its stage. An account that stays open after its fees, debts and claims are paid starts again at gross_source: the next prize, wage or sale, at sea, in a later port or at settlement, is booked in the same order from the top.",
+    "journal_rule": "Stage order is checked only among the records of one account: its sources, sales, fees, matured debts, claims, reserve and division. Loans, early debt payments, hush money, bribes, recovery costs, written effects, the loss of cargo or a prize in a surrender or when she is left behind, draws from the reserve that pay a bill, and the finding, buying, replacing and losing of equipment are booked outside the account and never move its stage. An account that stays open after its fees, debts and claims are paid starts again at gross_source: the next prize, wage or sale, at sea, in a later port or at settlement, is booked in the same order from the top.",
     "accounts": {
       "captain.concealed_hoard": {
         "scope": "personal",

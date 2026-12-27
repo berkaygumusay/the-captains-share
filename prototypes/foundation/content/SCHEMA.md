@@ -837,6 +837,7 @@ Bölüşmede, oylamada, dilekçede ve öğreticide tayfanın söylediği sözler
 | `pressure` | `rises` ve `falls`: `stage`, `speaker`, `text`; `late_voyage` (`speaker`, `text`): uzayan turun uyarısı, 5. seferi kapatan uğrakta pay eşiğin altındaysa bir kez | Her aşama; düşüşte en üst aşama hariç; tek uyarı |
 | `settlement` | `open_promise`: hesap kapanırken açık kalan sözün iki cevabı (`pay`, `refuse`; her birinde `label` ve `reply`) | `AnswerOpenPromise` komutunun iki değeri |
 | `moments` | `moment`, `facts`, `lines` | `first_surrender`, `retreat_saved`, `retreat_early`, `first_prize`, `first_death`, `promise_kept`, `promise_broken` |
+| `contact` | `unknown_sail`: uygun temas kalmadığında kurulan yalın temasın metni (`voyage.json` `contact_tiers.empty_rule`) | Tek metin |
 | `named_crew` | `injured`, `recovered`, `dead`: adı bilinen beş kişiden biri vurulunca, işine dönünce, ölünce okunan günlük satırı. Konuşanı yoktur | Üçü de |
 | `combat` | `named_risk`, `named_risk_again`: savaş ekranındaki uyarı. İkincisi, bu vuruş kişiyi öldürecekse okunur | İkisi de |
 | `content_note` | Tek metin: ana menüden önce açılan içerik notu ([08](../../../docs/foundation/08-gorsel-ses-arayuz.md) Bölüm 13, “İçerik notu”). En çok 35 sözcük, yer tutucusuz. Bölüm 3.8'deki etiketlerin konularını adıyla sayar | Tek metin |

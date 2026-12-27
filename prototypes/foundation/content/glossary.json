@@ -409,8 +409,8 @@
       "name": { "tr": "İhtiyat", "en": "Reserve" },
       "match": { "tr": ["ihtiyat"], "en": ["reserve"] },
       "text": {
-        "tr": "Her bölüşmede kötü gün için ayrılan para. Onarıma, erzağa, yaralıya ve borca gider; rüşvete ve kaptanın payına gitmez.",
-        "en": "Money put by at every division against bad days. It may pay for repairs, stores, wounds and debts, but never for bribes or your share."
+        "tr": "Her bölüşmede kötü gün için ayrılan para. Onarıma, erzağa, yaralıya, borca ve liman masrafına gider; rüşvete ve kaptanın payına gitmez.",
+        "en": "Money put by at each division for bad days. It pays for repairs, stores, wounds, debts and port fees, never for bribes or your share."
       }
     },
     {

@@ -127,7 +127,7 @@
 
   "farming_brake": {
     "handler": "farming_brake.departure",
-    "rule": "Once the captain could settle, every further ordinary voyage adds extra_voyage_delta on departure and fires fact.overlong_cruise. A captain who is still below the threshold pays in Pressure first: from late_voyage_from on each departure adds late_voyage_delta. The crew only turns against him from late_voyage_fact_from on, when the paper they signed has run out.",
+    "rule": "Once the captain could settle, every further ordinary voyage adds extra_voyage_delta on departure and fires fact.overlong_cruise. A captain who is still below the threshold pays in Pressure first: from late_voyage_from on each departure adds late_voyage_delta. The crew only turns against him from late_voyage_fact_from on, when the paper they signed has run out. Voyages are counted by calendar.voyage, which a failed final voyage raises too.",
     "extra_voyage_delta": [3, 4, 5],
     "beyond_list": 5,
     "late_voyage_from": 7,

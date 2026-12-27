@@ -62,6 +62,7 @@
       "percent_source": "run.json objectives[].contact_percent; the objectives below give travel and lead",
       "variant_percent": { "concealed": 50, "opportunistic": 150 },
       "percent_max": 95,
+      "percent_max_rule": "percent_max limits only a percent that a route variant has raised. A lead keeps its 100; the variant Concealed halves it to 50.",
       "blockade": "At pressure stage 5 every voyage has one more planned contact, of tier patrol, on top of its own: pressure.farming_brake. The voyage's own contact still follows its percent. Each is placed by the rule below; when both wait, the patrol comes first. If only one Watch is left for both, the voyage's own contact is dropped.",
       "lie_low": "The voyage's own contact is dropped. At stage 5 the extra patrol still comes.",
       "place": "When event_or_contact is drawn and the planned contact has not come yet, it is a contact with 60 percent, otherwise an event. On the last Watch of the voyage an unplaced contact is forced. With two waiting contacts the second-to-last Watch is forced too.",
@@ -470,7 +471,7 @@
   "observations": {
     "handler": "observations.select",
     "rule": "An observation always carries one true piece of information that matters within the next few Watches. It never asks for a decision and never changes a resource, a relation or a vote.",
-    "selection": "Take the eligible kind with the lowest relevance number that was not used in the last cooldown_watches Watches; next_watch_sign is always eligible. Then draw one eligible text of that kind by weight on the event_selection stream; a text already used in this run comes again only when every text of its kind has been used.",
+    "selection": "Take the eligible kind with the lowest relevance number that was not used in the last cooldown_watches Watches; next_watch_sign is always eligible. Then draw one eligible text of that kind by weight on the event_selection stream; a text already used in this run comes again only when every text of its kind has been used. A kind without an eligible text is skipped.",
     "cooldown_watches": 6,
     "kinds": [
       {
@@ -486,7 +487,7 @@
         "id": "forming_grievance",
         "handler": "observations.forming_grievance",
         "relevance": 1,
-        "eligible": "A grievance is forming and the player has not seen it.",
+        "eligible": "A grievance is forming and the player has not seen it. With several the most severe one is told, then the oldest.",
         "reveals": "Owner and subject of the grievance, before it is presented.",
         "placeholders": ["name", "value"],
         "formats": {
@@ -581,7 +582,7 @@
         "handler": "observations.next_watch_sign",
         "relevance": 10,
         "eligible": "Always.",
-        "reveals": "The outcome type of the next Watch, drawn now and locked.",
+        "reveals": "The outcome type of the next Watch. If an entry of watch_scheduler.priority already decides that Watch, its type is named and nothing is drawn; otherwise the type is drawn now from the bag and locked. On the final voyage nothing is drawn or locked: it names the type of the next slot of final_slots.",
         "placeholders": ["value"],
         "formats": { "value": "watch_outcomes[].name of the next Watch: \"Temas\", \"Contact\"." }
       }
@@ -839,7 +840,7 @@
       "Every proposal names a region to sail in and a port of that region to arrive at, drawn evenly.",
       "No two proposals share both objective and region.",
       "The three proposals name at least two different arrival ports.",
-      "If the company cannot afford provisions for any proposal, slot 3 becomes a passage to the nearest port with 3 Watches.",
+      "If cash and reserve together cannot pay for the provisions that any of the three proposals still needs (Watches x use per Watch minus ship.provisions, at this port's price), slot 3 becomes a passage of 3 Watches to the other port of the present region.",
       "While scene.baptiste_paper is due and Baptiste leads an arc, at least one of the voyage proposals ends at port.port_royal or port.charles_town. If none of the three does, the lowest slot whose region has one of these ports arrives there instead. Slots 1 and 3 always lie in two different regions, so there is always such a slot. RedrawProposal keeps this rule; the passage of a company without provisions comes before it."
     ],
     "tag_draw": {
@@ -978,11 +979,12 @@
     "handler": "contact_tiers.draw",
     "note": "Tier names are those of economy.targets and describe worth. Danger comes from the enemy profile the contact names.",
     "tier_source": "run.json hunt_plans by the region's economy_profile, for every contact that is not a patrol.",
-    "patrol_rule": "Every planned contact outside hunts and leads is first tested against pressure.stages[].patrol_percent_of_contacts. If it hits, the tier is patrol. On a hunt the test uses half that percent.",
+    "patrol_rule": "Every planned contact outside hunts and leads is first tested against the patrol percent: pressure.stages[].patrol_percent_of_contacts plus patrol_percent_add of the region's economy profile (economy.json regions.profiles). If it hits, the tier is patrol. On a hunt the test uses half that sum, floored. A lead is never tested.",
     "first_voyage_rule": "run.json learning_voyage: no hard or patrol tier in voyage 1.",
     "combat_tier": { "soft": ["easy"], "normal": ["easy", "normal"], "hard": ["normal", "hard"], "patrol": ["hard"] },
     "patrol_enemy_rule": "A patrol uses only enemies whose chase_plan.player_role is evade. A hard ship that runs from you, such as the register ship, is never a patrol.",
-    "run_cap_per_contact": 1
+    "run_cap_per_contact": 1,
+    "empty_rule": "If no unmet contact of the tier and stance fits the region, the tags and the voyage, one that was already met in this run comes again, the one met longest ago first. If the files hold none for that tier and stance, the game makes a bare contact: one enemy drawn evenly on the event_selection stream among the profiles that combat_tier allows for the tier and whose chase role fits the stance, cargo_class null, no outcomes, text system_texts.json contact.unknown_sail."
   },
 
   "contact_flow": {
@@ -1374,8 +1376,8 @@
       "confidence": "crew_politics. The count bar is always shown first, also when no challenge is possible. If the count allows a challenge it is the formal vote; otherwise a crew scene with place final."
     },
     "closed_commands": {
-      "commands": ["command.press_on", "command.change_heading", "command.search_for_sail", "command.shadow_lane"],
-      "rule": "In a light slot of the final voyage these commands are closed with their reason: the slot list alone fixes its length and its contacts."
+      "commands": ["command.press_on", "command.change_heading", "command.search_for_sail", "command.shadow_lane", "command.send_for_officer", "command.answer_grievance"],
+      "rule": "In a light slot of the final voyage these commands are closed with their reason: the slot list alone fixes its length and its contacts. A scene or a petition that is called for there would have no Watch left to come in."
     },
     "exit_offer_rule": "Every exit whose requirements hold is offered. An exit whose share_cost the captain cannot pay counts as not holding. If none holds, long_water is offered without its requirements and pressure rises by 2, so the run can always be ended.",
     "exit_fallback": { "exit": "long_water", "pressure_delta": 2 },

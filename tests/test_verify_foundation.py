@@ -710,6 +710,14 @@ class SystemFileTests(ContentCase):
         self.assertIn("CNT-DUP-001", self.codes())
         voyage()["final_voyage"]["closed_commands"]["commands"].append("command.fly")
         self.assertIn("CNT-TYPE-005", self.codes())
+        for command in ("command.send_for_officer", "command.answer_grievance"):       # their scene would come after the last Watch
+            voyage()["final_voyage"]["closed_commands"]["commands"].remove(command)
+            self.assertIn("CNT-DUP-001", self.codes(), command)
+        voyage()["contact_tiers"]["patrol_rule"] = "Tested against the percent of the pressure stage."
+        self.assertIn("CNT-DUP-001", self.codes())
+        self.setUp()
+        del self.change("content/system_texts.json")["contact"]["unknown_sail"]
+        self.assertIn("CNT-SYS-001", self.codes())
         priority = voyage()["watch_scheduler"]["priority"]
         priority.append(priority.pop(0))                                # the slot list of the final voyage is asked first
         self.assertIn("CNT-DUP-001", self.codes())

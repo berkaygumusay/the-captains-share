@@ -71,7 +71,7 @@
       "id": "recovery.penniless",
       "name": { "tr": "Beş parasız", "en": "Penniless" },
       "places": ["port"],
-      "trigger": { "handler": "recovery_flow.trigger_penniless", "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and stores for three Watches, 60 percent repair or a working crew (economy.json opening.crew) still cannot be bought" },
+      "trigger": { "handler": "recovery_flow.trigger_penniless", "state": "company.cash", "operator": "less_than", "value": 12, "also": "company.reserve below 12, no cargo to sell, and at least one of stores for three Watches, 60 percent repair and a working crew (economy.json opening.crew) is missing and cannot be paid for" },
       "while_open": [],
       "exits": [
         { "id": "carry_freight", "place": "port", "requires": [], "name": { "tr": "Bir tüccarın yükünü taşı", "en": "Carry a merchant's freight" }, "line": { "tr": "Korsan gemisi, tuz çuvalı. Topçular gülmüyor.", "en": "A pirate ship and sacks of salt. The gunners are not laughing." }, "effects": [ { "op": "resource", "target": "company.cash", "delta": 35 }, { "op": "pillar", "pillar": "fortune", "delta": -2 }, { "op": "pressure", "delta": 1 } ] },

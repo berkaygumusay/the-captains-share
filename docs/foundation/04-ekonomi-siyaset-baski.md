@@ -70,6 +70,7 @@ Sıra değişmez. Bir adım bitmeden sonraki açılmaz.
 - Bölüşmeden sonra gemide satılmamış yük ya da tekne kaldıysa hemen yeni hesap açılır ve o andaki Maddeleri kilitler.
 - Ambarda duran donanım hesap açmaz. Açık hesap yokken satılırsa hesabı o satış açar ve o andaki görüntüyü kilitler.
 - Olayların verdiği küçük para hesap açmaz.
+- Açık hesap, içindeki her şey kaybedilse ya da bırakılsa da açık kalır ve Maddelerini bir sonraki ganimete taşır.
 
 **Hesap ne zaman bölünebilir.** Hesaba en az bir satış ya da ücret yazılmış olmalı. Masraf, vadeli borç, yaralı alacakları ve ihtiyat çıktıktan sonra, donatım payı %0 iken kalan para hesabın toplam payına yetmelidir.
 
@@ -141,7 +142,7 @@ Değer sırayla dört şeyle çarpılır, her adımda aşağı yuvarlanır:
 
 1. **Düşmanın ağırlığı.** `enemies.json` içindeki `prize_weight_percent` geminin aralıktaki yerini belirler: 60 en alt, 200 en üst. Tek bir zar bu yeri en çok beşte bir oynatır: yer = clamp(floor((prize_weight_percent − 60) × 100 ÷ 140), 0, 100) + Bounded(41) − 20, sonra 0–100 arasına kırpılır; değer = alt + floor((üst − alt) × yer ÷ 100). Değer, gemi ikinci tanıma düzeyinde görülünce kesinleşir.
 2. **Kaptanın adı.** Sefer sırasına göre %55, %60, %75, %100, %150, %190, %120. Yeni kaptana kimse büyük gemiden söz etmez. Altıncı seferden sonra ünü aleyhine işler: zengin gemiler kafileyle gider ya da limandan çıkmaz. Son sayı sonraki seferlerde de geçerlidir.
-3. **Bölge.** Yakın sular %90, ticaret yolu %100, zengin sular %115. Zengin sularda gider %115, devriye payı 10 puan fazladır.
+3. **Bölge.** Yakın sular %90, ticaret yolu %100, zengin sular %115. Zengin sularda gider %115. Devriye payı ticaret yolunda 4, zengin sularda 10 puan fazladır.
 4. **Durum.** Sağlam %100, hırpalanmış %80, harap %55. Ganimet Bütünlüğü %75 ve %40'ta bant değiştirir. Para sistemi bütünlük sayısını görmez, yalnızca bandı okur.
 
 Ambar 12 birimdir; sığmayan yük bırakılır.
@@ -429,7 +430,7 @@ Baptiste Cesareti ters okur. Bu, güvenine tablodan değil, can kurtaran veya ca
 | "Kayrılan o oldu. Bir de bana bakılsın."<br>`passed_over` | Kayrılanın rakibi (3.3) | 1 | 6 | Dinle (şiddet −1); Onu da ödüllendir |
 
 - **Büyür.** Vadesi kaçan dert 1 şiddet artar, sahibinin güveni 1 düşer, yeni vade 4 vardiyadır. En çok 5 olur.
-- **Söner.** 1 veya 2 şiddetindeki dert, sebebi tekrarlanmazsa 6 vardiyada 1 azalır. 3 ve üstü kendiliğinden geçmez.
+- **Söner.** 1 veya 2 şiddetindeki dert, sebebi tekrarlanmazsa 6 vardiyada 1 azalır. 3 ve üstü kendiliğinden geçmez. Sönme ile vade aynı vardiyaya düşerse önce söner; dert hâlâ açıksa vadesi sınanır.
 - **Birleşir.** Aynı sebep tekrarlanırsa yeni dert açılmaz, eskisi 1 artar.
 - **Dilekçe.** 3 şiddetinde sahibi dilekçe verir. Dilekçe ilk uygun siyaset vardiyasını veya liman sahnesini alır. Aynı dert her şiddette bir kez dinlenir; şiddet artmadan geri gelmez. Reddedilirse şiddet 1 artar, sahibinin güveni 1 düşer. "Bir sonraki gemide", "limanda onaracağız" gibi işle verilen cevap ret sayılmaz: dert açık kalır, vadesi işler.
 - **Sahibi yoksa.** Derdin sahibi ölü veya ağır yaralıysa onun adına konuşan grup derdi aynı şiddet ve aynı vadeyle devralır: Mercer, Baptiste ve Rooke için güverteciler, Shaw için topçular, Cole için zanaatkârlar. O andan sonra derdin sahibi gruptur; kişi iyileşip dönse de dert geri geçmez.
@@ -555,7 +556,7 @@ Kaptan aşağıdakilerden en çok ikisini, her birini bir kez kullanır.
 | Son seferde avcı | 1 | 1 | 1 | 1 | 2 |
 | Son seferde açılış ateşi (Gövde / Arma) | −9 / −3 | −14 / −5 | −15 / −5 | −16 / −6 | −17 / −6 |
 
-- Avda devriye payının yarısı, diğer hedeflerde tamamı sınanır.
+- Önce bölgenin payı eklenir (2.4). Avda toplamın yarısı, diğer hedeflerde tamamı sınanır.
 - Kraliyet limanları Port Royal ve Charles Town'dır. Hiçbir liman bütünüyle kapanmaz; hizmet düzeyi düşer. Serbest limanlarda var olan bir hizmet 1'in altına inmez. Bu yüzden Nassau'da her zaman onarım, erzak, tayfa ve alıcı bulunur.
 - Tutuklanma riski limana girmeden önce yazar. Kapıda rüşvet verilmez: memura rüşvet ancak varıştan sonra açılır, Baskıyı düşürür ve sonraki limanın riskini azaltabilir.
 - Devriye satın alınabilir: rüşvetin iki katı, ilk üç aşamada, son sefer dışında. Bedel ortak kasadan çıkarsa `bribe_from_chest` olgusu yazılır, kaptanın payından çıkarsa yazılmaz.
@@ -595,7 +596,7 @@ Kaptan aşağıdakilerden en çok ikisini, her birini bir kez kullanır.
 **Limanda ne zaman açılır.** Tutuklanma varışta, satıştan önce açılır. Öbürleri mürettebatın Madde teklifinden sonra, kaptan kalkmak istediğinde durum hâlâ sürüyorsa açılır. O ana kadar kaptan onarıp, alıp, adam tutup, borçlanıp kurtulabilir. Hangi çıkış seçilirse seçilsin tutukluluk o anda biter. Denizde çöküş kendi vardiyasını alır; son seferde almaz, aynı vardiyanın sonunda sorulur.
 
 - **Eksik parça satın alınamıyorsa çöküştür.** Kalkış şartının bir parçası eksikse ve bu limanda para yetmediği, hizmet kapandığı ya da sınırı dolduğu için alınamıyorsa Gövde ve Arma eksiği sakat gemi, bir vardiyaya yetmeyen erzak açlık sayılır.
-- **Beş parasızın temel ihtiyacı** üç vardiyalık erzak, %60'a kadar onarım ve başlangıç Tayfasıdır (46). Kaptan bunların birini bile tamamlayamıyorsa çöküş açılır.
+- **Beş parasızın temel ihtiyacı** üç vardiyalık erzak, %60'a kadar onarım ve başlangıç Tayfasıdır (46). Bunlardan biri bile eksikse ve para yetmediği için tamamlanamıyorsa çöküş açılır.
 - **Aynı uğrakta bir kez sorulur.** Yalnız kalkışı engelleyen üçü (sakat gemi, açlık, tayfa kıtlığı) yeniden açılabilir.
 - **Seferi bitiren çıkış** gemiyi seferin kendi varış limanına götürür, kalan vardiyalar oynanmaz. Son seferde yalnız etkileri işler, sefer sürer.
 
@@ -976,7 +977,7 @@ Savaş tablosu veya içerik değişince önce komutlar yeniden çalıştırılı
 - **Hiç dövüşmeyen kaptan kazanamaz.** Yalnız yük, yolcu ve batık işiyle yaşayan bot 30.000 turda neredeyse hiç kazanmadı (%0,05). Bu bilinçli bir sınırdır: topçular kazanç kadar savaş da ister. Zayıf gemiye saldıran korkak ise kazanabilir.
 - **Teslim olmayı reddetmek** neredeyse her zaman batmaktır: savaş verisinde yetkin botun reddettiği savaşların %6–12'sinde gemi kurtuluyor. İki yol yine de denktir, çünkü teslim olan kaptan batmaz ama oylamada düşer.
 - **Kimin vurulduğu yaklaşıktır.** Savaş tablosu zabit kartlarının sırasını ve son mesafeyi tutmaz. Araç mesafeyi sonuçtan okur (ele geçirme borda, kaçış takip, gerisi ateş), iki zabit kartı oynandıysa birini çeker. Sıklık bundan etkilenmez, yalnız kişi değişir.
-- **Modelde olmayanlar:** tek tek kartlar (yalnız deste aşaması), donanım ve ganimetten çıkan parça, Madde değişiklikleri ve onların siyasi bedeli (`backed_a_larger_share`), kaptan geçmişleri, limanda fazladan gün, tayfa eğitimi, sefer önerisini yeniden çekmek, rota türleri (hızlı, gizli), temasta gölgeleme ve işaret, gemi değişimi, özetteki "Son avdan payın" satırı. Bunlar çoğunlukla oyuncuya yeni araç verir. Limanların yük sınıfına göre talebi de yoktur: araç her satışın fiyatını %85, %100 ve %115 arasından çeker. Kapanışın 4. adımındaki son bölüşme oynanmaz; botlar hesabı masada böler.
+- **Modelde olmayanlar:** tek tek kartlar (yalnız deste aşaması), donanım ve ganimetten çıkan parça, Madde değişiklikleri ve onların siyasi bedeli (`backed_a_larger_share`), kaptan geçmişleri, limanda fazladan gün, tayfa eğitimi, sefer önerisini yeniden çekmek, rota türleri (hızlı, gizli), temasta gölgeleme ve işaret, gemi değişimi, erzak alamayan kumpanyanın geçiş kartı, özetteki "Son avdan payın" satırı. "Bir derde cevap ver" buyruğu son seferin hafif vardiyasında kuralda kapalı, araçta açıktır; kapatılınca kazanma oranları en çok 0,1 puan oynadı (tohum 1, bot başına 4.000 tur). Bunlar çoğunlukla oyuncuya yeni araç verir. Limanların yük sınıfına göre talebi de yoktur: araç her satışın fiyatını %85, %100 ve %115 arasından çeker. Kapanışın 4. adımındaki son bölüşme oynanmaz; botlar hesabı masada böler.
 - **Denizdeki çöküş araçta daha ucuzdur.** Kuralda toparlanma sahnesi bir vardiya alır, araçta almaz. Ölçülen denge bu yüzden yazılı oyundan biraz daha yumuşaktır.
 - **Profil hafızası kabacadır.** Araç dört turluk profiller kurar. Uzun süre oynayan birinin her şeyi görmüş olduğu durumu ayrıca ölçmez.
 - **Botun tedbiri.** Yetkin bot son denetimin istediği güveni kapatmadan önce okur ve gerekirse Rooke'a öder; bu yüzden onda saklama hiç ortaya çıkmadı. Ekranı okumayan bir oyuncuda çıkar.

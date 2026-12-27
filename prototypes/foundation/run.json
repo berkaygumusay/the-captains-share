@@ -147,7 +147,7 @@
       "rule": "After the last hunter the crew is counted. If the challenger could win the count and fewer than two challenges were held, a formal vote follows with two last actions. If two were already held, the crew takes payment instead.",
       "majority_same_as_challenge": true,
       "cooldown_ignored": true,
-      "closing_warning": "The confirmation of CommitFinalVoyage always shows the count of that moment. If a rival could win it, ChallengeWarned is written and the confirmation says so. This warning starts no two-Watch clock: the vote it speaks of is this test, and it is held only if the count after the last hunter still allows it.",
+      "closing_warning": "The confirmation of CommitFinalVoyage always shows the count of that moment. If a rival could win it, ChallengeWarned is written and the confirmation says so. This warning starts no two-Watch clock: the vote it speaks of is this test, and it is held only if the count after the last hunter still allows it. No pending challenge is written for it, so a captain who strikes his colours and comes back can settle again.",
       "no_vote_left_cost_share_percent": 15
     },
     "surrender": {

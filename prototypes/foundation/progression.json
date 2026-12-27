@@ -113,7 +113,7 @@
     },
     "rules": {
       "free_treatment": "After each full combat the first count wounded hands of grade treatment recover at once and make no claim. It works after the captain's aftermath order and before the injury claims open.",
-      "hidden_cargo": "When the player surrenders, units of carried cargo are not on the surrendered manifest and stay aboard.",
+      "hidden_cargo": "When the player surrenders, units of carried cargo are not on the surrendered manifest and stay aboard. They come from the lot worth most per unit, the older lot first when two are equal, and take their part of its value as in a sale of part of a lot.",
       "sea_repair_bonus": "command.repair_at_sea restores amount more Rigging.",
       "redraw_proposal": "Once per port call one voyage proposal may be drawn again.",
       "pressure_on_surrender": "When the player surrenders, pressure rises by amount: the finder can read it."

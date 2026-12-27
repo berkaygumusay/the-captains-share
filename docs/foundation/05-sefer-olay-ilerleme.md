@@ -86,7 +86,7 @@ Süzgeçler yalnızca torba çekilişini sınırlar. Sayaçlar her kalkışta s�
 
 ### 4.4 Temas planı
 
-Kalkışta bir kez zar atılır: bu seferde temas var mı? Yüzdesi sefer kartında yazar. Av %65, refakat %45, alacaklının işi %35, batık arama %30 (sayıların sahibi `run.json`, `objectives`). Gizli rota yüzdeyi yarıya indirir, fırsatçı rota 1,5 katına çıkarır, en çok %95 olur.
+Kalkışta bir kez zar atılır: bu seferde temas var mı? Yüzdesi sefer kartında yazar. Av %65, refakat %45, alacaklının işi %35, batık arama %30 (sayıların sahibi `run.json`, `objectives`). Gizli rota yüzdeyi yarıya indirir, fırsatçı rota 1,5 katına çıkarır ve o zaman en çok %95 olur. İz sürmede temas kesindir (%100), Gizli rotada %50.
 
 Olay-temas pulu çekildiğinde planlı temas henüz gelmediyse %60 temas, %40 olay gelir. Oyuncu temasın geleceğini bilir ama hangi vardiyada geleceğini bilmez.
 
@@ -180,7 +180,7 @@ Böylece hangi suya girileceği, yani ne kadar risk alınacağı her limanda bir
 **Güvenceler.**
 
 - Aynı hedef aynı bölgede iki kez önerilmez. Üç kart en az iki ayrı limana varır. Hiçbir liman kapanmaz, bu yüzden her liman varış olabilir.
-- Kumpanya hiçbir seferin erzağını alamıyorsa üçüncü kart, en yakın limana 3 vardiyalık geçişe döner.
+- Kasa ve ihtiyat üç kartın hiçbirinin eksik erzağını bu limanın fiyatıyla karşılamıyorsa üçüncü kart, aynı bölgenin öteki limanına 3 vardiyalık geçişe döner.
 - **Baptiste'in limanı.** Öne çıkan iki kişiden biri Baptiste ise ve ikinci adımı (`scene.baptiste_paper`) bekliyorsa kartlardan en az biri Port Royal'a ya da Charles Town'a varır. Üçünden hiçbiri varmıyorsa, bölgesinde bu limanlardan biri olan en küçük numaralı kartın varışı değişir. 1. ve 3. kart hep ayrı bölgededir, yani böyle bir kart her zaman vardır. Erzak alamayan kumpanyanın geçiş kartı bu kuraldan önce gelir.
 
 **Kartta her zaman yazanlar:** bölge, varış limanı, hedef, vardiya sayısı, gereken ve eldeki erzak, etiketler, temas yüzdesi, avın kademe yüzdeleri, gelir aralığı, varıştaki hizmetler.
@@ -364,10 +364,10 @@ Aynı deste, aynı 13 adımlı tur, en çok 3 tur. Tur kuralları `combat/condit
 ### 10.3 Hangi gemi gelir
 
 - Avda kademe, girilen suyun tablosundan çekilir. Öbür temaslarda da aynı tablo kullanılır.
-- Av dışındaki her temas önce devriye yüzdesine bakar. Avda bu yüzde yarıdır.
+- Av dışındaki her temas önce devriye yüzdesine bakar: Baskı aşamasının yüzdesi artı bölgenin payı (ticaret yolu +4, zengin sular +10; `economy.json` `patrol_percent_add`). Avda bu toplamın yarısı sınanır, iz sürmede hiç.
 - Devriye yalnızca seni kovalayan gemilerden seçilir (`chase_plan.player_role` alanı `evade`). Senden kaçan zor bir gemi, örneğin Kayıtlı İspanyol Tüccarı, devriye olmaz.
 - 1. seferde zor hedef ve devriye gelmez.
-- Aynı temas bir turda iki kez gelmez.
+- Aynı temas bir turda iki kez gelmez. Uygun yeni temas kalmadıysa en eski görülen yeniden gelir; dosyalarda o kademe ve duruşta hiç temas yoksa oyun yalın bir temas kurar (`voyage.json` `contact_tiers.empty_rule`).
 
 ## 11. Olay seçici
 
@@ -446,7 +446,7 @@ Yeni bir profilde bu, turda 6 yay adımı, 3 ilk adım ve 1 çarpışma eder: 10
 
 Bekleyen dilekçe bir sonraki olay ya da hafif vardiyayı alır; teklifin, avcının ve sınavın vardiyasını alamaz. Harrow hâlâ dönmediyse onun olayı dilekçeden önce gelir (Bölüm 11.4). Çöküş aynı vardiyanın sonunda sorulur, ne vardiya ne sıra harcar. Onay ile sınav arasında yeni oylama uyarısı yazılmaz. Sefer, listedeki her şey oynanınca biter; vardiya sayısı onu bitirmez.
 
-Son seferde kısa kovalamaca yoktur. Son av teklifinde bu yüzden yalnız "Uzak dur", "İzle" ve "Doğrudan saldır" açıktır; tetikte bir gemide "İşaret ver" de açıktır, konuşup geçmek teklifi geri çevirmek sayılır. Hafif vardiyada "Yelken bas", "Rotayı değiştir", "Yelken ara" ve "Ticaret yolunu izle" nedeniyle kapalıdır, çünkü süreyi ve temasları yukarıdaki sıra belirler.
+Son seferde kısa kovalamaca yoktur. Son av teklifinde bu yüzden yalnız "Uzak dur", "İzle" ve "Doğrudan saldır" açıktır; tetikte bir gemide "İşaret ver" de açıktır, konuşup geçmek teklifi geri çevirmek sayılır. Hafif vardiyada "Yelken bas", "Rotayı değiştir", "Yelken ara" ve "Ticaret yolunu izle" nedeniyle kapalıdır, çünkü süreyi ve temasları yukarıdaki sıra belirler. "Birini kamarana çağır" ile "Bir derde cevap ver" de kapalıdır, çünkü ardından yalnız avcı ve sınav gelir; çağrılan sahneye vardiya kalmaz.
 
 Koşulu tutan her çıkış önerilir. Hiçbiri tutmuyorsa Uzun Su koşulsuz açılır ve Baskı 2 artar; tur her zaman bitirilebilir. Açık söz son sefere taşınmaz: hesap kapatılırken ya ödenir ya bozulur (`04` Bölüm 8.2). Sığmayan zincir kapanış metniyle biter. Güven sınavında sayım çubuğu her zaman gösterilir, oylama mümkün olmasa da.
 

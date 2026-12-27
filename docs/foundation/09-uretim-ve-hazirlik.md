@@ -108,7 +108,7 @@ Beşinin de `depends_on` alanı `none`. Sıra, öğrenilecek şeyin büyüklüğ
 | 4 | **M1-03** Komut, olay ve ret kodu kataloğu | M | Kod, ekran ve bot aynı sözlüğü kullanır | Yok |
 | 5 | **M1-01** Depo iskeleti | M | İlk oyun kodu budur; Bölüm 9'daki karar çıkmadan birleşmez | .NET, sahip kurar |
 
-M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyalar bugün hâlâ çalışma kopyasındadır.
+M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyaların hepsi çalışılan dalda commit edilmiştir. Eksik olan tek şey `main`'e birleşmedir; onu sahip onaylar.
 
 **Sahibin ilk hafta işleri.**
 
@@ -117,6 +117,7 @@ M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyala
 3. Deneme için bir Windows bilgisayar bulmak (ödünç olur).
 4. T0 denemesi için beş kişi çağırmak (Bölüm 8).
 5. Depo dışında özel klasörü açmak ve iki şifreli diske yedeğini kurmak (Bölüm 7.1). İlk çizim kaynağı veya lisanslı ses gelmeden hazır olur.
+6. Beş kişinin ve Harrow'un ten ve saç önerisini (`02` Bölüm 1), altı kaptan gövdesini (`02` Bölüm 9) onaylamak ya da değiştirmek. Onaydan önce bu kişilerin büstü ve jetonu çizilmez; ikinci hedef kare Baptiste olduğu için bu iş çizimden önce biter.
 
 ### 2.3 Yan yana yürüyenler
 
@@ -129,7 +130,7 @@ M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyala
 
 Kollar ajanlar için yan yanadır, sahip için değildir. Üç kol da aynı kişinin incelemesini bekler; bu yüzden Bölüm 3'te günler **toplanır**.
 
-En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız yardım bile kodu 110–270 günden en çok 47–115 güne indirir.
+En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız yardım bile kodu 111–273 günden en çok 48–117 güne indirir.
 
 ### 2.4 Kapılar
 
@@ -139,7 +140,7 @@ En uzun bağımlılık zinciri 40 pakettir (M1-01'den M3-28'e). Yani sınırsız
 |---|---|---|---|
 | **M1** | Aynı tohum ve aynı hamleler her bilgisayarda aynı turu veriyor mu? | CI (M1-25) | M2 başlamaz. İlk ayrılan komut bulunur. Ölçüt gevşetilmez |
 | **M2** | Bütün tur ekransız, kilitlenmeden bitiyor mu? | 10.000 tohum (M2-42) | Ekran kodu başlamaz. Kilitlenen durum için sözleşme düzeltilir |
-| **M3** | Yeni bir insan oyunu anlıyor ve bitiriyor mu? | 20 yeni oyuncu (M3-28) | M4 başlamaz. Önce ekran düzelir, sonra 20 yeni kişiyle yeniden bakılır. İkinci kez kalırsa kural sadeleşir (Bölüm 8.6) |
+| **M3** | Yeni bir insan oyunu anlıyor ve altı görevi bitiriyor mu? | 20 yeni oyuncu (M3-28) | M4 başlamaz. Önce ekran düzelir, sonra 20 yeni kişiyle yeniden bakılır. İkinci kez kalırsa kural sadeleşir (Bölüm 8.6) |
 | **M4** | Oyun insanla da dengeli ve 75–110 dakika mı? | 24 dış testçi + botlar | Yeni içerik durur. Tek sayı değiştirilir, yeniden ölçülür |
 | **M5** | 1.0 içeriğini bu bütçeyle bitirebilir miyiz? | Sahip, sayımla | Bölüm 3.6'daki kısma sırası uygulanır, karar kaydına yazılır |
 | **M6** | Demo ve mağaza oyunun gerçeğini mi gösteriyor? | Sahip, dış okur, Valve incelemesi | Sayfa yayına alınmaz. Yanlış iddia silinir, tarih kayar |
@@ -169,9 +170,9 @@ Her kapıda oynanabilir bir yapım ve yazılı bir "neyi kestik" satırı bulunu
 |---|---|---|---|
 | M1 | 10 S, 14 M, 2 L | 5 + 14 + 4 = **23** | 10 + 35 + 10 = **55** |
 | M2 | 1 S, 28 M, 14 L | 0,5 + 28 + 28 = **56,5** | 1 + 70 + 70 = **141** |
-| M3 | 4 S, 20 M, 4 L | 2 + 20 + 8 = **30** | 4 + 50 + 20 = **74** |
+| M3 | 4 S, 19 M, 5 L | 2 + 19 + 10 = **31** | 4 + 47,5 + 25 = **76,5** |
 
-M4 ve sonrasının paketi henüz yok. Benzetmeyle: M4 20–30, M5 15–25, M6 10–15, M7 8–12 paket. İyi hâlde paket başına 1, kötü hâlde 2,5 gün.
+M4 ve sonrasının paketi henüz yok. Yalnızca ilki bellidir: T5'in yerel ölçüm dosyasını yazan `ITelemetrySink` (`07` TK-11); hiçbir M3 paketi onu yapmaz. Sayı benzetmeyle: M4 20–30, M5 15–25, M6 10–15, M7 8–12 paket. İyi hâlde paket başına 1, kötü hâlde 2,5 gün.
 
 ### 3.3 Çizim ve ses
 
@@ -208,8 +209,9 @@ Taslağı ajan yazar. Süre, sahibin iki dilde okuyup düzeltmesi ve denemesidir
 | Düşman | 8 | 14 | 6 |
 | Ekipman | 8 | 32 | 24 |
 | Madde | 12 | 27 | 15 |
+| Sözlük terimi (27 Aralık'ta yazıldı) | 85 | 85 | 0 |
 
-Mürettebat sahnesinde hedef 40, taban 30 olarak kalır; yazılan 42 kabul edildi. Fazla olan ikisi (`scene.rooke_number_118`, `scene.baptiste_kofis_ear`) zincirlerin devam sahnesidir, sıradan sahne havuzuna girmez. Sistem ekranlarının satırları (`system_texts.json`) hedef sayıya girmez ama okunacak metindir. Güncel sayıyı `python3 tools/verify_foundation.py` gösterir.
+Mürettebat sahnesinde hedef 40, taban 30 olarak kalır; yazılan 42 kabul edildi. Fazla olan ikisi (`scene.rooke_number_118`, `scene.baptiste_kofis_ear`) zincirlerin devam sahnesidir, sıradan sahne havuzuna girmez. Sistem ekranlarının satırları (`system_texts.json`) hedef sayıya girmez ama okunacak metindir. Sözlüğün (`glossary.json`) iki dilde okunması yarım günden azdır; aşağıda ayrı satırı yoktur, "ilk insan okuması" satırının içindedir. Güncel sayıyı `python3 tools/verify_foundation.py` gösterir.
 
 **Taslağın var olması bu süreyi azaltmaz**, çünkü hiçbirini henüz insan okumadı. Aşağıdaki hesapta kart, düşman, ekipman ve Maddede yazılmış olanlar düşülmüştür; öbürlerinde hepsi yeniden okunur.
 
@@ -237,14 +239,14 @@ Aşamalara dağılımı: M3 6–12, M4 11–26, M5 13–30, M6 9–21 gün. İns
 |---|---:|---:|---:|---:|---:|---:|
 | M1 | 23–55 | M3'te sayıldı | M3'te sayıldı | 2–3 | — | **25–58** |
 | M2 | 56,5–141 | M3'te sayıldı | M3'te sayıldı | 4–6 | — | **61–147** |
-| M3 | 30–74 | 67–185 | 6–12 | 15–34 | — | **118–305** |
+| M3 | 31–76,5 | 67–185 | 6–12 | 15–34 | — | **119–308** |
 | M4 | 20–75 | 32–90 | 11–26 | 17–39 | — | **80–230** |
 | M5 | 15–62,5 | 23–66 | 13–30 | 5–10 | — | **56–168** |
 | M6 | 10–37,5 | 10–28 | 14–34 | 3–6 | 23–55 | **60–160** |
 | M7 | 8–30 | — | — | 15–35 | — | **23–65** |
-| **1.0** | **163–475** | **132–369** | **44–101** | **61–133** | **23–55** | **≈425–1.135** |
+| **1.0** | **164–478** | **132–369** | **44–101** | **61–133** | **23–55** | **≈425–1.135** |
 
-**Takvim.** Haftada 4 üretim günüyle: 425 ÷ 4 ≈ 106 hafta, 1.135 ÷ 4 ≈ 284 hafta. Yani yaklaşık **2 ile 5,5 yıl**. Haftada 2 günle iki katı. M3 kapısına kadar 204–510 gün, yani 1–2,5 yıl.
+**Takvim.** Haftada 4 üretim günüyle: 425 ÷ 4 ≈ 106 hafta, 1.135 ÷ 4 ≈ 284 hafta. Yani yaklaşık **2 ile 5,5 yıl**. Haftada 2 günle iki katı. M3 kapısına kadar 205–513 gün, yani 1–2,5 yıl.
 
 **Belirsizliği ne yaratıyor.**
 
@@ -330,6 +332,16 @@ Rakam yalnızca okunabilen bir fiyat sayfası varsa yazıldı. Hepsi 26 Aralık 
 | Beklenmeyen | Her zaman | taahhüt edilen tutarın %20'si | Ayrı satırda durur, izinsiz kullanılmaz |
 
 **Bugün rakamı bilinenler:** Aseprite 19,99 + Scenario 300 + Retro Diffusion 70 + Apple 99 + Steam 100 = yaklaşık **589 USD**. Asıl bütçe bu değildir; müzik, çizer, okur, editör ve avukat teklifleridir. Sahip M3 kapısından önce bir üst sınır yazar. Sınır yazılmadan sözleşme imzalanmaz.
+
+### 5.1 Mağaza sayfasından önce sahibin vereceği üç karar
+
+Üçü de **açıktır**. Ortadaki sütun karar değil, sahip karar verene kadar kullanılan varsayımdır.
+
+| Karar | Bugünkü varsayım | En geç |
+|---|---|---|
+| Satış fiyatı | 14,99–24,99 USD arası. Dayanağı yalnızca dört benzer oyunun Steam'deki indirimsiz ABD fiyatıdır (27 Aralık 2026): [Slay the Spire](https://store.steampowered.com/app/646570/) 24,99, [Griftlands](https://store.steampowered.com/app/601840/) 19,99, [Pirates Outlaws](https://store.steampowered.com/app/1046300/) 19,99, [Sunless Sea](https://store.steampowered.com/app/304650/) 18,99. Satış tahmini değildir. Lira ve öbür bölge fiyatları ayrıca seçilir | M5, mağaza sayfasından önce |
+| Yaş derecesi ve olgun içerik bildirimi | Bildirim yapılır. Konular oyundaki içerik notuyla aynıdır (`system_texts.json` `content_note`): deniz savaşı, yaralanma, ölüm, kölelik, sömürge şiddeti, zorlama; cinsel şiddet ve kan gösterisi yok. Dereceyi burada tahmin etmeyiz: Steam içerik formunun cevaplarından çıkar ([Valve](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)). Formu sahip gönderir | M5, form incelemeden önce dolu olmak zorundadır |
+| Başarımlar | Liste yoktur. Arayüzü `07` TK-13'te hazırdır; başarım güç vermez. Ya liste yazılır ya da 1.0 başarımsız çıkar | M5'in başı |
 
 ---
 
@@ -432,8 +444,8 @@ Bugüne kadar **hiçbir insan oyunu denemedi**. Botların ve ajanların sonucu b
 | **T0** | Hemen, M1 sürerken | 5 kişi, tanıdık olabilir ama projeyi bilmez | `arayuz-taslaklari.html`: bölüşme, oylama, savaş | 40 dk | Ekran, kural anlatılmadan okunuyor mu? |
 | **T1** | M2-10 bitince | 4 kişi, kart oyunu oynayan | Komut satırı savaşı; düğmeye moderatör basar | 60 dk | Savaş kararı ilginç mi, niyet anlaşılıyor mu? |
 | **T2** | M2-39 bitince | 5 kişi, hikâyeli oyun seven | Komut satırında tam tur; moderatör okur ve basar | 2 × 60 dk | Bölüşme ile oylama arasındaki bağ kuruluyor mu? |
-| **T3** | M3-21 bitince | 5 + 5 yeni kişi. Arada düzeltme | Gerçek oyun, 35–50 dk'lık tur | 90 dk | Nerede takılıyorlar? |
-| **T4** | M3-28, **kapı** | 20 yeni kişi | Aynı yapım, donmuş | 90 dk | %80, %70, %80 eşikleri |
+| **T3** | M3-21 bitince | 5 + 5 yeni kişi. Arada düzeltme | Gerçek oyun, üç parça (8.3) | 90 dk | Nerede takılıyorlar? |
+| **T4** | M3-28, **kapı** | 20 yeni kişi | Aynı yapım, donmuş, üç parça (8.3) | 90 dk | %80, %70, %80 eşikleri |
 | **T5** | M4, **kapı** | 24 dış oyuncu, 3 hafta kendi evinde | M4 yapımı, yerel ölçüm dosyası | serbest | Kazanma oranı, süre, tekrar |
 | **T6** | M6 | En az 3 engelli oyuncu | Demo | kişiye göre | `06` Bölüm 8, madde 6 |
 
@@ -459,7 +471,17 @@ T0, T1 ve T2 kapı değildir; erken uyarıdır. T4 ve T5'te sayılan kişiler oy
 | Aralarda | Bölüm 8.4'teki sorular, tam yazıldığı gibi |
 | 75–90 | Kapanış soruları |
 
-**M3 görevleri.** M3-28 yapımı, dilekçenin mutlaka geldiği sabit bir deneme turu kullanır. (1) Yeni tur başlat, Nassau'ya ulaş. (2) İlk sefere çık. (3) Bir gemiyle karşılaş ve sonuca ulaştır. (4) Parayı bölüş. (5) Bir dilekçeye cevap ver. (6) Hesabı kapat ve son sefere çık. Yirmi kişinin en az 16'sı altısını da yardımsız bitirirse tamamlama ölçütü geçer.
+**M3 görevleri.** M3-28 yapımı oyunun kendi kurallarını ve sayılarını kullanır, kısa tur yoktur. Oturum üç parçadır:
+
+| Parça | Nereden başlar | Görev | Süre |
+|---|---|---|---:|
+| A | Yeni profil, sabit tohum | 1–4 | 50 dk |
+| B | Hazır kayıt `playtest_petition`: dilekçenin gelmesine (`PetitionPending`) bir vardiya var | 5 | 7 dk |
+| C | Hazır kayıt `playtest_settlement`: 5. liman uğrağı, hesap kapatılabiliyor (`SettleAccounts` açık), bir dert ve bir söz açık | 6 | 10 dk |
+
+Üçe bölmenin nedeni kuraldır: hesap en erken dördüncü seferden sonra kapanır ve yeni bir oyuncunun oraya 90 dakikalık oturumda varması beklenmez. İki hazır kaydı `Cli run` betiği oyunun kendi kurallarıyla üretir, hiçbir sayı elle değiştirilmez. T3 o günkü yapımın kayıtlarını, T4 donmuş yapımınkileri kullanır.
+
+(1) Yeni tur başlat, Nassau'ya ulaş. (2) İlk sefere çık. (3) Bir gemiyle karşılaş ve sonuca ulaştır. (4) Parayı bölüş. (5) Bir dilekçeye cevap ver. (6) Hesabı kapat ve son sefere çık. Yirmi kişinin en az 16'sı altısını da yardımsız bitirirse tamamlama ölçütü geçer.
 
 ### 8.4 Anlama soruları
 
@@ -494,7 +516,7 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 
 *Geçer:* ekrandaki gerçekle aynı cevap. S3b'de elde engellenen kart yoksa "hangi kart bu mesafede çalışır" diye sorulur. Üç sorunun ortalaması alınmaz; biri kalırsa kapı kalır.
 
-**Kapı dışı sorular.** S4: "Tur neden böyle bitti? İlk uyarıyı ne zaman gördün?" S5: "Yarın bir arkadaşına bu oyundan tek bir an anlatsan hangisi olur?" S6: "Bir tur daha oynar mıydın? Neden?" S7: "En çok nerede sıkıldın veya kızdın?" S5, savaşın oyunu yutup yutmadığını gösterir; cevap savaş, para, mürettebat veya olay diye kodlanır.
+**Kapı dışı sorular.** S4: "Tur neden böyle bitti? İlk uyarıyı ne zaman gördün?" S5: "Yarın bir arkadaşına bu oyundan tek bir an anlatsan hangisi olur?" S6: "Bir tur daha oynar mıydın? Neden?" S7: "En çok nerede sıkıldın veya kızdın?" S4 yalnızca turu biten oturumda sorulur (T2 ve T5); T3 ve T4'te tur bitmez. S5, savaşın oyunu yutup yutmadığını gösterir; cevap savaş, para, mürettebat veya olay diye kodlanır.
 
 ### 8.5 Sonuç nasıl yazılır
 
@@ -516,7 +538,7 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 | S1 ikinci kez %80'in altında | Kural sadeleşir: önce söz geçmişi, sonra grup kayması oy hesabından çıkar. Bu, omurga Bölüm 5'i değiştirir; sahip karar verir ve R1–R9 yeniden ölçülür |
 | S2 %70'in altında | İki paranın adı, simgesi ve yeri ayrılır; ilk bölüşmede tek seferlik not çıkar. İki para birleştirilmez |
 | S3'ten biri %80'in altında | Yalnızca o bilginin gösterimi değişir. Kapı 20 yeni kişiyle yinelenir |
-| 20 kişiden 16'dan azı turu bitirir | En sık takılınan adım düzelir, T4 yeni 20 kişiyle yinelenir |
+| 20 kişiden 16'dan azı altı görevi yardımsız bitirir | En sık takılınan adım düzelir, T4 yeni 20 kişiyle yinelenir |
 | T5'te kazanma oranı %45–55 | Geçti. Deneyimli oyuncu: en az dört turu bitirmiş kişi. En az 10 kişiden 100 normal tur gerekir; bu sayıda bile hata payı yaklaşık ±10 puandır |
 | T5'te oran %40–45 veya %55–60 | Tek sayı oynatılır (`04` Bölüm 9.8), 50 yeni tur toplanır |
 | T5'te oran bunların dışında | M4 kapanmaz |

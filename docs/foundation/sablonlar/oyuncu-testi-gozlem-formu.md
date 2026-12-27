@@ -10,7 +10,7 @@
 | Bölüm | T0 | T1 | T2 | T3 | T4 |
 |---|:---:|:---:|:---:|:---:|:---:|
 | 1 Kimlik | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 2 Görevler | taslak görevleri | savaş | tam tur | tam tur | tam tur |
+| 2 Görevler | taslak görevleri | savaş | tam tur | üç parça | üç parça |
 | 3 S1, S2 | taslakla | — | ✓ | ✓ | **kapı** |
 | 3 S3 | taslakla | ✓ | ✓ | ✓ | **kapı** |
 | 4 Kapanış | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -52,6 +52,8 @@ Sonuç: **T** tamam · **Y** yardımla · **K** kaldı.
 | 4 | Parayı bölüş | | | |
 | 5 | Bir dilekçeye cevap ver | | | |
 | 6 | Hesabı kapat, son sefere çık | | | |
+
+T3 ve T4 üç parçadır (`09` Bölüm 8.3): 1–4 yeni profilde ve sabit tohumla, 5 `playtest_petition`, 6 `playtest_settlement` hazır kaydında yapılır. T2'de altısı aynı turdadır.
 
 **T0 görevleri (taslak HTML, tuşlar moderatörde):**
 
@@ -116,7 +118,7 @@ Elde engellenen kart yoksa b'nin ikinci yarısı "Hangi kart bu mesafede çalı�
 
 | # | Soru | Cevap |
 |---|---|---|
-| S4 | "Tur neden böyle bitti? İlk uyarıyı ne zaman gördün?" | |
+| S4 | "Tur neden böyle bitti? İlk uyarıyı ne zaman gördün?" (yalnızca turu biten oturumda; T3 ve T4'te "bu dalgada yok") | |
 | S5 | "Yarın bir arkadaşına bu oyundan tek bir an anlatsan hangisi olur?" | |
 | S6 | "Bir tur daha oynar mıydın? Neden?" | |
 | S7 | "En çok nerede sıkıldın veya kızdın?" | |

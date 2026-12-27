@@ -31,7 +31,7 @@
 | Ganimet gemisine ne olur | `04-…` 2.7 | `economy.json` `prize_disposition` |
 | Beş kişiden birinin yaralanması ve ölümü | `04-…` 4.6 | `politics.json` `named_crew_state` |
 | Kart teklifi, talim, kart çıkarma, donanım | `05-…` 13 | `progression.json` `deck`, `training`, `equipment` |
-| Limanda hesap: ne açar, ne zaman bölünür, ödeme sırası | `04-…` 2.1 | `economy.json` `share_blocks` (`account_rule`, `divisible_rule`), `ledger_extension` (`payment_order`, `journal_rule`) |
+| Limanda hesap: ne açar, ne zaman bölünür, ödeme sırası | `04-…` 2.1 | `economy.json` `share_blocks` (`account_rule`, `divisible_rule`), `fees` (`rule`), `ledger_extension` (`payment_order`, `journal_rule`) |
 | İlerleme, zorluk, erişilebilirlik | `05-…`, `06-…` | `prototypes/foundation/progression.json`, `difficulty.json`, `accessibility.json` |
 | Metin ve karakterler | `01-…`, `02-…` | `prototypes/foundation/content/` (biçim: `SCHEMA.md`) |
 | Renk ve ölçü | `08-gorsel-ses-arayuz.md` | `prototypes/foundation/ui-tokens.json` |
@@ -99,7 +99,7 @@ Başlangıç destesi 13 kart kalır. Vazgeçilmeyen her temas desteyi kullanır:
 Puan = güven + değer verdiği iki sütunun etkisi + dertler + söz geçmişi. Puan ≥ 1 kesin kaptan, ≤ −2 kesin rakip, −1 ve 0 kararsız. Kararsızda pay −1, 0 veya +1; sonuç ≥ 0 ise kaptan. Böylece tahmin yalnızca gerçekten belirsiz oyları belirsiz gösterir. Eşitlikte kaptan kalır.
 
 ### 5.4 Meydan okuma
-Turda normalde bir, sekiz seferlik her dönemde en fazla iki resmî meydan okuma olur. Olağan uzunluktaki tur tek dönemdir; dönem kuralı yalnızca uzatılan turu kilitlenmekten korur. Atlatılan oylamadan sonra en az 6 vardiya geçmeden ikincisi gelmez. Kazanmak dertleri silmez.
+Turda normalde bir, sekiz seferlik her dönemde en fazla iki resmî meydan okuma olur. Olağan uzunluktaki tur tek dönemdir; dönem kuralı yalnızca uzatılan turu kilitlenmekten korur. Atlatılan oylamadan sonra en az 6 vardiya geçmeden yeni uyarı gelmez. Kazanmak dertleri silmez.
 
 ## 6. Ekonomi
 
@@ -114,7 +114,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 - **Harfiyen böl:** beklenen sonuç.
 - **Payından vazgeç:** kendi payının yarısı veya tamamı ortak paya gider; Adalet artar.
 - **Birini ödüllendir:** kendi payından bir karaktere verir; o sevinir, rakibi kıskanır.
-- **Sakla:** ganimetin bir kısmı kayda girmez. Kazanç büyüktür; Rooke kanıtı görür, konuşup konuşmayacağı ilişkiye bağlıdır. Saklama anında ihlal yazılmaz. Saklama **ortaya çıkınca** ve o gün yürürlükteki davranış Maddesi saklamayı yasaklıyorsa `conceal_prize` ihlali doğar.
+- **Sakla:** satışın ve iş ücretinin bir kısmı kayda girmez. Kazanç büyüktür; Rooke kanıtı görür, konuşup konuşmayacağı ilişkiye bağlıdır. Saklama anında ihlal yazılmaz. Saklama **ortaya çıkınca** ve o gün yürürlükteki davranış Maddesi saklamayı yasaklıyorsa `conceal_prize` ihlali doğar.
 
 ## 7. Tempo
 
@@ -165,7 +165,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 | `pillar` | `pillar`, `delta` |
 | `trust` | `who`, `delta` |
 | `pressure` | `delta` |
-| `promise` | `id`, `to`, `due_watches`, `text` |
+| `promise` | `id`, `to`, `due_watches`, `text`; isteğe bağlı `text_first_run` (ilk turun metni, yalnız kökende) |
 | `resolve_promise` | `id`, `result` (`kept` veya `broken`) |
 | `grievance` | `definition`, `owner`, `severity` (1–5) |
 | `resolve_grievance` | `definition` |
@@ -174,11 +174,11 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 | `schedule` | `kind` (`event`, `crew_scene`, `contact`), `id`, `after_watches` |
 | `card` | `action` (`add`, `remove`), `id` |
 | `injury` | `count`, `grade` (`treatment`, `incapacitation`, `permanent_loss`) |
-| `cargo` | `units`, `value` |
+| `cargo` | `units`, `value`; isteğe bağlı `cargo_class` (yazılmazsa `ship_stores`) |
 
 Seçeneğin ve riskin `deaths` alanı (1–4) etki değildir: yalnızca turun ölü sayısını artırır (`SCHEMA.md` 3.7).
 
-**Kimlikler:** `crew.mercer`, `crew.shaw`, `crew.baptiste`, `crew.cole`, `crew.rooke`; `cohort.deckhands`, `cohort.gunners`, `cohort.artisans`; `event.<slug>`, `scene.<slug>`, `contact.<slug>`, `card.<slug>`, `enemy.<slug>`, `port.<slug>`, `region.<slug>`, `equipment.<slug>`, `background.<slug>`, `recovery.<slug>`, `chain.<slug>`, `observation.<slug>`, `epilogue.<slug>`, `fact.<slug>`, `grievance.<slug>`, `promise.<slug>`, `flag.<slug>`, `ambition.<slug>`, `command.<slug>`, `port_action.<slug>`, `aftermath.<slug>`. Hepsi küçük harf ve alt çizgi.
+**Kimlikler:** `crew.mercer`, `crew.shaw`, `crew.baptiste`, `crew.cole`, `crew.rooke`; `cohort.deckhands`, `cohort.gunners`, `cohort.artisans`; `event.<slug>`, `scene.<slug>`, `contact.<slug>`, `card.<slug>`, `enemy.<slug>`, `port.<slug>`, `region.<slug>`, `equipment.<slug>`, `background.<slug>`, `recovery.<slug>`, `chain.<slug>`, `observation.<slug>`, `epilogue.<slug>`, `fact.<slug>`, `grievance.<slug>`, `promise.<slug>`, `flag.<slug>`, `ambition.<slug>`, `command.<slug>`, `port_action.<slug>`, `aftermath.<slug>`, `term.<slug>` (sözlük). Hepsi küçük harf ve alt çizgi.
 
 **Madde kimliği** ayrı biçimdedir: `article.<bölüm>.<slug>.v<sürüm>`, örneğin `article.prize.deep_chest.v1`. Bölüm adı `prize`, `welfare`, `governance`, `command` ya da `discipline` olur. Tanımların sahibi `prototypes/articles/article-definitions.json` dosyasıdır; kod kimliğin yazılışından anlam çıkarmaz.
 

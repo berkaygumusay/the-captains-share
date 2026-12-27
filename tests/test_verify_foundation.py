@@ -275,6 +275,16 @@ class VocabularyTests(ContentCase):
             self.effect(**node)
             self.assertCode("CNT-RANGE-001")
 
+    def test_cargo_may_name_its_class(self):
+        self.effect(op="cargo", units=1, value=20, cargo_class="cloth")
+        self.assertEqual(self.found("error"), [])
+        self.effect(op="cargo", units=1, value=20, cargo_class="gold")
+        self.assertCode("CNT-TYPE-005")
+
+    def test_first_run_words_stand_only_in_the_origin(self):
+        self.scene["options"][0]["effects"][0]["text_first_run"] = {"tr": "Bir gemi al.", "en": "Take a ship."}
+        self.assertCode("CNT-JSON-003")
+
     def test_route_tag_comes_from_the_closed_list(self):
         self.opener["tags_any"] = ["moonlight"]
         self.assertCode("CNT-TYPE-005")
@@ -362,7 +372,7 @@ class LooseEndTests(ContentCase):
         self.assertCode("CNT-PROM-001")
 
     def test_promise_answered_too_late(self):
-        self.scene["options"][0]["effects"][0]["due_watches"] = 5
+        self.scene["options"][0]["effects"][0]["due_watches"] = 6       # 3 + 3: the promise breaks at the start of that Watch
         self.assertCode("CNT-PROM-001")
 
     def test_promise_that_can_only_be_broken(self):
@@ -392,6 +402,15 @@ class LooseEndTests(ContentCase):
     def test_flag_that_is_never_read_is_a_warning(self):
         self.opener["options"][2]["effects"].append({"op": "flag", "id": "flag.nobody_cares", "value": True})
         self.assertCode("CNT-FLAG-002", "warning")
+
+    def test_a_flag_of_the_game_is_read_and_never_written(self):
+        purse = {"state": "flag.purse_hidden", "operator": "equals", "value": True}
+        self.answer["options"][1]["requires"].append(purse)
+        self.assertEqual(self.found("error"), [])
+        for flag in ("flag.purse_hidden", "flag.arrested", "flag.arc_cole_2"):
+            self.setUp()
+            self.opener["options"][2]["effects"].append({"op": "flag", "id": flag, "value": True})
+            self.assertCode("CNT-FLAG-003")
 
     def test_follow_up_nobody_calls(self):
         self.opener["options"][1]["effects"].pop()
@@ -628,13 +647,90 @@ class SystemFileTests(ContentCase):
     def test_the_rules_of_account_order_and_port_moment_are_written(self):
         for name, path in (("economy.json", ("share_blocks", "account_rule")), ("economy.json", ("share_blocks", "divisible_rule")),
                            ("economy.json", ("ledger_extension", "payment_order")), ("economy.json", ("ledger_extension", "journal_rule")),
-                           ("recovery.json", ("port_moment",))):
+                           ("economy.json", ("fees", "rule")), ("recovery.json", ("port_moment",))):
             self.setUp()
             node = self.change(name)
             for key in path[:-1]:
                 node = node[key]
             del node[path[-1]]
             self.assertIn("CNT-JSON-004", self.codes(), path)
+
+    def test_a_promise_made_in_a_petition_says_what_keeps_it(self):
+        answers = [r for g in self.change("politics.json")["grievances"]["definitions"] for r in g["resolutions"] if r["kind"] == "promise"]
+        self.assertGreater(len(answers), 2)
+        text = answers[0].pop("text")
+        self.assertIn("CNT-JSON-004", self.codes())
+        answers[0]["text"] = {"tr": text["tr"], "en": ""}
+        self.assertIn("CNT-LOC-001", self.codes())
+
+    def test_the_reserve_may_pay_the_port_and_a_run_may_be_left_anywhere(self):
+        self.change("economy.json")["reserve"]["may_pay_for"].remove("fees")
+        self.assertIn("CNT-DUP-001", self.codes())
+        self.setUp()
+        self.change("progression.json")["between_runs"]["abandoned_run"]["rule"] = "The captain may leave a run in any port call."
+        self.assertIn("CNT-DUP-001", self.codes())
+
+    def test_every_grievance_is_opened_by_something(self):
+        reward = next(s for s in self.change("economy.json")["division_stances"] if s["id"] == "reward_one")
+        self.assertNotIn("CNT-REF-002", self.codes())
+        del reward["rival_grievance"]
+        self.assertIn("CNT-REF-002", self.codes())
+
+    def test_a_petition_promise_names_known_facts_and_a_later_half_has_its_number(self):
+        answers = {r["id"]: r for g in self.change("politics.json")["grievances"]["definitions"] for r in g["resolutions"]}
+        answers["give_shaw_the_guns"]["broken_by_facts"].append("fact.ran_for_fun")
+        self.assertIn("CNT-REF-001", self.codes())
+        self.setUp()
+        answers = {r["id"]: r for g in self.change("politics.json")["grievances"]["definitions"] for r in g["resolutions"]}
+        del answers["restore_and_waive"]["severity_delta_at_division"]
+        self.assertIn("CNT-JSON-004", self.codes())
+
+    def test_the_rules_that_two_files_share_are_written_on_both_sides(self):
+        for name, path in V.RULES_OF_TWO_FILES + [("economy.json", ("cargo_defaults", "rule")), ("economy.json", ("injury_compensation", "due_rule"))]:
+            self.setUp()
+            node = self.change(name)
+            for key in path[:-1]:
+                node = node[key]
+            del node[path[-1]]
+            self.assertIn("CNT-JSON-004", self.codes(), path)
+
+    def test_an_arrest_ends_with_every_exit(self):
+        state = next(s for s in self.change("recovery.json")["states"] if s["id"] == "recovery.arrested")
+        self.assertNotIn("CNT-RECOV-001", self.codes())
+        state["sets_flags_on_any_exit"][0]["value"] = True
+        self.assertIn("CNT-RECOV-001", self.codes())
+
+    def test_a_voyage_of_fixed_length_closes_what_would_change_it(self):
+        def voyage():
+            self.setUp()
+            return self.change("voyage.json")
+        voyage()["route_generation"]["first_voyage_closed"]["variants"].remove("cautious")
+        self.assertIn("CNT-DUP-001", self.codes())
+        voyage()["route_generation"]["first_voyage_closed"]["commands"].remove("command.press_on")
+        self.assertIn("CNT-DUP-001", self.codes())
+        voyage()["final_voyage"]["closed_commands"]["commands"].append("command.fly")
+        self.assertIn("CNT-TYPE-005", self.codes())
+        priority = voyage()["watch_scheduler"]["priority"]
+        priority.append(priority.pop(0))                                # the slot list of the final voyage is asked first
+        self.assertIn("CNT-DUP-001", self.codes())
+        voyage()["event_art"]["prop_places"]["crew_scene"]["not_in"].remove("chart_table")
+        self.assertIn("CNT-DUP-001", self.codes())
+
+    def test_the_rival_and_the_ninth_sailing_keep_the_numbers_of_politics(self):
+        next(s for s in self.change("economy.json")["division_stances"] if s["id"] == "reward_one")["rival_grievance_severity_max"] = 6
+        self.assertIn("CNT-RANGE-001", self.codes())
+        self.setUp()
+        next(g for g in self.change("politics.json")["grievances"]["definitions"] if g["id"] == "grievance.overlong_cruise")["severity"] = 4
+        self.assertIn("CNT-DUP-001", self.codes())
+
+    def test_promised_rows_and_settings_stand_in_the_data(self):
+        rows = self.change("difficulty.json")["visibility"]["rows"]
+        rows.remove(next(r for r in rows if r["value"] == "the grievance a choice opens"))
+        self.assertIn("CNT-SYS-001", self.codes())
+        self.setUp()
+        settings = self.change("accessibility.json")["settings"]
+        settings.remove(next(s for s in settings if s["id"] == "display.language"))
+        self.assertIn("CNT-SYS-001", self.codes())
 
     def test_every_card_has_a_short_face(self):
         cards = self.change("combat/cards.json")["cards"]
@@ -780,6 +876,66 @@ class StoryFileTests(unittest.TestCase):
         self.assertIn("CNT-ID-002", self.codes())
         captain["ready_names"].pop()
         self.assertIn("CNT-RANGE-001", self.codes())
+
+    def test_the_skin_of_the_five_and_harrow_is_written(self):
+        people = self.change("content/characters.json")
+        self.assertNotIn("CNT-REF-002", self.codes())
+        people["harrow"]["visual"]["costume"]["tr"] = "Düz gri bir ceket."
+        self.assertIn("CNT-REF-002", self.codes())
+
+    def first_promise(self):
+        return next(o for o in self.change("content/origin.json")["election"]["options"] if o["id"] == "promise_the_first_chase")
+
+    def test_first_run_words_stand_on_the_button_and_on_the_promise(self):
+        del self.first_promise()["text_first_run"]
+        self.assertIn("CNT-JSON-004", self.codes())
+        self.setUp()
+        option = self.first_promise()
+        del next(e for e in option["effects"] if e["op"] == "promise")["text_first_run"]
+        self.assertIn("CNT-JSON-004", self.codes())
+        self.setUp()
+        self.first_promise()
+        rule = next(r for r in self.change("voyage.json")["promise_rules"] if r["id"] == "promise.first_chase")
+        del rule["kept_by_facts_first_run"]                             # words for the first run without a rule for it
+        self.assertIn("CNT-REF-002", self.codes())
+
+    def test_every_memory_line_is_chosen_and_the_lost_ship_comes_first(self):
+        endings = self.change("content/ports.json")["endings"]
+        endings["memory_slots"][-1]["pick_first"].pop(0)
+        self.assertIn("CNT-SYS-002", self.codes())
+        self.setUp()
+        del self.change("content/ports.json")["endings"]["memory_lines"]["the_dead_sunk"]
+        self.assertIn("CNT-SYS-001", self.codes())
+
+    def glossary(self, count=60):
+        term = lambda i: {"id": "term.word_%d" % i, "name": {"tr": "Söz %d" % i, "en": "Word %d" % i}, "match": {"tr": ["söz%d" % i], "en": ["word%d" % i]},
+                          "text": {"tr": "Kısa bir açıklama.", "en": "A short explanation."}}
+        self.files[V.GLOSSARY] = {"schema_version": 1, "id": "foundation.content.glossary", "authority": "x", "notes": {}, "terms": [term(i) for i in range(count)]}
+        return self.files[V.GLOSSARY]["terms"]
+
+    def gloss(self):
+        report, data = V.Report(), self.files[V.GLOSSARY]
+        validator = V.Validator({V.GLOSSARY: data}, report, pacing=False)
+        validator.collect()
+        validator.glossary(data)
+        return report.codes("error")
+
+    def test_a_glossary_term_is_whole_in_both_languages(self):
+        self.glossary()[0]["match"]["en"] = []
+        self.assertIn("CNT-LOC-006", V.verify_files(self.files, pacing=False).codes("error"))
+        self.glossary()
+        self.assertEqual(self.gloss(), [])
+        for code, change in (("CNT-LOC-006", lambda t: t["match"].update(tr=[])), ("CNT-LOC-006", lambda t: t["match"].pop("en")),
+                             ("CNT-LOC-006", lambda t: t["match"].update(en=["Word"])), ("CNT-LOC-003", lambda t: t["text"].update(tr="{count} gün.", en="{count} days.")),
+                             ("CNT-LOC-005", lambda t: t["text"].update(en="word " * 26)), ("CNT-LOC-001", lambda t: t["name"].pop("en")),
+                             ("CNT-ID-001", lambda t: t.update(id="term.Word")), ("CNT-ID-002", lambda t: t.update(id="term.word_1")), ("CNT-JSON-003", lambda t: t.update(note="x"))):
+            change(self.glossary()[0])
+            self.assertIn(code, self.gloss())
+
+    def test_the_glossary_holds_sixty_to_eighty_five_terms(self):
+        for count, codes in ((59, ["CNT-RANGE-001"]), (85, []), (86, ["CNT-RANGE-001"])):
+            self.glossary(count)
+            self.assertEqual(self.gloss(), codes, count)
 
     def test_harrows_last_line_covers_every_fate_of_his(self):
         ending = self.change("content/ports.json")["endings"]["deposed_by_vote"]
@@ -950,6 +1106,12 @@ class SystemTextTests(unittest.TestCase):
         self.texts["tutorial"][0]["notes"][0]["opens"] = "everything"
         self.assertCode("CNT-SYS-002")
 
+    def test_the_content_note_is_written(self):
+        note = self.texts.pop("content_note")
+        self.assertCode("CNT-JSON-004")
+        self.texts["content_note"] = dict(note, en=note["en"] + " {ship}")
+        self.assertCode("CNT-LOC-003")
+
     def test_both_languages_are_needed(self):
         self.petition("coward_command")["presented"]["crew.shaw"]["tr"] = " "
         self.assertCode("CNT-LOC-001")
@@ -1040,10 +1202,33 @@ class DocumentTests(unittest.TestCase):
         self.assertIn("CNT-REF-001", self.codes(assets=self.docs["assets"].replace("env_open_boat,", "env_dinghy,")))
         self.assertIn("CNT-REF-001", self.codes(assets=self.docs["assets"].replace("empty;rowed*4", "empty;sailed*4")))
 
+    def test_the_package_list_is_a_plan_that_can_be_walked(self):
+        def codes(**docs):
+            report, docs = V.Report(), dict(self.docs, **docs)
+            V.check_packages(docs["packages"], docs["production"], report)
+            return report.codes()
+
+        self.assertEqual(codes(), [])
+        row = "M1-07,M1,Temel değer tipleri,M1-01,"
+        for old, new in ((row, row.replace(",M1-01,", ",M9-99,")), (row, row.replace(",M1-01,", ",M3-28,")), ("; (4) Taşma", "; (9) Taşma")):   # nobody, a circle, a gap
+            self.assertEqual(codes(**self.without("packages", old, new)), ["CNT-REF-004"])
+        self.assertEqual(codes(**self.without("production", "| M3 | 4 S, 19 M, 5 L |", "| M3 | 4 S, 20 M, 4 L |")), ["CNT-DUP-001"])
+
     def test_a_reason_has_the_same_words_on_the_button_and_in_the_table(self):
         files = self.changed("run.json")
         files["run.json"]["settlement"]["closed_answers"][0]["reason"]["en"] = "Too late for that."
         self.assertIn("CNT-DUP-001", self.codes(files))
+        files = self.changed("voyage.json")
+        files["voyage.json"]["route_generation"]["first_voyage_closed"]["reason"]["en"] = "Not on the first voyage."
+        self.assertIn("CNT-DUP-001", self.codes(files))
+
+    def test_a_written_posting_stands_on_a_legal_path(self):
+        files = self.changed("economy.json")
+        del files["economy.json"]["ledger_extension"]["legal_stage_kind_accounts"]["gross_source"]    # found equipment has nowhere to go
+        self.assertEqual(self.codes(files), ["CNT-REF-002"])
+        files = self.changed("economy.json")
+        files["economy.json"]["ledger_extension"]["effect_postings"]["cargo"] = "gross_source x source: external.prize_origin -X, ship.usable_supplies +X"
+        self.assertEqual(self.codes(files), ["CNT-REF-002"])
 
 
 class SchedulerTests(unittest.TestCase):
@@ -1201,12 +1386,45 @@ class RunSimulatorRuleTests(unittest.TestCase):
         run = self.run_of()
         run.claims, run.wounded, run.fresh = [], [], []
         run.hurt(14)
-        self.assertEqual((sum(run.claims), len(run.wounded)), (55, 3))  # two treated, one incapacitated, one lost for good
+        self.assertEqual((sum(c for c, _ in run.claims), len(run.wounded)), (55, 3))  # two treated, one incapacitated, one lost for good
         self.assertEqual(run.lighten(), "permanent_loss")
-        self.assertEqual((sum(run.claims), len(run.wounded)), (40, 4))
+        self.assertEqual((sum(c for c, _ in run.claims), len(run.wounded)), (40, 4))
         run.out["crew.baptiste"] = 99
         self.assertEqual(run.lighten(), "treatment")                    # without the surgeon only a light case can be helped
-        self.assertEqual((sum(run.claims), len(run.wounded)), (35, 3))
+        self.assertEqual((sum(c for c, _ in run.claims), len(run.wounded)), (35, 3))
+
+    def test_a_claim_is_due_at_the_next_port_call(self):
+        run = self.run_of()
+        run.claims, run.wounded, run.fresh = [], [], []
+        run.hurt(14)
+        self.assertEqual(run.matured(), [])
+        run.calls += 1
+        self.assertEqual(run.matured(), run.claims)
+
+    def test_a_battle_tests_a_promise_once_and_asks_first_what_breaks_it(self):
+        for facts, kept in ((["fact.prize_taken"], True), (["fact.prize_taken", "fact.heavy_casualties"], False), (["fact.surrendered_first"], True)):
+            run, answers = self.run_of(), []
+            run.promises = [["crew.baptiste", 99, None, "promise.baptiste_hours_warning"]]
+            run.answer_promise = lambda promise, result: answers.append(result)
+            run.words_tested(facts)
+            self.assertEqual(answers, [kept], facts)
+
+    def test_a_second_surrender_forces_the_challenge_that_is_already_running(self):
+        run = self.run_of()
+        run.watch, run.voyage, run.chal = 12, 3, [13, False]
+        run.fact("fact.surrendered_again")
+        self.assertEqual(run.chal, [13, True])                          # the same challenge, and the rival no longer stands down
+        run.chal = None
+        run.fact("fact.surrendered_again")
+        self.assertEqual(run.chal, [12 + self.rules.P["challenge"]["warning_watches"], True])
+
+    def test_a_reward_opens_a_grievance_with_the_rival(self):
+        run, blocks = self.run_of(), self.rules.total_blocks
+        run.griev, run.cash, run.trust = [], 40 * blocks, dict(run.trust, **{"crew.mercer": -5})
+        for severity in (1, 2, 3, 3):                                   # the captain keeps rewarding Mercer, and Shaw keeps count
+            run.trust["crew.mercer"] = -5
+            run.divide(10 * blocks, "reward_one")
+            self.assertEqual([(g[0], g[1], g[2]) for g in run.griev], [("grievance.passed_over", "crew.shaw", severity)])
 
     def test_what_becomes_of_a_prize(self):
         def after(choice):

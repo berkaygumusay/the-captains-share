@@ -84,7 +84,7 @@ src/
                               Combat/ Economy/ Articles/ Politics/ Voyage/ Port/ Pressure/ Recovery/ Endgame/
   CaptainsShare.Content/      JSON okuma, denetim, paket üretimi
   CaptainsShare.App/          GameSession, projeksiyonlar, kayıt, tekrar, metin çözme, günlük
-  CaptainsShare.Cli/          content | run | sim | replay | save | assets komutları; Bots/
+  CaptainsShare.Cli/          content | battle | run | sim | replay | save | assets komutları; Bots/
 tests/
   CaptainsShare.Core.Tests/   CaptainsShare.Content.Tests/   CaptainsShare.App.Tests/
   golden/                     rng/ canonical/ m0/ replays/ saves/
@@ -92,6 +92,9 @@ game/                         project.godot  CaptainsShare.Game.csproj  Captains
                               Adapter/ Screens/ Components/ Platform/Steam/ i18n/ assets/ assets_private/
 prototypes/                   içerik kaynağı ve donmuş M0 kanıtı (yeri değişmez)
 tools/                        Python doğrulayıcılar ve simülatörler
+                              reference/ başvuru değerleri, katalog denetimi, M0 dondurma (M1-02, M1-03, M1-05)
+art/records/                  çizim ve ses kaynak kayıtları (08 Bölüm 11.2)
+spikes/                       denemeler (M1-04); hiçbir proje buraya başvurmaz
 ```
 
 | Proje | Kullanabildiği | Kullanamadığı |
@@ -200,7 +203,7 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 | `ArticlePositionPending` | Kaptanın ya da mürettebatın Madde teklifi masaya gelince | `PortActionPending` | `support`, `oppose` |
 | `PortActionPending` | Mürettebatın teklifine bakıldıktan sonra; ayrıca limanda açılan her ara karardan dönüşte | Alışverişte ve kaptan işinde aynı karar; `ProposeArticle` `ArticlePositionPending`, konuşma `DialoguePending`, `SettleAccounts` hesap kapatmanın ilk kararı, `DepartPort` `BeginWatchPending` | `ChooseVoyage`, ardından `DepartPort`. Eksik şart ya satın alınabilir ya da çöküş açar, aşağıda |
 | `CardOfferPending` | Tam savaş, zabit sahnesi, 4. ve 5. liman uğrağı; bir de 26 kartlık desteye yazılmış kart gelince (`progression.json` `deck.sources`) | Sıradaki teklif, yoksa teklifi doğuran yer | `decline` |
-| `RecoveryPending` | Limanda: varışta tutuklanma, `DepartPort` gönderilince öbür çöküşler. Denizde: vardiyanın sonucu olarak | Sıradaki açık çöküş; yoksa limanda `PortActionPending` (tutuklanmada varışın kalanı), denizde vardiyanın sonu | Koşulsuz çıkış |
+| `RecoveryPending` | Limanda: varışta tutuklanma, `DepartPort` gönderilince öbür çöküşler. Denizde: vardiyanın sonucu olarak; son seferde vardiyanın sonunda | Sıradaki açık çöküş; yoksa limanda `PortActionPending` (tutuklanmada varışın kalanı), denizde vardiyanın sonu | Koşulsuz çıkış |
 | `DivisionStancePending` | Hesap kapatmanın 4. adımı, hesap bölünebiliyorsa | Hesap kapatmanın 5. adımı | `by_the_book` |
 | `PromiseSettlementPending` | Hesap kapatmanın 6. adımı, her açık söz için bir kez | Sıradaki söz, yoksa 7. adım | `refuse` |
 | `FinalExitPending` | Hesap kapatmanın 8. adımı | `FinalCharter` taşıyan `VoyagePhase`, `BeginWatchPending` | Koşulu tutan ve bedeli ödenebilen çıkış; hiçbiri yoksa koşulsuz `long_water` |
@@ -217,11 +220,15 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 
 **Limanda sıra.** Sahibi `voyage.json` `port.order` listesidir. Koddaki karşılığı:
 
-1. Varış sonuçları (iç sırası aşağıda), Rooke'un denetimi, tutuklanma sınaması. Tutuklanma tuttuysa `RecoveryPending` hemen açılır.
-2. `PortAccountPending`. Satılacak bir şey, açık hesap ve vadesi gelen ödeme yoksa atlanır.
+1. Varış sonuçları (iç sırası aşağıda), Rooke'un denetimi, tutuklanma sınaması. Tutuklanma tuttuysa `flag.arrested` `true` olur ve `RecoveryPending` hemen açılır. Hangi çıkış seçilirse seçilsin bayrak aynı kabulde `false` olur; bu yüzden tutuklanma kalkışı da hesap kapatmayı da sonradan engellemez.
+2. `PortAccountPending`. Satılacak bir şey, açık hesap ve vadesi gelen ödeme yoksa atlanır. Masa kapanınca ya da atlanınca, bu uğrakta bölüşme olmadıysa `fact.no_division` yazılır; ardından `company.voyages_without_division` sınıra ulaştıysa `grievance.empty_chest` açılır (`politics.json` `empty_chest_after_voyages_without_division`). Kurucu uğrakta sefer bitmediği için ikisi de yoktur.
 3. Garantili sahne. `PoliticsPhase` içinde oynanır, bitince liman kaldığı yerden sürer. Ardından Rooke'un denetimi.
-4. Mürettebatın Madde teklifi.
+4. Mürettebatın Madde teklifi. Ardından, `PortContext.step` hâlâ `crew_proposal` iken:
+   - **4b.** 4. ve 5. uğrakta şart tutuyorsa yakalama teklifi, `CardOfferPending` (`progression.json` `deck.sources`).
+   - **4c.** Üç sefer önerisi çekilir, `VoyagesProposed` yazılır. İlk uğrakta bu, `ArticleSetFounded` olayından hemen sonradır.
 5. `PortActionPending`.
+
+**Uğrak sürerken öğrenilen iz.** 4c'den sonra `flag.lead_known` doğru olursa 1. öneri aynı kabulde iz sürme (`lead`) olarak yeniden yazılır: bölgesi, limanı, süresi ve etiketleri kalır, temas yüzdesi 100 olur, kademesi henüz çekilmediyse çekilir. `VoyagesProposed` yine yazılır, `redrawn_slot` 1 olur. 1. öneri seçiliyse seçim silinir.
 
 **Tutuklanma dışındaki çöküş** (`recovery.json` `port_moment`) mürettebatın teklifinden sonra, kaptan `DepartPort` isteyip durum hâlâ sürüyorsa `RecoveryPending` olarak açılır. O ana kadar kaptan onarır, satın alır, adam toplar ya da borç alır.
 
@@ -239,13 +246,14 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 
 **Hesap ve bölüşme.** Hesabı neyin açtığı `economy.json` `share_blocks.account_rule`, ne zaman bölünebildiği `share_blocks.divisible_rule`, ödeme sırası `ledger_extension.payment_order` alanındadır. Kodun bilmesi gerekenler:
 
-- **En çok bir açık hesap vardır.** Açık hesap yokken kumpanyaya giren ilk ganimet, yük ya da iş ücreti hesabı açar ve o andaki Madde görüntüsünü ve hak sahiplerini kilitler (`AccountOpened`). Bölüşmeye kadar gelen her şey aynı hesaba yazılır. Bölüşmeden sonra satılmamış yük ya da tekne kaldıysa aynı kabulde yeni hesap açılır. Olayların küçük parası hesap açmaz.
+- **En çok bir açık hesap vardır.** Açık hesap yokken kumpanyaya giren ilk ganimet, yük ya da iş ücreti hesabı açar ve o andaki Madde görüntüsünü ve hak sahiplerini kilitler (`AccountOpened`). Bölüşmeye kadar gelen her şey aynı hesaba yazılır. Bölüşmeden sonra satılmamış yük ya da tekne kaldıysa aynı kabulde yeni hesap açılır. Ambarda duran donanım hesap açmaz; açık hesap yokken satılırsa hesabı o satış açar. Olayların küçük parası hesap açmaz.
+- **Masraf** masa kapanırken ve hesap kapatmanın 2. adımında hesaplanır; kuralı `economy.json` `fees.rule` satırındadır. Yalnızca bu uğrağın gelirine bakar, bu yüzden önceki limandan açık kalmış hesabın eski geliri ikinci kez masraf ödemez. Okuduğu iki alan `PortContext.proceeds` ve `PortContext.tow_fees`; masraf ödenince ikisi de 0 olur. Demirleme yalnızca masa kapanırken alınır, 2. adımda alınmaz. Ödenemeyen kısım borç olmaz.
 - **Bölünebilir hesap.** İki şart birlikte aranır: hesaba en az bir satış ya da ücret yazılmıştır; masraf, vadesi gelen borç, yaralı alacakları ve ihtiyat düşüldükten sonra donatım payı %0 iken kalan havuz, hesabın kendi görüntüsündeki toplam paya yeter. Vadesi gelen bir borç ya da alacak ödenemiyorsa hesap bölünemez. Havuzu toplam payın altına düşüren donatım yüzdesi kapalıdır. Ekran bunu her satıştan sonra yeniden hesaplar.
 - **Hangi düğme açık.** Hesap %100 donatımla bölünebiliyorsa yalnızca `ChooseDivisionStance` ilerletir. Ancak daha düşük bir yüzdeyle bölünebiliyorsa `FinishPortSales` onun yanında açık kalır. Hiç bölünemiyorsa yalnızca `FinishPortSales` açıktır.
 - **`FinishPortSales`** masraf, vadesi gelen borç ve yaralı alacaklarını aynı sırayla öder. İhtiyat ayrılmaz, bölüşme açılmaz, kalan para kasada durur. Hesap açık kalır ve bir sonraki limanda sürer.
-- **Aşama sırası** yalnızca bir hesabın kendi kayıtları arasında denetlenir (`ledger_extension.journal_rule`). Kredi, erken borç ödemesi, sus payı, rüşvet, toparlanma bedeli ve yazılmış etkiler hesabın dışında yazılır. Bu yüzden kaptan satıştan önce de borç alabilir ve sonra yine satıp saklayabilir.
+- **Aşama sırası** yalnızca bir hesabın kendi kayıtları arasında denetlenir (`ledger_extension.journal_rule`). Kredi, erken borç ödemesi, sus payı, rüşvet, toparlanma bedeli ve yazılmış etkiler hesabın dışında yazılır. Bu yüzden kaptan satıştan önce de borç alabilir ve sonra yine satıp saklayabilir. Masrafı ve ödemeleri yazıldıktan sonra açık kalan hesap `gross_source` aşamasına döner; denizde alınan ganimet, sonraki ücret ve satış aynı hesaba baştan sırayla yazılır.
 
-**Rooke'un fiyatı.** Susma kuralı (`economy.json` `concealment`) iki yerde sınanır: liman varışında satıştan önce ve her mürettebat sahnesinden sonra. İlk bozulduğunda `ConcealmentPriceNamed` yazılır ve oyun `ConcealmentPricePending` durumunda bekler. `refuse` hiçbir şeyi değiştirmez. Süre dolana kadar aynı komut `pay` cevabıyla `PortAccountPending`, `PortActionPending`, `BeginWatchPending` ve `QuietCommandPending` durumlarında da açıktır; kaptanın kendi hesap ekranındaki düğme budur. Vardiya ve kaptan işi harcamaz. Süre dolduğunda kural hâlâ bozuksa `fact.concealment_exposed` yazılır. Hesap kapatılırken yapılan son denetim ayrıdır: fiyat söylemez; kalırsa saklama hemen ortaya çıkar ve kesenin tamamı aynı kabulde ortak kasaya döner. Ödenmiş suskunluk o denetimi atlatmaz.
+**Rooke'un fiyatı.** Susma kuralı (`economy.json` `concealment`) iki yerde sınanır: liman varışında satıştan önce ve her mürettebat sahnesinden sonra. İlk bozulduğunda `ConcealmentPriceNamed` yazılır ve oyun `ConcealmentPricePending` durumunda bekler. `refuse` hiçbir şeyi değiştirmez. Süre dolana kadar aynı komut `pay` cevabıyla `PortAccountPending`, `PortActionPending`, `BeginWatchPending` ve `QuietCommandPending` durumlarında da açıktır; kaptanın kendi hesap ekranındaki düğme budur. Vardiya ve kaptan işi harcamaz. Süre dolduğunda kural hâlâ bozuksa `fact.concealment_exposed` yazılır; denizde dolan süreye vardiya başında bakılır. Hesap kapatılırken yapılan son denetim ayrıdır: fiyat söylemez; kalırsa saklama hemen ortaya çıkar ve kesenin tamamı aynı kabulde ortak kasaya döner. Ödenmiş suskunluk o denetimi atlatmaz.
 
 **Hesap kapatma.** Adımların ve sayıların sahibi `run.json` `settlement` bölümüdür. `SettleAccounts` ilk üç adımı tek kabulde yürütür; oyun sonra yalnızca soru olan adımlarda durur.
 
@@ -260,14 +268,14 @@ Ana plandaki yedinci evre olan "Final Voyage" ayrı bir evre değildir: normal s
 | 7 | Son sefer donatılır: önce ihtiyat, sonra kasa. Neyin hangi sırayla alındığı `run.json` `settlement.steps` satırındadır; limanın hizmet düzeyi yine sınırlar, soru sorulmaz | — |
 | 8 | Çıkış seçilir ve onaylanır | `FinalExitPending` |
 
-- **Durma.** 3. adımdan sonra eşik tutmuyorsa `SettlementHalted` yazılır ve oyun `PortActionPending` durumuna döner. Satılan ve ödenen öyle kalır. Eşik iki kez sınanır: komut gönderilince ve denetimden hemen sonra. Vazgeçilen pay, ödenen dert, ödenen söz ve çıkış bedeli sonradan payı eşiğin altına indirebilir; kapanış durmaz.
+- **Durma.** 3. adımdan sonra eşik tutmuyorsa `SettlementHalted` yazılır ve oyun `PortActionPending` durumuna döner. Satılan ve ödenen öyle kalır. Eşik iki kez sınanır: komut gönderilince ve denetimden hemen sonra. Sonraki adımlarda pay ile keseyi eşiğin altına indirecek cevap kapalıdır (`below_threshold`): vazgeçilen pay ve ödül, paydan ödenen sahne seçeneği (6. adımın yay sahnesi), paydan ödenen dilekçe cevabı, ödenen söz. `by_the_book`, `refuse` ve sahnenin koşulsuz seçeneği hep açıktır. Payı eşiğin altına yalnızca çıkış bedeli indirebilir; kapanış o zaman da durmaz.
 - 6. adımda bazı dilekçe cevapları kapalıdır: son bölüşmeden sonra yapılamayacak işler ve yeni söz. Listesi ve nedenleri `run.json` `settlement.closed_answers` içindedir; `refuse` hep açıktır.
 - 6. adımda Rooke'un denetimi yapılmaz: kese ya 5. adımda paya katılmıştır ya da zaten ortaya çıkmıştır.
 - **Son onay** o anki oy sayımını hep gösterir. Rakip kazanabiliyorsa `CommitFinalVoyage` kabulünde `ChallengeWarned` da yazılır (`run.json` `confidence_test.closing_warning`).
 
 **Savaştan sonra sıra.** Savaş kapanınca oyun aynı vardiyada şu adımlardan geçer. Olmayan adım atlanır, vardiya harcanmaz.
 
-1. Kayıplar ve olgular yazılır. Tam savaşta Tayfa kaybı `politics.json` `named_crew_state.hit` eşiğine ulaştıysa beş kişiden biri vurulur: `NamedCrewStateChanged`. Zar yoktur, komut da yoktur. Kaptan teslim olduysa şartlar 11. adımda işlemiştir; savaş sonrası yalnızca Barutu alır (`economy.json` `surrender_terms.powder_lost_percent`), başka hiçbir bedel ikinci kez işlemez.
+1. Kayıplar ve olgular yazılır; iç sırası aşağıdaki tablonun "Savaş ya da kovalamaca sonu" satırındadır. Tam savaşta Tayfa kaybı `politics.json` `named_crew_state.hit` eşiğine ulaştıysa beş kişiden biri vurulur: `NamedCrewStateChanged`. Zar yoktur, komut da yoktur. Kaptan teslim olduysa şartlar 11. adımda işlemiştir; savaş sonrası yalnızca Barutu (`economy.json` `surrender_terms.powder_lost_percent`), son seferde ayrıca `run.json` `final_voyage.surrender` bedelini alır; başka hiçbir bedel ikinci kez işlemez.
 2. `AftermathPending`: kaptan `voyage.json` `aftermath_orders` içindeki üç emirden birini verir. Vurulan kişinin metni aynı ekranın başındadır. Emirden sonra varsa Cerrah Sandığı işler, sonra yaralı alacakları açılır ve ölü sayısı yazılır. Ekran açılmadıysa bunlar hemen olur.
 3. `PrizeDispositionPending`: gemi alındıysa `economy.json` `prize_disposition` içindeki dört karardan biri seçilir. `keep`, `strip` ve `scuttle` kararından sonra donanım zarı bir kez atılır (`progression.json` `equipment.sources`); çıkan parça ambara ganimet olarak konur, yük yeri tutmaz. `release` zar attırmaz.
 4. `CardOfferPending`: kart teklifi.
@@ -282,18 +290,21 @@ Mürettebatın teklifi, kaydı bozuk ya da eski olduğu için oylanamıyorsa (s�
 
 Gözlem vardiyası (`SystemicObservation`) karar istemez; `BeginWatch` içinde çözülür ve oyun yeniden `BeginWatchPending` durumuna gelir. Arayüz gözlemi olaylardan gösterir.
 
-**Seferi bitiren çıkış** (`recovery.json` `ends_voyage_rule`). Denizde `ends_voyage` taşıyan toparlanma çıkışı seçilirse kalan vardiyalar oynanmaz ve gemi seferin kendi varış limanına girer. Son seferde çıkışın etkileri işler, sefer bitmez. Son seferde teslim olan gemi son limanına döner; olağan varış işlenir.
+**Seferi bitiren çıkış** (`recovery.json` `ends_voyage_rule`). Denizde `ends_voyage` taşıyan toparlanma çıkışı seçilirse kalan vardiyalar oynanmaz ve gemi seferin kendi varış limanına girer. Son seferde çıkışın etkileri işler, sefer bitmez. Son seferin çöküşü bir vardiya sonucu değildir: aynı vardiyanın sonunda sorulur, ne vardiya ne de `final_slots` sırası harcar. Son seferi yalnızca boşalan `final_slots` listesi bitirir, vardiya sayısı bitirmez. Son seferde teslim olan gemi son limanına döner; olağan varış işlenir.
 
 **Kendiliğinden işleyen adımların iç sırası.** Aynı kabulde birçok kural çalışır. Olay sırası ve zar sayısı iki bilgisayarda aynı çıksın diye sıra burada sabittir. Kuralların kendisi `voyage.json`, `politics.json`, `pressure.json` ve `recovery.json` içindedir.
 
 | An | Sıra |
 |---|---|
-| Liman varışı | 1 seferin ücreti ya da batık yükü · 2 `ArrivedAtPort` · 3 Baskı, `calendar` · 4 istenmişse zorluk düşer · 5 Hazırlık, `port_rest_readiness` · 6 yaralılar döner · 7 değişmeyen sütun söner · 8 `fact.guns_stayed_cold` · 9 ikinci öne çıkan kişi (2. seferi kapatan uğrakta) · 10 gruplar kayar · 11 Rooke'un denetimi · 12 tutuklanma zarı, `ArrestTested` |
-| Limandan kalkış | 1 kalkış şartı ve çöküşler · 2 seferi uzatmanın bedeli · 3 rota biçiminin etkileri · 4 gözden kaybolma · 5 `fact.sailed_broken` · 6 temas planı · 7 `DepartedPort`. Son seferde 1–6 yoktur; yerine çıkışın bedeli ve etkileri işler |
-| Vardiya başı | 1 takvim ve rota · 2 erzak, açlık · 3 görevden uzak kişiler, sözler, dertler, sırası geldiyse grup kayması · 4 bekleyen tanıklıklar · 5 vardiyanın sonucu |
-| Vardiya sonu | 1 olgular ve tepkiler · 2 `kept_when` sınaması · 3 siyaset sırası, meydan okuma şartları · 4 `WatchCompleted` · 5 varış sınaması |
+| Liman varışı | 1 seferin ücreti (refakat, batık arama, geçiş) · 2 `ArrivedAtPort` · 3 Baskı, `calendar` · 4 geciken borç büyür: vadesi önceki bir uğrakta gelmiş her borç, kimlik sırasıyla · 5 istenmişse zorluk düşer · 6 Hazırlık, `port_rest_readiness` · 7 yaralılar döner · 8 değişmeyen sütun söner · 9 `fact.guns_stayed_cold` · 10 ikinci öne çıkan kişi (2. seferi kapatan uğrakta) · 11 gruplar kayar · 12 Rooke'un denetimi · 13 tutuklanma zarı, `ArrestTested`; tuttuysa `FlagChanged` |
+| Limandan kalkış | 1 kalkış şartı ve çöküşler · 2 seferi uzatmanın bedeli · 3 rota biçiminin etkileri · 4 gözden kaybolma · 5 `fact.sailed_broken` · 6 meydan okuma şartları · 7 temas planı · 8 `DepartedPort`; `calendar.voyage` burada artar. Son seferde 1–7 yoktur; yerine çıkışın bedeli ve etkileri işler |
+| Vardiya başı | 1 takvim ve rota · 2 erzak, açlık · 3 görevden uzak kişiler, sözler, dertler, sırası geldiyse grup kayması; en son, Rooke'un süresi dolduysa ve kural hâlâ bozuksa `fact.concealment_exposed` · 4 bekleyen tanıklıklar · 5 vardiyanın sonucu |
+| Vardiya sonu | 1 olgular ve tepkiler · 2 `kept_when` sınaması · 3 siyaset sırası, meydan okuma şartları; son seferde uyarı yazılmaz · 4 son seferde açık çöküş varsa `RecoveryPending`; sonra `WatchCompleted` · 5 varış sınaması; son seferde `final_slots` boşsa zafer |
+| Savaş ya da kovalamaca sonu | 1 `CombatClosed`, gemi değerleri, giden tayfa geri · 2 zabit övgüsü · 3 teslimde Barut; son seferde ayrıca `run.json` `final_voyage.surrender` bedeli · 4 batan gemiden kurtarılan yük · 5 olgular, `conditions.json` sırasıyla; refakatte müşteri kaybedildiyse sonra `fact.poor_seamanship`; en son sözler, aşağıda · 6 Baskı kaynakları: kademe, `protected_target`, `pardon_broken`, `loose_witness` · 7 `ContactEnded` ve temasın `outcomes` etkileri · 8 beş kişiden birinin vurulması · 9 savaş sonrasının ilk açık adımı |
 | Mürettebat sahnesi sonu | 1 seçeneğin etkileri · 2 zabit kartı teklifi · 3 Rooke'un denetimi |
-| Bir olgu | 1 `FactEmitted` · 2 sütunlar (Adalet, Talih, Cesaret, Denizcilik) · 3 güvenler, kimlik sırasıyla · 4 dert · 5 bu olgunun tuttuğu ya da bozduğu sözler · 6 Madde ihlali |
+| Bir olgu | 1 `FactEmitted` · 2 sütunlar (Adalet, Talih, Cesaret, Denizcilik) · 3 güvenler, kimlik sırasıyla · 4 dert · 5 bu olgunun tuttuğu ya da bozduğu sözler · 6 Madde ihlali · 7 zorunlu meydan okuma, `ChallengeWarned`; süren bir meydan okuma varsa yalnızca o zorunlu olur, olay yazılmaz |
+
+**Savaşın olguları ve sözler.** Bir savaşın olguları sözleri tek tek sınamaz. Savaş sonunun 5. adımındaki olguların hepsi yazıldıktan sonra her açık söz için, `politics.promises` sırasıyla, önce `broken_by_facts`, sonra `kept_by_facts` bir kez bakılır (`voyage.json` `promise_resolution`). Savaş dışındaki tek olguda da önce bozan, sonra tutan listeye bakılır.
 
 **Tip kuralları.**
 
@@ -396,7 +407,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `company.lots` | [AssetLot] | [] | Ganimet, yük, donanım bulma; satış, kayıp ve bırakma siler |
 | `AssetLot.lot_id` | iid | — | Kaydı doğuran olay |
 | `AssetLot.lot_kind` | `cargo`, `prize_vessel`, `equipment`, `coin`, `valuables`, `supplies` | — | Aynı |
-| `AssetLot.holder_account_id`, `.status` | id | `ship.*` hesabı, `held` | Defter kaydı |
+| `AssetLot.holder_account_id`, `.status` | id | `ship.*` hesabı, `held` | Defter kaydı. Donanım lotu ambarda da takılıyken de `ship.installed_equipment` hesabındadır; takılınca `status` `installed` olur, yerine yenisi takılınca lot silinir |
 | `AssetLot.quantity`, `.capacity_units`, `.appraised_value` | int | — | Kısmi satış azaltır |
 | `AssetLot.source_prize_id`, `.source_fact_instance_id` | iid? | — | — |
 | `AssetLot.cargo_class`, `.enemy_id`, `.equipment_id` | id? | — | — |
@@ -406,7 +417,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `Obligation.obligation_id` | iid | — | Kaydı doğuran olay |
 | `Obligation.obligation_kind` | `debt`, `injury_claim` | — | — |
 | `Obligation.claimant_id` | id | — | — |
-| `Obligation.due_port_call` | int | — | Uğrak sayısı buna ulaşınca vadesi gelmiştir |
+| `Obligation.due_port_call` | int | Borçta uğrak + kredi vadesi; yaralı alacağında, denizde de limanda da `calendar.port_calls` + 1 | Uğrak sayısı buna ulaşınca vadesi gelmiştir |
 | `Obligation.original_amount`, `.paid_amount`, `.remaining_amount` | int | — | Ödeme; geciken borcun büyümesi |
 | `Obligation.wound_id` | iid? | — | — |
 | `company.account` | Account? | `null` | `AccountOpened` yazar, `AccountDivided` siler |
@@ -414,14 +425,14 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `Account.opened_watch`, `.article_set_revision` | int | — | Aynı |
 | `Account.projection` | beş alanlı kayıt | Maddeler sözleşmesi 9.1 | Aynı |
 | `Account.booked` | int | 0 | Hesaba yazılan satış ve ücret sayısı |
-| `Account.gross_proceeds` | int | 0 | Satış ve ücret tutarı |
+| `Account.gross_proceeds` | int | 0 | Hesaba yazılan satış ve ücretin toplamı. `conceal` bunu okur; liman masrafı okumaz, o `PortContext.proceeds` alanına bakar |
 | `company.concealment.evidence` | int | 0 | `conceal` +1; ortaya çıkınca 0 |
 | `company.concealment.fact_instance_ids` | [iid] | [] | Aynı |
 | `company.concealment.payments_made` | int | 0 | `AnswerConcealmentPrice` `pay` |
 | `company.concealment.silenced` | bool | `false` | Ödeme `true`, yeni saklama `false` |
-| `company.concealment.grace_until_watch` | int? | `null` | Fiyat söylenince vardiya + `grace_watches`; defteri tutan görevde değilken her vardiya +1 |
+| `company.concealment.grace_until_watch` | int? | `null` | Fiyat söylenince vardiya + `grace_watches`; defteri tutan görevde değilken her vardiya +1. Vardiya sayısı buna ulaşınca dolar |
 | `company.concealment.grace_port_passed` | bool | `false` | Fiyattan sonraki ilk varış. Süre, ikisi de dolunca biter |
-| `company.voyages_without_division` | int | 0 | Uğrağın hesabı kapanınca |
+| `company.voyages_without_division` | int | 0 | Hesap masası kapanınca ya da atlanınca: bölüşme olduysa 0, olmadıysa +1. Kurucu uğrak sayılmaz |
 
 **`deck`** (`DeckState`)
 
@@ -474,10 +485,11 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `Grievance.severity` | int 1–5 | — | Tekrar, vade, sönme, cevap |
 | `Grievance.stage` | sözleşmedeki aşamalar | `forming` | Dilekçe, cevap |
 | `Grievance.created_watch`, `.deadline_watch`, `.last_cause_watch` | int | — | — |
-| `Grievance.frozen_by_promise_id` | id? | `null` | Dilekçeye söz verilince. Dolu iken vade işlemez |
-| `Grievance.heard_at_severity` | int | 0 | Cevap ya da ret |
+| `Grievance.frozen_by_promise_id` | id? | `null` | Dilekçeye söz verilince. Dolu iken vade işlemez; söz bozulunca dert eski vadesiyle sürer, geçmişse sıradaki vade sınamasında kaçmış sayılır |
+| `Grievance.heard_at_severity` | int | 0 | Cevap ya da ret: dilekçenin geldiği andaki şiddet. Retin +1'i sonra işler |
 | `Grievance.known_to_player` | bool | `false` | Dilekçe ya da `forming_grievance` gözlemi. O ana kadar ekran yalnızca bir işaret gösterir (`06` Bölüm 4) |
 | `Grievance.fact_instance_ids` | [iid] | — | Aynı sebebin her tekrarı |
+| `Grievance.pending_resolution_id` | ad? | `null` | `RespondToPetition`: ikinci yarısı sonraki bölüşmede işleyen cevap (`restore_and_waive`). Bölüşme, tutum ne olursa olsun siler |
 | `politics.promises` | [Promise], en çok iki | [] | Seçenek, dilekçe cevabı, son hamle; sonuçlanınca silinir |
 | `Promise.promise_id`, `.beneficiary_id`, `.source_id` | id | — | — |
 | `Promise.made_watch`, `.deadline_watch` | int | — | — |
@@ -485,7 +497,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `politics.promise_history` | {id: {`kept`: int, `broken`: int}} | {} | `PromiseResolved` |
 | `politics.challenge` | Challenge? | `null` | Uyarı yazar; geri çekilme ve oylama siler |
 | `Challenge.challenge_id`, `.challenger_id`, `.cause_grievance_id` | iid, id, iid? | — | Oy günü rakip yeniden seçilebilir |
-| `Challenge.forced` | bool | — | `fact.surrendered_again` |
+| `Challenge.forced` | bool | — | `fact.surrendered_again`. Zaten süren bir meydan okuma varsa yenisi açılmaz, onun bu alanı `true` olur: rakip artık geri çekilemez (`politics.json` `challenge.forced_rule`) |
 | `Challenge.stage` | `challenge_pending`, `active`, `deferred_for_combat`, `electorate_locked` | `challenge_pending` | Akış |
 | `Challenge.warned_watch`, `.earliest_vote_watch` | int | — | — |
 | `Challenge.article_snapshot_id`, `.projection` | iid?, üç alanlı kayıt? | `null` | Etkinleşme |
@@ -523,11 +535,11 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 |---|---|---|---|
 | `schedule.bag` | {id: int}, dört tür | `voyage.json` `watch_scheduler.bag` | `BeginWatch` |
 | `schedule.bag_debt` | {id: int} | 0 | Pulsuz gelen zorunlu sonuç |
-| `schedule.locked_next_outcome` | id? | `null` | `next_watch_sign` gözlemi yazar, sıradaki vardiya siler |
+| `schedule.locked_next_outcome` | id? | `null` | `next_watch_sign` gözlemi yazar, sıradaki vardiya siler. Pulu kilitlenirken torbadan düşmüştür, ikinci kez düşmez; o vardiyayı öncelik sırasında üstte duran bir iş alırsa kilit düşer, pul torbaya döner |
 | `schedule.items` | [ScheduledItem] | [] | `schedule` etkisi, yay adımı, Harrow'un dönüşü; gelen ya da düşen silinir |
 | `ScheduledItem.scheduled_id`, `.scheduled_kind`, `.content_id` | iid, ad, id | — | — |
 | `ScheduledItem.source_id`, `.chain_id` | id, id? | — | — |
-| `ScheduledItem.earliest_watch`, `.latest_watch` | int | — | `after_watches`, `schedule_window_watches` |
+| `ScheduledItem.earliest_watch`, `.latest_watch` | int | — | `after_watches`, `schedule_window_watches`. Oyunun kendisinin sıraladığı sonraki yay adımında, içerik başka sayı yazmadıysa, 3 vardiya (`voyage.json` `crew_scene_selector.spacing`) |
 | `schedule.chains` | {id: {`step`: int, `opened_voyage`: int}} | {} | Yalnızca açık zincirler |
 
 **`flags`** (`FlagState`)
@@ -535,6 +547,8 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | Alan | Tip | Başlangıç | Yazan |
 |---|---|---|---|
 | `flags.values` | {id: bool ya da int} | {} | `FlagChanged`. Yazılmamış bayrak `false` okunur |
+
+İçeriğin yalnızca okuduğu, oyunun kendisinin yazdığı bayrakların tam listesi `SCHEMA.md` 3.3'tedir. Bunlardan `flag.purse_hidden`, tam olarak `captain.concealed_hoard` 0'dan büyükken `true` olur: keseyi 0'dan çıkaran ya da 0'a indiren `LedgerTransactionPosted` olayının hemen ardından `FlagChanged` yazılır (`cause_kind` `concealment`).
 
 **`rng`** (`RngState`)
 
@@ -570,20 +584,22 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `BootstrapPhase.origin_template_id` | id | `StartRun` çekilişi | — |
 | `BootstrapPhase.decision_index` | int | 0 | `ChooseOriginOption` |
 | `PortContext.port_id` | id | Varış | — |
-| `PortContext.step` | `arrival`, `account`, `scene`, `crew_proposal`, `actions`, `settlement` | `arrival` | Limanın sırası. Ara karardan nereye dönüleceğini bu alan söyler |
+| `PortContext.step` | `arrival`, `account`, `scene`, `crew_proposal`, `actions`, `settlement` | `arrival` | Limanın sırası. Ara karardan nereye dönüleceğini bu alan söyler. `crew_proposal` 4, 4b ve 4c'yi kapsar: Madde cevabından sonra 4b'den, yakalama teklifinin cevabından sonra 4c'den sürer |
 | `PortContext.captain_actions_left` | int | `port.captain_actions`; geçiş seferinden sonra +1 | Kaptan işleri, `stay_a_day` |
 | `PortContext.services_used` | {id: int} | {} | Satış, onarım, alım, tayfa, tedavi |
 | `PortContext.actions_done` | {id: int} | {} | Kaptan işleri |
 | `PortContext.free_treatments_left` | int | Baptiste görevdeyse `port_action.treat_wounded` içindeki bedelsiz sayı, değilse 0 | `TreatInjury` |
 | `PortContext.points_repaired` | int | 0 | `RepairShip`, karina |
 | `PortContext.divided` | bool | `false` | `AccountDivided` |
+| `PortContext.proceeds` | int | 0 | Bu uğrağın geliri: varıştaki iş ücreti, `SellCargo` ve hesap kapatmanın satışları. Masraf ödenince 0 |
+| `PortContext.tow_fees` | int | 0 | Bu uğrakta satılan teknelerin `AssetLot.tow_fee` toplamı. Masraf ödenince 0 |
 | `PortContext.removals_done` | int | 0 | `ServiceCombatDeck` |
 | `PortContext.armourer_offers` | [id] | [] | `port_action.armourer` |
 | `PortContext.proposals` | [VoyageProposal], üç | [] | `VoyagesProposed` |
 | `VoyageProposal.slot`, `.objective_id`, `.region_id`, `.destination_port_id` | int, id, id, id | — | — |
 | `VoyageProposal.base_watches`, `.contact_percent` | int | — | — |
 | `VoyageProposal.tags` | [ad] | — | — |
-| `VoyageProposal.variants` | [ad] | — | — |
+| `VoyageProposal.variants` | [ad] | — | 1. seferde kapalı duran biçim de listededir (`first_voyage`) |
 | `VoyageProposal.fixed_tier`, `.fixed_income` | ad?, int? | `null` | İlk gereken anda çekilip kilitlenir: haber, `lead`, gözlem, temas, sefer sonu |
 | `PortContext.redraw_used` | bool | `false` | `RedrawProposal` |
 | `PortContext.chosen_voyage` | {`slot`: int, `variant`: ad}? | `null` | `ChooseVoyage` |
@@ -595,7 +611,7 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `VoyageContext.objective_id`, `.region_id`, `.origin_port_id`, `.destination_port_id` | id | Seçilen öneri | — |
 | `VoyageContext.variant` | ad | Seçilen öneri | — |
 | `VoyageContext.tags` | [ad], kimlik sırasıyla | Öneri ve rota biçimi | `command.change_heading` |
-| `VoyageContext.watches_planned`, `.watches_done` | int | Kalkış, 0 | Buyruklar; her vardiya |
+| `VoyageContext.watches_planned`, `.watches_done` | int | Kalkış, 0 | Buyruklar; her vardiya. Son seferi bitirmez, onu `final_slots` bitirir |
 | `VoyageContext.lay_low` | bool | `DepartPort` | — |
 | `VoyageContext.planned_contact` | PlannedContact? | Kalkış | Temas gelince silinir |
 | `PlannedContact.tier`, `.contact_id`, `.value_place` | ad?, id?, int? | `null` | İlk gereken anda çekilir |
@@ -608,15 +624,16 @@ Tablo durumun tamamıdır. Tabloda olmayan alan durumda da yoktur (M1-10 testi);
 | `VoyageContext.next_event_family` | id? | `null` | `search_coast`, batık arama |
 | `VoyageContext.income` | int? | `null` | Ücretli işin çekilen geliri |
 | `VoyageContext.fee_lost`, `.battle_or_prize`, `.short_rations_written` | bool | `false` | Temas sonucu; vardiya |
-| `VoyageContext.final_slots` | [ad] | `voyage.json` `final_voyage.slots` | Yalnızca son seferde dolu |
+| `VoyageContext.final_slots` | [ad] | `voyage.json` `final_voyage.slots` | Yalnızca son seferde dolu; her vardiya baştaki sırayı alır |
 | `VoyageContext.opening_fire_pending` | bool | Son seferde `true` | İlk avcı ya da son avın peşine düşmek |
+| `VoyageContext.opening_fire` | {`hull`, `rigging`: int}? | `CommitFinalVoyage`, çıkışın Baskı etkisinden sonraki aşama ve o günkü zorlukla; olağan seferde `null` | Bir daha değişmez: Baskı ilk avcıdan önce oynasa da bu sayılar uygulanır |
 | `VoyageContext.final_prize_value` | int | 0 | Son seferde alınan ve gemide kalan ganimet; `final_score` okur |
 | `ContactContext.contact_instance_id`, `.contact_id`, `.enemy_id` | iid, id, id | Temas görülünce | — |
 | `ContactContext.tier`, `.stance`, `.source` | ad | Aynı | — |
 | `ContactContext.identification_level` | int 1–2 | `PlannedContact` | `shadow` |
 | `ContactContext.start_position` | int | Aynı | `signal` |
 | `ContactContext.shadow_used`, `.signal_used` | bool | `false` | Emirler |
-| `ContactContext.appraised_value` | int? | `null` | 2. düzeyde, en geç gemi alınınca |
+| `ContactContext.appraised_value` | int? | `null` | 2. düzeyde, en geç gemi alınınca ya da batınca |
 | `AftermathContext.contact` | ContactContext | Savaş | — |
 | `AftermathContext.record` | `conditions.json` `aftermath.state_paths` alanlarının tümü | Savaş | — |
 | `AftermathContext.wound_ids`, `.permanent_losses` | [iid], int | Savaş | Emir |
@@ -756,7 +773,7 @@ Kurallar:
 5. Yanlış `ExpectedRevision`, `COMMAND_STALE_REVISION` ile reddedilir. Çift tıklama iki kez uygulanmaz.
 6. `LegalCommands.Enumerate(state, content)` o anda geçerli bütün komutları listeler. Arayüzün açık düğmeleri, botlar ve "kilitlenme yok" testi aynı listeyi kullanır. Sayı alan komut tek satırdır ve `{en az, en çok, adım}` taşır; sıralama ve serbest metin alan komut yalnızca açık veya kapalı olarak listelenir. Botlar aralıktan kendi değerini seçer, `Handle` yine denetler. Kapalı satır ret kodunu ve parametrelerini taşır.
 7. Çekirdekte beklenmeyen istisna bir hatadır: App eski durumu korur, çökme klasörü yazar, oyuncuyu son kayda döndürür.
-8. Turu yarıda bırakmak oyun komutu değildir ve üçüncü kayıp sayılmaz. App turu "bırakıldı" diye arşivler. Hangi turun sayfa vereceği `progression.json` `between_runs.abandoned_run` içindedir.
+8. Turu yarıda bırakmak oyun komutu değildir ve üçüncü kayıp sayılmaz. Oyuncu bunu her an duraklat panelinden yapar; 7. seferin sonundan başlayarak liman ekranı da sunar (TK-10). App turu "bırakıldı" diye arşivler. Hangi turun sayfa vereceği `progression.json` `between_runs.abandoned_run` içindedir.
 9. **Çekirdek profili okumaz.** Profilden gelen her şey `StartRun` içindedir, bu yüzden tekrar dosyası profilsiz de aynı turu verir. App bu alanları `profile.json` dosyasından doldurur, listeleri kimlik sırasına koyar.
 
 ### Komutların tam listesi
@@ -770,16 +787,16 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 | `ChooseCaptainDetail` | 24 | `detail_id` (sırayla `name`, `pronouns`, `portrait`, `ambition`); `name?` (yalnızca ilkinde, 1–24 karakter) ya da `value_id?` (öbür üçünde). `pronouns`: `they`, `she`, `he`. `portrait`: `body_a`–`body_f` (tarifleri `02` Bölüm 9). `ambition`: açık bir `ambition.*` | M2 |
 | `ChooseOriginOption` | 24 | `event_instance_id` (bekleyen), `option_id` | M2 |
 | `AdoptStartingArticles` | 24 | `definition_ids[5]` (beş kurucu Madde, bölüm sırasıyla) | M2 |
-| `SellCargo` | 24 | `lot_id` (yük, ambardaki donanım, değerli eşya ya da ganimet gemisi). Liman yükün tamamını alamıyorsa alabildiği kadar birim satılır, kalan aynı lotta durur | M2 |
+| `SellCargo` | 24 | `lot_id` (yük, ambardaki donanım, değerli eşya ya da ganimet gemisi). Liman yükün tamamını alamıyorsa alabildiği kadar birim satılır, kalan aynı lotta durur. Donanımın alıcı sınırı yoktur: her limanda `equipment_prices` `sell` fiyatına satılır | M2 |
 | `AbandonPrize` | O | `prize_id` (satılmamış `prize_vessel` lotunun `lot_id` değeri) | M2 |
-| `ChooseDivisionStance` | O 6.3 | `stance_id` (`by_the_book`, `waive_half`, `waive_all`, `reward_one`, `conceal`), `outfitting_percent` (0–125), `reserve_draw` (0 ile `reserve.voluntary_draw_rule` tavanı arası), `planned_action_ids[]` (`outfitting_hold.planned_actions` alt kümesi), `beneficiary_id?` (yalnızca `reward_one`: görevdeki bir `crew.*`) | M2 |
+| `ChooseDivisionStance` | O 6.3 | `stance_id` (`by_the_book`, `waive_half`, `waive_all`, `reward_one`, `conceal`), `outfitting_percent` (0–125), `reserve_draw` (0 ile `reserve.voluntary_draw_rule` tavanı arası), `planned_action_ids[]` (`outfitting_hold.planned_actions` alt kümesi; hesap kapatmanın son bölüşmesinde boş), `beneficiary_id?` (yalnızca `reward_one`: görevdeki bir `crew.*`) | M2 |
 | `FinishPortSales` | [denetim R6-M1](../playtests/m0-week-3-articles-audit.md) | yok | M2 |
 | `AnswerConcealmentPrice` | O 6.3 | `answer` (`pay`, `refuse`), `payer?` (`personal_share`, `hoard`; yalnızca `pay` ile ve orada zorunlu) | M2 |
 | `TakeLoan` | A §7.3 | `amount` (`economy.json` `loans.amounts`) | M2 |
 | `PayDebt` | A §7.1 | `obligation_id` (`obligation_kind` `debt`), `amount` (1 ile kalan borç arası) | M2 |
 | `RepairShip` | 24 | `target` (`hull`, `rigging`), `points` (1 ile eksik puan arası) | M2 |
 | `BuySupply` | 24 | `supply` (`provisions`, `powder`), `units` (1 ile boş yer arası) | M2 |
-| `RecruitCrew` | 24 | `count` (1 ile boş yer arası) | M2 |
+| `RecruitCrew` | 24 | `count` (1 ile boş yer arası; boş yer = `ship.maximum.crew` − `ship.crew` − `ship.wounded` içindeki yaralı sayısı, çünkü dönecek yaralının yeri tutulur) | M2 |
 | `TreatInjury` | 24 | `grade` (yalnızca `incapacitation`), `count` (1 ile o derecedeki yaralı sayısı arası) | M2 |
 | `ServiceCombatDeck` | A §12.5 | `action` (`upgrade`, `remove`), `card_instance_id` (destedeki kart) — talim puanı harcar | M2 |
 | `InstallEquipment` | 24 | `equipment_id`, `source` (`stock`: ambardaki ganimet, `purchase`: silahçının bu uğraktaki teklifi), `remove_card_instance_id?` (yalnızca 26 kartlık desteye bağlı kart gelecekse ve orada zorunlu). Alım ve takma tek işlemdir | M2 |
@@ -807,7 +824,7 @@ Kaynak: **24** = `game-flow-spec.md` Bölüm 24. **K** = savaş kural kitabı 7.
 | `WithdrawCombatCard` | K | `instance_id` (kuyruktaki kart) | M2 |
 | `ReorderCombatQueue` | K | `ordered_instance_ids[]` (kuyruğun aynı üyeleri) | M2 |
 | `AttemptEscape` | 24 | `source_id` (elde duran, `escape` etiketli kart) | M2 |
-| `OfferOrDemandSurrender` | 24 | `mode` (`offer`, `demand`, `accept_enemy_offer`, `reject_pending`), `offer_id?` (son iki kipte zorunlu), `terms?` ve `fallback?` (oyun yazmaz, kural kitabı 11'deki iki hazır şart kullanılır; yalnızca M0 örnekleri yazar) | M2 |
+| `OfferOrDemandSurrender` | 24 | `mode` (`offer`, `demand`, `accept_enemy_offer`, `reject_pending`; `withdraw`: `planning_system_order` alanındaki emri, `ConcedeBattle` dâhil, tur işlenene kadar geri alır), `offer_id?` (`accept_enemy_offer` ve `reject_pending` kiplerinde zorunlu), `terms?` ve `fallback?` (oyun yazmaz, kural kitabı 11'deki iki hazır şart kullanılır; yalnızca M0 örnekleri yazar) | M2 |
 | `ConcedeBattle` | 24 | yok | M2 |
 | `CommitCombatTurn` | 24 | yok | M2 |
 | `ChooseAftermathOption` | A §13 | `option_id` (`aftermath.tend_wounded`, `aftermath.stop_leaks`, `aftermath.clear_and_reload`) | M2 |
@@ -845,10 +862,10 @@ Her komutta önce ortak denetim yapılır: revizyon, turun bitmediği, bekleyen 
 | `ChooseCaptainDetail` | `OPTION_NOT_AVAILABLE` (`locked`) | `CaptainDetailChosen`; sonuncuda şablonun `on_start` etkileri |
 | `ChooseOriginOption` | `OPTION_NOT_AVAILABLE` (`condition`) | `OptionChosen`, etkiler; şablonun sonunda `on_complete` etkileri, seçimin sonunda `OriginResolved` |
 | `AdoptStartingArticles` | `ARTICLE_SET_INVALID` | Beş `ArticleInstanceAdopted`, `ArticleSetFounded`, `VoyagesProposed` |
-| `SellCargo` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED` | `LedgerTransactionPosted` (`liquidate`), `CargoSold` |
+| `SellCargo` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED` | Gerekiyorsa `AccountOpened`; `LedgerTransactionPosted` (`liquidate`), `CargoSold` |
 | `AbandonPrize` | — | `LedgerTransactionPosted` (`liquidate` × `loss`), `PrizeAbandoned` |
-| `ChooseDivisionStance` | `OPTION_NOT_AVAILABLE` (`account_not_divisible`, tutumun kendi nedenleri, `pool_too_small`) | `DivisionStanceChosen`; `conceal` ise defter kaydı, `FactEmitted`, `FactObserved`; defter kayıtları (masraf, borç, alacak, ihtiyat, havuz, bölüşme, `captain_grant`), `AccountDivided`, `CaptainsShareChanged`, olgular, tutumun güven ve dert etkileri, artan mal varsa `AccountOpened`; olağan limanda garantili sahnenin olayları |
-| `FinishPortSales` | `OPTION_NOT_AVAILABLE` (`account_divisible`) | Defter kayıtları (masraf, borç, alacak), olgular, `PortSalesFinished`; garantili sahnenin olayları |
+| `ChooseDivisionStance` | `OPTION_NOT_AVAILABLE` (`account_not_divisible`, tutumun kendi nedenleri, `pool_too_small`, hesap kapatırken `below_threshold`) | `DivisionStanceChosen`; `conceal` ise defter kaydı, `FactEmitted`, `FactObserved`; defter kayıtları (masraf, borç, alacak, ihtiyat, havuz, bölüşme, `captain_grant`), `AccountDivided`, `CaptainsShareChanged`, olgular, tutumun güven ve dert etkileri, `pending_resolution_id` taşıyan derdin ikinci indirimi, satılmamış yük ya da tekne kaldıysa `AccountOpened`; olağan limanda garantili sahnenin olayları |
+| `FinishPortSales` | `OPTION_NOT_AVAILABLE` (`account_divisible`) | Defter kayıtları (masraf, borç, alacak), yaralı olguları, `PortSalesFinished`, `fact.no_division` ve varsa derdi; garantili sahnenin olayları |
 | `AnswerConcealmentPrice` | `OPTION_NOT_AVAILABLE` (`nothing_to_answer`), `SERVICE_LIMIT_REACHED`, `INSUFFICIENT_SHARE` | `ConcealmentPriceAnswered`; ödendiyse `LedgerTransactionPosted` (`fees_and_debts` × `personal_spend`), pay azaldıysa `CaptainsShareChanged`, `RelationshipChanged` |
 | `TakeLoan` | `OPTION_NOT_AVAILABLE` (`debt_limit`) | `LedgerTransactionPosted`, `LoanTaken`, `CompanyDebtChanged` |
 | `PayDebt` | `INSUFFICIENT_CASH` | `LedgerTransactionPosted`, `DebtPaid`, `CompanyDebtChanged` |
@@ -857,37 +874,37 @@ Her komutta önce ortak denetim yapılır: revizyon, turun bitmediği, bekleyen 
 | `RecruitCrew` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED`, `INSUFFICIENT_CASH` | `LedgerTransactionPosted`, `CrewRecruited`, `CrewCountChanged` |
 | `TreatInjury` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED`, `INSUFFICIENT_CASH` | Para gittiyse `LedgerTransactionPosted`; `InjuryTreated`, `CrewCountChanged` |
 | `ServiceCombatDeck` | `OPTION_NOT_AVAILABLE` (`card_linked`, `card_already_upgraded`, `deck_too_small`), `SERVICE_LIMIT_REACHED`, `INSUFFICIENT_SUPPLY` | `TrainingChanged`, `CardUpgraded` ya da `CardRemoved` |
-| `InstallEquipment` | `OPTION_NOT_AVAILABLE` (`not_offered`), `CAPACITY_EXCEEDED`, `INSUFFICIENT_CASH` | `LedgerTransactionPosted`; yuva doluysa `EquipmentRemoved`, `CardRemoved`; çıkarılan kart varsa `CardRemoved`; `EquipmentInstalled`, bağlı kart varsa `CardAdded` |
+| `InstallEquipment` | `OPTION_NOT_AVAILABLE` (`not_offered`), `CAPACITY_EXCEEDED`, `INSUFFICIENT_CASH` | Alımda bedelin `LedgerTransactionPosted` kaydı, sonra yeni parçanınki; ambardan takılan parça kayıt yazmaz. Yuva doluysa eski parçanın `LedgerTransactionPosted` kaydı, `EquipmentRemoved`, `CardRemoved`; çıkarılan kart varsa `CardRemoved`; `EquipmentInstalled`, bağlı kart varsa `CardAdded`. Kayıtların hesapları `economy.json` `ledger_extension.equipment_postings` içindedir; hepsi hesabın dışındadır |
 | `UsePortService` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`no_captain_actions`, `condition`, `no_witness`, `stage_too_high`, `too_early`), `INSUFFICIENT_CASH`, `INSUFFICIENT_SHARE` | `CaptainActionsChanged`, bedel varsa `LedgerTransactionPosted`, `ServicePurchased`; sonra işin kendi olayları: silahçıda `EquipmentOffered`, karinada `HullChanged` ve `RiggingChanged`, talimde `TrainingChanged`, rüşvet ve susturmada `PressureChanged`, afta ayrıca `FlagChanged`; olgular |
-| `GatherIntelligence` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`no_captain_actions`), `INSUFFICIENT_CASH` | `CaptainActionsChanged`, `LedgerTransactionPosted`, `ServicePurchased`, `IntelligenceGained`, iz varsa `FlagChanged` |
+| `GatherIntelligence` | `SERVICE_CLOSED`, `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`no_captain_actions`), `INSUFFICIENT_CASH` | `CaptainActionsChanged`, `LedgerTransactionPosted`, `ServicePurchased`, `IntelligenceGained`, iz varsa `FlagChanged` ve 1. öneri için `VoyagesProposed` |
 | `ProposeArticle` | `OPTION_NOT_AVAILABLE` (`no_captain_actions`, `locked`), sonra Maddeler sözleşmesi 11'deki kodlar | `CaptainActionsChanged`, `ArticleProposed` |
 | `TakeArticlePosition` | `ARTICLE_POSITION_INVALID`, `ARTICLE_*` | `ArticleBallotResolved`, geçtiyse `ArticleInstanceAdopted` ve `ArticleSetChanged`, sözün bedeli; ya da `ArticleProposalWithdrawn` |
 | `RedrawProposal` | `OPTION_NOT_AVAILABLE` (`no_chart_case`), `SERVICE_LIMIT_REACHED` | `VoyagesProposed` |
-| `ChooseVoyage` | `OPTION_NOT_AVAILABLE` (`condition`) | `VoyagePlanned` |
-| `DepartPort` | `DEPARTURE_REQUIREMENT_MISSING`, `SERVICE_CLOSED`, `OPTION_NOT_AVAILABLE` (`hunt_cannot_hide`) | Çöküş varsa yalnızca `RecoveryOpened`. Yoksa `DepartedPort`, uzatma bedeli, rota etkileri, `PressureChanged`, olgular |
+| `ChooseVoyage` | `OPTION_NOT_AVAILABLE` (`first_voyage`, `condition`) | `VoyagePlanned` |
+| `DepartPort` | `DEPARTURE_REQUIREMENT_MISSING`, `SERVICE_CLOSED`, `OPTION_NOT_AVAILABLE` (`first_voyage`, `hunt_cannot_hide`) | Çöküş varsa yalnızca `RecoveryOpened`. Yoksa uzatma bedeli, rota etkileri, `PressureChanged`, olgular, uyarı varsa `ChallengeWarned`, `DepartedPort` |
 | `ReplaceFlagship` | `OPTION_NOT_AVAILABLE` (`no_captain_actions`, `arc_unfinished`), `ARTICLE_HARD_GUARD`, `SERVICE_LIMIT_REACHED`, `INSUFFICIENT_CASH` | `CaptainActionsChanged`, `LedgerTransactionPosted`, `FlagshipReplaced`, `HullChanged`, `RiggingChanged`, `FlagChanged` |
-| `SettleAccounts` | `SETTLEMENT_REQUIREMENT_MISSING` | `SettlementOpened`, satışlar, bırakılan gemiler, defter kayıtları, `ConcealmentAudited`; kaldıysa olgu ve dert; eşik tutmadıysa `SettlementHalted` |
-| `AnswerOpenPromise` | `INSUFFICIENT_SHARE` | Ödendiyse `LedgerTransactionPosted`, `CaptainsShareChanged`; `PromiseResolved`, olgu |
+| `SettleAccounts` | `SETTLEMENT_REQUIREMENT_MISSING` | `SettlementOpened`, satışlar (gerekiyorsa önce `AccountOpened`), bırakılan gemiler, defter kayıtları, `ConcealmentAudited`; kaldıysa olgu ve dert; eşik tutmadıysa `SettlementHalted` |
+| `AnswerOpenPromise` | `INSUFFICIENT_SHARE`, `OPTION_NOT_AVAILABLE` (`below_threshold`) | Ödendiyse `LedgerTransactionPosted`, `CaptainsShareChanged`; `PromiseResolved`, olgu |
 | `CommitFinalVoyage` | `OPTION_NOT_AVAILABLE` (`condition`), `INSUFFICIENT_SHARE` | `FinalVoyageCommitted`, bedel varsa `LedgerTransactionPosted` ve `CaptainsShareChanged`, `PressureChanged`, `RelationshipChanged`, `HullChanged`; rakip kazanabiliyorsa `ChallengeWarned`; `DepartedPort` |
-| `ChooseRecoveryOption` | `OPTION_NOT_AVAILABLE` (`condition`) | `RecoveryResolved`, etkiler, tekrar bedeli varsa `PillarChanged`; sırada çöküş varsa `RecoveryOpened` |
+| `ChooseRecoveryOption` | `OPTION_NOT_AVAILABLE` (`condition`) | `RecoveryResolved`, etkiler, tutuklanmada `FlagChanged` (`flag.arrested`), tekrar bedeli varsa `PillarChanged`; sırada çöküş varsa `RecoveryOpened` |
 | `ChooseCardOffer` | `OPTION_NOT_AVAILABLE` (`deck_full`, `card_linked`) | `CardOfferAnswered`; alındıysa çıkarılan için `CardRemoved`, sonra `CardAdded`; reddedildiyse `TrainingChanged` (yazılmış kartın reddinde yok) |
 | `BeginWatch` | — | `WatchStarted`, `TimeAdvanced`, `SupplyConsumed`, açlık ve süren durumların olayları, `WatchOutcomeSelected`; sonra seçilen sonucun ilk olayı: `EventDrawn`, `ContactSighted`, `DialogueStarted`, `PetitionRaised`, `ChallengeActivated`, `RecoveryOpened` ya da `ObservationReported` |
 | `EndWatch` | — | `CaptainCommandUsed`, etkiler, vardiya sonu |
 | `ChooseEventOption` | `OPTION_NOT_AVAILABLE` (`hidden`, `condition`, `promises_full`), `ARTICLE_HARD_GUARD` | `OptionChosen`, etkiler, tuttuysa riskin etkileri; zincir olayları; vardiya sonu |
-| `UseCaptainCommand` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`condition`, `contact_already_met`, `no_known_grievance`) | `CaptainCommandUsed`, etkiler, `system` satırlarının işi; vardiya sonu |
-| `ChangeCourse` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`condition`, `last_watch`, `longest_voyage`, `no_such_tag`) | `CaptainCommandUsed`, etkiler, `RouteProgressed`; vardiya sonu |
+| `UseCaptainCommand` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`final_voyage`, `condition`, `contact_already_met`, `no_known_grievance`) | `CaptainCommandUsed`, etkiler, `system` satırlarının işi; vardiya sonu |
+| `ChangeCourse` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`first_voyage`, `final_voyage`, `condition`, `last_watch`, `longest_voyage`, `no_such_tag`) | `CaptainCommandUsed`, etkiler, `RouteProgressed`; vardiya sonu |
 | `InitiateCrewConversation` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`no_captain_actions`, `person_off_duty`, `nothing_to_say`) | Denizde `CaptainCommandUsed`, `CrewPoliticsScheduled`; limanda `CaptainActionsChanged`, `DialogueStarted` |
 | `ChooseContactOrder` | `OPTION_NOT_AVAILABLE` (`wrong_stance`, `already_used`, `final_voyage`, `stage_too_high`, `not_a_patrol`), `ARTICLE_HARD_GUARD`, `INSUFFICIENT_CASH`, `INSUFFICIENT_SHARE` | `ContactOrderChosen`; `shadow`: `ReadinessChanged`, `ContactIdentified`; savaş açan emir: `CombatStarted` ve ilk turun 1–4. adımı; temas bittiyse `ContactEnded`, olgular, vardiya sonu |
 | `PlayCombatCard`, `AttemptEscape` | Aşağıdaki `COMBAT_*` kodları | `CardQueued` |
 | `WithdrawCombatCard` | — | `CardWithdrawn` |
 | `ReorderCombatQueue` | `COMBAT_QUEUE_MEMBERSHIP` | `QueueReordered` |
-| `OfferOrDemandSurrender` | `COMBAT_ORDER_EXCLUSIVE`, `COMBAT_OFFER_SLOT_OCCUPIED`, `COMBAT_OFFER_WRONG_PROPOSER`, `COMBAT_OFFER_WRONG_RESULT`, `COMBAT_OFFER_EXPIRED` | `SystemOrderPlanned` |
+| `OfferOrDemandSurrender` | `COMBAT_ORDER_EXCLUSIVE`, `COMBAT_OFFER_SLOT_OCCUPIED`, `COMBAT_OFFER_WRONG_PROPOSER`, `COMBAT_OFFER_WRONG_RESULT`, `COMBAT_OFFER_EXPIRED`; `withdraw` kipinde yalnızca `OPTION_NOT_AVAILABLE` (`nothing_planned`) | `SystemOrderPlanned`; `withdraw` kipinde `SystemOrderWithdrawn` |
 | `ConcedeBattle` | `COMBAT_ORDER_EXCLUSIVE`, `COMBAT_OFFER_WRONG_RESULT` | `SystemOrderPlanned` |
 | `CommitCombatTurn` | `PlayCombatCard` ile aynı kodlar, bütün kuyruk için | Kural kitabı 8'in 6–13. adımları; savaş sürüyorsa sonraki turun 1–4. adımı; bittiyse `CombatClosed` ve savaş sonrası |
 | `ChooseAftermathOption` | `OPTION_NOT_AVAILABLE` (`no_effect`) | `AftermathOrderGiven`, etkileri, `InjuryRecorded`, `DeathsRecorded` |
 | `ChoosePrizeDisposition` | `OPTION_NOT_AVAILABLE` (`too_few_hands`, `no_room`) | `PrizeDisposed`, gerekiyorsa `AccountOpened`, defter kaydı, `PrizeSecured` ya da `CargoLoaded`, varsa `PressureChanged` ve `FactEmitted`, varsa `EquipmentFound`; teklif varsa `CardOffered` |
-| `ChooseDialogueOption` | `OPTION_NOT_AVAILABLE` (`hidden`, `condition`, `promises_full`), `ARTICLE_HARD_GUARD` | `DialogueOptionChosen`, etkiler; zabit kartı varsa `CardOffered`; Rooke'un denetimi |
-| `RespondToPetition` | `INSUFFICIENT_CASH`, `INSUFFICIENT_SHARE`, `OPTION_NOT_AVAILABLE` (`promises_full`, `nothing_hidden`, `no_more_divisions`, `no_new_promises`) | `PetitionAnswered`, defter kaydı, `PromiseMade`, `RelationshipChanged`, `GrievanceStageChanged` |
+| `ChooseDialogueOption` | `OPTION_NOT_AVAILABLE` (`hidden`, `condition`, `promises_full`, hesap kapatırken `below_threshold`), `ARTICLE_HARD_GUARD` | `DialogueOptionChosen`, etkiler; zabit kartı varsa `CardOffered`; Rooke'un denetimi |
+| `RespondToPetition` | `INSUFFICIENT_CASH`, `INSUFFICIENT_SHARE`, `OPTION_NOT_AVAILABLE` (`promises_full`, `nothing_hidden`, `no_more_divisions`, `no_new_promises`, `below_threshold`) | `PetitionAnswered`, defter kaydı, `PromiseMade`, `RelationshipChanged`, `GrievanceStageChanged` |
 | `RespondToChallenge` | `SERVICE_LIMIT_REACHED`, `OPTION_NOT_AVAILABLE` (`already_used`, `condition`, `promises_full`, `clerk_away`, `cannot_be_bought`, `person_off_duty`), `INSUFFICIENT_SHARE` | `LastActionUsed`, defter kaydı, söz, dert ya da olgu |
 | `CallCompanyVote` | — | `ChallengeElectorateLocked`, `VoteResolved`, `ChallengeResolved`; kaptan kazandıysa olgu ve dert, kaybettiyse `RunEnded` |
 
@@ -925,7 +942,7 @@ Savaş, Madde ve meydan okuma olaylarının adları donmuş M0 örneklerinden ge
 | Sefer | `VoyagesProposed`, `VoyagePlanned`, `DepartedPort`, `WatchStarted`, `WatchOutcomeSelected`, `EventDrawn`, `OptionChosen`, `CaptainCommandUsed`, `CaptainActionsChanged`, `ObservationReported`, `ContactSighted`, `ContactIdentified`, `ContactOrderChosen`, `ContactEnded`, `RouteProgressed`, `WatchCompleted`, `ArrivedAtPort` |
 | Gemi | `HullChanged`, `RiggingChanged`, `CrewCountChanged`, `ReadinessChanged`, `PowderChanged`, `ProvisionsChanged`, `SupplyConsumed`, `SupplyBought`, `EquipmentOffered`, `EquipmentFound`, `EquipmentInstalled`, `EquipmentRemoved`, `InjuryRecorded`, `InjuryTreated`, `DeathsRecorded`, `CrewRecruited`, `FlagshipReplaced`, `AftermathOrderGiven` |
 | Deste | `CardOffered`, `CardOfferAnswered`, `CardAdded`, `CardRemoved`, `CardUpgraded`, `TrainingChanged` |
-| Savaş | `CombatStarted`, `EnemyIntentRevealed`, `SystemConditionApplied`, `CombatConditionApplied`, `CombatConditionEnded`, `ResourceSet`, `CardDrawn`, `CardsReshuffled`, `CardQueued`, `CardWithdrawn`, `QueueReordered`, `CommitAccepted`, `DamageApplied`, `ValueChanged`, `PositionChanged`, `RangeChanged`, `CardMoved`, `CombatEffectSkipped`, `CombatCardSuppressedBySinking`, `PreventionPoolCreated`, `PreventionPoolConsumed`, `PreventionPoolExpired`, `EnemyIntentFallbackResolved`, `EnemyIntentSuppressed`, `SystemOrderPlanned`, `SystemOrderCommitted`, `SurrenderOfferCreated`, `SurrenderOfferExpired`, `SurrenderOfferRejected`, `ControlChanged`, `DispositionChanged`, `ShipDispositionChanged`, `InventoryTransferred`, `CompanyDebtChanged`, `FactEmitted`, `SunkLatched`, `OutcomeSelected`, `TurnAdvanced`, `CombatClosed` |
+| Savaş | `CombatStarted`, `EnemyIntentRevealed`, `SystemConditionApplied`, `CombatConditionApplied`, `CombatConditionEnded`, `ResourceSet`, `CardDrawn`, `CardsReshuffled`, `CardQueued`, `CardWithdrawn`, `QueueReordered`, `CommitAccepted`, `DamageApplied`, `ValueChanged`, `PositionChanged`, `RangeChanged`, `CardMoved`, `CombatEffectSkipped`, `CombatCardSuppressedBySinking`, `PreventionPoolCreated`, `PreventionPoolConsumed`, `PreventionPoolExpired`, `EnemyIntentFallbackResolved`, `EnemyIntentSuppressed`, `SystemOrderPlanned`, `SystemOrderWithdrawn`, `SystemOrderCommitted`, `SurrenderOfferCreated`, `SurrenderOfferExpired`, `SurrenderOfferRejected`, `ControlChanged`, `DispositionChanged`, `ShipDispositionChanged`, `InventoryTransferred`, `CompanyDebtChanged`, `FactEmitted`, `SunkLatched`, `OutcomeSelected`, `TurnAdvanced`, `CombatClosed` |
 | Ekonomi | `AccountOpened`, `PrizeSecured`, `PrizeDisposed`, `PrizeAbandoned`, `CargoLoaded`, `WageEarned`, `CargoSold`, `LedgerTransactionPosted`, `DivisionStanceChosen`, `AccountDivided`, `PortSalesFinished`, `ConcealmentPriceNamed`, `ConcealmentPriceAnswered`, `ConcealmentAudited`, `CaptainsShareChanged`, `LoanTaken`, `DebtPaid`, `ServicePurchased`, `IntelligenceGained` |
 | Maddeler | `ArticleSetFounded`, `ArticleProposed`, `ArticleProposalWithdrawn`, `ArticleBallotResolved`, `ArticleInstanceAdopted`, `ArticleSetChanged`, `ArticleViolationRecorded` |
 | Mürettebat | `NamedCrewStateChanged`, `FactObserved`, `BeliefChanged`, `PillarChanged`, `RelationshipChanged`, `CohortDrifted`, `GrievanceAdded`, `GrievanceStageChanged`, `PromiseMade`, `PromiseResolved`, `PetitionRaised`, `PetitionAnswered`, `CrewPoliticsScheduled`, `DialogueStarted`, `DialogueOptionChosen`, `ChallengeWarned`, `ChallengeActivated`, `ChallengeStoodDown`, `ChallengeDeferredForCombat`, `ChallengeResumed`, `ChallengeElectorateLocked`, `ChallengeResolved`, `LastActionUsed`, `VoteResolved`, `SupportCounted` |
@@ -971,7 +988,7 @@ Bir değerin ekranda kesin mi aralık mı görüneceğini görünürlük değil,
 | `OriginResolved` | `origin_template_id`: id; `lead_id`: id; `harrow_flag`: id | |
 | `SettlementOpened` | `threshold`, `captain_share`, `hoard`: int; `lot_ids_sold`, `prize_ids_abandoned`: [iid] | |
 | `SettlementHalted` | `threshold`, `captain_share`, `hoard`: int | |
-| `FinalVoyageCommitted` | `exit_plan_id`: ad; `destination_port_id`: id; `watches`, `hunters`, `share_cost`: int; `opening_fire`: {`hull`, `rigging`: int}; `slots`: [ad]; `count`: {`for_captain`, `against`, `undecided`: int} | |
+| `FinalVoyageCommitted` | `exit_plan_id`: ad; `destination_port_id`: id; `watches`, `hunters`, `share_cost`: int; `opening_fire`: {`hull`, `rigging`: int}; `slots`: [ad]; `count`: {`for_captain`, `against`, `undecided`: int}. `hunters` ve `opening_fire`, çıkışın kendi Baskı etkisinden sonraki aşamanındır | |
 | `RunEnded` | `result`: ad; `loss_reason`: ad?; `summary`: RunSummary | |
 | `TimeAdvanced` | `watch`, `voyage`, `watches_done`, `watches_planned`: int | |
 | `PressureChanged` | *Değişim*. `cause_id` `pressure.json` `sources` ya da `sinks` kimliğidir | |
@@ -994,7 +1011,7 @@ Bir değerin ekranda kesin mi aralık mı görüneceğini görünürlük değil,
 | `CaptainActionsChanged` | `before`, `after`: int; `port_action_id`: id | |
 | `ObservationReported` | `observation_id`: id; `reveals`: ad; `values`: {ad: int ya da id}; *Zar* | |
 | `ContactSighted` | `contact_instance_id`: iid; `contact_id`, `enemy_id`: id; `tier`, `stance`, `source`: ad; `identification_level`: int; *Zar*. `enemy_id` ekrana 2. düzeyde çıkar | |
-| `ContactIdentified` | `contact_instance_id`: iid; `level`, `appraised_value`: int; *Zar*. Gemi 1. düzeydeyken alındıysa savaş bitince yazılır | |
+| `ContactIdentified` | `contact_instance_id`: iid; `level`, `appraised_value`: int; *Zar*. Gemi 1. düzeydeyken alındıysa ya da battıysa savaş bitince yazılır | |
 | `ContactOrderChosen` | `contact_instance_id`: iid; `order`: ad; `payer`: ad?; `price`: int?; `consenting_officer_ids`: [id] | |
 | `ContactEnded` | `contact_instance_id`: iid; `ending`: `declined`, `parley`, `bought_off`, `taken`, `sunk`, `enemy_escaped`, `player_escaped`, `player_surrendered` | |
 | `RouteProgressed` | `watches_planned_before`, `watches_planned_after`: int; `tags_added`, `tags_removed`: [ad]; `cause_kind`: ad; `cause_id`: id | |
@@ -1010,7 +1027,7 @@ Bir değerin ekranda kesin mi aralık mı görüneceğini görünürlük değil,
 | `SupplyBought` | *Değişim*, `price`: int | |
 | `EquipmentOffered` | `equipment_ids`: [id]; `service_level`: int; *Zar* | |
 | `EquipmentFound` | `equipment_id`: id?; `lot_id`: iid?; `percent`: int; *Zar*. Zar tutmadıysa iki kimlik de `null` olur | |
-| `EquipmentInstalled`, `EquipmentRemoved` | `equipment_id`: id; `slot`: ad; `source`: ad?; `price`: int; `maximum_changes`: [{`target`: yol, `before`, `after`: int}] | |
+| `EquipmentInstalled`, `EquipmentRemoved` | `equipment_id`: id; `lot_id`: iid; `slot`: ad; `source`: ad?; `price`: int; `maximum_changes`: [{`target`: yol, `before`, `after`: int}] | |
 | `InjuryRecorded` | `wounds`: [{`wound_id`: iid?, `grade`: ad, `returns_at_port_call`: int?, `obligation_id`: iid?, `claim`: int}]; `crew_lost`: int; `cause_kind`: ad; `cause_id`: id ya da iid. Bir savaş ya da etki için tek olay | |
 | `InjuryTreated` | `wound_ids`: [iid]; `free`, `paid`: int | |
 | `DeathsRecorded` | `count`, `dead_after`: int; `cause_kind`: ad; `cause_id`: id ya da iid. Kural `economy.json` `dead_rule` | |
@@ -1051,6 +1068,7 @@ Bir değerin ekranda kesin mi aralık mı görüneceğini görünürlük değil,
 | `EnemyIntentFallbackResolved` | `failed_requirement`: string; `capture_does_not_suppress_intent`: bool | |
 | `EnemyIntentSuppressed` | `reason`: ad | |
 | `SystemOrderPlanned` | `order_kind`: ad; `offer_id`: id?; `revision_before`, `revision_after`: int | |
+| `SystemOrderWithdrawn` | `order_kind`: ad; `offer_id`: id?; `revision_before`, `revision_after`: int. M0 örneklerinde yoktur | |
 | `SystemOrderCommitted` | `order_kind`: ad; `offer_id`: id?; `command_paid`, `powder_paid`, `revision_before`, `revision_after`: int; `pending_offer_cleared`: bool | |
 | `SurrenderOfferCreated` | `offer_id`: id; `proposer`, `recipient`: ad; `created_turn`, `expires_turn`, `expires_step`: int | |
 | `SurrenderOfferExpired`, `SurrenderOfferRejected` | `offer_id`: id; `created_turn`, `expired_turn`: int | |
@@ -1070,13 +1088,13 @@ Bir değerin ekranda kesin mi aralık mı görüneceğini görünürlük değil,
 
 | Olay | Alanlar | Görünürlük |
 |---|---|---|
-| `AccountOpened` | `account_id`, `article_snapshot_id`: iid; `article_set_revision`: int; `opened_by`: `prize`, `cargo`, `wage`, `left_unsold`; `projection`: beş alanlı kayıt | |
+| `AccountOpened` | `account_id`, `article_snapshot_id`: iid; `article_set_revision`: int; `opened_by`: `prize`, `cargo`, `wage`, `equipment`, `left_unsold`; `projection`: beş alanlı kayıt | |
 | `PrizeSecured` | `lot_id`, `account_id`: iid; `enemy_id`: id; `tier`, `band`: ad; `vessel_value`, `tow_fee`, `prize_crew_hands`: int | |
 | `PrizeDisposed` | `contact_instance_id`: iid; `disposition`: ad; `prize_value`, `vessel_value`, `cargo_value`, `units_taken`, `units_left`: int | |
 | `PrizeAbandoned` | `lot_id`: iid; `value_lost`, `hands_back`: int; `asked`: bool. Hesap kapatmada sorulmadan bırakılan gemide `asked` `false` olur | |
-| `CargoLoaded` | `lot_id`, `account_id`: iid; `cargo_class`: ad; `units`, `value`, `units_left_behind`: int; `cause_kind`: ad; `cause_id`: id ya da iid; *Zar* | |
+| `CargoLoaded` | `lot_id`, `account_id`: iid; `cargo_class`: ad; `units`, `value`, `units_left_behind`: int; `cause_kind`: ad; `cause_id`: id ya da iid; *Zar*. Batan düşmanın ve `cargo` etkisinin sınıfı ile birimi `economy.json` `cargo_defaults` içindedir | |
 | `WageEarned` | `account_id`: iid; `objective_id`: id; `amount`: int; *Zar* | |
-| `CargoSold` | `lot_id`, `account_id`: iid; `units`, `units_left`, `appraised_value`, `proceeds`, `demand_percent`, `stage_percent`, `region_percent`: int | |
+| `CargoSold` | `lot_id`, `account_id`: iid; `units`, `units_left`, `appraised_value`, `proceeds`, `demand_percent`, `stage_percent`, `region_percent`: int. Donanımda üç yüzde de 100 yazılır | |
 | `LedgerTransactionPosted` | `transaction_id`: iid; `account_id`: iid?; `stage`, `transaction_kind`: ad; `postings`: [{`ledger_account_id`: id, `delta`: int}]; `cause_kind`: ad; `cause_id`: id ya da iid. `account_id` `null` ise kayıt hesabın dışındadır | `conceal`, kesenin hareketleri ve `personal_spend` için `private`, öbürleri `public` |
 | `DivisionStanceChosen` | `account_id`: iid; `stance_id`: ad; `outfitting_percent`, `outfitting_bill`, `reserve_draw`: int; `planned_action_ids`: [id]; `beneficiary_id`: id? | `private` |
 | `AccountDivided` | `account_id`: iid; `pool`, `total_units`, `unit_value`, `remainder`: int; `allocations`: [{`claimant_id`: id, `share_units`, `amount`: int}]; `captain_given_up`: int | |
@@ -1158,11 +1176,11 @@ Bir etki ya aşağıdaki olayları yazar ya da seçenek baştan kapalıdır. Yar
 | `promise`, `resolve_promise` | `PromiseMade`, `PromiseResolved` |
 | `grievance`, `resolve_grievance` | `GrievanceAdded` ya da birleştiyse `GrievanceStageChanged` |
 | `fact` | `FactEmitted` ve olgunun `politics.json` satırındaki sonuçlar |
-| `flag` | `FlagChanged` |
+| `flag` | `FlagChanged`; limanda `flag.lead_known` doğru olduysa ardından `VoyagesProposed` (TK-03) |
 | `schedule` | `ContentScheduled` |
 | `card` | `CardAdded` ya da `CardRemoved`; deste 26 ise `CardOffered` |
 | `injury` | `InjuryRecorded`, `CrewCountChanged` |
-| `cargo` | Gerekiyorsa `AccountOpened`; `LedgerTransactionPosted`, `CargoLoaded` |
+| `cargo` | Gerekiyorsa `AccountOpened`; `LedgerTransactionPosted`, `CargoLoaded`. `cargo_class` yazılmamışsa `ship_stores` |
 | Seçeneğin ya da riskin `deaths` alanı | `DeathsRecorded` |
 
 ### Ret kodları
@@ -1196,7 +1214,8 @@ Büyük harf ve alt çizgi. Savaşta kural kitabının, Maddelerde sözleşmenin
 | `COMBAT_NOT_ENOUGH_COMMAND` | `needed`, `left` | Komuta yetmiyor. Gereken {needed}, kalan {left}. | Not enough Command. {needed} needed, {left} left. |
 | `COMBAT_NOT_ENOUGH_POWDER` | `needed`, `left` | Barut yetmiyor. Gereken {needed}, kalan {left}. | Not enough Powder. {needed} needed, {left} left. |
 | `COMBAT_CARD_FORBIDDEN_BY_CONDITION` | `condition_id` | {condition} sürerken oynanmaz. | It can't be played while {condition} lasts. |
-| `COMBAT_ORDER_EXCLUSIVE` | `other` | Bu emir tek başına verilir. Önce kuyruğu boşalt. | This order stands alone. Clear the queue first. |
+| `COMBAT_ORDER_EXCLUSIVE` (`other` `cards`) | `other` | Bu emir tek başına verilir. Önce kuyruğu boşalt. | This order stands alone. Clear the queue first. |
+| `COMBAT_ORDER_EXCLUSIVE` (`other` `surrender_order`) | `other` | Teslim emri hazır, yanına kart konmaz. Önce emri geri al. | An order of surrender is set, and no card goes beside it. Take the order back first. |
 | `COMBAT_NOT_AN_ESCAPE_CARD` | `definition_id` | Bu kart kaçış sağlamaz. | That card is no help in getting away. |
 | `COMBAT_QUEUE_MEMBERSHIP` | — | Kuyruk değişmiş. Yeniden sırala. | The queue has changed. Put it in order again. |
 | `COMBAT_OFFER_SLOT_OCCUPIED` | `offer_id` | Masada bir teslim teklifi var. Önce onu cevapla. | There is an offer of surrender on the table. Answer that first. |
@@ -1221,14 +1240,15 @@ Büyük harf ve alt çizgi. Savaşta kural kitabının, Maddelerde sözleşmenin
 | `pool_too_small` | `pool`, `needed` | Bu kadarını tutarsan tayfaya {pool} kalır. En az {needed} gerekir. | Hold back that much and {pool} is left for the crew. It takes at least {needed}. |
 | `crisis_only` | — | Bunu senden isteyen yok. | Nobody is asking that of you. |
 | `allocation_too_small` | `needed`, `available` | Vereceğin kadar payın yok. En az {needed} gerekir, payın {available}. | You have too little to give. It takes a share of at least {needed}, and yours is {available}. |
-| `proceeds_too_small` | `needed`, `available` | {available} sekizlik satıştan kese çıkmaz. En az {needed} gerekir. | No purse can vanish from a sale of {available}. It takes at least {needed}. |
+| `proceeds_too_small` | `needed`, `available` | {available} sekizlik hesaptan kese çıkmaz. En az {needed} gerekir. | No purse can vanish from an account of {available}. It takes at least {needed}. |
 | `clerk_away` | — | Defteri tutan kâtip görevde değil. | The clerk who keeps the books is not on duty. |
-| `mercer_counts` | — | Bölüşmeyi artık Mercer sayıyor. | Mercer counts every division now. |
+| `mercer_counts` | — | Artık her bölüşme bir kere de herkesin önünde sayılıyor. | Every division is counted in the open now. |
 | `settling` | — | Hesap kapanırken kese saklanmaz. | You can't hide a purse while the account is being closed. |
 | `nothing_to_answer` | — | Rooke senden bir şey istemedi. | Rooke has asked you for nothing. |
 | `nothing_hidden` | — | Geri verecek kese kalmadı. | There is no purse left to give back. |
-| `no_more_divisions` | — | Son bölüşme bitti, başka bölüşme yok. | The last division is over, and there will be no other. |
+| `no_more_divisions` | — | Hesap kapanıyor, başka bölüşme yok. | The account is closing, and there will be no other division. |
 | `no_new_promises` | — | Hesap kapanırken yeni söz verilmez. | No new promise can be given while the account is closing. |
+| `below_threshold` | — | Payın eşiğin altına iner. | Your share would fall below the threshold. |
 | `debt_limit` | `limit`, `total` | Bu borçla toplam {total} olur. Kimse {limit} üstünü vermez. | That would bring your debt to {total}. Nobody lends beyond {limit}. |
 | `card_linked` | `equipment_id` | Bu kart bir donanıma bağlı. Donanım çıkmadan kart çıkmaz. | This card belongs to a fitting. It leaves when the fitting does. |
 | `card_already_upgraded` | — | Bu kart zaten geliştirildi. | That card has already been improved. |
@@ -1239,6 +1259,7 @@ Büyük harf ve alt çizgi. Savaşta kural kitabının, Maddelerde sözleşmenin
 | `stage_too_high` | `stage` | Kraliyet artık bunu dinlemez. Baskı aşaması: {stage}. | The Crown is past listening. Pressure stage: {stage}. |
 | `too_early` | `voyage` | Af ilanı daha gelmedi. En erken {voyage}. sefer. | The proclamation has not come yet. Voyage {voyage} at the earliest. |
 | `no_chart_case` | — | Bunun için Harita Sandığı gerekir. | You need the Chart Case for that. |
+| `first_voyage` | — | İlk sefer hep dört vardiya sürer. | The first voyage always lasts four Watches. |
 | `hunt_cannot_hide` | — | Ava çıkan gemi gözden kaybolamaz. | A ship on the hunt can't lie low. |
 | `arc_unfinished` | — | Cole bu gemiyi bırakmaz, daha değil. | Cole won't leave this ship. Not yet. |
 | `last_watch` | — | Seferin son vardiyası bu. Kısaltacak yol kalmadı. | This is the last Watch of the voyage. There is nothing left to shorten. |
@@ -1251,15 +1272,16 @@ Büyük harf ve alt çizgi. Savaşta kural kitabının, Maddelerde sözleşmenin
 | `promises_full` | `limit` | Tutulmamış iki sözün var. Üçüncüsüne kimse inanmaz. | You have two promises to keep. Nobody would believe a third. |
 | `wrong_stance` | `stance` | Bu gemiye bu emir verilmez. | That order does not fit this ship. |
 | `already_used` | — | Bunu bir kez yaptın. | You have done that once. |
-| `final_voyage` | — | Son seferde bundan kaçış yok. | There is no way round it on the final voyage. |
+| `final_voyage` | — | Son seferde bu yol kapalı. | That way is closed on the final voyage. |
 | `not_a_patrol` | — | Bu gemi parayla dönmez. | Money won't turn this one away. |
 | `no_effect` | — | Bu emir şu an hiçbir şeyi değiştirmez. | That order would change nothing now. |
 | `too_few_hands` | — | O gemiye ayıracak adam yok. | There are no hands to spare for her. |
 | `no_room` | — | Ambarda yer yok, alınacak bir şey kalmıyor. | The hold is full. There is nothing you could take. |
 | `cannot_be_bought` | — | Bu dert parayla kapanmaz. | That grievance is not for sale. |
+| `nothing_planned` | — | Geri alınacak bir emir yok. | There is no order to take back. |
 
 - `{state}`, `{condition}`, `{missing}`, `{legal_ranges}` ve `{name}` parametredeki kimliğin adıdır; adı App bulur (TK-08). `{missing}` virgülle ayrılmış listedir ve her eksik için gereken sayıyı da yazar.
-- `mercer_counts`, `too_few_hands` ve `no_room` metinleri `economy.json`, `no_more_divisions` ve `no_new_promises` metinleri `run.json` içindekilerin aynısıdır; `CNT-DUP` ayrılmalarını yakalar.
+- `mercer_counts`, `too_few_hands` ve `no_room` metinleri `economy.json`, `no_more_divisions`, `no_new_promises` ve `below_threshold` metinleri `run.json`, `first_voyage` metni `voyage.json` `first_voyage_closed` içindekilerin aynısıdır; `CNT-DUP` ayrılmalarını yakalar.
 - `SETTLEMENT_REQUIREMENT_MISSING` içindeki `missing[]` değerleri `run.json` `settlement.requires[].id` alanlarıdır, aynı sırayla.
 - `hidden` ve `COMMAND_UNKNOWN_ID` ekranda düğme olarak görünmez; yalnızca eski bir ekrandan gelen komutun cevabıdır.
 
@@ -1329,7 +1351,7 @@ Savaş akışı her savaşta yeniden kurulur; ilk savaşın uzun sürmesi ikinci
 | Kademe ve gelir | `world` | İlk gereken anda: devriye sınaması, sonra kademe. Gelir en geç sefer sonunda |
 | Vardiyanın başı | `event_selection` | Torba, olay mı temas mı, sonra içerik: olay, temas, gözlem metni ya da toparlanma sahnesi; katılımcı |
 | Seçenek | `event_selection` | Risk, etkilerden önce |
-| Ganimet | `loot` | Gemi 2. düzeyde tanınınca aralıktaki yeri; ganimet kararından sonra donanım yüzdesi, tutarsa hangi parça |
+| Ganimet | `loot` | Gemi 2. düzeyde tanınınca, 1. düzeydeyken alındıysa ya da battıysa savaş bitince aralıktaki yeri; ganimet kararından sonra donanım yüzdesi, tutarsa hangi parça |
 | Kart teklifi | `loot` | 1, 2 ve 3. yer için sırayla: seyreklik yüzdesi, kart |
 | Oylama | `crew` | Kararsız oylar, oy kimliği sırasıyla |
 
@@ -1423,6 +1445,7 @@ Bu metnin özeti `d822ea8969d9e17d58b95fbf28c3d4e2e4b5c7990b261759bc3b3df244847c
 | `prototypes/foundation/content/scenes_*.json` | Mürettebat sahneleri: yaylar, çarpışmalar ve son sefer, sıradan sahneler |
 | `prototypes/foundation/content/recovery_scenes_*.json`, `observations_*.json`, `epilogues_*.json` | Toparlanma sahneleri, gözlemler, kapanışlar |
 | `prototypes/foundation/content/system_texts.json` | Sistem ekranlarında konuşulan satırlar: dilekçe, meydan okuma, oylama, bölüşme, baskı, öğretici. Oyun durumunu değiştirmez |
+| `prototypes/foundation/content/glossary.json` | Sözlük: terim kimliği (`term.*`), iki dilde ad, metinde aranacak sözcük başları (`match`), iki dilde en çok 25 sözcüklük açıklama. Biçimi `SCHEMA.md` 18'dedir |
 | `prototypes/foundation/content/names.json` | Ad hâlleri tablosu. Bugün yoktur; TK-08'deki tabloyla M1-20'de açılır |
 | `prototypes/articles/article-*.json`, `conflict-matrix.json` | Maddeler |
 | `prototypes/economy/ledger-rules.json` | Defterin hesapları ve yasal kayıt tablosu (ekonomi dosyası bunu genişletir) |
@@ -1439,6 +1462,7 @@ Yıldızlı satırlarda dosyanın adı değil, içindeki liste adı (`events`, `
 | `characters.json`, yay sonucu | `text_if_shaw_absent` | Kişi ölü veya ağır yaralı |
 | `characters.json`, yay | `if_lost_if_cole_absent`, `if_lost_if_mercer_absent` | Aynı |
 | `ports.json`, düşürülme sonu | `text_if_mercer_absent` | Mercer ölü veya ağır yaralı, ya da rakip Mercer'ın kendisi |
+| `origin.json`, seçenek ve onun `promise` etkisi | `text_first_run`, ikisinde birlikte | `options.first_run` `true` |
 | `ports.json`, düşürülme sonu | `harrow_line` ve `harrow_line_rule` | `harrow_line` anahtarları bayraktır; dosyadaki sırayla ilk doğru olan okunur. `harrow_line_rule` insan içindir (`[DocOnly]`) |
 
 `harrow_line` bu yüzden sıralı liste olarak okunur, `StableMap` olarak değil: kanonik sıralama anlamını bozar. Hâl, seçilen seçeneğin etkileri işlenmeden önce sınanır; ikisi birden tutuyorsa dosyada önce yazılan okunur. Yeni bir hâl gerekirse alanı bu tabloya ve `SCHEMA.md` 3.10'a aynı değişiklikte eklenir.
@@ -1509,13 +1533,13 @@ Listenin bugünkü hâli aşağıdadır. `tools/verify_foundation.py` dosyalarda
 | M1-22 | `save_rules.save` |
 | M2-09 | `chase_mode.caught` |
 | M2-12 | `ledger_extension.journal` |
-| M2-13 | `loans.terms`, `port_fee_percent_of_normal` |
+| M2-13 | `loans.terms`, `fees.port_bill`, `port_fee_percent_of_normal` |
 | M2-15 | `reserve.voluntary_draw`, `outfitting_hold.bill`, `division_stances.by_the_book`, `division_stances.waive_half`, `division_stances.waive_all`, `division_stances.reward_one`, `division_stances.conceal`, `division_stances.grievance_relief`, `concealment.silence`, `concealment.price`, `concealment.hush_money`, `concealment.exposure`, `echo.short_count` |
 | M2-19 | `pillars.decay`, `pillars.trust`, `pillars.baptiste_courage`, `cohorts.drift` |
 | M2-20 | `grievances.escalation`, `grievances.decay`, `grievances.repeat`, `promises.lifecycle`, `promises.resolution`, `echo.broken_word` |
 | M2-21 | `vote.count`, `vote.forecast` |
 | M2-22 | `challenge.conditions`, `challenge.no_named_challenger`, `last_actions.stand_on_the_record`, `last_actions.settle_a_grievance`, `last_actions.give_your_word`, `last_actions.open_the_books`, `last_actions.buy_a_mess` |
-| M2-23 | `ledger_extension.effect_postings` |
+| M2-23 | `ledger_extension.effect_postings`, `cargo_defaults.load` |
 | M2-24 | `grievances.petition`, `coward_command.take_a_prize`, `struck_colours.take_a_prize`, `unfit_captain.hold_the_vote`, `unpaid_wounds.pay_the_claims`, `concealed_prize.restore_and_waive`, `empty_stores.fill_the_stores`, `empty_stores.extra_ration`, `neglected_ship.repair_the_ship`, `neglected_ship.give_cole_a_watch`, `empty_chest.divide_a_prize`, `overlong_cruise.settle_accounts`, `overlong_cruise.waive_the_next_share`, `passed_over.reward_them_too`, `crew_scene_selector.select`, `crew_scene_selector.port_scene`, `crew_scene_selector.step_3_hold` |
 | M2-25 | `origin.start`, `difficulty_levels.enemy_hull`, `oath.stout_hulls`, `oath.long_memory`, `oath.short_patience`, `oath.deep_pockets` |
 | M2-26 | `port_prices.total_bill`, `port_prices.arrival_rest`, `share_blocks.account`, `prize_disposition.abandon`, `port_call.order`, `service_levels.limits`, `port_action.treat_wounded` |
@@ -1593,6 +1617,7 @@ Listenin bugünkü hâli aşağıdadır. `tools/verify_foundation.py` dosyalarda
 - Son üç satır, bir kişinin yerine grubu geçtiğinde görünen adlardır (`voyage.json` `participant_names`).
 - Tabloda satırı olmayan ad, hâl isteyen bir yer tutucuya bağlanamaz; derleyici `CNT-LOC` verir. Düşman gemilerinin adı tabloda yoktur: `{enemy}` hep yalın yazılır. Yeni bir kişi ya da yer adı eklenirse satırı da aynı değişiklikte eklenir.
 
+- **Terim metinde işaretlenmez.** Derleyici her metinde, `glossary.json` içindeki `match` başlarıyla sözcük başından eşleşen terimleri bulur ve kimlik sırasıyla o metnin anahtarının yanına listeler; Türkçe ekler bu yüzden sorun olmaz. Büyük küçük harf ayrılmaz, küçültme o dilin kültürüyle yapılır. F1 ya da sol tetik, ekrandaki metinlerin terim listesini açar. `accessibility.glossary_hints` açıkken App, aynı başlarla bulunan sözcüklerin altını çizer. Adı, açıklaması ya da `match` listesi boş terim `CNT-LOC` verir.
 - Kaptanın adı serbest metindir; Türkçe metin onu ek gerektirmeyecek biçimde kurar.
 - Kesme işareti dosyada düz (`'`) ya da eğik (`’`) yazılabilir; pakette ikisi de `’` olur.
 - Büyük harfe çevirme yalnızca App'te, dilin kültürüyle yapılır. `i` Türkçede `İ` olur.
@@ -1613,7 +1638,8 @@ profiles/<1-3>/active/run.json      süren tur                            buluta
 profiles/<1-3>/active/replay.json   süren turun komutları                buluta gider
 profiles/<1-3>/active/rewind_<1-3>.json  geri dönüş noktaları (ayar açıksa)  buluta gider
 profiles/<1-3>/archive/<sıra>.json  son 20 tur                           yerelde kalır
-settings/settings.json              ekran, ses, tuş, erişilebilirlik     yerelde kalır
+settings/settings.json              ekran, ses, tuş, erişilebilirlik,    yerelde kalır
+                                    içerik notunun "bir daha gösterme" işareti
 quarantine/  logs/  crash/          bozuk kayıt, günlük, çökme klasörü   yerelde kalır
 ```
 
@@ -1653,7 +1679,7 @@ Kurallar:
 
 ## TK-10. Godot bağdaştırıcısı ve arayüz durumu
 
-**Karar.** Godot tarafı çekirdeği tek bir sınıf üzerinden görür:
+**Karar.** Godot tarafı süren turu tek bir sınıf üzerinden görür:
 
 ```csharp
 public sealed class GameSession
@@ -1662,8 +1688,47 @@ public sealed class GameSession
     public SubmitResult Submit(GameCommand command);     // kabul veya kodlu ret
     public CombatPreview PreviewTurn();                  // aynı çözücü, kopya durum, zar yok
     public event Action<PresentationBatch>? Resolved;    // sırayla oynatılacak olaylar
+    public RunLogView Log { get; }                       // turun bütün değişimleri, sebebiyle, yeniden eskiye
+    public ImmutableArray<RewindPoint> RewindPoints { get; }  // en çok üç; yardım kapalıysa ya da ironman turunda boş
+    public void RewindTo(RewindPoint point);
+    public int PagesIfAbandoned { get; }                 // progression.json between_runs
+    public void Abandon();                               // turu "bırakıldı" diye arşivler, oturum biter
+    public void Close();                                 // ana menüye döner; tur kayıtta bekler
 }
 ```
+
+Tur dışındaki düğmeler ikinci bir App sınıfına gider:
+
+```csharp
+public sealed class GameApp
+{
+    public ProfileView Profile { get; }                  // seçili yuva: süren turun yeri, sayfalar, açılanlar, son 20 tur ve tohumları
+    public ProfileView SelectProfile(int slot);          // 1–3
+    public GameSession? Continue();                      // süren tur yoksa null
+    public GameSession StartRun(NewRunOptions options);  // options.Seed boşsa tohumu App üretir
+    public SettingsStore Settings { get; }               // settings.json
+    public GlossaryView Glossary { get; }                // paketin sözlüğü
+}
+```
+
+**Hangi düğmenin arkasında hangi çağrı var.** Düğmelerin yeri, sırası ve metni `08` Bölüm 13'tedir.
+
+| Düğme | Çağrı | Ne zaman kapalı ya da yok |
+|---|---|---|
+| Duraklat: Devam et | Yok, panel kapanır | — |
+| Duraklat ve ana menü: Ayarlar | `GameApp.Settings` | — |
+| Duraklat: Sözlük | `GameApp.Glossary` | — |
+| Duraklat: Tur günlüğü; "Neden değişti?" penceresinde Bütün kayıt | `GameSession.Log` | — |
+| Duraklat: Son karara dön | `GameSession.RewindPoints`, `RewindTo` | Geri dönüş yardımı kapalıysa ya da ironman turunda düğme yoktur |
+| Duraklat: Sakin Sular'a geç | `Submit(new LowerDifficulty())`, onaydan sonra | `no_way_back`, `already_lowest`; nedeni yazar |
+| Duraklat: Turu bırak; 7. seferin sonundan başlayarak liman ekranında da | Onay kutusu `PagesIfAbandoned` yazar, onay `Abandon` çağırır | Hiçbir zaman: bekleyen karar ne olursa olsun açıktır |
+| Duraklat: Ana menü | `GameSession.Close` | — |
+| Ana menü: Devam et | `GameApp.Continue` | Süren tur yoksa |
+| Ana menü: Yeni tur | `GameApp.StartRun`. Seçili yuvada süren tur varsa önce Turu bırak onayı açılır; tur ancak o onaydan sonra arşivlenir ve Yeni tur ekranı gelir | — |
+| Ana menü: Seyir defteri, Profil | `GameApp.Profile`, `SelectProfile` | — |
+| Özet: Aynı tohumla oyna | Yeni tur ekranını, tohum alanı dolu olarak açar | — |
+
+**Tohum.** Yeni tur ekranındaki tohum alanı isteğe bağlıdır. Boşsa App 64 bitlik tohumu işletim sisteminin rastgele baytlarından üretir (`ISeedSource`; testte sabit). Yazılan tohum tam 16 onaltılık hanedir, büyük harf küçültülür; başka yazı tur başlamadan, nedeniyle reddedilir. Tohum özet ekranında ve seyir defterinde `options.seed` alanından yazılır.
 
 | Kimde | Ne durur |
 |---|---|
@@ -1760,7 +1825,7 @@ public interface IPlatformServices
 - Steam açılamazsa oyun günlüğe yazar ve `NullPlatform` ile sürer. Hata penceresi çıkmaz.
 - `RestartAppIfNecessary` yalnızca mağaza yapımında çağrılır. `steam_appid.txt` geliştirmede kullanılır, pakete girmez; paket betiği bunu denetler.
 - Bulut kaydı Steam Auto-Cloud ile yapılır, kod gerektirmez. Kök `WinAppDataRoaming`, macOS için `MacAppSupport` yönlendirmesi. Yalnızca `profile.json` dosyaları ve `active/` klasörleri gider.
-- Başarımlar olayları dinler, kural değiştirmez, zorluk veya kalıcı güç vermez.
+- Başarımlar olayları dinler, kural değiştirmez, zorluk veya kalıcı güç vermez. Listeleri henüz yoktur; olup olmayacaklarına M5'te karar verilir, o güne kadar `UnlockAchievement` çağrılmaz.
 - Steam'e yükleme M5'ten önce kurulmaz. Steam varsayılan dalı otomatik yayına almaya zaten izin vermiyor; yayın hep elle onaylanır.
 
 **Sonuç.** M1 ve M2'de Steam hesabı gerekmez.

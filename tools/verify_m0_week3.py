@@ -712,6 +712,11 @@ def _closed_keys(
     return set(value) == required
 
 
+def _same_json(left: Any, right: Any) -> bool:
+    """Equal as JSON: Python holds True == 1, the contract (section 11) does not."""
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
 def _items(value: Any) -> List[Any]:
     """The items of a JSON array, or nothing when the value is of another type."""
     return value if isinstance(value, list) else []
@@ -5037,9 +5042,9 @@ def _verify_article_fixture_with_registries(
                 diagnostics.extend(_crew_proposal_errors(before, input_payload, rules, definitions, matrix, fixture_id, transaction_id))
             emitted.extend(events)
             before = after
-        if emitted != case.get("expected_events"):
+        if not _same_json(emitted, case.get("expected_events")):
             diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, case.get("id", "case"), "full events differ"))
-        if before != case.get("expected_after"):
+        if not _same_json(before, case.get("expected_after")):
             diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, case.get("id", "case"), "full after state differs"))
         if actual_projections != expected_projections:
             diagnostics.append(_artifact_diagnostic("ARTICLE_FIXTURE_INVALID", fixture_id, case.get("id", "case"), "projection declarations differ"))

@@ -8,6 +8,10 @@ from tools.project_audit.paths import RepositoryPaths
 from tools.project_audit.snapshot import ProjectSnapshotBuilder, SnapshotRequestError
 
 
+def first_unfinished_label(payload):
+    return next((item["label"] for item in payload["passage"] if item["state"] != "complete"), None)
+
+
 class ProjectSnapshotTests(TemporaryRepositoryTestCase):
     def setUp(self) -> None:
         super().setUp()
@@ -58,6 +62,7 @@ class ProjectSnapshotTests(TemporaryRepositoryTestCase):
         self.assertGreater(payload["counts"]["tracked_files"], 0)
         self.assertEqual([item["state"] for item in payload["passage"]], ["complete", "complete", "incomplete"])
         self.assertEqual(payload["next_work"]["label"], "Article categories/conflict matrix.")
+        self.assertEqual(first_unfinished_label(payload), payload["next_work"]["label"])
         self.assertTrue(payload["passage"][0]["evidence"]["path"])
         self.assertNotIn("percent_complete", json.dumps(payload))
 
@@ -98,5 +103,8 @@ class RealRepositorySnapshotTests(TemporaryRepositoryTestCase):
         payload = ProjectSnapshotBuilder(RepositoryPaths(real_root)).overview()
         json.dumps(payload)
         self.assertGreaterEqual(payload["counts"]["tracked_files"], 63)
+        self.assertTrue(payload["passage"])
         self.assertTrue(all(item.get("evidence") for item in payload["passage"]))
-        self.assertEqual(payload["next_work"]["label"], "Article categories/conflict matrix.")
+        # The master plan moves on, so the test pins the rule and not today's next item.
+        next_work = payload["next_work"]
+        self.assertEqual(first_unfinished_label(payload), next_work["label"] if next_work else None)

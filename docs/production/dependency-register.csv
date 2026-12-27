@@ -14,3 +14,9 @@ M0W2-02,ten ledger fixtures,QA reviewer,Systems/Combat Designer,M0W2-01,none,M0,
 M0W2-03,crew politics contract,Systems/Combat Designer,Game Director,M0W1-10,M0W2-04|M0W2-05,M0,1.50,complete,Retain visible facts beliefs grievances intents and deterministic vote evidence
 M0W2-04,five grievance fixtures,QA reviewer,Systems/Combat Designer,M0W2-03,none,M0,0.75,complete,Keep five deterministic cases covering the required grievance lifecycle
 M0W2-05,five vote fixtures,QA reviewer,Game Director,M0W2-03,none,M0,0.75,complete,Keep five deterministic visible-evidence vote cases
+M0W3-01,Articles contract and rules,Systems/Combat Designer,Technical Director,M0W2-01|M0W2-03,M0W3-02,M0,1.25,complete,"Retain five categories, strict yes voting, and immutable consumer adapters only"
+M0W3-02,catalog matrix and adoption fixtures,Technical Director,QA reviewer,M0W3-01,M0W3-03,M0,1.50,complete,Retain one baseline and one alternative per category with four adoption cases
+M0W3-03,conflict replacement and cooldown fixtures,Systems/Combat Designer,QA reviewer,M0W3-02,M0W3-04|M0W3-05,M0,1.00,complete,"Retain atomic replacement, one explicit conflict, and exact cooldown boundary"
+M0W3-04,hooks snapshots and violation integration,Technical Director,Systems/Combat Designer,M0W3-03|M0W2-02|M0W2-05,M0W3-05,M0,1.50,complete,Retain economy/politics adapters and evidence-only violation overlay
+M0W3-05,independent Articles desk audit,QA reviewer,Game Director,M0W3-03|M0W3-04,M0W3-06,M0,0.75,complete,Retain eight no-oral manual cases
+M0W3-06,Week 3 gate review,Producer,Game Director,M0W3-05,none,M0,0.50,complete,Record rejection with failed check and owner

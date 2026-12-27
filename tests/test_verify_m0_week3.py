@@ -4910,6 +4910,12 @@ class ArticleGateRecordTests(unittest.TestCase):
             self.assertTrue(any("placeholder" in item for item in errors), errors)
         else:
             self.assertEqual([], errors)
+        self.assertEqual(17, len(re.findall(r"^- \[x\] ", text, flags=re.MULTILINE)))    # a criterion may not be dropped
+
+    def test_a_boolean_is_not_a_number(self):
+        self.assertTrue(week3._same_json({"a": 1, "b": [0]}, {"b": [0], "a": 1}))
+        self.assertFalse(week3._same_json({"a": 1}, {"a": True}))
+        self.assertFalse(week3._same_json([0], [False]))
 
     def test_the_command_line_fails_on_an_open_record(self):
         with tempfile.TemporaryDirectory() as directory:

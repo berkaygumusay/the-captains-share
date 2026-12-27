@@ -1,10 +1,13 @@
 # The Captain's Share — Game Development Master Plan
 
-**Version:** 0.2
-**Status:** M0 in progress — Week 1 product/pacing/combat skeleton and Week 2 economy/politics contracts complete
-**Date:** 2026-07-15
+**Version:** 0.3
+**Status:** M0 written work complete — four hands-on proofs remain (Section 14)
+**Date:** 2026-12-27
 **Product:** Windows-primary, macOS-supported, single-player 2D indie roguelite
-**Technology direction:** Godot 4.7 .NET, C# 12 on .NET 10, deterministic pure-.NET game core
+**Technology direction:** Godot 4.8 .NET with a 4.7.2 fallback, C# 14 on .NET 10, deterministic pure-.NET game core
+**Foundation layer:** Numbers, content rules, technical rules and the work packages live in [docs/foundation](../foundation/00-omurga.md). Where this plan differs from it on versions, crash reporting or `[T]` values, the foundation layer is current (DEC-TECH-001, DEC-TECH-007).
+
+> **Where the current rules live (added 2026-12-27).** This plan keeps the milestone gates of section 8 and the test questions of section 9.2. Where it differs from `docs/foundation/`, the foundation is current: engine and language versions (07 TK-01), world canvas 864×408 (08 section 4.1), art sources in the private folder and never in Git (08 section 11.2), challenge limits (00 section 5.4), crash data and telemetry (07 TK-11), work order (09 section 2), the M3 gate test in three parts with two prepared saves (09 section 8.3, DEC-VALIDATION-008). Version 1.0 has no mod loader and no live AI layer (DEC-SCOPE-003, DEC-PRODUCT-004).
 
 ## 1. Executive Decision
 
@@ -329,7 +332,7 @@ Live-generated AI would require separate privacy, moderation, cost, disclosure, 
 | Localization | Use Godot gettext/PO pipeline |
 | Steam integration | Wrap Steamworks.NET after a platform spike |
 | Distribution/cloud | Use SteamPipe + Auto-Cloud |
-| Crash reporting | Buy if budget permits; otherwise Steam minidumps + local logs |
+| Crash reporting | Local crash folder that the player may share; Steam minidumps support only 32-bit games (DEC-TECH-007) |
 | Telemetry | Build a thin provider-neutral sink |
 | General DI/event bus/ECS/behavior tree | Do not add initially |
 | Content GUI editor | Build only after schema stabilizes; start with compiler/CLI |
@@ -378,7 +381,7 @@ Live-generated AI would require separate privacy, moderation, cost, disclosure, 
 - Implement CLI scripted play, explain, validate, migrate, replay, and simulation tools.
 - Implement policy bots and headless batch runner.
 - Implement Godot command/projection adapter after the full headless gate.
-- Implement Steam adapter, telemetry port, crash/logging, build/export automation.
+- Implement Steam adapter, local logs and crash folder (nothing is sent over the network, DEC-TECH-007), build/export automation.
 - Implement optional narration abstractions only after template coverage.
 
 ### 7.4 Narrative and Content Design
@@ -421,7 +424,7 @@ Recommended direction: **Stormlit Atlantic**.
 Pre-production tasks:
 
 - Create three style frames and choose art pillars/anti-pillars.
-- Prove 640×360 world SubViewport + high-resolution UI root in Godot.
+- Prove the 864×408 world SubViewport (640×360 safe area) + high-resolution UI root in Godot.
 - Define integer world scaling and independent UI scaling.
 - Build art bible: grid, clusters, outlines, dithering, palette, material ramps, portraits, horizon, ship scale, UI tokens, cards, animation/VFX budgets, accessibility.
 - Build asset manifest, naming, source/export separation, import presets, provenance fields.
@@ -762,7 +765,7 @@ Use medians, percentiles, cohorts, and replay inspection—not only global avera
 
 ### 10.1 Dual-Layer Rendering
 
-- World viewport: 640×360 prototype target, integer scaled.
+- World viewport: 864×408 canvas with a 640×360 safe area, integer scaled (DEC-ART-004).
 - UI: high-resolution responsive root; independent 100–200% scale.
 - Test 16:9, 16:10, ultrawide, 1366×768, 1080p, 1440p, and 4K.
 - Pixel art imports: lossless, nearest, mipmaps off unless an explicit exception is tested.
@@ -779,7 +782,7 @@ brief → references/provenance → value thumbnails → color key
 
 Manifest fields include stable ID, owner, status, source/export paths, dimensions, palette, license, contract, AI status, localization impact, and approver.
 
-Naming uses stable lower-snake-case IDs; `_final`, `_new`, and `_latest` are forbidden. Source files and runtime exports stay separate. Large binary sources use Git LFS after repository policy is defined.
+Naming uses stable lower-snake-case IDs; `_final`, `_new`, and `_latest` are forbidden. Source files and runtime exports stay separate. The repository is public: layered art sources, licensed sound and commercial fonts live in private storage with a manifest row and a hash here (DEC-PRODUCTION-009).
 
 ### 10.3 Accessibility Baseline
 
@@ -851,16 +854,19 @@ Godot supports headless command-line export; exact templates and build manifests
 
 ## 14. Current and Next M0 Work Packages
 
-Do **not** execute the superseded foundation plan. M0 remains in progress and
-contains four parallel but coordinated tracks. The M0 Week 1 product, pacing,
-and paper-combat skeleton and the Week 2 economy and crew-politics contracts
-are complete; this closes only the first four Track A contract items.
+Do **not** execute the superseded foundation plan. The written part of M0 is
+complete: Track A, and every item of Tracks B, C and D that can be settled on
+paper. Four items need hands-on proof and stay open: the Mac build that starts on
+Windows, the Steam boundary, the dual-layer world and interface, and the finished
+target frames. Three of them are work packages now (M1-04, M3-03,
+M3-23). The target frames belong to the art track and have no package. All four
+close where the table in
+[document 09, section 2.1](../foundation/09-uretim-ve-hazirlik.md) says.
 
-M0 is not complete, and Track A as a whole is not complete. Articles, Crown
-Pressure and recovery, difficulty/accessibility, technical ADRs and spikes,
-and art/UX/audio proof all remain incomplete. Backend implementation begins only after full M0 and has not begun. Godot presentation production has not begun.
-The next Track A package is the Articles categories/conflict matrix, followed by
-Crown Pressure and recovery.
+No game code exists. The start order and the readiness decision are in
+[document 09](../foundation/09-uretim-ve-hazirlik.md). Desk audits and bot
+simulations are not human evidence: comprehension stays an M3 gate and balance an
+M4 gate.
 
 ### Track A — Game Contracts
 
@@ -868,30 +874,38 @@ Crown Pressure and recovery.
 2. **Complete — Week 1:** Combat rulebook and paper prototype, including the exact 13-card starter deck.
 3. **Complete — Week 2:** Economy ledger with ten examples.
 4. **Complete — Week 2:** Political/grievance/vote model with worked examples.
-5. **Incomplete — later M0:** Article categories/conflict matrix.
-6. **Incomplete — later M0:** Crown Pressure and recovery matrix.
-7. **Incomplete — later M0:** Difficulty/accessibility and information-visibility contract.
+5. **Complete — Week 3:** Article categories/conflict matrix. [Contract](../design/articles-contract.md), [scorecard](m0-week-3-scorecard.md).
+6. **Complete — 2026-12-26:** Crown Pressure and recovery matrix. [Document 04](../foundation/04-ekonomi-siyaset-baski.md).
+7. **Complete — 2026-12-26:** Difficulty/accessibility and information-visibility contract. [Document 06](../foundation/06-zorluk-erisilebilirlik-gorunurluk.md).
 
-### Track B — Technical ADR and Spikes (incomplete)
+### Track B — Technical ADR and Spikes (written part complete)
 
-1. Pin Godot/.NET/C# compatibility.
-2. Define typed state, command/result/event metadata.
-3. Select/version RNG and canonical hashing.
-4. Define content compiler/DSL/localization boundary.
-5. Define save/replay/migration envelope.
-6. Prove Mac build → Windows x64 launch.
-7. Prove Steam-enabled/disabled wrapper boundary.
+Items 1–5 are written in [document 07](../foundation/07-teknik-temel.md).
 
-### Track C — Visual/UX/Audio Target (incomplete)
+1. **Complete:** Pin Godot/.NET/C# compatibility.
+2. **Complete:** Define typed state, command/result/event metadata.
+3. **Complete:** Select/version RNG and canonical hashing.
+4. **Complete:** Define content compiler/DSL/localization boundary.
+5. **Complete:** Define save/replay/migration envelope.
+6. **Open, hands-on (M1-04):** Prove Mac build → Windows x64 launch.
+7. **Open, hands-on (M3-23):** Prove Steam-enabled/disabled wrapper boundary.
 
-1. Three style frames and Stormlit Atlantic decision.
-2. Dual-layer 640×360 world/high-res UI spike.
-3. Four target-frame briefs and wireframes.
-4. Art/UX/accessibility token draft.
-5. Asset/rights manifest draft.
-6. Voyage/combat audio moodboard and sample brief.
+### Track C — Visual/UX/Audio Target (written part complete)
 
-### Track D — Production and Commercial Foundation (incomplete)
+Written in [document 08](../foundation/08-gorsel-ses-arayuz.md) with
+[clickable mock-ups](../foundation/arayuz-taslaklari.html).
+
+1. **Open, hands-on:** Style direction is decided; the finished target frames are still to be painted.
+2. **Open, hands-on (M3-03):** Dual-layer world/high-res UI spike, on an 864×408 canvas with a 640×360 safe area.
+3. **Complete:** Four target-frame briefs and wireframes.
+4. **Complete:** Art/UX/accessibility token draft.
+5. **Complete:** Asset/rights manifest draft.
+6. **Complete:** Voyage/combat audio direction and sample brief.
+
+### Track D — Production and Commercial Foundation (written part complete)
+
+Written in [document 09](../foundation/09-uretim-ve-hazirlik.md) and its templates. No
+lawyer, historian or sensitivity reader has seen any of it yet.
 
 1. Role ownership and backlog convention.
 2. Scope/cut/budget register.
@@ -900,9 +914,10 @@ Crown Pressure and recovery.
 5. Steam/name/trademark preliminary checks.
 6. Playtest recruitment, consent, feedback, and telemetry-question plan.
 
-M0 ends only when all outputs above agree with one another. Week 2 completion
-does not complete M0 or authorize M1. Backend implementation begins only after
-full M0; Godot presentation production remains downstream of the full headless gate.
+M0 closes formally when the four open proofs above are in. The rules core (M1)
+does not depend on any of them. It may start once the project owner says so and
+has approved the merge into main (DEC-PRODUCTION-011, document 09 section 9). Godot presentation production remains
+downstream of the full headless gate.
 
 ## 15. Selected Primary and Official References
 

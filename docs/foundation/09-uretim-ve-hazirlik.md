@@ -1,6 +1,6 @@
 # Üretim ve hazırlık
 
-**Tarih:** 2026-12-26
+**Tarih:** 2026-12-27
 **Yetki:** `By delegated authority on 2026-12-26`. Bağlayıcı üst belge: [00-omurga.md](00-omurga.md).
 **Kapsam:** Ana planın Bölüm 14'ündeki D kolu: roller, iş sırası, emek, bütçe, ad, haklar, oyuncu testi.
 **Yanındaki dosyalar:** [gelistirme-paketleri.csv](gelistirme-paketleri.csv) (iş listesi), [sablonlar/](sablonlar/) (beş hazır form).
@@ -8,7 +8,7 @@
 ## Proje sahibi için kısa özet
 
 - Kodu ve ilk taslakları yapay zekâ ajanları yazar. Eğlence, anlaşılırlık, sanat onayı, hassas metin, para ve yayın kararı sende kalır. İşin hızını bilgisayar değil, senin inceleme süren belirler.
-- İlk beş paket bugün başlayabilir. Üçü hiçbir kurulum istemez.
+- İlk beş paket, sen çalışma dalını `main`e almayı ve kodlamaya başlamayı onaylayınca başlar. Üçü hiçbir kurulum istemez.
 - İnsanla ilk deneme kod yazılmadan yapılır: beş kişi, eldeki ekran taslaklarıyla. En büyük risk siyasetin anlaşılmamasıdır ve bunu öğrenmek ucuzdur.
 - 1.0 için dürüst tahmin **425–1.135 çalışma günüdür**. Tek kişi ve tam zamanla bu yaklaşık 2 ile 5,5 yıl arasıdır. İçerik sayılarını tabana indirmek bunun yalnızca %5–6'sını kurtarır. Asıl kaldıraç çizimdir.
 - **Depo herkese açık kalır; bu senin kararındır (26 Aralık 2026).** Hikâye, bütün metinler, veri, ekran taslakları ve karar kayıtları bugün de yarın da herkesçe okunur. Lisanslı ses, müzik ve katmanlı çizim kaynağı depoya hiç girmez; depo dışındaki özel klasörde durur. Oyun bu dosyalar olmadan da derlenir (Bölüm 7.1).
@@ -103,7 +103,7 @@ Beşinin de `depends_on` alanı `none`. Sıra, öğrenilecek şeyin büyüklüğ
 | Sıra | Paket | Boy | Neden bu sırada | Kurulum |
 |---:|---|---|---|---|
 | 1 | **M1-05** M0 kanıtının dondurulması | S | Sonraki her şey bu örneklerle karşılaştırılır. Önce taş yerine konur | Yok |
-| 2 | **M1-04** Mac'ten Windows'a paket denemesi | M | "Hayır" çıkarsa planı en çok değiştiren soru budur. M0'ın eksik kanıtını da kapatır | İki Godot sürümü, dışa aktarma şablonları ve .NET; sahip kurar |
+| 2 | **M1-04** Mac'ten Windows'a paket denemesi | M | "Hayır" çıkarsa planı en çok değiştiren soru budur. Gerçek bir Windows'ta da açılırsa M0'ın eksik kanıtını kapatır | İki Godot sürümü, dışa aktarma şablonları ve .NET; sahip kurar |
 | 3 | **M1-02** Determinizm başvuru değerleri | S | C# yazılmadan doğru cevap belli olur | Yok |
 | 4 | **M1-03** Komut, olay ve ret kodu kataloğu | M | Kod, ekran ve bot aynı sözlüğü kullanır | Yok |
 | 5 | **M1-01** Depo iskeleti | M | İlk oyun kodu budur; Bölüm 9'daki karar çıkmadan birleşmez | .NET, sahip kurar |
@@ -296,7 +296,7 @@ Haftalık oynama gününde bu tabloya bakılır. Tetik çekilince sağdaki iş o
 | 6 | **Güncelleme eski kayıtları bozar** | Altın tekrarın özeti sürüm artmadan değişir | Kimlik silinmez, göç saf fonksiyondur, iki yedek ve karantina | Test yapımından sonra tek bir testçinin turu açılmazsa sürüm geri çekilir, göç yazılmadan yenisi verilmez |
 | 7 | **Hassas tarih yanlış anlatılır.** Kölelik süs veya oyun aracı olur | Bir metin insanı `cargo` veya sayı gibi anlatır. Etiket unutulur | Bağlayıcı politika, etiket, dış okur, dış çizim gözü | Dış okurun "yayımlanamaz" dediği metin o gün çıkarılır. Okur bulunamazsa etiketli içerik 1.0'a girmez |
 | 8 | **Tek kişilik darboğaz.** Hastalık, bıkkınlık, tek bilgisayar | Üç hafta üst üste birleşen paket yok. Sahibin önünde üç PR birikir | Haftada bir gün paketsiz, iki PR sınırı, her şey depoda ya da özel klasörde, özel klasörün haftalık iki yedeği, erişim listesi kapalı zarfta | Üç hafta boş geçerse yeni kol açılmaz, en küçük oynanabilir hedefe inilir. Kapı üst üste iki kez kalırsa proje küçültülür |
-| 9 | **Bot dengesi insanda tutmaz** | Botla geçen bazı ölçütler sınıra yakındır: rastgele oyuncunun kazanma payı (R2), indirilmenin kayıplar içindeki payı (R4), 5–7 seferde biten zaferler (R7), korkak tarzın kazanma payı (R8), Donanma Korveti'nin sertliği (C2). Güncel sayılar `04` Bölüm 1 ve `03` Bölüm 8'dedir. Madde değişikliği, tek tek kart ve ekipman tur simülasyonunda yoktur | Rapor başlığında "bot" yazar. Sayılar kodda değil veride. Her veri değişiminde yeniden ölçüm | M4'te insan kazanma oranı %40–60 dışına düşerse yeni içerik durur; `04` Bölüm 9.8 sırasıyla tek sayı oynatılır |
+| 9 | **Bot dengesi insanda tutmaz** | Botla geçen bazı ölçütler sınıra yakındır: rastgele oyuncunun kazanma payı (R2), indirilmenin kayıplar içindeki payı (R4), 5–7 seferde biten zaferler (R7), korkak tarzın kazanma payı (R8), Donanma Korveti'nin sertliği (C2), yetkin oyuncunun zor gemiye karşı kaybı (C3); raporlanan R10 da bandın alt ucundadır. Güncel sayılar `04` Bölüm 1 ve `03` Bölüm 8'dedir. Madde değişikliği, tek tek kart ve ekipman tur simülasyonunda yoktur | Rapor başlığında "bot" yazar. Sayılar kodda değil veride. Her veri değişiminde yeniden ölçüm | M4'te insan kazanma oranı %40–60 dışına düşerse yeni içerik durur; `04` Bölüm 9.8 sırasıyla tek sayı oynatılır |
 | 10 | **Kimse oyunun varlığını bilmez** | M3'ten sonra gösterilecek üç iyi görüntü yok | M3 kapısından sonra ayda iki kısa oyun içi görüntü. Mağaza sayfası çıkıştan aylar önce. Next Fest hakkı tek seferdir, hazır demo beklenir | Sayfa açıldıktan 8 hafta sonra istek listesi artışı durduysa tanıtım görselleri ve ilk cümle değişir, çıkış tarihi verilmez |
 
 ---
@@ -505,7 +505,7 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 
 *Geçer:* S2a'da ortak kasayı, S2b'de Kaptanın Payı'nı gösterdi **ve** S2c'de birinin kumpanyanın, ötekinin kendisinin olduğunu söyledi. Üçünden biri yanlışsa kalır.
 
-**S3. Savaş bilgisi. Üç soru, her biri ayrı ayrı %80 (20'de 16).** İkinci savaşta, tur işlenmeden sorulur. Turda tek savaş çıkarsa onun üçüncü turunda sorulur.
+**S3. Savaş bilgisi. Dört soru, her biri ayrı ayrı %80 (20'de 16).** İkinci savaşta, tur işlenmeden sorulur. Turda tek savaş çıkarsa onun üçüncü turunda sorulur.
 
 > S3a niyet TR: "Düşman bu tur ne yapacak ve neyine zarar verecek?"
 > S3a EN: "What will the enemy do this turn, and what will it hurt?"
@@ -513,8 +513,10 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 > S3b EN: "What range are you at now? Show me a card you can't use, or that won't work, because of it."
 > S3c konum TR: "Konum şu an kimin lehine? Bunu nereden anladın?"
 > S3c EN: "Who does the position favour right now? How can you tell?"
+> S3d kaçış TR: "Düşman kaçmaya ne kadar yakın? Bunu nereden anladın?"
+> S3d EN: "How close is the enemy to getting away? How can you tell?"
 
-*Geçer:* ekrandaki gerçekle aynı cevap. S3b'de elde engellenen kart yoksa "hangi kart bu mesafede çalışır" diye sorulur. Üç sorunun ortalaması alınmaz; biri kalırsa kapı kalır.
+*Geçer:* ekrandaki gerçekle aynı cevap. S3b'de elde engellenen kart yoksa "hangi kart bu mesafede çalışır" diye sorulur. S3d, düşman kaçabilecekken ve savaş bitmeden sorulur (DEC-COMBAT-019). Dört sorunun ortalaması alınmaz; biri kalırsa kapı kalır.
 
 **Kapı dışı sorular.** S4: "Tur neden böyle bitti? İlk uyarıyı ne zaman gördün?" S5: "Yarın bir arkadaşına bu oyundan tek bir an anlatsan hangisi olur?" S6: "Bir tur daha oynar mıydın? Neden?" S7: "En çok nerede sıkıldın veya kızdın?" S4 yalnızca turu biten oturumda sorulur (T2 ve T5); T3 ve T4'te tur bitmez. S5, savaşın oyunu yutup yutmadığını gösterir; cevap savaş, para, mürettebat veya olay diye kodlanır.
 
@@ -551,13 +553,43 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 
 ## 9. Hazırlık kararı
 
-Koordinatör son denetimden sonra doldurur.
+**Tarih:** 2026-12-27. `By delegated authority on 2026-12-26`. Bu karar yapay zekâ denetimine ve bot ölçümüne dayanır. İçinde insan denemesi yoktur.
 
 ### Hazır
 
+| Konu | Neyle gösterildi | Sınırı |
+|---|---|---|
+| Kurallar ve sayılar | `tools/verify_foundation.py` hatasız. Bir yapay zekâ denetçisi kuralları küçük bir program olarak oynattı ([rapor](../playtests/kural-programi-denetimi.md)): önce ret verdi, bulduğu yerler düzeltildi, 40.000 yeni turdan sonra onayladı | O turlardan sonra dokuz küçük cümle daha düzeltildi, onlarla yeniden oynatılmadı. Program oyun kodu değildir. Neyi kapsamadığı raporda yazar |
+| Denge | R1–R9 üç tohumda geçti, savaş ölçütleri C1–C6 geçti | Bot sonucudur, rastgele botun birkaç zarı yüklüdür. Sınıra yakın olanlar Bölüm 4'ün 9. satırındadır. C3 daha güçlü bir botla geçmez (`03`) |
+| Maddeler | Bağımsız masa denetimi onayladı ([rapor](../playtests/m0-week-3-articles-audit.md)) | Oylamanın anlaşılıp anlaşılmadığı bilinmiyor |
+| Hikâye, kişiler, ilk metinler | İki dilde yazıldı; yapay zekâ denetçileri iki dilde okudu | İçerik hedefin yaklaşık üçte biridir. Henüz hiçbir insan okumadı |
+| Teknik temel | Komut, olay, durum ve kayıt biçimi tek tek yazılı | C# derlenmedi |
+| Çizim, ses, arayüz | Tarifler, varlık listesi, renkler, tıklanabilir ekran taslağı | Bitmiş tek bir kare yok |
+| İş sırası | 97 paket, bağımlılığı ve kabul ölçütüyle | Süreler varsayımdır |
+
 ### Elle yapılması gereken
 
+| İş | Kim | Neyi bekletir |
+|---|---|---|
+| Çalışma dalını `main`e almayı ve kodlamanın başlamasını onaylamak; `main`i korumaya almak | Sahip | M1-05 |
+| Kaptanın payının bölüşme dışında artabilmesini onaylamak ya da reddetmek (DEC-ECONOMY-028) | Sahip | M1-18 |
+| Değişmez kurallardaki üç küçük değişikliği onaylamak ya da reddetmek (DEC-PACING-014, DEC-COMBAT-043, DEC-COMBAT-044) | Sahip | M2 |
+| .NET SDK ile Godot 4.8 ve 4.7.2'yi kurmak, bir Windows bilgisayar bulmak | Sahip | M1-04, M1-01 |
+| Kaptanın altı gövdesini, ana kişilerin ten ve saç renklerini onaylamak | Sahip | O büstlerin çizimi |
+| [İlk 25 olayı, 10 sahneyi ve 4 teması](okuma/ilk-parti.md) okumak | Sahip | Kalan metinlerin yazımı |
+| T0: beş kişiye ekran taslağını göstermek | Sahip | Hiçbir şeyi; ama siyasetin anlaşıldığını en ucuz bu gösterir |
+| Dört hedef kareyi bitirmek | Sahip ya da çizer | M3 ekranlarının çizimi |
+| Özel klasörü ve iki yedeğini kurmak | Sahip | İlk çizim kaynağı ve lisanslı ses |
+| Hassasiyet okuru, tarihçi, dil düzeltmeni | Sahip tutar | M5'te yayımlanacak metin; tarihçinin kısa bakışı M3'ten önce |
+| Sözleşme ve veri koruma avukatı | Sahip tutar | T1 (izin formu) ve ilk dış çalışan |
+| Marka avukatı | Sahip tutar | Logo, duyuru, mağaza sayfası |
+| Motor içinde kanıt: Mac'ten Windows'a paket, iki katmanlı görüntü, Steam açık ve kapalı | M1-04, M3-03, M3-23 | M0'ın resmî kapanışı |
+
 ### Karar
+
+**Hazır. Sahip "başla" derse kural çekirdeğinin kodlanmasına ve çizim koluna başlanabilir** (DEC-PRODUCTION-011). Başlangıç M1-05 ve M1-26'dır. Oyun ekranlarının kodu M2 bitmeden, toplu metin yazımı ilk parti insanla okunmadan, mağaza işleri avukat bakmadan başlamaz.
+
+Oyunun eğlenceli olduğu ve siyasetin anlaşıldığı **kanıtlanmadı**. Bunu yalnız T0, M3 ve M4 denemeleri gösterir. Bir deneme "hayır" derse Bölüm 8.6'daki değişiklikler yapılır; temeller o zaman yeniden açılır.
 
 ---
 

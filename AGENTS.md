@@ -29,7 +29,7 @@ Bir şey değiştirdiysen bitirmeden önce ilgili beyin sayfasını düzelt ve �
 
 ## Commit ve depo
 
-Kullanıcının 2026-12-26 tarihli kuralı: iş ilerledikçe commit atılır, gün sonunda depoya gönderilir.
+Kullanıcının 2026-12-26 tarihli kuralı: iş ilerledikçe commit atılır, gün sonunda depoya gönderilir. Aşağıdakiler bunun çalışma ayrıntısıdır.
 
 - Denetimleri geçen her parçayı konusuna göre ayrı commit yap, günün işini tek yığın hâlinde bekletme. Geçmeyen bir denetim varsa commit mesajında söyle.
 - Gün sonunda çalışılan dalı GitHub'a gönder. `main` dalına birleştirmeden önce kullanıcıya sor.
@@ -47,5 +47,7 @@ Birbirinden bağımsızdır, aynı anda çalıştır:
     python3 -m unittest tests.test_verify_m0_week2
     python3 -m unittest tests.test_verify_m0_week3
     python3 -m unittest tests.test_beyin
+    python3 -m unittest discover -s tests/project_audit -t .
+    python3 -m unittest tests.test_okuma
 
 Kart, düşman veya savaş kuralı değiştiyse `tools/foundation/combat_sim.py --lint` ve `--measure`; para, siyaset veya sefer kuralı değiştiyse `tools/foundation/run_sim.py`.

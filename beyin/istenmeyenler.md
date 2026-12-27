@@ -17,7 +17,7 @@ Bilerek yapılmayacak şeyler. Biri bunlardan birini önerirse önce buraya bak�
 
 ## İlk sürümden sonraya bırakılanlar
 
-Tam seslendirme, tam vücut karakter animasyonu, oyuncu yapımı betik modları, sinematik son düşman, her limana özel çevre seti. Ayrıntı: [kapsam kaydı](../docs/production/scope-register.csv).
+Tam seslendirme, tam vücut karakter animasyonu, oyuncu yapımı her tür mod (betik ve veri), sinematik son düşman, her limana özel çevre seti, limanların bayrak ve hizip hatırlaması, zabit atama ya da değiştirme. Ayrıntı: [kapsam kaydı](../docs/production/scope-register.csv).
 
 ## Oyunun olmaması gereken şey
 

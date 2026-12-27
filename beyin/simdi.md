@@ -1,15 +1,16 @@
 # Şimdi neredeyiz
 
-Son güncelleme: 2026-12-26
+Son güncelleme: 2026-12-27
 
-**Aşama:** Planlama. Oyun kodu ve çizim başlamadı, oyunu henüz hiçbir insan denemedi.
+**Aşama:** Temellerin yazılı kısmı bitti. Elle yapılacak dört kanıt açık, bu yüzden M0 aşaması resmen kapanmadı. Oyun kodu ve çizim başlamadı, oyunu henüz hiçbir insan denemedi.
 
-**Durum:** Temel belgeler, kurallar, sayılar ve ilk metin partisi yazıldı ve commit'lendi. Son düzeltme turu bitmek üzere.
+**Durum:** Kurallar, sayılar, hikâye, ilk metin partisi, teknik belge, çizim tarifi ve iş listesi yazıldı. Denge botlarla ölçüldü, belgeleri yapay zekâ denetçileri okudu. İkisi de insan denemesi yerine geçmez.
 
 **Sıradaki adımlar:**
-1. Maddeler paketinin 5. bağımsız denetimi. Kayıtlı son sonuç hâlâ RET ve eski sürüme ait.
-2. Bütün temellerin bağımsız denetimi ve bulguların düzeltilmesi.
-3. Karar kaydı, Hafta 3 karnesi ve ana planın güncellenmesi.
-4. [Üretim belgesindeki](../docs/foundation/09-uretim-ve-hazirlik.md) hazırlık kararının yazılması.
+1. Sen: çalışma dalının `main`e alınmasını ve kodlamanın başlamasını onaylarsın. İlk iş paketi bundan sonra başlar.
+2. Sen: [açık sorulardaki](acik-sorular.md) öbür onayları verirsin; onlar ilk beş paketi bekletmez. Senin yapacağın kurulumlar [planlananlarda](planlananlar.md) yazar.
+3. İlk paket **M1-05**: eski örneklerin dondurulması. Kurulum istemez.
+
+Neyin hazır, neyin eksik olduğu: [hazırlık kararı](../docs/foundation/09-uretim-ve-hazirlik.md), Bölüm 9.
 
 **Bundan sonrası:** [planlananlar](planlananlar.md). **Cevap bekleyenler:** [açık sorular](acik-sorular.md).

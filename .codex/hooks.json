@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/tools/beyin.py\" oturum", "timeout": 20 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/tools/beyin.py\" bitis", "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}

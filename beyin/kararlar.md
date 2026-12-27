@@ -208,6 +208,7 @@ Temelleri bitirme işini 26 Aralık'ta bana devrettin. Aşağıda "Senin verdiğ
 | Mağazada yapay zekâ kullanımı açıklanır | DEC-PRODUCTION-006 |
 | Lisanslı ses, ücretli yazı tipi ve katmanlı çizim dosyası depoya girmez, ayrı ve gizli bir yerde durur | DEC-PRODUCTION-009 |
 | `main`e sana sormadan bir şey birleştirilmez | DEC-PRODUCTION-010 |
+| Biten temeller `main`e alınır; bu kodlamayı başlatmaz (senin kararın) | DEC-PRODUCTION-012 |
 | Kural çekirdeği, elle yapılacak dört kanıtı beklemez; sen "başla" deyince başlar | DEC-PRODUCTION-011 |
 | Bot ölçütleri dengeyi kanıtlamaz; insan denemesi yedi dalga (T0–T6) | DEC-VALIDATION-003…005 |
 | Rastgele botun birkaç zarı yüklüdür: temasa girme, hesap kapatma, ganimeti götürme; bu, sonucun yanında yazar. Doldurulmuş deneme formu depoya girmez | DEC-VALIDATION-006…007 |

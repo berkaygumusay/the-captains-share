@@ -20,7 +20,7 @@ Sıra burada kısadır. Ayrıntı: [üretim belgesi](../docs/foundation/09-ureti
 
 ## Kodlamanın ilk beş paketi
 
-Sen "başla" deyip `main` birleşmesini onaylayınca başlar.
+Sen "başla" deyince başlar. `main` birleşmesini 27 Aralık 2026'da onayladın.
 
 1. **M1-05** Eski örneklerin dondurulması
 2. **M1-04** Mac'te üretilen paket Windows'ta açılıyor mu. Godot ve .NET kurulumunu sen yaparsın

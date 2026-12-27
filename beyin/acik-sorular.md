@@ -6,7 +6,7 @@ Cevabı yalnızca bir insandan ya da gerçek bir denemeden gelebilecek konular. 
 
 | Soru | Ne zaman gerekli | Şimdiki varsayım |
 |---|---|---|
-| Çalışma dalı `main`e alınsın mı, kodlama başlasın mı? ([hazırlık kararı](../docs/foundation/09-uretim-ve-hazirlik.md), Bölüm 9) | İlk paketten önce | Senin onayın olmadan ikisi de olmaz |
+| Kodlama başlasın mı? ([hazırlık kararı](../docs/foundation/09-uretim-ve-hazirlik.md), Bölüm 9) | İlk paketten önce | Sen "başla" demeden başlamaz |
 | Kaptanın payı bölüşme dışında da artabilsin mi? İki yol: bir olaydan küçük bir kazanç, son denetimi geçen gizli kese | Defter kodlanmadan önce (M1-18) | Artabilir. Temmuz'daki değişmez kural yalnız bölüşmeye izin veriyordu |
 | Kaptan için önerilen altı gövde uygun mu? ([öneri](../docs/foundation/02-karakterler.md), Bölüm 9) | O büstler çizilmeden önce | Öneri; onaysız çizilmez |
 | Beş ana kişinin ve Harrow'un ten ile saç renkleri uygun mu? ([öneri](../docs/foundation/02-karakterler.md), Bölüm 1) | Büstleri çizilmeden önce | Öneri; onaysız çizilmez |

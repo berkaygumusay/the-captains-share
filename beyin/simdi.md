@@ -7,7 +7,7 @@ Son güncelleme: 2026-12-27
 **Durum:** Kurallar, sayılar, hikâye, ilk metin partisi, teknik belge, çizim tarifi ve iş listesi yazıldı. Denge botlarla ölçüldü, belgeleri yapay zekâ denetçileri okudu. İkisi de insan denemesi yerine geçmez.
 
 **Sıradaki adımlar:**
-1. Sen: çalışma dalının `main`e alınmasını ve kodlamanın başlamasını onaylarsın. İlk iş paketi bundan sonra başlar.
+1. Sen: kodlama için "başla" dersin. Temelleri `main`e almayı 27 Aralık 2026'da onayladın; ilk iş paketinin önünde başka onay kalmadı.
 2. Sen: [açık sorulardaki](acik-sorular.md) öbür onayları verirsin; onlar ilk beş paketi bekletmez. Senin yapacağın kurulumlar [planlananlarda](planlananlar.md) yazar.
 3. İlk paket **M1-05**: eski örneklerin dondurulması. Kurulum istemez.
 

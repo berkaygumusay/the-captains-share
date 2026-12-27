@@ -8,7 +8,7 @@
 ## Proje sahibi için kısa özet
 
 - Kodu ve ilk taslakları yapay zekâ ajanları yazar. Eğlence, anlaşılırlık, sanat onayı, hassas metin, para ve yayın kararı sende kalır. İşin hızını bilgisayar değil, senin inceleme süren belirler.
-- İlk beş paket, sen çalışma dalını `main`e almayı ve kodlamaya başlamayı onaylayınca başlar. Üçü hiçbir kurulum istemez.
+- İlk beş paket, sen kodlamaya "başla" deyince başlar. Temelleri `main`e almayı 27 Aralık 2026'da onayladın. Üçü hiçbir kurulum istemez.
 - İnsanla ilk deneme kod yazılmadan yapılır: beş kişi, eldeki ekran taslaklarıyla. En büyük risk siyasetin anlaşılmamasıdır ve bunu öğrenmek ucuzdur.
 - 1.0 için dürüst tahmin **425–1.135 çalışma günüdür**. Tek kişi ve tam zamanla bu yaklaşık 2 ile 5,5 yıl arasıdır. İçerik sayılarını tabana indirmek bunun yalnızca %5–6'sını kurtarır. Asıl kaldıraç çizimdir.
 - **Depo herkese açık kalır; bu senin kararındır (26 Aralık 2026).** Hikâye, bütün metinler, veri, ekran taslakları ve karar kayıtları bugün de yarın da herkesçe okunur. Lisanslı ses, müzik ve katmanlı çizim kaynağı depoya hiç girmez; depo dışındaki özel klasörde durur. Oyun bu dosyalar olmadan da derlenir (Bölüm 7.1).
@@ -108,7 +108,7 @@ Beşinin de `depends_on` alanı `none`. Sıra, öğrenilecek şeyin büyüklüğ
 | 4 | **M1-03** Komut, olay ve ret kodu kataloğu | M | Kod, ekran ve bot aynı sözlüğü kullanır | Yok |
 | 5 | **M1-01** Depo iskeleti | M | İlk oyun kodu budur; Bölüm 9'daki karar çıkmadan birleşmez | .NET, sahip kurar |
 
-M1-05'ten önce bu klasördeki temeller `main`'e birleşir. Dondurulacak dosyaların hepsi çalışılan dalda commit edilmiştir. Eksik olan tek şey `main`'e birleşmedir; onu sahip onaylar.
+M1-05'ten önce bu klasördeki temeller `main`'de olmalıdır. Sahip birleşmeyi 27 Aralık 2026'da onayladı (DEC-PRODUCTION-012). Dondurulacak dosyaların hepsi o birleşmenin içindedir.
 
 **Sahibin ilk hafta işleri.**
 
@@ -571,7 +571,7 @@ Soru metni değiştirilmez, ipucu verilmez. Oyuncu ekranı kullanabilir; ölçü
 
 | İş | Kim | Neyi bekletir |
 |---|---|---|
-| Çalışma dalını `main`e almayı ve kodlamanın başlamasını onaylamak; `main`i korumaya almak | Sahip | M1-05 |
+| Kodlamanın başlamasını onaylamak; `main`i korumaya almak | Sahip | M1-05 |
 | Kaptanın payının bölüşme dışında artabilmesini onaylamak ya da reddetmek (DEC-ECONOMY-028) | Sahip | M1-18 |
 | Değişmez kurallardaki üç küçük değişikliği onaylamak ya da reddetmek (DEC-PACING-014, DEC-COMBAT-043, DEC-COMBAT-044) | Sahip | M2 |
 | .NET SDK ile Godot 4.8 ve 4.7.2'yi kurmak, bir Windows bilgisayar bulmak | Sahip | M1-04, M1-01 |

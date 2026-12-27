@@ -71,11 +71,11 @@ Bu yüzden baskı metinleri tarihli bir olaydan söz etmez, takvim haberleri de 
 
 | Aşama | Ad | Dünyada nasıl görünür | Güvertede nasıl konuşulur |
 |---|---|---|---|
-| 1 | Fısıltı | Adınız soruluyor, ama kimse yazmıyor. | Liman kâtibi geminin adını iki kere sordu. İkincisinde duymamış gibi yaptık. |
+| 1 | Fısıltı | Adın soruluyor, ama kimse yazmıyor. | Liman kâtibi geminin adını iki kere sordu. İkincisinde duymamış gibi yaptık. |
 | 2 | İlan | Good Intent'in tarifi yazılıp dağıtıldı. Boyu, direği, çatlak çanı bile var. | Kapıda bizim gemi asılıydı, resimsiz. Marangoz yamağı birine okuttu, sonra başını salladı: ölçüler doğru. |
-| 3 | Devriye | HMS Warden'a sizin için yazılı emir verildi. Artık denizde sizi arayan bir kişi var ve adı Vail. | Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Biri kürekleri saymaya başladı. |
+| 3 | Devriye | HMS Warden'a senin için yazılı emir verildi. Artık denizde seni arayan bir kişi var ve adı Vail. | Ufukta bir yelken bizimle birlikte döndü. Kimse bir şey demedi. Biri kürekleri saymaya başladı. |
 | 4 | Ödül | Kaptana yüz sterlin. Kaptanını teslim eden tayfaya iki yüz. | İlanı güvertede yüksek sesle okuduk. İkinci rakama gelince okuyanın sesi değişmedi, ama herkes dinledi. |
-| 5 | Abluka | Limanların ağzında gemiler bekliyor. Kovalamıyorlar. Susayacağınızı biliyorlar. | Üç limandan üçünde de ışık vardı ve hiçbiri ev ışığı değildi. |
+| 5 | Abluka | Limanların ağzında gemiler bekliyor. Kovalamıyorlar. Suyunun biteceğini biliyorlar. | Üç limandan üçünde de ışık vardı ve hiçbiri ev ışığı değildi. |
 
 Bu iki sütun, oyuncu Baskı panelinde aşamayı açınca okunur. İçlerinde beş ana kişiden hiçbirinin adı geçmez, çünkü o kişi o gün ölmüş olabilir. Aşama değiştiği an söylenen söz ise `system_texts.json` `pressure.rises` içindedir. İlan her yerde elle yazılmış bir tariftir: basılmamıştır, üstünde resim yoktur.
 
@@ -349,7 +349,7 @@ Her son beş yuvayı sırayla dener. Yuva yalnız gerçekten olmuş bir şeyden 
 | 2 | Bölüşme | Saklama. Yoksa payından vazgeçtiğin gün. Yoksa düzgün bölüşme. |
 | 3 | Harrow | Dört işten kaçını yaptığın. |
 | 4 | Oylama | Kimin nerede durduğu. Oylama olmadıysa atlanır. |
-| 5 | Ölenler | Sayı ve Baptiste'in listesi. Kimin ölü sayıldığını `economy.json` `injury_compensation.dead_rule` söyler. |
+| 5 | Ölenler | Sayı ve Baptiste'in listesi. Adsız tayfadan kimin ölü sayıldığını `economy.json` `injury_compensation.dead_rule` söyler; ölen ana karakterler bu ekranda sayıya eklenir. Gemi battıysa yalnız son savaştan önce ölenler yazılır. |
 
 Üç son da en az üç dolu yuva gösterir. Böylece kaybeden oyuncu da kendi turunun özetini okur.
 
@@ -433,7 +433,7 @@ Bu bölüm bağlayıcıdır. Bir içerik buna uymuyorsa oyuna girmez.
 
 ## 11. Sözlük
 
-Metin, arayüz ve belgelerde yalnız bu karşılıklar kullanılır.
+Metin, arayüz ve belgelerde yalnız bu karşılıklar kullanılır. Bu tablo yazar içindir. Oyuncunun oyunda açtığı sözlük ayrıdır: `prototypes/foundation/content/glossary.json`; orada her terimin oyuncuya ne anlattığı yazar. Bir ad burada değişirse orada da değişir.
 
 | Türkçe | İngilizce | Not |
 |---|---|---|
@@ -457,8 +457,13 @@ Metin, arayüz ve belgelerde yalnız bu karşılıklar kullanılır.
 | ihtiyat | reserve | Bölüşmeden ayrılan kısım. |
 | sekizlik | piece of eight | Para birimi. Çoğulda ek almaz: “40 sekizlik”. |
 | borç | debt | Kumpanyanın borcu. |
-| tazminat | injury money | Yaralıya ödenen. |
-| saklama | concealment | Deftere girmeyen para. |
+| tazminat, yaralı parası | injury money | Yaralıya ödenen. |
+| saklama | concealment | Parayı deftere yazdırmamak. |
+| saklı kese | hidden purse | Deftere girmeyen para. |
+| donatım | outfitting | Bölüşmeden önce sonraki sefer için kasada tutulan para. |
+| eşik | threshold | Kaptanın Payının varması gereken sayı. |
+| bölüşmeye geçmek | to go to the division | Her limandaki olağan bölüşme. |
+| hesabı kapatmak | to settle accounts | Yalnız turun sonu. Olağan bölüşme için kullanılmaz. |
 | defter | ledger | Rooke'un hesabı. |
 | seyir defteri | log | Kaptanın tuttuğu. 41. sayfa burada. |
 | çetele | tally | Mercer'ın düğümlü ipi. |
@@ -484,6 +489,7 @@ Metin, arayüz ve belgelerde yalnız bu karşılıklar kullanılır.
 | kâtip | clerk | Rooke. |
 | güverteciler, topçular, zanaatkârlar | deckhands, gunners, artisans | Üç grup. |
 | şalopa | sloop | Oyuncunun gemisi. Tek direkli yelkenli; sandal anlamında kullanılmaz. |
+| sandal | the ship's boat, longboat | Geminin kürekli teknesi. “Filika” yazılmaz. |
 | kiralık donanma şalopası | navy hired sloop | Bir valinin kiraladığı, donanma tayfasıyla dolu küçük gemi. Kotra yazılmaz. |
 | snov | snow | İki direkli tüccar gemisi. |
 | korvet | sloop-of-war | Donanmanın üç direkli küçük savaş gemisi. |
@@ -494,7 +500,8 @@ Metin, arayüz ve belgelerde yalnız bu karşılıklar kullanılır.
 | zincirli gülle | chain shot | Armayı biçer. |
 | misket | grapeshot | Adama karşı. |
 | rampa | boarding | Düşman gemisine geçmek. |
-| borda bordaya | alongside | En yakın mesafe. |
+| takip, ateş, borda | chase, gun, alongside | Savaşın üç mesafesi, uzaktan yakına. Mesafenin adı “borda”dır; iki geminin yan yana gelişi cümlede “borda bordaya gelmek” diye anlatılabilir. “Top mesafesi” yazılmaz. |
+| Komuta, Konum, Niyet, Direnç, Kaçış | Command, Position, Intent, Resolve, Escape | Savaş ekranının öbür değerleri. |
 | tulumba | pump | Geminin suyunu atan pompa. |
 | omurga, omurga eki | keel, scarf | Cole'un sırrı ekte. |
 | karina etmek | to careen | Gemiyi yan yatırıp altını temizlemek. |

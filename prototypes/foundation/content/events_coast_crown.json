@@ -698,7 +698,7 @@
         },
         {
           "id": "pay_by_the_line",
-          "label": {"tr": "Filikayla altı sekizlik yolla: satır boş kalsın.", "en": "Send six pieces of eight across, and have the line left empty."},
+          "label": {"tr": "Sandalla altı sekizlik yolla: satır boş kalsın.", "en": "Send six pieces of eight across, and have the line left empty."},
           "requires": [
             {"state": "company.cash", "operator": "greater_than_or_equal", "value": 6}
           ],
@@ -708,13 +708,13 @@
             {"op": "fact", "id": "fact.bribe_from_chest", "visibility": "witnesses_only"}
           ],
           "result": {
-            "tr": "Parayı aldı, iki satırın arasında bir parmak boşluk bıraktı. Filika dönerken oraya ne yazmasını istediğinizi sordu.",
+            "tr": "Parayı aldı, iki satırın arasında bir parmak boşluk bıraktı. Sandal dönerken oraya ne yazmasını istediğinizi sordu.",
             "en": "Between two lines he left a finger's breadth of white. As the boat pulled away he called to ask what you would like there."
           }
         },
         {
           "id": "fetch_the_sheet",
-          "label": {"tr": "Filikayı indir, o kâğıdı bana getir.", "en": "Lower the boat and bring me that sheet."},
+          "label": {"tr": "Sandalı indir, o kâğıdı bana getir.", "en": "Lower the boat and bring me that sheet."},
           "requires": [
             {"state": "pressure.stage", "operator": "greater_than_or_equal", "value": 4}
           ],

@@ -23,6 +23,20 @@ Karakterler oyuncuya sırlarıyla tanıtılmaz. Sırlar yalnız yaylarda ve çar
 
 Beşinin de haklı olduğu günler vardır. Hiçbiri danışman, hiçbiri düşman değildir. Beşi de bir şey saklar, tıpkı senin gibi. Oyunun gizli sorusu budur: herkesin bir 41. sayfası varken kim kimden dürüstlük isteyebilir?
 
+**Ten ve saç (çizer için).** Ten rampasının renkleri `ui-tokens.json` `world_ramps` içindedir. Aynı bilgi `characters.json` `visual.costume` alanında da durur.
+
+| Kişi | Ten rampası | Saç |
+|---|---|---|
+| Mercer | `skin_weathered` | gri, kısa kesilmiş |
+| Shaw | `skin_weathered` | koyu kestane, ensede bağlı |
+| Baptiste | `skin_deep` | siyah, kısa; şakakları kır |
+| Cole | `skin_brown` | seyrek, kırlaşmış |
+| Rooke | `skin_weathered` | düz kahverengi, ensede bağlı |
+| Harrow | `skin_weathered` | kır, düzgün taranmış |
+
+- Altı satır da öneridir (`approval: owner`): sahibin onayını bekler. Onaydan önce büstleri ve jetonları çizilmez.
+- Ten ve saç kişiyi tanıtır, huyunu anlatmaz. Kimsenin sayısını, kartını ya da olasılığını değiştirmez ([01](01-dunya-ve-hikaye.md) Bölüm 10).
+
 ## 2. Değişmez gerçekler
 
 Aşağıdaki bilgiler hiçbir olayda ya da sahnede değiştirilemez.

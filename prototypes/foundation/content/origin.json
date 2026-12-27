@@ -576,8 +576,8 @@
                 "en": "Tell Shaw to open the locker in the cabin."
               },
               "result": {
-                "tr": "Dolapta dördüncü keseden altı sekizlik kalmıştı. Gerisinin nereye gittiğini Harrow söylemedi.",
-                "en": "Six pieces of the fourth purse were still in the locker. Harrow would not say where the rest had gone."
+                "tr": "Dolabın kapağı bir topçunun elini ezdi. İçinde dördüncü keseden altı sekizlik kalmıştı. Gerisinin nereye gittiğini Harrow söylemedi.",
+                "en": "The locker door trapped a gunner's hand. Six pieces of the fourth purse were still inside. Harrow would not say where the rest had gone."
               },
               "effects": [
                 {
@@ -1665,8 +1665,8 @@
                 "en": "Shaw. The door."
               },
               "result": {
-                "tr": "Kapı ikinci omuzda açıldı. Harrow oturuyordu. “İçeriden iyi kapanmaz” dedi, “söylemiştim.”",
-                "en": "The door went at the second shoulder. Harrow was sitting down. “It never did shut properly,” he said. “I told you that.”"
+                "tr": "Kapı ikinci omuzda açıldı, vuran topçunun kolu da çıktı. Harrow oturuyordu. “İçeriden iyi kapanmaz” dedi, “söylemiştim.”",
+                "en": "The door went at the second shoulder and left a gunner with his arm out of joint. Harrow was sitting down. “It never did shut properly,” he said. “I told you that.”"
               },
               "effects": [
                 {
@@ -1805,8 +1805,12 @@
         "id": "promise_the_first_chase",
         "requires": [],
         "text": {
-          "tr": "Topçulara söz ver: ilk olağan ya da büyük gemiyi biz alacağız.",
-          "en": "Promise the gunners the first fair target we meet."
+          "tr": "Topçulara söz ver: olağan ya da zor bir hedefi alacağız.",
+          "en": "Promise the gunners we will take a fair target or a hard one."
+        },
+        "text_first_run": {
+          "tr": "Topçulara söz ver: önümüze çıkan ilk gemiyi biz alacağız.",
+          "en": "Give the gunners your word: the first ship we meet is ours."
         },
         "result": {
           "tr": "Shaw güldü ve kendi adaylığından üç oy eksildi. Saydı da.",
@@ -1819,8 +1823,12 @@
             "to": "crew.shaw",
             "due_watches": 12,
             "text": {
-              "tr": "Olağan ya da daha büyük bir gemiyle dövüş ve kazan.",
-              "en": "Fight a fair target or better, and beat her."
+              "tr": "Olağan veya zor bir hedefi ele geçir ya da bir devriyeyi yen.",
+              "en": "Take a fair or hard target, or beat a Crown patrol."
+            },
+            "text_first_run": {
+              "tr": "Karşına çıkan bir gemiyi ele geçir.",
+              "en": "Meet a ship and take her."
             }
           },
           {

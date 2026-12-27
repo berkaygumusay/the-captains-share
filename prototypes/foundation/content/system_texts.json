@@ -25,6 +25,10 @@
     "named_crew": "Log lines, no speaker. {name} is the one of the five who was hit; the rule is politics.json named_crew_state. injured is read in the aftermath, {watches} is the number of Watches the person stays off duty as things stand; the button of aftermath.tend_wounded shows what the order changes. recovered is read at the start of the first Watch back. dead is read in the aftermath, right after characters.json arc.if_lost (or its variant), which already says that the person has died.",
     "combat": "Forecast lines on the combat screen, shown before the loss can happen. {threshold} is the Crew loss of this battle that touches {name}. named_risk_again replaces named_risk when this hit would kill the person."
   },
+  "content_note": {
+    "tr": "Bu oyun deniz savaşını, yaralanmayı ve ameliyatı, ölümü, köleliği, sömürge şiddetini ve zorlamayı anlatır. Cinsel şiddet yoktur. Yaralar ayrıntısıyla gösterilmez.",
+    "en": "This game deals with sea battle, injury and surgery, death, slavery, colonial violence and coercion. There is no sexual violence, and wounds are not shown in detail."
+  },
   "petitions": [
     {
       "grievance": "grievance.coward_command",
@@ -110,14 +114,14 @@
       "grievance": "grievance.wasted_lives",
       "presented": {
         "crew.baptiste": { "tr": "Adlarını alt alta yazdım, Kaptan. Karşılarında ne kazandığımız yazacaktı, o sütun boş kaldı. Doldurur musunuz?", "en": "I have written their names one under another, Captain. The next column is for what we gained. It is empty. Would you fill it in?" },
-        "cohort.deckhands": { "tr": "Hamakları sardık, kaç tane olduğu burada yazıyor, Kaptan. Yan hamakta yatanlar imzaladı.", "en": "We've rolled up the hammocks, Captain, and how many is written here. It's the men who slept next to them that signed." }
+        "cohort.deckhands": { "tr": "Vurulanları saydık, kaç kişi olduğu burada yazıyor, Kaptan. Yan hamakta yatanlar imzaladı.", "en": "We've counted the men who were hit, Captain, and how many is written here. It's the ones in the next hammocks that signed." }
       },
       "answers": [
         {
           "resolution": "pay_the_families",
-          "label": { "tr": "Ailelerine kasadan para gönder.", "en": "Send money from the chest to their families." },
+          "label": { "tr": "Vurulanların ailelerine kasadan para gönder.", "en": "Send money from the chest to the families of the men who were hit." },
           "reply": {
-            "crew.baptiste": { "tr": "Baptiste her keseye bir ad yazdı. Birinin yalnız köyünü biliyordu, onun kesesine köyü yazdı.", "en": "Baptiste put a name on each purse. For one of the men he had only a village, and he wrote that." }
+            "crew.baptiste": { "tr": "Baptiste her keseye bir ad yazdı. Birinin ailesi yoktu, onun kesesi ilaç sandığında bekliyor.", "en": "Baptiste put a name on each purse. One of the men had no family, and his is waiting in the medicine chest." }
           }
         },
         {
@@ -314,9 +318,9 @@
         },
         {
           "resolution": "extra_ration",
-          "label": { "tr": "Bir fıçı aç, bu akşam ikişer kâse verilsin.", "en": "Broach a cask. Two bowls each tonight." },
+          "label": { "tr": "“Bir fıçı açtıracağım. İkişer kâse dağıtılacak.”", "en": "“I'll have a cask broached. Two bowls each.”" },
           "reply": {
-            "crew.mercer": { "tr": "İkinci kâsede konuşmaya başladılar. Mercer en son aldı ve kazanın dibini sıyırdı.", "en": "Over the second bowl they began to talk. Mercer filled his own last and scraped the bottom of the pot." }
+            "crew.mercer": { "tr": "“Fazladan tayın dağıtılsın, bunu cevaplanmış sayarım” dedi Mercer. Dilekçeyi katladı, kazanın başındakilere kâselerini hazır tutmalarını söyledi.", "en": "“Give the extra ration and I'll call this answered,” said Mercer. He folded the petition and told the hands at the kettle to keep their bowls by them." }
           }
         }
       ],
@@ -345,7 +349,7 @@
           "resolution": "give_cole_a_watch",
           "label": { "tr": "“Bir vardiya senin. Ne lazımsa sök, çak.”", "en": "“Take a Watch for it. Tear out and nail down what you must.”" },
           "reply": {
-            "crew.cole": { "tr": "İki kişi istedi. Üçüncüyü geri gönderdi, adımı ağırmış. Çekiç sesi gece yarısını geçti.", "en": "He asked for two men and sent a third away because he walked too hard. The hammering went on past midnight." }
+            "crew.cole": { "tr": "“İki kişi ver. Üçüncüyü istemem, adımı ağır” dedi Cole. Takımlarını ambar ağzına dizdi, vardiyasını bekliyor.", "en": "“Two men. Not the third, he walks too hard,” said Cole. He has laid out his tools by the hatch and is waiting for his Watch." }
           }
         }
       ],
@@ -394,7 +398,7 @@
       "answers": [
         {
           "resolution": "settle_accounts",
-          "label": { "tr": "“Hesabı kapatıyoruz. Son seferi konuşalım.”", "en": "“We'll close the account. Let's talk about the last voyage.”" },
+          "label": { "tr": "“Payım yettiği gün hesabı kapatacağız.”", "en": "“The day my share is enough, we close the account.”" },
           "reply": {
             "crew.mercer": { "tr": "Mercer ipin boştaki ucunu sicimle sardı. Halat daha uzamayacaksa böyle yapılır.", "en": "Twine came out of Mercer's pocket, and he bound the loose end of the cord, as you do with a rope that isn't going to get any longer." }
           }
@@ -754,7 +758,7 @@
     "open_promise": {
       "pay": {
         "label": { "tr": "Bu sözü kendi payından öde: {amount} sekizlik.", "en": "Pay for this promise out of your own share: {amount} pieces of eight." },
-        "reply": { "tr": "{to} parayı saydı, sözünü bir kere daha yüksek sesle söyledi ve üstünü çizdi.", "en": "{to} counted the money, said your promise over once more, aloud, and struck it through." }
+        "reply": { "tr": "{to} parayı saydı, verdiğin sözü bir kere daha yüksek sesle söyledi ve üstünü çizdi.", "en": "{to} counted the money, said your promise over once more, aloud, and struck it through." }
       },
       "refuse": {
         "label": { "tr": "“O söz tutulmadı. Öyle yazılsın.”", "en": "“That promise wasn't kept. Let it be written so.”" },
@@ -944,7 +948,7 @@
         {
           "opens": "surrender",
           "speaker": null,
-          "text": { "tr": "Bayrağı indirebilirsin. Gemi kurtulur ama tayfa unutmaz; ikincisi oylama getirir.", "en": "You may strike your colours. The ship lives, but the crew remembers, and a second time brings a vote." }
+          "text": { "tr": "“Teslim ol” dersen bayrak iner, gemi kurtulur. Ama tayfa unutmaz; ikincisi oylama getirir.", "en": "“Strike your colours” ends the fight. The ship lives, but the crew remembers, and a second time brings a vote." }
         }
       ]
     },
@@ -1029,7 +1033,7 @@
         {
           "opens": "every division stance",
           "speaker": null,
-          "text": { "tr": "Artık birini ödüllendirebilir ya da bir kese saklayabilirsin. Ödülü rakibi görür, keseyi Rooke.", "en": "You may now reward one person or hide a purse. His rival sees the reward. Rooke sees the purse." }
+          "text": { "tr": "Bölüşmede birini ödüllendirmek ya da bir kese saklamak da var. Ödülü rakibi görür, keseyi Rooke.", "en": "A division also lets you reward one person or hide a purse. His rival sees the reward, Rooke the purse." }
         },
         {
           "opens": "vote forecast",
@@ -1059,7 +1063,7 @@
         {
           "opens": "settle accounts",
           "speaker": null,
-          "text": { "tr": "Son sefer ateş altında başlar. Gövdeden ne kadar gideceğini oku, hesabı kapatmadan önce onar.", "en": "The final voyage begins under fire. Read how much Hull it will cost, and repair before you close." }
+          "text": { "tr": "Son sefer ateş altında başlar. Kapatınca gemi bu limanın ve kasanın yettiği kadar onarılır. Kaç Gövdeyle çıkacağını önce oku.", "en": "The final voyage starts under fire. Closing repairs what port and money allow. First read what Hull she'll have." }
         }
       ]
     }

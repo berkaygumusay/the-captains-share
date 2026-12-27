@@ -928,7 +928,7 @@
         "en": "Whisper"
       },
       "world_sign": {
-        "tr": "Adınız soruluyor, ama kimse yazmıyor.",
+        "tr": "Adın soruluyor, ama kimse yazmıyor.",
         "en": "People are asking your name. Nobody is writing it down."
       },
       "deck_line": {
@@ -960,7 +960,7 @@
         "en": "Patrol"
       },
       "world_sign": {
-        "tr": "HMS Warden'a sizin için yazılı emir verildi. Artık denizde sizi arayan bir kişi var ve adı Vail.",
+        "tr": "HMS Warden'a senin için yazılı emir verildi. Artık denizde seni arayan bir kişi var ve adı Vail.",
         "en": "HMS Warden has written orders, and you are in them. There is a man at sea whose task you are, and his name is Vail."
       },
       "deck_line": {
@@ -992,7 +992,7 @@
         "en": "Blockade"
       },
       "world_sign": {
-        "tr": "Limanların ağzında gemiler bekliyor. Kovalamıyorlar. Susayacağınızı biliyorlar.",
+        "tr": "Limanların ağzında gemiler bekliyor. Kovalamıyorlar. Suyunun biteceğini biliyorlar.",
         "en": "There are ships waiting off the harbours. They don't chase. They know you will need water."
       },
       "deck_line": {
@@ -1217,11 +1217,15 @@
         "handler": "memory.the_dead",
         "pick_first": [
           {
-            "when": "the run's count of dead is 1 or more (economy.json injury_compensation.dead_rule); {count} is that number",
+            "when": "the run ended in sunk_in_combat; {count} as in the next entry, and the last battle adds nobody to it, because a ship that sinks has no aftermath",
+            "line": "the_dead_sunk"
+          },
+          {
+            "when": "the run's count of dead (economy.json injury_compensation.dead_rule) plus the named crew who have died is 1 or more; {count} is that sum",
             "line": "the_dead"
           },
           {
-            "when": "nobody died",
+            "when": "the count of dead is 0 and none of the five has died",
             "line": "the_dead_none"
           }
         ]
@@ -1236,20 +1240,20 @@
     },
     "memory_lines": {
       "promise_kept": {
-        "tr": "{to} sözünü tuttuğunu söyleyecek: “{promise_text}”",
-        "en": "{to} will say you kept your word: “{promise_text}”"
+        "tr": "Tuttuğun son sözü senden {to} almıştı: “{promise_text}”",
+        "en": "The last promise you kept was made to {to}: “{promise_text}”"
       },
       "promise_broken": {
-        "tr": "{to} şu cümleyi unutmadı: “{promise_text}”",
-        "en": "{to} has not forgotten this sentence: “{promise_text}”"
+        "tr": "Bozduğun son sözü senden {to} almıştı: “{promise_text}”",
+        "en": "The last promise you broke was made to {to}: “{promise_text}”"
       },
       "promise_none": {
         "tr": "Kimseye söz vermedin. Bunu da fark ettiler.",
         "en": "You never gave anyone your word. They noticed that too."
       },
       "division_waived": {
-        "tr": "Bir gün masadan eli boş kalktın. O günü en çok güverteciler anlatıyor.",
-        "en": "There was a day you left the table with nothing. The deckhands tell that one more than any other."
+        "tr": "Bir gün masadan hakkından azıyla kalktın. O günü en çok güverteciler anlatıyor.",
+        "en": "There was a day you took less from the table than was yours. The deckhands tell that one more than any other."
       },
       "division_concealed": {
         "tr": "Deftere girmeyen bir kese vardı. Hangi gün olduğu, sayfadaki boşluktan belli.",
@@ -1286,6 +1290,10 @@
       "the_dead": {
         "tr": "Dönmeyenler: {count}. Baptiste'in listesinde adları var.",
         "en": "Those who didn't come back: {count}. Their names are on Baptiste's list."
+      },
+      "the_dead_sunk": {
+        "tr": "Son savaştan önce ölenler: {count}. Ondan sonrasını kimse yazmadı.",
+        "en": "Dead before the last fight: {count}. Nobody wrote down the rest."
       },
       "the_dead_none": {
         "tr": "Baptiste'in listesine kimse eklenmedi. Listeyi sana gösterdi, boş yerini.",
@@ -1369,8 +1377,8 @@
           "en": "There was an old fire-pit on the beach where they left you. It might have been Harrow's. You didn't ask."
         },
         "flag.harrow_aboard": {
-          "tr": "Harrow'u nasıl indirdiyseniz seni de öyle indirdiler: önce sandığı uzattılar, sonra elini tuttular.",
-          "en": "They did it the way it had been done for Harrow: first the sea-chest, then a hand to steady you."
+          "tr": "Harrow'u nasıl indirdiyseniz seni de öyle indirdiler: herkesin önünde, kimse bağırmadan.",
+          "en": "They put you off the way you had put Harrow off, with everyone watching and nobody shouting."
         },
         "flag.harrow_lost": {
           "tr": "Sandala binerken kimin aklından ne geçtiğini gördün. Harrow'a verdiğiniz sandal geri gelmemişti.",

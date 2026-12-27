@@ -27,10 +27,12 @@
         "fact.waited_for_dark",
         "fact.enemy_escaped",
         "fact.enemy_sunk_no_prize",
+        "fact.surrendered_first",
+        "fact.surrendered_again",
         "fact.guns_stayed_cold"
       ],
       "broken_by_facts": ["fact.wasted_lives", "fact.heavy_casualties"],
-      "note": "Baptiste states the measure himself: the list after the next fight. Any fight without heavy or wasted losses keeps it; so do two voyages without one. Test broken_by_facts before kept_by_facts when one battle writes both."
+      "note": "Baptiste states the measure himself: the list after the next fight. Any fight without heavy or wasted losses keeps it, one that ends in a surrender included; so do two voyages without a fight. Which list is tested first when one battle writes facts from both: ../voyage.json promise_resolution."
     }
   ],
   "crew_scenes": [
@@ -82,8 +84,8 @@
               "to": "crew.mercer",
               "due_watches": 8,
               "text": {
-                "tr": "Sıradaki bölüşmeyi direğin dibinde yüksek sesle okut.",
-                "en": "Have the next division read aloud at the foot of the mast."
+                "tr": "Sekiz vardiya içinde bir bölüşme yap. Mercer onu direkte okutacak.",
+                "en": "Hold a division within eight Watches. Mercer will have it read at the mast."
               }
             },
             {"op": "trust", "who": "cohort.deckhands", "delta": 1},
@@ -718,7 +720,7 @@
               "id": "promise.baptiste_hours_warning",
               "to": "crew.baptiste",
               "due_watches": 12,
-              "text": {"tr": "Baptiste'e haber ver: sıradaki dövüşte 12 kişiden az kaybet.", "en": "Warn Baptiste in time: lose fewer than 12 hands in the next fight."}
+              "text": {"tr": "Sıradaki dövüşte kaybın 12 kişiyi bulmasın; ganimet alırsan sınır 16.", "en": "Next fight: lose fewer than 12 hands, or 16 if you take a prize."}
             },
             {"op": "resource", "target": "ship.readiness", "delta": -1}
           ],

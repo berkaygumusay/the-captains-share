@@ -240,8 +240,8 @@
           "en": "Tall, thin, leaning slightly forward, shoulders as level as a yard."
         },
         "costume": {
-          "tr": "Solmuş mavi denizci ceketi, kısa kesilmiş gri saç, boynunda porsun düdüğü. Düdüğü hiç çalmaz.",
-          "en": "Faded blue sea-jacket, cropped grey hair, a boatswain's call round his neck. He never blows it."
+          "tr": "Solmuş mavi denizci ceketi, kısa kesilmiş gri saç, boynunda porsun düdüğü. Düdüğü hiç çalmaz. Ten rampası `skin_weathered` (ten ve saç `approval: owner`).",
+          "en": "Faded blue sea-jacket, cropped grey hair, a boatswain's call round his neck. He never blows it. Skin ramp `skin_weathered` (skin and hair `approval: owner`)."
         },
         "prop": {
           "tr": "Düğümlü çetele ipi. Her düğüm bir kişinin payı.",
@@ -653,8 +653,8 @@
           "en": "Broad shoulders, head thrown back, always turning his right side to you."
         },
         "costume": {
-          "tr": "Kolları kesilmiş kırmızı yelek, barut lekeli beyaz gömlek, belinde kısa fitil çubuğu.",
-          "en": "A red waistcoat with the sleeves cut off, a powder-stained shirt, a short linstock at his belt."
+          "tr": "Kolları kesilmiş kırmızı yelek, barut lekeli beyaz gömlek, belinde kısa fitil çubuğu. Saçı koyu kestane, ensede bağlı. Ten rampası `skin_weathered` (ten ve saç `approval: owner`).",
+          "en": "A red waistcoat with the sleeves cut off, a powder-stained shirt, a short linstock at his belt. Dark chestnut hair, tied at the nape. Skin ramp `skin_weathered` (skin and hair `approval: owner`)."
         },
         "prop": {
           "tr": "Sol yanağında barut benekleri. Elinde hep bir şey çevirir: zar, tapa, bozuk para.",
@@ -1063,8 +1063,8 @@
           "en": "Upright, narrow-shouldered, long-fingered. He holds his clean hands in front of him."
         },
         "costume": {
-          "tr": "Koyu tenli, şakakları kırlaşmış bir adam. Kahverengi önlük altında iyi dikilmiş siyah yelek. Burna takılan sapsız yuvarlak gözlük, köprüsü telle onarılmış.",
-          "en": "A dark-skinned man, grey at the temples. A well-cut black waistcoat under a brown apron. Round nose spectacles without side arms, the bridge mended with wire."
+          "tr": "Koyu tenli, şakakları kırlaşmış bir adam. Kahverengi önlük altında iyi dikilmiş siyah yelek. Burna takılan sapsız yuvarlak gözlük, köprüsü telle onarılmış. Saçı kısa ve siyah. Ten rampası `skin_deep` (ten ve saç `approval: owner`).",
+          "en": "A dark-skinned man, grey at the temples. A well-cut black waistcoat under a brown apron. Round nose spectacles without side arms, the bridge mended with wire. Short black hair. Skin ramp `skin_deep` (skin and hair `approval: owner`)."
         },
         "prop": {
           "tr": "Küçük, meşin kaplı defter: liste.",
@@ -1471,8 +1471,8 @@
           "en": "Small, stooped, big-handed, always touching some part of the ship."
         },
         "costume": {
-          "tr": "Talaş rengi önlük, kulağının arkasında kurşun kalem, sol başparmağında tırnak yok. Çıplak ayak.",
-          "en": "A sawdust-coloured apron, a lead pencil behind his ear, no nail on the left thumb. Barefoot."
+          "tr": "Talaş rengi önlük, kulağının arkasında kurşun kalem, sol başparmağında tırnak yok. Çıplak ayak. Saçı seyrek ve kırlaşmış. Ten rampası `skin_brown` (ten ve saç `approval: owner`).",
+          "en": "A sawdust-coloured apron, a lead pencil behind his ear, no nail on the left thumb. Barefoot. Thin hair, going grey. Skin ramp `skin_brown` (skin and hair `approval: owner`)."
         },
         "prop": {
           "tr": "Tahta tokmak. Vurmak için değil, dinlemek için.",
@@ -1877,8 +1877,8 @@
           "en": "A thin young man who stands sideways and shields his case with his body."
         },
         "costume": {
-          "tr": "Gemiye fazla iyi bir gri ceket, dirsekleri parlamış. Sağ manşeti mürekkepli. Ayakkabıları her zaman temiz.",
-          "en": "A grey coat too good for the ship and shiny at the elbows. Ink on the right cuff. His shoes are always clean."
+          "tr": "Gemiye fazla iyi bir gri ceket, dirsekleri parlamış. Sağ manşeti mürekkepli. Ayakkabıları her zaman temiz. Saçı düz kahverengi, ensede bağlı. Ten rampası `skin_weathered` (ten ve saç `approval: owner`).",
+          "en": "A grey coat too good for the ship and shiny at the elbows. Ink on the right cuff. His shoes are always clean. Straight brown hair, tied at the nape. Skin ramp `skin_weathered` (skin and hair `approval: owner`)."
         },
         "prop": {
           "tr": "Kilitli yassı evrak çantası. İçinde iki defter.",
@@ -2268,8 +2268,8 @@
         "en": "Upright, broad, hands behind his back. Outside the cabin he looks smaller."
       },
       "costume": {
-        "tr": "Köken sahnelerinde bakımlı lacivert ceket, bir düğmesi eksik. Düştükten sonra düz gri bir ceket; lacivert olan kamarada kalır. Ellerinde yüzük izi, yüzük yok.",
-        "en": "In the origin scenes, a well-kept navy coat with one button gone. After his fall, a plain grey one; the navy coat stays in the cabin. The mark of a ring, and no ring."
+        "tr": "Köken sahnelerinde bakımlı lacivert ceket, bir düğmesi eksik. Düştükten sonra düz gri bir ceket; lacivert olan kamarada kalır. Ellerinde yüzük izi, yüzük yok. Saçı kır, düzgün taranmış. Ten rampası `skin_weathered` (ten ve saç `approval: owner`).",
+        "en": "In the origin scenes, a well-kept navy coat with one button gone. After his fall, a plain grey one; the navy coat stays in the cabin. The mark of a ring, and no ring. Grey hair, neatly combed. Skin ramp `skin_weathered` (skin and hair `approval: owner`)."
       },
       "prop": {
         "tr": "Aşınmış pirinç bir kumpas. Kaptan bunu miras alır.",

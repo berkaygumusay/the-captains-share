@@ -1,6 +1,6 @@
-# İçerik şeması: olay, zincir, sahne, temas, toparlanma, gözlem, kapanış; kişiler, limanlar, köken
+# İçerik şeması: olay, zincir, sahne, temas, toparlanma, gözlem, kapanış; kişiler, limanlar, köken, sözlük
 
-Bu belge yazarlar içindir. Burada yazan biçime uyan her dosya oyuna girer. Uymayanı `tools/verify_foundation.py` satırıyla gösterir. `content/` altındaki her dosyanın her alanı bu belgede yazar; burada adı olmayan alan hatadır. Bölüm 4–10 yazarların yedi listesini, 14–17 kendi biçimi olan dört dosyayı anlatır.
+Bu belge yazarlar içindir. Burada yazan biçime uyan her dosya oyuna girer. Uymayanı `tools/verify_foundation.py` satırıyla gösterir. `content/` altındaki her dosyanın her alanı bu belgede yazar; burada adı olmayan alan hatadır. Bölüm 4–10 yazarların yedi listesini, 14–18 kendi biçimi olan beş dosyayı anlatır.
 
 Yetki: [omurga](../../../docs/foundation/00-omurga.md) Bölüm 10. Kuralların nedeni: [05 Sefer, olay, ilerleme](../../../docs/foundation/05-sefer-olay-ilerleme.md). Dil ve hassas konular: [01 Dünya ve hikâye](../../../docs/foundation/01-dunya-ve-hikaye.md) Bölüm 9 ve 10. Kişiler ve hazır sahne kimlikleri: [02 Karakterler](../../../docs/foundation/02-karakterler.md).
 
@@ -36,7 +36,7 @@ Yalnızca tam sayı kullanılır. Bilinmeyen alan hatadır. Bir alan boşsa `[]`
 
 ### 3.1 Kimlik
 
-`önek.kisa_ingilizce_ad`. Küçük harf, rakam, alt çizgi. Önekler: `event`, `chain`, `scene`, `contact`, `recovery`, `observation`, `epilogue`, `flag`, `promise`, `fact`, `grievance`, `card`. Bir kimlik bütün dosyalarda bir kez tanımlanır. Seçenek kimliği öneksizdir ve kendi olayının içinde tektir: `haul_it_up`.
+`önek.kisa_ingilizce_ad`. Küçük harf, rakam, alt çizgi. Önekler: `event`, `chain`, `scene`, `contact`, `recovery`, `observation`, `epilogue`, `flag`, `promise`, `fact`, `grievance`, `card`, `term`. Bir kimlik bütün dosyalarda bir kez tanımlanır. Seçenek kimliği öneksizdir ve kendi olayının içinde tektir: `haul_it_up`.
 
 ### 3.2 Metin
 
@@ -48,9 +48,9 @@ Her metin `{"tr": "...", "en": "..."}` olur. İki dil de doludur. Sınırı aşa
 | Olay ve toparlanma `body` | 60 |
 | `setting`, `first_sight`, `identified` | 35 |
 | Konuşma satırı | 25 |
-| Seçenek `label`, söz `text` | 14 |
+| Seçenek `label`, söz `text`, ikisinin `text_first_run` hâli | 14 |
 | `result`, `reply`, kapanış metni | 35 |
-| Gözlem | 25 |
+| Gözlem, sözlük açıklaması | 25 |
 | `flag_shown` | 8 |
 
 **Yer tutucular.** Yalnızca şunlar: `{captain_name}`, `{ship}`, `{port}`, `{region}`, `{speaker}`, `{other}`, `{third}`, `{enemy}`, `{count}`, `{amount}`, `{watches}`, `{to}`, `{promise_text}`, `{value}`, `{threshold}`, `{percent}`, `{services}`, `{name}`, `{date}`, `{place}`. İngilizce metinde ayrıca `{captain.they}`, `{captain.them}`, `{captain.their}`.
@@ -62,6 +62,7 @@ Bazı adlar tek bir yerde geçer ve başka yerde yazılmaz:
 | Bölüm 16.4'ün listesi | Son ekranı, `ports.json` `endings` |
 | `{crew_count}` | Limandaki tanıdığın sözü, `ports.json` `people[].line`: bugünkü Tayfa |
 | `{missing}` | `progression.json` `abandoned_run`: eşiğe kaç sekizlik kaldığı |
+| `{min}`, `{max}` | Sefer kartı, `difficulty.json` görünürlük satırı: aralığın iki ucu |
 
 - İki dilde aynı yer tutucular bulunur.
 - Türkçede ek yapıştırılmaz: "`{port}'a`" hatadır. Ya hâl eki yer tutucunun içine yazılır (`{port:dat}`; haller `nom acc dat loc abl gen`) ya da cümle ek istemeyecek biçimde kurulur. `{captain_name}` hâl almaz.
@@ -92,7 +93,7 @@ Bir listedeki koşulların **hepsi** tutmalıdır. Boş liste "her zaman" demekt
 
 `captain.share` koşulu yasal pay ile saklı kesenin **toplamına** bakar, çünkü bedeli de ikisi birlikte öder: önce kese, sonra pay ([economy.json](../economy.json) `ledger_extension.effect_postings`).
 
-Bazı bayrakları oyun kendisi yazar; içerik onları yalnızca okur: `flag.arc_<kişi>_1` ve `_2` (yay adımı bitti), `flag.arc_lead_<kişi>`, `flag.arrested`, `flag.flagship_changed` (gemi değişti, [05](../../../docs/foundation/05-sefer-olay-ilerleme.md) Bölüm 9.5).
+Bazı bayrakları oyun kendisi yazar; içerik onları yalnızca okur: `flag.arc_<kişi>_1` ve `_2` (yay adımı bitti), `flag.arc_lead_<kişi>`, `flag.arrested`, `flag.flagship_changed` (gemi değişti, [05](../../../docs/foundation/05-sefer-olay-ilerleme.md) Bölüm 9.5), `flag.purse_hidden` (gizli kese var: tam olarak `captain.concealed_hoard` 0'dan büyükken `true`). Kaptanın kendi kesesinden söz eden seçenek bu bayrağı okur; `flag.echo_short_count` keseyi değil, bir kez saklandığını söyler.
 
 ### 3.4 Etki
 
@@ -104,7 +105,7 @@ Etkiler yazıldığı sırayla uygulanır. Sınır dışı sayı hatadır.
 | `pillar` | `pillar`, `delta` | −2…2, 0 olamaz | `fairness`, `fortune`, `courage`, `seamanship` |
 | `trust` | `who`, `delta` | −2…2, 0 olamaz | Beş kişi veya üç grup. Kişi ölü veya ağır yaralıysa hiçbir şey yapmaz |
 | `pressure` | `delta` | −3…3, 0 olamaz | |
-| `promise` | `id`, `to`, `due_watches`, `text` | süre 4–12 | Bkz. 3.6 |
+| `promise` | `id`, `to`, `due_watches`, `text`; isteğe bağlı `text_first_run` | süre 4–12 | Bkz. 3.6 |
 | `resolve_promise` | `id`, `result` | `kept`, `broken` | Söz verilmemişse hiçbir şey yapmaz |
 | `grievance` | `definition`, `owner`, `severity` | şiddet 1–3 | Tanımlar `politics.json` içindedir, yeni tanım yazılmaz |
 | `resolve_grievance` | `definition` | | |
@@ -113,7 +114,7 @@ Etkiler yazıldığı sırayla uygulanır. Sınır dışı sayı hatadır.
 | `schedule` | `kind`, `id`, `after_watches` | 1–8 | `event`, `crew_scene`, `contact` |
 | `card` | `action`, `id` | `add`, `remove` | Kart `cards.json` içinde olmalı. `remove`: kart destede yoksa hiçbir şey olmaz. `add`: kopya sınırı doluysa hiçbir şey olmaz. İki durumda da seçenek panelinde bu etki gösterilmez |
 | `injury` | `count`, `grade` | 1–4 | `treatment`, `incapacitation`, `permanent_loss` |
-| `cargo` | `units`, `value` | 0–4 birim, 5–120 değer | İnsan asla yük olarak yazılmaz |
+| `cargo` | `units`, `value`; isteğe bağlı `cargo_class` | 0–4 birim, 5–120 değer | `cargo_class`: `economy.json` altı yük sınıfından biri. Yazılmazsa `ship_stores` sayılır (`economy.json` `cargo_defaults`). İnsan asla yük olarak yazılmaz |
 
 | `resource` hedefi | En az | En çok |
 |---|---:|---:|
@@ -143,12 +144,14 @@ Etkiler yazıldığı sırayla uygulanır. Sınır dışı sayı hatadır.
 
 Askıda söz bırakılmaz. İçerikte verilen her sözün cevabı iki yoldan biriyle gelir (dilekçeye verilen sözlerin kuralı `politics.json` içindedir, buraya yazılmaz):
 
-1. **Devam içeriği.** Sözü veren seçenek aynı etki listesinde bir `schedule` yazar. Çağrılan içerikte hem `kept` hem `broken` sonucu bulunur. `after_watches + 3`, `due_watches` değerini geçmez; çünkü zamanlanan içerik en geç üç vardiya gecikir.
+1. **Devam içeriği.** Sözü veren seçenek aynı etki listesinde bir `schedule` yazar. Çağrılan içerikte hem `kept` hem `broken` sonucu bulunur. `after_watches + 3`, `due_watches` değerinden küçüktür: zamanlanan içerik en geç üç vardiya gecikir, söz ise süresinin dolduğu vardiyanın başında bozulur.
 2. **Kural.** Dosyanın `promise_rules` listesine yazılır: `{ "id": "promise.first_chase", "kept_by_facts": ["fact.prize_taken"] }`. İsteğe bağlı alanlar: `kept_when` (koşul listesi), `broken_by_facts`, `note`. `voyage.json` ayrıca `kept_by_facts_first_run` yazar: bu olgular sözü yalnızca yeni oyuncunun ilk turunda tutar. İçerik dosyasında kullanılmaz.
 
 Kuralı yazılmış ama hiçbir seçeneğin vermediği söz de hatadır.
 
-Sözün `text` cümlesi, sözü tutan işi söyler (“İlk bölüşmede payının en az yarısından vazgeç”). Oyunda karşılığı olmayan bir iş isteme: “bir saat önce haber ver” yazarsan oyuncu olmayan bir düğme arar.
+Sözün `text` cümlesi, sözü tutan işi söyler (“İlk bölüşmede payının en az yarısından vazgeç”). Oyunda karşılığı olmayan bir iş isteme: “bir saat önce haber ver” yazarsan oyuncu olmayan bir düğme arar. Dilekçeye verilen sözde de aynı cümle vardır: `politics.json` içinde `kind` alanı `promise` olan her `resolutions[]` satırı `text` taşır. Oyun bu cümleyi dilekçe düğmesinin altında, açık sözler listesinde, hesap kapanırken ve son ekranında yazar.
+
+**İlk turun metni (`text_first_run`).** Yalnız `origin.json` içinde, bir seçenekte (`text` yanında) ve onun `promise` etkisinde bulunur; ikisi birlikte yazılır. `voyage.json` `first_run` yürürlükteyken `text` yerine okunur. Yalnız metindir: sözün ilk turda neyle tutulduğunu `voyage.json` `promise_rules` `kept_by_facts_first_run` söyler, metin de o işi anlatır.
 
 Süre dolunca tutulmamış söz kendiliğinden bozulur. Aynı anda en çok iki söz açık olur; üçüncü sözü isteyen seçenek oyunda kapalı görünür. Bu yüzden söz veren seçenek hiçbir zaman tek açık seçenek olamaz.
 
@@ -371,15 +374,16 @@ Son ekranının ana metni ve beş hatıra yuvası [ports.json](ports.json) için
 | `CNT-ID-001`, `002` | Biçimsiz veya yinelenen kimlik |
 | `CNT-REF-001`, `002` | Var olmayan veya uyumsuz başvuru |
 | `CNT-REF-003` | Uyarı: başvurulan içerik henüz yazılmadı |
+| `CNT-REF-004` | Paket listesinde olmayan paket bekleniyor, paketler birbirini bekliyor, boy ya da ölçüt numarası yanlış |
 | `CNT-DUP-001` | Aynı sayı, metin ya da liste iki dosyada farklı; bir kural iki yerde |
 | `CNT-RANGE-001` | Sınır dışı sayı |
 | `CNT-OPT-001…008` | Seçenek sayısı, hep açık seçenek yok, ödeme koşulu yok, etkisiz seçenek, uyarı: üstün seçenek, uyarı: `article_action` unutulmuş ceza, gizlenenlerden sonra 2'den az seçenek, `deaths` yazılmış ama Tayfa o kadar azalmıyor |
 | `CNT-HANDLER-001`, `002` | Kural cümlesinin işleyicisi yok ya da `07` TK-07 listesinde yok; kimlik biçimsiz, iki kez yazılmış ya da listede fazla |
 | `CNT-CHAIN-001…004` | Kopuk zincir, geri dönen zincir, ulaşılmayan halka, çağrılmayan devam içeriği |
 | `CNT-PROM-001`, `002` | Askıda söz, hiç verilmemiş sözün cevabı veya kuralı |
-| `CNT-FLAG-001`, `002` | Hiç yazılmayan bayrak okunuyor, uyarı: yazılan bayrak okunmuyor |
+| `CNT-FLAG-001…003` | Hiç yazılmayan bayrak okunuyor, uyarı: yazılan bayrak okunmuyor, içerik oyunun kendi bayrağını yazıyor (Bölüm 3.3) |
 | `CNT-RECOV-001` | Eksik veya bedelsiz çıkış |
-| `CNT-LOC-001…005` | Eksik dil, farklı yer tutucu, bilinmeyen yer tutucu, yapıştırılmış ek, uyarı: uzun metin |
+| `CNT-LOC-001…006` | Eksik dil, farklı yer tutucu, bilinmeyen yer tutucu, yapıştırılmış ek, uzun metin (yalnız kart yüzünde ve sözlükte hata, başka yerde uyarı), sözlük teriminin `match` listesi boş ya da küçük harfle değil |
 | `CNT-POL-001` | Uyarı: aynı etki iki kez yazılmış |
 | `CNT-PACE-001…004` | Süre bütçesi veya vardiya düzeni bozuk |
 | `CNT-BUDGET-002`, `CNT-FILE-001` | Eksik yedek, eksik dosya |
@@ -813,6 +817,7 @@ Aşağıdaki örnekler birbirine bağlıdır ve birim testinde denetçiden geçe
 | Toparlanma sahnesi | 14 | 7 | Her durumda iki; deniz ve liman ayrı yazılır |
 | Gözlem | 30 | 20 | Bilgi türü başına üç |
 | Kapanış | 24 | 9 | Yuva başına sekiz; dokuz yedek bunun içindedir |
+| Sözlük terimi | 85 | 60 | Bölüm 18 |
 
 Zincirin sahne veya temas olan halkaları için yeni sahne ya da temas açılmaz; 40 ve 20 sayılarının içinden kullanılır. `follow_up` türü bir sahne yazarsan bir `ordinary` sahnenin yerini alır. Bugün 42 sahne vardır: ikisi zincir devamıdır ve fazlalık kabul edildi. Hedef 40, taban 30 olarak kalır; yeni sahne eklenmez.
 
@@ -834,6 +839,7 @@ Bölüşmede, oylamada, dilekçede ve öğreticide tayfanın söylediği sözler
 | `moments` | `moment`, `facts`, `lines` | `first_surrender`, `retreat_saved`, `retreat_early`, `first_prize`, `first_death`, `promise_kept`, `promise_broken` |
 | `named_crew` | `injured`, `recovered`, `dead`: adı bilinen beş kişiden biri vurulunca, işine dönünce, ölünce okunan günlük satırı. Konuşanı yoktur | Üçü de |
 | `combat` | `named_risk`, `named_risk_again`: savaş ekranındaki uyarı. İkincisi, bu vuruş kişiyi öldürecekse okunur | İkisi de |
+| `content_note` | Tek metin: ana menüden önce açılan içerik notu ([08](../../../docs/foundation/08-gorsel-ses-arayuz.md) Bölüm 13, “İçerik notu”). En çok 35 sözcük, yer tutucusuz. Bölüm 3.8'deki etiketlerin konularını adıyla sayar | Tek metin |
 | `tutorial` | `at` ve `notes`: `opens`, `speaker`, `text`. Konuşan `crew.mercer` ya da `null` (günlük) | `voyage.json` `first_run.disclosure` içindeki her `opens` |
 
 İç alanlar:
@@ -986,7 +992,7 @@ Harrow sekiz oy verenden biri değildir, bu yüzden genel kimliği yoktur; `key`
 | `voice.address` | evet | metin | [DocOnly] | Kaptana hitabı |
 | `voice.rules` | evet | metin listesi | [DocOnly] | Konuşma kuralları |
 | `voice.samples[]` | evet | `context`, `line`; ikisi de metin | [DocOnly] | Örnek sözler. Oyuna girerse sayı ve ad yer tutucuya çevrilir |
-| `visual.silhouette`, `costume`, `prop`, `avoid` | evet | metin | [DocOnly] | Siluet, giysi, eşya, kaçınılacak tip |
+| `visual.silhouette`, `costume`, `prop`, `avoid` | evet | metin | [DocOnly] | Siluet, giysi, eşya, kaçınılacak tip. Saç ve ten rampası `costume` içindedir; yanında `approval: owner` yazıyorsa öneridir ve sahibin onayından önce çizilmez |
 | `visual.accent_colour` | evet | `#RRGGBB` | [DocOnly] | `ui-tokens.json` `world_ramps` içindeki bir renk olmak zorundadır |
 | `visual.expressions[]` | kaptan dışında evet | `id` ve `tr`, `en` | kural | `id`, varlık listesindeki durum adıdır. Sahne satırının `expression` ve kökenin `bust.expression` değeri buradan seçilir. İlk satır varsayılan yüzdür. Metni çizer içindir |
 
@@ -1057,7 +1063,7 @@ Harrow'un ilk dört ifadesi (`authority`, `caught`, `pride`, `tired`) lacivert c
 | `memory_slot_rule` | metin | [DocOnly] | Beş yuvanın kuralı, insan için |
 | `memory_slots[]` | beş satır, yazıldığı sırayla | kural | `slot` (`promise`, `division`, `harrow_echo`, `crew_stance`, `the_dead`), `handler`, `pick_first` |
 | `memory_slots[].pick_first[]` | `when`, `line` | kural | Yukarıdan aşağı ilk tutan seçilir. `when` İngilizce bir cümledir ve satırın `handler` işleyicisi onu uygular. `line`, `memory_lines` anahtarıdır. Hiçbiri tutmazsa yuva atlanır |
-| `memory_lines` | tablo: anahtar satır adı, değer metin | ekran | `promise_kept`, `promise_broken`, `promise_none`, `division_waived`, `division_concealed`, `division_fair`, `division_never`, `echo_0`, `echo_1_2`, `echo_3_4`, `stance_for`, `stance_against`, `the_dead`, `the_dead_none` |
+| `memory_lines` | tablo: anahtar satır adı, değer metin | ekran | `promise_kept`, `promise_broken`, `promise_none`, `division_waived`, `division_concealed`, `division_fair`, `division_never`, `echo_0`, `echo_1_2`, `echo_3_4`, `stance_for`, `stance_against`, `the_dead`, `the_dead_sunk`, `the_dead_none`. `the_dead_sunk` yalnız gemi battıysa okunur ve yuvanın ilk satırıdır; `the_dead_none` ancak ölü sayısı 0 ise ve beş kişiden hiçbiri ölmediyse |
 | `crew_lines` | `handler` ve dört cümle | kural | `victory`, `deposed_by_vote`, `sunk_in_combat`: o sonda beş kişinin hangi satırı okunur. `short_ending_band`: `high`, `middle`, `low` sınırları |
 | `sunk_in_combat`, `deposed_by_vote`, `victory` | aşağıda | ekran | Üç sonun metni |
 
@@ -1098,7 +1104,7 @@ Tur bir köken şablonuyla başlar: şablonun iki ya da üç kararı oynanır, s
 | `title`, `situation` | evet | evet | metin | ekran | `situation` olay gövdesinin sınırına uyar (60 sözcük) |
 | `art` | evet | evet | Bölüm 3.9 | ekran | |
 | `bust` | evet | evet | `{ "who", "expression" }` veya `null` | ekran | Metnin yanındaki tek yüz. `who`: beş kişiden biri ya da `harrow`. `expression`: o kişinin `visual.expressions[].id` değeri. `null`: yüz gösterilmez |
-| `options[]` | 2–5 | 2–5 | seçenek | kural ve ekran | `id`, `requires`, `text`, `result`, `effects` |
+| `options[]` | 2–5 | 2–5 | seçenek | kural ve ekran | `id`, `requires`, `text`, `result`, `effects`; isteğe bağlı `text_first_run` (Bölüm 3.6) |
 | `after_text` | yok | evet | metin | ekran | Hangi seçenek seçilirse seçilsin, sonuçtan sonra okunur |
 | `after_effects` | yok | evet | etki listesi | kural | Aynı anda işler: serdümen bayrağı ve `fact.captain_elected` |
 
@@ -1106,3 +1112,27 @@ Tur bir köken şablonuyla başlar: şablonun iki ya da üç kararı oynanır, s
 - Etkiler `economy.json` `opening` ve `politics.json` başlangıç değerlerinin üstüne işler.
 - Her yol `flag.harrow_ashore`, `flag.harrow_aboard`, `flag.harrow_lost` bayraklarından tam birini yazar.
 - Kökende verilen sözün kuralı `voyage.json` `promise_rules` içindedir.
+
+## 18. Sözlük (`glossary.json`)
+
+Oyuncunun metinde görüp anlamını sorabileceği denizcilik, savaş ve para sözleri. Tek dosyadır: [glossary.json](glossary.json); adı değişmez, yedi listeden hiçbirini taşımaz. Dosyanın dışı öbürleriyle aynıdır (`schema_version`, `id`, `authority`), bir `notes` alanı ([DocOnly]; anahtarları `use`, `names`, `numbers`) ve tek listesi vardır: `terms`. 60–85 terim taşır.
+
+| `terms[]` alanı | Zorunlu | Tip | Kim okur | Anlamı |
+|---|---|---|---|---|
+| `id` | evet | kimlik, `term.*` | ekran | Bir kez tanımlanır |
+| `name` | evet | metin | ekran | Listede görünen ad; oyunun metinlerindeki yazılışıyla aynıdır |
+| `match` | evet | `{ "tr": [ ... ], "en": [ ... ] }` | ekran | Metinde aranacak sözcük başları. İki dilde de en az bir tane, küçük harfle |
+| `text` | evet | metin | ekran | Oyuncuya açıklama, dil başına en çok 25 sözcük. Yer tutucusuz. Yazım notu, çeviri notu ya da kural kimliği yazılmaz |
+
+```text
+{ "id": "term.resolve",
+  "name": { "tr": "Direnç", "en": "Resolve" },
+  "match": { "tr": ["direnç", "direnc"], "en": ["resolve"] },
+  "text": { "tr": "...", "en": "..." } }
+```
+
+- **Terim metinde işaretlenmez.** Derleyici her metinde `match` başlarını arar ve bulduğu terimleri o metnin yanına listeler (`07` TK-08). Yazar cümlesini olağan biçimde yazar.
+- Arama sözcük başından yapılır, büyük küçük harfe bakmaz (Türkçede i–İ ve ı–I eşidir). “gövde” hem “Gövden” hem “gövdesi” içinde bulunur, bu yüzden ekler ayrıca yazılmaz. Sonu ek alınca değişen sözcüğün iki hâli de yazılır: `direnç`, `direnc`.
+- Birden çok sözcük yazılabilir (`ortak kasa`). Tek başına çok anlama gelen kısa bir söz (`pay`, `run`) yazılmaz; ayırt eden biçimi yazılır (`kaptanın payı`, `captain's share`).
+- Açıklamadaki sayı oyunun sayısıysa sistem dosyasındakiyle aynı olmak zorundadır; en iyisi sayı yazmamaktır.
+- Denetçi üçünü de hata sayar: boş ya da küçük harfle yazılmamış `match` (`CNT-LOC-006`), 25 sözcüğü aşan açıklama (`CNT-LOC-005`), 60–85 dışında kalan terim sayısı (`CNT-RANGE-001`).

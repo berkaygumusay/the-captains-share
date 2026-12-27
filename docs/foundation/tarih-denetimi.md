@@ -4,7 +4,7 @@
 **Bağlı olduğu yer:** [Omurga](00-omurga.md)
 **Denetlenen dosyalar:** `01-dunya-ve-hikaye.md`, `02-karakterler.md`, `03-savas.md`, `08-gorsel-ses-arayuz.md` ve `prototypes/foundation/` altındaki `content/ports.json`, `content/origin.json`, `content/characters.json`, `combat/cards.json`, `combat/enemies.json`, `voyage.json`, `economy.json`, `progression.json`.
 
-Bu belge bir tarihçinin onayı değildir. Bir yapay zekâ ajanı web'deki kaynakları okudu ve oyunla karşılaştırdı. `voyage.json` içinde denetlenecek bir tarih iddiası çıkmadı. Olay, sahne, temas ve zincir dosyaları (`events_*.json`, `scenes_*.json`, `contacts_*.json`, `chains_*.json`) bu denetimden sonra bitti; onlara yalnız göz atıldı, satır satır okunmadılar. M5'ten önce tutulacak tarih okuru bunları da okur. Bölüm 5'teki işler hâlâ bir insan ister.
+Bu belge bir tarihçinin onayı değildir. Bir yapay zekâ ajanı web'deki kaynakları okudu ve oyunla karşılaştırdı. `voyage.json` içinde denetlenecek bir tarih iddiası çıkmadı. Olay, sahne, temas ve zincir dosyaları (`events_*.json`, `scenes_*.json`, `contacts_*.json`, `chains_*.json`) bu denetimden sonra bitti; onlara yalnız göz atıldı, satır satır okunmadılar. Oyuncu sözlüğü (`glossary.json`) da sonra yazıldı. İçindeki tarih bilgileri (1715 filosu, 1717 ilanı, berat, İspanyol sikkesi) aşağıdaki tablolarda denetlenen konulardır, ama kendi cümleleri kaynakla karşılaştırılmadı. M5'ten önce tutulacak tarih okuru bunları da okur. Bölüm 5'teki işler hâlâ bir insan ister.
 
 ## 1. Sonuç
 

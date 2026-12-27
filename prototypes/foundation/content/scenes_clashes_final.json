@@ -962,7 +962,7 @@
           },
           "requires": [
             {
-              "state": "flag.echo_short_count",
+              "state": "flag.purse_hidden",
               "operator": "not_equals",
               "value": true
             }
@@ -1003,7 +1003,7 @@
           },
           "requires": [
             {
-              "state": "flag.echo_short_count",
+              "state": "flag.purse_hidden",
               "operator": "equals",
               "value": true
             }

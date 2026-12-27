@@ -1,0 +1,777 @@
+{
+  "schema_version": 1,
+  "id": "foundation.content.glossary",
+  "authority": "prototypes/foundation/content/SCHEMA.md",
+  "notes": {
+    "use": "Player text, opened with F1 or the left trigger. Format and matching: SCHEMA.md section 18.",
+    "names": "The names are the words the screens and texts use; docs/foundation/01-dunya-ve-hikaye.md section 11 is the longer list for writers.",
+    "numbers": "Each explanation follows the rules of the JSON files next door. When a rule changes, read the entry again; numbers are left out on purpose, except the severity scale, the four fittings and the two open promises."
+  },
+  "terms": [
+    {
+      "id": "term.run",
+      "name": { "tr": "Tur", "en": "Run" },
+      "match": { "tr": ["turu bırak", "turun", "yeni tur"], "en": ["the run", "this run", "new run", "leave the run"] },
+      "text": {
+        "tr": "Bir kaptanlığın tamamı: seçildiğin günden son limana, batışa ya da indirilmeye kadar. Savaştaki tur ise yalnızca bir hamledir.",
+        "en": "One whole captaincy, from the day you are elected to the last harbour, a sinking or a vote against you."
+      }
+    },
+    {
+      "id": "term.company",
+      "name": { "tr": "Kumpanya", "en": "Company" },
+      "match": { "tr": ["kumpanya"], "en": ["the company", "this company", "whole company", "company's"] },
+      "text": {
+        "tr": "Gemideki herkes. Aynı Maddeleri imzalamışlardır; kazançta payları, oylamada sözleri vardır. Kaptanı onlar seçer, onlar indirir.",
+        "en": "Everyone aboard. They have signed the same Articles, they share the takings, and they choose their captain and can vote you out."
+      }
+    },
+    {
+      "id": "term.voyage",
+      "name": { "tr": "Sefer", "en": "Voyage" },
+      "match": { "tr": ["sefer"], "en": ["voyage"] },
+      "text": {
+        "tr": "Bir limandan ötekine yolculuk. Birkaç vardiya sürer. Varınca ganimet satılır, yaralının hakkı ödenir, para bölüşülür.",
+        "en": "The passage from one port to the next, a few Watches long. On arrival you sell, pay the wounded and divide."
+      }
+    },
+    {
+      "id": "term.watch",
+      "name": { "tr": "Vardiya", "en": "Watch" },
+      "match": { "tr": ["vardiya"], "en": ["watches", "a watch", "one watch", "this watch", "next watch", "quiet watch", "end the watch"] },
+      "text": {
+        "tr": "Oyunun zaman birimi; hikâyede birkaç gün sürebilir. Her vardiyada tayfa erzak yer. Sözlerin ve dertlerin süresi vardiyayla sayılır.",
+        "en": "The game's unit of time, which may be several days long. Each Watch the crew eats. Promises and grievances count their time in Watches."
+      }
+    },
+    {
+      "id": "term.port_call",
+      "name": { "tr": "Liman uğrağı", "en": "Port call" },
+      "match": { "tr": ["uğrak", "uğrağ"], "en": ["port call"] },
+      "text": {
+        "tr": "Limana varmakla yeniden açılmak arasındaki zaman. Satış, bölüşme, onarım ve görüşmeler burada yapılır.",
+        "en": "The time between arriving in a port and sailing again. Selling, dividing, repairs and talks all happen here."
+      }
+    },
+    {
+      "id": "term.captain_action",
+      "name": { "tr": "Kaptan işi", "en": "Captain action" },
+      "match": { "tr": ["kaptan işi", "kaptan eylem", "iş hakkı"], "en": ["captain action"] },
+      "text": {
+        "tr": "Limanda senin vaktini alan iş: görüşme, talim, karaya izin gibi. Her uğrakta sayısı sınırlıdır. Satış ve onarım sayılmaz.",
+        "en": "Port business that takes your own time: a talk, drill, shore leave. You have only a few on each call. Selling and repairs don't count."
+      }
+    },
+    {
+      "id": "term.final_voyage",
+      "name": { "tr": "Son sefer", "en": "Final voyage" },
+      "match": { "tr": ["son sefer"], "en": ["final voyage", "last voyage"] },
+      "text": {
+        "tr": "Hesap kapandıktan sonraki yolculuk. Avcılar yolunu keser, tayfa seni bir kez daha tartar. Kıyıya varırsan turu kazanırsın.",
+        "en": "The voyage after you settle accounts. Hunters bar the way and the crew weighs you once more. Reach the shore and you win."
+      }
+    },
+    {
+      "id": "term.contact",
+      "name": { "tr": "Temas", "en": "Contact" },
+      "match": { "tr": ["temas"], "en": ["contact"] },
+      "text": {
+        "tr": "Denizde başka bir gemiyle karşılaşmak. Her temas savaş değildir: çoğu gemiyi izleyebilir, bırakabilir ya da kovalayabilirsin.",
+        "en": "Meeting another ship at sea. It needn't mean a fight: most ships you may shadow, leave alone or chase."
+      }
+    },
+    {
+      "id": "term.target",
+      "name": { "tr": "Hedef", "en": "Target" },
+      "match": { "tr": ["yumuşak hedef", "olağan hedef", "zor hedef", "olağan ya da zor", "olağan veya zor"], "en": ["soft target", "fair target", "hard target", "fair or hard"] },
+      "text": {
+        "tr": "Avlanacak geminin gücü: yumuşak, olağan ya da zor. Zorlaştıkça ganimet de tehlike de büyür. Kraliyet devriyesi ayrı sayılır.",
+        "en": "How strong your quarry is: soft, fair or hard. The harder she is, the bigger the prize and the danger. Crown patrols are counted apart."
+      }
+    },
+    {
+      "id": "term.patrol",
+      "name": { "tr": "Kraliyet devriyesi", "en": "Crown patrol" },
+      "match": { "tr": ["devriye"], "en": ["patrol"] },
+      "text": {
+        "tr": "Seni arayan kraliyet gemisi. Baskı arttıkça daha sık çıkar. Taşıdığı para azdır, ama onu yenmek Cesareti çok yükseltir.",
+        "en": "A Crown ship hunting you. The higher the Pressure, the more often one comes. There is little money in her, but beating one raises Courage."
+      }
+    },
+    {
+      "id": "term.hunter",
+      "name": { "tr": "Avcı", "en": "Hunter" },
+      "match": { "tr": ["avcı"], "en": ["hunter"] },
+      "text": {
+        "tr": "Senin için gelen gemi. Uzak duramazsın: dövüşür ya da atlatırsın. Son seferde en az bir avcı yolunu keser.",
+        "en": "A ship that has come for you. You can't keep clear: fight her or shake her off. At least one waits on the final voyage."
+      }
+    },
+    {
+      "id": "term.short_chase",
+      "name": { "tr": "Kovalamaca", "en": "Chase" },
+      "match": { "tr": ["kovala"], "en": ["short chase", "give chase", "start chases"] },
+      "text": {
+        "tr": "Tam savaş yerine birkaç turluk yarış. Kovalıyorsan süre dolmadan yaklaşman, kaçıyorsan Kaçış toplaman gerekir.",
+        "en": "A race of a few turns instead of a full battle. When you chase, close in before time runs out. When you run, gather Escape."
+      }
+    },
+    {
+      "id": "term.range",
+      "name": { "tr": "Mesafe", "en": "Range" },
+      "match": { "tr": ["mesafe"], "en": ["range"] },
+      "text": {
+        "tr": "İki geminin arası. Üç kademesi vardır: takip, ateş, borda. Her kartın üstünde hangilerinde oynanabileceği yazar.",
+        "en": "How far apart the ships are. There are three ranges: chase, gun and alongside. Each card shows where it can be played."
+      }
+    },
+    {
+      "id": "term.chase_range",
+      "name": { "tr": "Takip mesafesi", "en": "Chase range" },
+      "match": { "tr": ["takip"], "en": ["chase range", "at chase"] },
+      "text": {
+        "tr": "En uzak mesafe. Yelken kartlarının yeridir; topların çoğu buradan yetişmez. Düşman bu uzaklıkta teslim talebini kabul etmez.",
+        "en": "The farthest range. This is the place for sail cards; most guns can't reach. At this distance no enemy accepts a demand to surrender."
+      }
+    },
+    {
+      "id": "term.gun_range",
+      "name": { "tr": "Ateş mesafesi", "en": "Gun range" },
+      "match": { "tr": ["ateş mesafe"], "en": ["gun range"] },
+      "text": {
+        "tr": "Orta mesafe. Topların çoğu buradan atılır, düşmanınki de. Rampa için hâlâ uzaktır.",
+        "en": "The middle range. Most guns can fire from here, hers as well as yours. It is still too far for boarding."
+      }
+    },
+    {
+      "id": "term.alongside",
+      "name": { "tr": "Borda", "en": "Alongside" },
+      "match": { "tr": ["borda"], "en": ["alongside"] },
+      "text": {
+        "tr": "En yakın mesafe: iki gemi yan yana. Rampa yalnız burada yapılır. Bir geminin yan tarafına da borda denir.",
+        "en": "The closest range, ship beside ship. Boarding is possible only here."
+      }
+    },
+    {
+      "id": "term.position",
+      "name": { "tr": "Konum", "en": "Position" },
+      "match": { "tr": ["konum"], "en": ["position"] },
+      "text": {
+        "tr": "Geminin düşmana göre ne kadar iyi yerde durduğu. Artı senin, eksi onun üstünlüğüdür. Bazı kartlar yüksek Konum ister.",
+        "en": "How well your ship is placed against hers. Above zero the advantage is yours, below zero it is hers. Some cards need a high Position."
+      }
+    },
+    {
+      "id": "term.command",
+      "name": { "tr": "Komuta", "en": "Command" },
+      "match": { "tr": ["komuta"], "en": ["command"] },
+      "text": {
+        "tr": "Kart oynamak için harcadığın güç. Her tur yenilenir. Kartın bedeli sol üst köşesindedir. Hazırlık çok düşerse Komutan azalır.",
+        "en": "What you spend to play cards. It comes back every turn. A card's cost is in its top left corner. Very low Readiness cuts Command."
+      }
+    },
+    {
+      "id": "term.intent",
+      "name": { "tr": "Niyet", "en": "Intent" },
+      "match": { "tr": ["niyet"], "en": ["intent"] },
+      "text": {
+        "tr": "Düşmanın bu tur yapacağı iş. Üstünde açıkça yazar. Sen engellemezsen aynen olur.",
+        "en": "What the enemy will do this turn. It is written out above her, and it happens unless you prevent it."
+      }
+    },
+    {
+      "id": "term.resolve",
+      "name": { "tr": "Direnç", "en": "Resolve" },
+      "match": { "tr": ["direnç", "direnc"], "en": ["resolve"] },
+      "text": {
+        "tr": "Düşmanın dövüşme isteği. Gövdesine ve tayfasına vurdukça, gözünü korkuttukça düşer. Yeterince düşünce teslim talebini kabul eder.",
+        "en": "The enemy's will to fight. Hits on her Hull and Crew wear it down, and so do threats. Low enough, and she yields when asked."
+      }
+    },
+    {
+      "id": "term.escape",
+      "name": { "tr": "Kaçış", "en": "Escape" },
+      "match": { "tr": ["kaçış"], "en": ["escape"] },
+      "text": {
+        "tr": "Savaştan ayrılmak için toplanan puan. İlk dolduran kurtulur. Düşman doldurursa av elinden gider.",
+        "en": "Points toward leaving a fight. Whoever fills theirs first gets away. If that is the enemy, your quarry is gone."
+      }
+    },
+    {
+      "id": "term.prevention",
+      "name": { "tr": "Önleme", "en": "Prevention" },
+      "match": { "tr": ["önle"], "en": ["prevent"] },
+      "text": {
+        "tr": "Bu tur gelecek hasarın bir kısmını baştan yok etmek. Siper Al böyle bir karttır. Önlenen hasar gemiye hiç işlemez.",
+        "en": "Stopping part of this turn's damage before it lands. Brace is such a card. What you prevent never reaches the ship."
+      }
+    },
+    {
+      "id": "term.grappled",
+      "name": { "tr": "Kenetlenme", "en": "Grappled" },
+      "match": { "tr": ["kenet"], "en": ["grappl"] },
+      "text": {
+        "tr": "İki gemi kancayla birbirine bağlıdır. Çözülene kadar kimse uzaklaşamaz, kartlardan ya da niyetlerden Kaçış kazanamaz.",
+        "en": "The two ships are hooked together. Until they come apart nobody can open the range or gain Escape from cards or intents."
+      }
+    },
+    {
+      "id": "term.boarding",
+      "name": { "tr": "Rampa", "en": "Boarding" },
+      "match": { "tr": ["rampa"], "en": ["boarding"] },
+      "text": {
+        "tr": "Düşman gemisine geçip onu ele geçirmek. Gemisi sağlam kalır, ama sen adam kaybedersin. Tayfan azsa rampa yapılamaz.",
+        "en": "Crossing to the enemy's deck to take her. She stays whole, but it costs you Crew. With too few hands you can't board at all."
+      }
+    },
+    {
+      "id": "term.broadside",
+      "name": { "tr": "Borda ateşi", "en": "Broadside" },
+      "match": { "tr": ["borda ateş"], "en": ["broadside"] },
+      "text": {
+        "tr": "Geminin bir yanındaki bütün topların atışı. Ağır hasar verir, çok barut yakar, ganimeti de hırpalar.",
+        "en": "All the guns along one side, fired together. It does heavy damage, burns a lot of powder and knocks the prize about as well."
+      }
+    },
+    {
+      "id": "term.chain_shot",
+      "name": { "tr": "Zincirli gülle", "en": "Chain shot" },
+      "match": { "tr": ["zincirli gülle"], "en": ["chain shot"] },
+      "text": {
+        "tr": "Birbirine zincirle bağlı iki gülle. Armayı parçalar, gövdeye dokunmaz. Düşman yavaşlar, ganimet değerini korur.",
+        "en": "Two shot joined by a chain. It tears the rigging and leaves the hull alone, so she slows down and the prize keeps its value."
+      }
+    },
+    {
+      "id": "term.grapeshot",
+      "name": { "tr": "Misket", "en": "Grapeshot" },
+      "match": { "tr": ["misket"], "en": ["grapeshot"] },
+      "text": {
+        "tr": "Bir torba küçük kurşun. Gemiye değil, güvertedekilere atılır. Rampadan önce karşı tayfayı azaltır.",
+        "en": "A bag of small shot, fired at the people on deck and not at the ship. Before a boarding it thins out her crew."
+      }
+    },
+    {
+      "id": "term.strike_colours",
+      "name": { "tr": "Teslim olmak", "en": "To strike the colours" },
+      "match": { "tr": ["teslim", "bayrağı indir", "bayrak indir"], "en": ["strike the colours", "strike your colours", "colours struck", "surrender"] },
+      "text": {
+        "tr": "Bayrağı indirip savaşı bırakmak. Gemi kurtulur, ama ganimet ve yük gider, borç artar, tayfa unutmaz. İkincisi oylama getirir.",
+        "en": "Lowering your flag to end the fight. The ship is saved, but prize and cargo go and debt grows. A second time brings a vote."
+      }
+    },
+    {
+      "id": "term.quarter",
+      "name": { "tr": "Aman sözü", "en": "Quarter" },
+      "match": { "tr": ["aman söz"], "en": ["promise quarter", "quarter given", "quarter promised", "broken quarter", "promised them quarter"] },
+      "text": {
+        "tr": "Teslim olanın canına dokunmama sözü. Düşman daha kolay teslim olur. Sonra gemisini batırırsan sözünü çiğnemiş olursun.",
+        "en": "A promise to spare those who surrender. It makes an enemy give in sooner. Sink her afterwards and you have broken your word."
+      }
+    },
+    {
+      "id": "term.hull",
+      "name": { "tr": "Gövde", "en": "Hull" },
+      "match": { "tr": ["gövde"], "en": ["hull"] },
+      "text": {
+        "tr": "Geminin dayanıklılığı. Savaşta sıfıra inerse gemi batar ve tur biter. Denizde biraz, limanda parayla onarılır.",
+        "en": "How much the ship can take. At zero in battle she sinks and the run is over. Mended at sea, or for money in port."
+      }
+    },
+    {
+      "id": "term.rigging",
+      "name": { "tr": "Arma", "en": "Rigging" },
+      "match": { "tr": ["arma"], "en": ["rigging"] },
+      "text": {
+        "tr": "Direkler, yelkenler, halatlar. Parçalandıkça kaçmak zorlaşır. Düşmanınki kırılırsa hem kaçamaz hem rampaya açık kalır.",
+        "en": "Masts, sails and ropes. The more it is torn, the harder it is to escape. When hers is broken, she can be caught and boarded."
+      }
+    },
+    {
+      "id": "term.crew",
+      "name": { "tr": "Tayfa", "en": "Crew" },
+      "match": { "tr": ["tayfa"], "en": ["crew"] },
+      "text": {
+        "tr": "Gemideki adam sayısı. Azalınca önce rampa yapılamaz, sonra eline daha az kart gelir. Kalabalık tayfa daha çok erzak yer.",
+        "en": "The number of hands aboard. When it falls you can no longer board, and later you draw fewer cards. A big crew eats more."
+      }
+    },
+    {
+      "id": "term.readiness",
+      "name": { "tr": "Hazırlık", "en": "Readiness" },
+      "match": { "tr": ["hazırlık", "hazırlığ"], "en": ["readiness"] },
+      "text": {
+        "tr": "Güvertenin düzeni, tayfanın dinçliği. Bazı kartlar onu harcar. Çok düşerse o tur daha az Komuta alırsın.",
+        "en": "How orderly the deck is and how fresh the hands are. Some cards spend it. Very low, it leaves you less Command that turn."
+      }
+    },
+    {
+      "id": "term.powder",
+      "name": { "tr": "Barut", "en": "Powder" },
+      "match": { "tr": ["barut"], "en": ["powder"] },
+      "text": {
+        "tr": "Topların yaktığı. Üstünde barut bedeli yazan kart barutsuz oynanmaz. Limanda satın alınır.",
+        "en": "What the guns burn. A card that shows a powder cost can't be played without it. You buy more in port."
+      }
+    },
+    {
+      "id": "term.provisions",
+      "name": { "tr": "Erzak", "en": "Provisions" },
+      "match": { "tr": ["erzak", "erzağ", "kumanya"], "en": ["provisions", "the stores", "empty stores"] },
+      "text": {
+        "tr": "Yiyecek ve su. Her vardiya, tayfa ne kadar kalabalıksa o kadar azalır. Biterse açlık başlar, tayfa erir, dert açılır.",
+        "en": "Food and water. Every Watch uses some, more for a bigger crew. When they run out, hunger begins, hands are lost and a grievance opens."
+      }
+    },
+    {
+      "id": "term.careen",
+      "name": { "tr": "Karina", "en": "Careening" },
+      "match": { "tr": ["karina"], "en": ["careen"] },
+      "text": {
+        "tr": "Gemiyi kıyıda yan yatırıp altını temizlemek. Limanda yapılırsa Gövde ve Arma bütünüyle toparlanır, ama Baskı artar.",
+        "en": "Laying the ship on her side ashore to clean her bottom. Done in port, it restores Hull and Rigging in full, but Pressure rises."
+      }
+    },
+    {
+      "id": "term.equipment",
+      "name": { "tr": "Donanım", "en": "Equipment" },
+      "match": { "tr": ["donanım"], "en": ["equipment", "fitting"] },
+      "text": {
+        "tr": "Gemiye takılan parça. Dört yer vardır, her birine bir parça takılır. Her parça bir şey verir, bir şey alır.",
+        "en": "A part fitted to the ship. There are four places, one part for each. Every part gives you something and takes something."
+      }
+    },
+    {
+      "id": "term.training",
+      "name": { "tr": "Talim puanı", "en": "Training" },
+      "match": { "tr": ["talim puan", "talim"], "en": ["training", "drill"] },
+      "text": {
+        "tr": "Talimden ve geri çevirdiğin kartlardan gelen puan. Limanda bir kartı geliştirmeye ya da desteden çıkarmaya harcanır.",
+        "en": "Points from drill and from cards you turn down. In port you spend them to improve a card or take one out of your deck."
+      }
+    },
+    {
+      "id": "term.prize",
+      "name": { "tr": "Ganimet", "en": "Prize" },
+      "match": { "tr": ["ganimet"], "en": ["prize"] },
+      "text": {
+        "tr": "Aldığın gemi ve yükü. Gemiyi götürebilir, soyabilir, yakabilir ya da bırakabilirsin. Satıştan gelen para kumpanyanındır.",
+        "en": "A ship you have taken, with her cargo. Take her along, strip her, burn her or let her go. The money belongs to the company."
+      }
+    },
+    {
+      "id": "term.prize_integrity",
+      "name": { "tr": "Ganimet bütünlüğü", "en": "Prize integrity" },
+      "match": { "tr": ["ganimet bütünlüğü", "ganimet −", "ganimet +"], "en": ["prize integrity", "prize −", "prize +"] },
+      "text": {
+        "tr": "Ganimetin ne kadar sağlam kaldığı. Top ateşi onu düşürür; hırpalanan gemi daha ucuza satılır. Karttaki “Ganimet −2” budur.",
+        "en": "How whole the prize still is. Gunfire lowers it, and a battered ship sells for less. This is the “Prize −2” on a card."
+      }
+    },
+    {
+      "id": "term.piece_of_eight",
+      "name": { "tr": "Sekizlik", "en": "Piece of eight" },
+      "match": { "tr": ["sekizlik"], "en": ["piece of eight", "pieces of eight"] },
+      "text": {
+        "tr": "Oyundaki para: İspanyol gümüş sikkesi. O yıllarda bu denizlerin her limanında geçerdi.",
+        "en": "The money of the game, a Spanish silver coin. In those years it was good in every port of these seas."
+      }
+    },
+    {
+      "id": "term.captains_share",
+      "name": { "tr": "Kaptanın Payı", "en": "Captain's Share" },
+      "match": { "tr": ["kaptanın payı", "kendi pay"], "en": ["captain's share", "your own share"] },
+      "text": {
+        "tr": "Bölüşmelerden sana düşen para. Ortak kasadan ayrıdır. Eşiğe ulaşınca hesabı kapatıp son sefere çıkabilirsin.",
+        "en": "Your own money from the divisions, kept apart from the common chest. Once it reaches the threshold you may settle accounts and head home."
+      }
+    },
+    {
+      "id": "term.threshold",
+      "name": { "tr": "Eşik", "en": "Threshold" },
+      "match": { "tr": ["eşik", "eşiğ"], "en": ["threshold"] },
+      "text": {
+        "tr": "Eve dönebilmek için Kaptanın Payının varması gereken sayı. Saklı kese de sayılır. Zorluğa ve seçtiğin hayale göre değişir.",
+        "en": "The sum your Captain's Share must reach before you can go home. A hidden purse counts too. Difficulty and the dream you chose change it."
+      }
+    },
+    {
+      "id": "term.common_chest",
+      "name": { "tr": "Ortak kasa", "en": "Common chest" },
+      "match": { "tr": ["ortak kasa", "kasad", "kasay"], "en": ["common chest", "from the chest", "in the chest", "company's chest"] },
+      "text": {
+        "tr": "Kumpanyanın parası, üç kilitli sandıkta. Onarım, erzak ve borç buradan ödenir. Senin değildir.",
+        "en": "The company's money, in a chest with three locks. Repairs, stores and debts are paid from it. It isn't yours."
+      }
+    },
+    {
+      "id": "term.reserve",
+      "name": { "tr": "İhtiyat", "en": "Reserve" },
+      "match": { "tr": ["ihtiyat"], "en": ["reserve"] },
+      "text": {
+        "tr": "Her bölüşmede kötü gün için ayrılan para. Onarıma, erzağa, yaralıya ve borca gider; rüşvete ve kaptanın payına gitmez.",
+        "en": "Money put by at every division against bad days. It may pay for repairs, stores, wounds and debts, but never for bribes or your share."
+      }
+    },
+    {
+      "id": "term.account",
+      "name": { "tr": "Hesap", "en": "Account" },
+      "match": { "tr": ["açık hesap", "yeni hesap", "hesaba", "hesabın", "hesap masası"], "en": ["the account", "new account", "every account", "account opens"] },
+      "text": {
+        "tr": "Bölüşmeye kadar gelen ganimetin, yükün ve ücretin kaydı. Hangi gün açıldıysa o günün Maddeleriyle bölünür.",
+        "en": "The record of every prize, cargo and wage until the next division. It is divided by the Articles that were in force when it opened."
+      }
+    },
+    {
+      "id": "term.division",
+      "name": { "tr": "Bölüşme", "en": "Division" },
+      "match": { "tr": ["bölüş"], "en": ["division", "share-out"] },
+      "text": {
+        "tr": "Kazancın limanda paylara ayrılması. Masraf, borç, yaralı parası ve ihtiyat düşülür, kalanı dağıtılır. Nasıl davrandığını tayfa izler.",
+        "en": "Sharing out the takings in port. Fees, debts, injury money and the reserve come off first. The crew watches how you do it."
+      }
+    },
+    {
+      "id": "term.share",
+      "name": { "tr": "Pay", "en": "Share" },
+      "match": { "tr": ["pay başına", "yazılı pay", "pay düşer", "dört pay", "üç pay", "altı pay"], "en": ["per share", "written shares", "the shares", "4 shares", "3 shares", "6 shares"] },
+      "text": {
+        "tr": "Bölünecek para eş paylara ayrılır. Kimin kaç pay aldığını Maddeler söyler. Kalabalık gruplar tek kişiden çok pay alır.",
+        "en": "A division cuts the money into equal shares. The Articles say how many each one draws; a group draws more than a single person."
+      }
+    },
+    {
+      "id": "term.outfitting",
+      "name": { "tr": "Donatım", "en": "Outfitting" },
+      "match": { "tr": ["donatım"], "en": ["outfitting"] },
+      "text": {
+        "tr": "Bölüşmeden önce sonraki sefer için kasada tutulan para. Az tutarsan gemi eksik açılır, çok tutarsan Adalet düşer.",
+        "en": "Money kept back before a division to fit out the next voyage. Too little and the ship sails short. Too much and Fairness falls."
+      }
+    },
+    {
+      "id": "term.concealment",
+      "name": { "tr": "Saklama", "en": "Concealment" },
+      "match": { "tr": ["sakla"], "en": ["conceal", "off the books", "hide a purse"] },
+      "text": {
+        "tr": "Kazancın bir kısmını deftere yazdırmamak. O gün yalnız Rooke bilir. Ortaya çıkarsa Adalet çöker, ağır bir dert açılır.",
+        "en": "Leaving part of the takings out of the ledger. At first only Rooke knows. If it comes out, Fairness collapses and a serious grievance opens."
+      }
+    },
+    {
+      "id": "term.hidden_purse",
+      "name": { "tr": "Saklı kese", "en": "Hidden purse" },
+      "match": { "tr": ["saklı kese", "saklanan kese", "saklanan para", "deftere girmeyen"], "en": ["hidden purse", "never reached the ledger"] },
+      "text": {
+        "tr": "Deftere girmemiş paran. Eşiğe sayılır; kendi cebinden öderken önce o harcanır. Ortaya çıkarsa tayfa hepsini geri ister.",
+        "en": "Your money that never reached the ledger. It counts toward the threshold and is spent first. If it comes out, the crew wants it back."
+      }
+    },
+    {
+      "id": "term.injury_money",
+      "name": { "tr": "Yaralı parası", "en": "Injury money" },
+      "match": { "tr": ["yaralı para", "yaralı pay", "yaralı alaca", "yaralının para", "tazminat"], "en": ["injury money", "injury claim", "wounded man's money"] },
+      "text": {
+        "tr": "Yaralananın hakkı. Tutarını Maddeler söyler, bölüşmeden önce ödenir. Bekletirsen Adalet düşer ve dert açılır.",
+        "en": "What a wounded hand is owed. The Articles fix the sum, and it is paid before any division. Leave it unpaid and Fairness falls."
+      }
+    },
+    {
+      "id": "term.debt",
+      "name": { "tr": "Borç", "en": "Debt" },
+      "match": { "tr": ["borç", "borc"], "en": ["debt"] },
+      "text": {
+        "tr": "Kumpanyanın borcu. Günü gelince kasadan ödenir. Gecikirse büyür ve ödenene kadar para bölüşülmez.",
+        "en": "What the company owes, paid from the chest when it falls due. A late debt grows, and nothing is divided until it is paid."
+      }
+    },
+    {
+      "id": "term.salvage",
+      "name": { "tr": "Batık arama", "en": "Salvage" },
+      "match": { "tr": ["batık"], "en": ["salvage", "wreck"] },
+      "text": {
+        "tr": "Batmış gemilerden mal çıkarma işi. En bilinen batıklar, 1715'te Florida açıklarında kaybolan İspanyol filosunundur.",
+        "en": "Bringing up goods from sunken ships. The best known wrecks are those of the Spanish fleet lost off Florida in 1715."
+      }
+    },
+    {
+      "id": "term.pillar",
+      "name": { "tr": "Sütun", "en": "Pillar" },
+      "match": { "tr": ["dört sütun", "sütunun simgesi", "sütun değişimi"], "en": ["pillar"] },
+      "text": {
+        "tr": "Adalet, Talih, Cesaret ve Denizcilik: tayfanın seninle ilgili dört kanısı. Yaptıkların onları oynatır. Dokunmazsan zamanla sıfıra yaklaşırlar.",
+        "en": "Fairness, Fortune, Courage and Seamanship: what the crew makes of you. Your deeds move them. Left alone, they drift back toward zero."
+      }
+    },
+    {
+      "id": "term.fairness",
+      "name": { "tr": "Adalet", "en": "Fairness" },
+      "match": { "tr": ["adalet"], "en": ["fairness"] },
+      "text": {
+        "tr": "Hakkaniyetin. Düzgün bölüşme, ödenen yaralı ve tutulan söz yükseltir; ortaya çıkan saklama çökertir. Mercer ile Baptiste buna bakar.",
+        "en": "How fair you are. Honest divisions, wounds paid and promises kept raise it; hidden money that comes out wrecks it. Mercer and Baptiste watch it."
+      }
+    },
+    {
+      "id": "term.fortune",
+      "name": { "tr": "Talih", "en": "Fortune" },
+      "match": { "tr": ["talih"], "en": ["fortune"] },
+      "text": {
+        "tr": "Seninle para kazanılıp kazanılmadığı. Ganimet ve bol pay yükseltir; kaçan av ve boş sefer düşürür. Shaw ile Rooke buna bakar.",
+        "en": "Whether sailing with you pays. Prizes and fat shares raise it; lost chases and empty voyages lower it. Shaw and Rooke watch it."
+      }
+    },
+    {
+      "id": "term.courage",
+      "name": { "tr": "Cesaret", "en": "Courage" },
+      "match": { "tr": ["cesaret"], "en": ["courage"] },
+      "text": {
+        "tr": "Tehlikede nasıl durduğun. Güçlü gemileri yenmek yükseltir; kaçmak ve teslim olmak düşürür. Shaw buna bakar, Baptiste fazlasından çekinir.",
+        "en": "How you stand in danger. Beating strong ships raises it; running and surrender lower it. Shaw watches it. Too much of it troubles Baptiste."
+      }
+    },
+    {
+      "id": "term.seamanship",
+      "name": { "tr": "Denizcilik", "en": "Seamanship" },
+      "match": { "tr": ["denizcilik"], "en": ["seamanship"] },
+      "text": {
+        "tr": "Gemiyi ne kadar iyi yönettiğin. Sağlam gemi ve ustalıkla geçilen fırtına yükseltir; bakımsızlık ve açlık düşürür. Mercer ile Cole buna bakar.",
+        "en": "How well you handle the ship. Good repair and storms well met raise it; neglect and hunger lower it. Mercer and Cole watch it."
+      }
+    },
+    {
+      "id": "term.trust",
+      "name": { "tr": "Güven", "en": "Trust" },
+      "match": { "tr": ["güven"], "en": ["trust"] },
+      "text": {
+        "tr": "Bir kişinin ya da grubun sana inancı. Değer verdiği sütun büyük oynarsa o da oynar. Oylamada en çok buna bakılır.",
+        "en": "How far a person or group believes in you. It moves when something they value moves a lot. In a vote it counts for most."
+      }
+    },
+    {
+      "id": "term.cohort",
+      "name": { "tr": "Grup", "en": "Cohort" },
+      "match": { "tr": ["grup", "grub"], "en": ["cohort"] },
+      "text": {
+        "tr": "Adsız tayfa üç gruptur: güverteciler, topçular, zanaatkârlar. Birlikte oy verirler. Güvenleri yavaş yavaş liderlerininkine yaklaşır.",
+        "en": "The unnamed crew is three groups: deckhands, gunners and artisans. Each votes together, and its trust drifts toward the trust of its leader."
+      }
+    },
+    {
+      "id": "term.grievance",
+      "name": { "tr": "Dert", "en": "Grievance" },
+      "match": { "tr": ["dert", "derd"], "en": ["grievance"] },
+      "text": {
+        "tr": "Sana karşı kayda geçmiş şikâyet. Sahibi, sebebi, şiddeti ve süresi vardır. Süresi geçerse büyür. Ağır dertler oylamaya yol açar.",
+        "en": "A recorded complaint against you, with an owner, a cause and a deadline. Miss the deadline and it grows. Bad ones lead to a vote."
+      }
+    },
+    {
+      "id": "term.severity",
+      "name": { "tr": "Şiddet", "en": "Severity" },
+      "match": { "tr": ["şiddetinde", "şiddet 1", "şiddet 2", "şiddet 3", "şiddet 4", "şiddet 5"], "en": ["severity"] },
+      "text": {
+        "tr": "Bir derdin ağırlığı, 1 ile 5 arasında. Hafif dert zamanla söner, ağırı sönmez. Ağırlaştıkça oylamada sana daha pahalıya gelir.",
+        "en": "How heavy a grievance is, from 1 to 5. Light ones fade, heavy ones don't. The heavier, the more it costs you in a vote."
+      }
+    },
+    {
+      "id": "term.petition",
+      "name": { "tr": "Dilekçe", "en": "Petition" },
+      "match": { "tr": ["dilekçe"], "en": ["petition"] },
+      "text": {
+        "tr": "Ağırlaşan derdin karşına getirilmesi. Öder, gereğini yapar, söz verir ya da geri çevirirsin. Geri çevirirsen dert büyür, güven düşer.",
+        "en": "A serious grievance brought to your door. You may pay, act, promise or refuse. Refuse and it grows, and trust falls."
+      }
+    },
+    {
+      "id": "term.round_robin",
+      "name": { "tr": "Çember imza", "en": "Round robin" },
+      "match": { "tr": ["çember imza"], "en": ["round robin"] },
+      "text": {
+        "tr": "İmzaların daire biçiminde atıldığı dilekçe. İlk imzayı kimin attığı anlaşılmaz; böylece kimse tek başına suçlanamaz.",
+        "en": "A petition signed in a ring. Nobody can tell whose name came first, so no one can be blamed alone."
+      }
+    },
+    {
+      "id": "term.promise",
+      "name": { "tr": "Söz", "en": "Promise" },
+      "match": { "tr": ["söz ver", "açık söz", "sözünü tut", "bu söz", "verdiğin söz", "verilen söz"], "en": ["promise", "your word"] },
+      "text": {
+        "tr": "Süresi olan vaat. Verince güven hemen artar. Tutarsan Adalet yükselir; tutmazsan düşer ve dert açılır. En çok iki söz açık olabilir.",
+        "en": "Your word, with a time limit. Giving it raises trust at once. Kept, it raises Fairness; broken, it opens a grievance. Two at most."
+      }
+    },
+    {
+      "id": "term.challenge",
+      "name": { "tr": "Meydan okuma", "en": "Challenge" },
+      "match": { "tr": ["meydan oku"], "en": ["challenge"] },
+      "text": {
+        "tr": "Biri kaptanlığı istiyor. Oylamadan önce birkaç vardiyan olur. O arada yeterince kişiyi kazanırsan rakip çoğu zaman geri çekilir.",
+        "en": "Someone wants your place as captain. You have a few Watches before the vote. Win enough people back and the challenger usually stands down."
+      }
+    },
+    {
+      "id": "term.vote",
+      "name": { "tr": "Oylama", "en": "Vote" },
+      "match": { "tr": ["oylama", "oylan"], "en": ["vote"] },
+      "text": {
+        "tr": "Kaptanlık ya da bir Madde için yapılır. Herkesin oyu aynı ağırlıkta değildir. Kaptanlıkta eşitlik sana yeter; kaybedersen tur biter.",
+        "en": "Held on the captaincy or on an Article. Not every vote weighs the same. A tie keeps you captain. Lose, and the run ends."
+      }
+    },
+    {
+      "id": "term.undecided",
+      "name": { "tr": "Kararsız oy", "en": "Undecided" },
+      "match": { "tr": ["kararsız"], "en": ["undecided"] },
+      "text": {
+        "tr": "Ne seninle ne sana karşı olan oy. Hangi yana gideceği ancak oylamada belli olur. Önce bu kişilerle konuş.",
+        "en": "A vote neither for you nor against you. Which way it goes is known only at the vote itself. Talk to these people first."
+      }
+    },
+    {
+      "id": "term.article",
+      "name": { "tr": "Madde", "en": "Article" },
+      "match": { "tr": ["madde"], "en": ["article"] },
+      "text": {
+        "tr": "Kumpanyanın imzaladığı kural. Payları, yaralı parasını, oylamayı ve cezayı düzenler. Oylamayla değişir. Kaptanı da bağlar.",
+        "en": "A rule the company has signed. Articles settle shares, injury money, votes and punishment. A vote can change them. They bind the captain too."
+      }
+    },
+    {
+      "id": "term.quartermaster",
+      "name": { "tr": "Serdümen", "en": "Quartermaster" },
+      "match": { "tr": ["serdümen"], "en": ["quartermaster"] },
+      "text": {
+        "tr": "Tayfanın kendi seçtiği temsilci. Payları o dağıtır, kaptanın karşısında tayfa adına o konuşur. Bu gemide Mercer'dır.",
+        "en": "The man the crew elects to speak for them before the captain. He also hands out the shares. In this ship he is Mercer."
+      }
+    },
+    {
+      "id": "term.crown_pressure",
+      "name": { "tr": "Kraliyet Baskısı", "en": "Crown Pressure" },
+      "match": { "tr": ["kraliyet baskısı", "baskı"], "en": ["crown pressure", "pressure"] },
+      "text": {
+        "tr": "Kraliyetin sana ne kadar yaklaştığı. Arttıkça fiyatlar yükselir, devriye çoğalır, son sefer ağırlaşır. Turu kendi başına bitirmez.",
+        "en": "How close the Crown is. As it rises, ports cost more, patrols multiply and the final voyage grows harder. It never ends the run itself."
+      }
+    },
+    {
+      "id": "term.witness",
+      "name": { "tr": "Tanık", "en": "Witness" },
+      "match": { "tr": ["tanık", "tanığ"], "en": ["witness"] },
+      "text": {
+        "tr": "Seni görüp anlatabilecek kişi; çoğu zaman elinden kaçan gemidedir. Baskıyı artırır. İlk limanda parayla susturulabilir.",
+        "en": "Someone who can describe you, most often aboard a ship that got away. A witness raises Pressure. In the next port money can buy silence."
+      }
+    },
+    {
+      "id": "term.pardon",
+      "name": { "tr": "Af", "en": "Pardon" },
+      "match": { "tr": ["af iste", "af ilan", "af list", "af için", "af boz"], "en": ["pardon", "proclamation"] },
+      "text": {
+        "tr": "1717'de kral, belli bir güne kadar teslim olan korsanları bağışlayacağını duyurdu. Af istemek pahalıdır ama Baskıyı çok düşürür.",
+        "en": "In 1717 the King offered to pardon pirates who gave themselves up in time. Seeking one is dear, but it lowers Pressure a great deal."
+      }
+    },
+    {
+      "id": "term.commission",
+      "name": { "tr": "Berat", "en": "Commission" },
+      "match": { "tr": ["berat"], "en": ["commission", "privateer"] },
+      "text": {
+        "tr": "Kral adına düşman gemisi alma izni. Geçerli beratı olanın yaptığı yasaldır; beratı olmayan ya da geri çağrılan korsan sayılır.",
+        "en": "Leave to take enemy ships in the King's name. A valid one makes you a privateer. Without it, or once recalled, you are a pirate."
+      }
+    },
+    {
+      "id": "term.settle_accounts",
+      "name": { "tr": "Hesabı kapatmak", "en": "To settle accounts" },
+      "match": { "tr": ["hesabı kapat", "hesap kapan"], "en": ["settle accounts", "settling", "close the account"] },
+      "text": {
+        "tr": "Eşiğe ulaşınca son sefere hazırlanmak. Borç ve yaralı parası ödenir, dertler son kez dinlenir, gemi donatılır. Başlayınca geri alınmaz.",
+        "en": "Ending the run's business once you reach the threshold. Debts are paid, grievances heard, the ship fitted out. Once begun, it can't be undone."
+      }
+    },
+    {
+      "id": "term.opening_fire",
+      "name": { "tr": "Açılış ateşi", "en": "Opening fire" },
+      "match": { "tr": ["açılış ateş"], "en": ["opening fire"] },
+      "text": {
+        "tr": "Son seferde pusudaki avcının ilk ateşi. Ne götüreceği hesap kapanmadan önce yazar. Baskı yükseldikçe ağırlaşır.",
+        "en": "The first fire of the hunter waiting on the final voyage. You see what it takes before you settle. Higher Pressure makes it heavier."
+      }
+    },
+    {
+      "id": "term.ledger",
+      "name": { "tr": "Defter", "en": "Ledger" },
+      "match": { "tr": ["deftere", "defterde", "defteri aç", "hesap defter"], "en": ["ledger", "the books"] },
+      "text": {
+        "tr": "Rooke'un tuttuğu para kaydı. Bölüşmede yalnız defterde yazan para sayılır. Deftere girmeyeni tayfa bilmez.",
+        "en": "Rooke's record of the money. A division counts only what is written in it. What never reaches the ledger, the crew doesn't know."
+      }
+    },
+    {
+      "id": "term.tally",
+      "name": { "tr": "Çetele", "en": "Tally" },
+      "match": { "tr": ["çetele"], "en": ["tally"] },
+      "text": {
+        "tr": "Mercer'ın düğümlü ipi. Her düğüm birinin payıdır. Bölüşmeyi yazıya güvenmeden bununla sayar.",
+        "en": "Mercer's knotted cord. Every knot is somebody's share. He checks a division with it, so that he needn't trust the paper."
+      }
+    },
+    {
+      "id": "term.log",
+      "name": { "tr": "Seyir defteri", "en": "Log" },
+      "match": { "tr": ["seyir defter"], "en": ["log page", "the log", "detailed log"] },
+      "text": {
+        "tr": "Kaptanın günlüğü. Biten her tur ona sayfa ekler. Sayfalar seni güçlendirmez; yeni kart, Madde ve başlangıç açar.",
+        "en": "The captain's journal. Every finished run adds pages to it. They don't make you stronger. They open new cards, Articles and beginnings."
+      }
+    },
+    {
+      "id": "term.capstan",
+      "name": { "tr": "Irgat", "en": "Capstan" },
+      "match": { "tr": ["ırgat"], "en": ["capstan"] },
+      "text": {
+        "tr": "Demiri çeken, elle çevrilen dik silindir. Bu gemide para onun başında bölüşülür.",
+        "en": "The upright drum the hands turn to bring up the anchor. In this ship the money is divided around it."
+      }
+    },
+    {
+      "id": "term.pump",
+      "name": { "tr": "Tulumba", "en": "Pump" },
+      "match": { "tr": ["tulumba"], "en": ["pump"] },
+      "text": {
+        "tr": "Geminin içine sızan suyu dışarı atar. Günde ne kadar çok basılıyorsa gemi o kadar çok su alıyor demektir.",
+        "en": "It throws out the water that leaks into the ship. The more strokes it needs in a day, the more she is leaking."
+      }
+    },
+    {
+      "id": "term.keel",
+      "name": { "tr": "Omurga", "en": "Keel" },
+      "match": { "tr": ["omurga"], "en": ["keel", "scarf"] },
+      "text": {
+        "tr": "Teknenin altında boydan boya uzanan ana kiriş. Parçaları birbirine omurga ekiyle bağlanır. Ek çürükse gemi güvende değildir.",
+        "en": "The great timber along the bottom of the ship. Its lengths are joined by a scarf. If the scarf is rotten, the ship isn't safe."
+      }
+    },
+    {
+      "id": "term.snow",
+      "name": { "tr": "Snov", "en": "Snow" },
+      "match": { "tr": ["snov"], "en": ["merchant snow", "the snow"] },
+      "text": {
+        "tr": "İki direkli tüccar gemisi. Çok yük taşır, az topu vardır.",
+        "en": "A merchant ship with two masts. She carries plenty of cargo and few guns."
+      }
+    },
+    {
+      "id": "term.sloop",
+      "name": { "tr": "Şalopa", "en": "Sloop" },
+      "match": { "tr": ["şalopa"], "en": ["sloop"] },
+      "text": {
+        "tr": "Tek direkli, hızlı, küçük yelkenli. Good Intent bir şalopa olarak yapıldı.",
+        "en": "A small, fast sailing ship with one mast. The Good Intent was built as a sloop."
+      }
+    }
+  ]
+}

@@ -139,7 +139,7 @@ Maddeler oranı hesapladıktan sonra oyuncu tek bir tutum seçer:
 
 **Tur**
 - R1. Yetkin ve dengeli oyuncu %45–55 kazanır.
-- R2. Rastgele oyuncu %5–25 kazanır.
+- R2. Rastgele oyuncu %5–25 kazanır. Bu bot kartlarını rastgele oynamaz ve birkaç zarı düz değildir (`run.json` `acceptance` içindeki `R2_definition`).
 - R3. Tek boyutlu hiçbir tarz (açgözlü, korkak, savaşçı, mürettebatı memnun eden) %60'ı geçmez.
 - R4. Yetkin oyuncunun kayıplarında iki kayıp türünün her biri en az %25'tir.
 - R5. Eşiği aştıktan sonra fazladan sefer yapmak kazanma ihtimalini düşürür.

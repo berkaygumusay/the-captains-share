@@ -986,7 +986,7 @@ Her ekranın **tek** ana sorusu vardır. Taslakta bir ekran açıkken N tuşu bu
 | Dilekçe* | Karşılamazsam kim karşıma geçer? | Kanıt, süre, imza, bugünkü oy | Oy aralığı, güvenin yönü | — | Cevap ver |
 | Meydan okuma uyarısı | Oylamaya kadar neyi düzeltebilirim? | Kalan vardiya, oy dağılımı, sebep dert | Oy aralığı | — | Devam |
 | Oylama* | Kimi ikna edersem kalırım? | Ağırlık, puan, her satır, çoğunluk | — | Kararsızın son adımı | Oylamayı başlat |
-| Maddeler* | Hangi kuralla yaşıyoruz? | Eski ve yeni metin, sayı, evet ve hayır | — | — | Oylat |
+| Maddeler* | Hangi kuralla yaşıyoruz? | Eski ve yeni metin, sayı, evet ve hayır; sözünün Adalet ve güven bedeli | — | — | Oylat |
 | Toparlanma | Hangi bedelle kurtuluyorum? | En az iki çıkış ve bedeli | Süre aralığı | — | Bir çıkış seç |
 | Hesap kapatma* | Şimdi mi, bir sefer daha mı? | Kapanış hesabı, son denetimin istediği güven, açık her sözün bedeli, fazladan seferin bedeli, son donatımdan sonra geminin hâli, dört çıkışın avcısı, açılış ateşi, ateşten sonra kalan Gövde ve bedeli | Beklenen ek pay | Son seferin ayartması | Hesabı kapat |
 | Kapanış* | Geride kime ne borçlu kalıyorum? | Biten adımların sonucu, son bölüşme, açık her derdin cevapları, kalan pay ve eşik | — | — | Sıradaki adıma cevap ver |
@@ -1201,7 +1201,7 @@ Sikke resminin değeri `ceil(dört tutumdaki en büyük öbek / 22)` sekizliktir
 5. **Üç ayar tutumdan bağımsızdır** ve hepsi defteri hemen yeniden yazar. Kuralları `economy.json` `outfitting_hold` ve `reserve` içindedir; komuttaki karşılıkları `outfitting_percent`, `reserve_draw`, `planned_action_ids`.
    - **Donatım payı:** dört düğme, yüzde 0, 50, 100, 125. Ekran 100'de açılır. 125'te "para kasada tutuldu" uyarısı ve Adalet kaybı görünür. Bölüşülecek tutarı toplam payın altına düşüren yüzde kapalıdır ve nedeni yazar.
    - **İhtiyattan say:** 0'dan başlar, oyun kaptan adına artırmaz. Üç düğme: 0, sınırın yarısı, sınırın tamamı; sayıyla yazar. Sınır, bu hesabın ihtiyatı ayrıldıktan sonra ihtiyatta duranın yarısıdır.
-   - **Bu limanda yapacakların:** rüşvet, karaya izin, haber. İşaretlemek yalnızca faturayı büyütür, para ayırtmaz ve işi yaptırmaz. Limanın sunmadığı iş görünmez.
+   - **Bu limanda yapacakların:** rüşvet, karaya izin, haber. İşaretlemek yalnızca faturayı büyütür, para ayırtmaz ve işi yaptırmaz. Rüşveti kimin ödeyeceği seçilirken kasa düğmesi Adalet kaybını yazar: −1, "Sandıktan rüşvet çıkmaz" yürürlükteyse −2; kendi payın düğmesinde kayıp yoktur. Limanın sunmadığı iş görünmez.
 6. Onaydan sonra gösterim: defter satırları sırayla kapanır, öbekler soldan sağa konur, **senin payın en son** konur. Bu canlandırma en çok 4 saniye sürer ve bir tuşla atlanır. Sonra en çok üç kişinin tek satırlık tepkisi (`system_texts.json` `division`) masanın üstünde belirir. Tepkiler **kendiliğinden kaybolmaz**; oyuncu "Devam" diyene kadar kalır.
 7. Kaptanın Payı hiçbir zaman ortak kasayla toplanmaz. İkisi farklı simge, farklı renk, farklı sikke resmidir.
 
@@ -1261,7 +1261,7 @@ Maddeler ekranında bir oy verene odaklanınca aynı panel açılır; başlığ�
 | Eskisini ne kadar isterdi | `voter_leanings`, yürürlükteki Madde, ters işaretle |
 | Senin sözün | Desteklersen güven adımı, karşı çıkarsan tersi. Sözün sayılmıyorsa 0 ve kalan vardiya |
 
-Puan 1 ve üstüyse evet, değilse hayır. Bu oyda kararsız yoktur, bu yüzden üç daire çizilmez. "Teklifi destekle" düğmesi, geçerse Adaletin ne olacağını yazar: kendi payını azaltan teklifte +1, artıranda −2. Formülün sahibi Maddeler sözleşmesi 6.2'dir.
+Puan 1 ve üstüyse evet, değilse hayır. Bu oyda kararsız yoktur, bu yüzden üç daire çizilmez. "Teklifi destekle" düğmesi, geçerse Adaletin ne olacağını yazar: kendi payını azaltan teklifte +1, artıranda −2. Artıranda, görevdeki Mercer ile Baptiste'in güveninin de 1 düşeceği yazar. Mürettebatın teklifinde "Karşı çık" düğmesi, teklif edenin adını ve "Güven −1" yazar; kendi teklifine karşı çıkmanın bedeli yoktur. Formülün sahibi Maddeler sözleşmesi 6.2'dir.
 
 ### 15.5 Dilekçe
 

@@ -99,7 +99,7 @@ Cevap c: ....................................................................
 
 ### S3. Savaş bilgisi (ikinci savaşta, tur işlenmeden; tek savaş çıkarsa üçüncü turunda)
 
-Ekrandaki gerçek: niyet ............ · mesafe ............ · konum ............
+Ekrandaki gerçek: niyet ............ · mesafe ............ · konum ............ · düşman kaçışı ............
 
 > a) TR: "Düşman bu tur ne yapacak ve neyine zarar verecek?"
 > a) EN: "What will the enemy do this turn, and what will it hurt?"
@@ -107,12 +107,16 @@ Ekrandaki gerçek: niyet ............ · mesafe ............ · konum ..........
 > b) EN: "What range are you at now? Show me a card you can't use, or that won't work, because of it."
 > c) TR: "Konum şu an kimin lehine? Bunu nereden anladın?"
 > c) EN: "Who does the position favour right now? How can you tell?"
+> d) TR: "Düşman kaçmaya ne kadar yakın? Bunu nereden anladın?"
+> d) EN: "How close is the enemy to getting away? How can you tell?"
+
+d sorusu, düşman kaçabilecekken ve savaş bitmeden sorulur.
 
 Elde engellenen kart yoksa b'nin ikinci yarısı "Hangi kart bu mesafede çalışır?" / "Which card does work at this range?" olur.
 
-| a: niyet ve hedef | b: mesafe ve kart | c: konum | Sonuç |
-|:---:|:---:|:---:|---|
-| ☐ | ☐ | ☐ | Her biri **ayrı** sayılır, ortalama alınmaz |
+| a: niyet ve hedef | b: mesafe ve kart | c: konum | d: kaçış | Sonuç |
+|:---:|:---:|:---:|:---:|---|
+| ☐ | ☐ | ☐ | ☐ | Her biri **ayrı** sayılır, ortalama alınmaz |
 
 ## 4. Kapanış soruları (kapı değildir)
 
@@ -155,6 +159,7 @@ Tür: **T** takılma · **Ş** şaşırma · **G** gülme veya sevinme · **S** 
 | S3a | | | |
 | S3b | | | |
 | S3c | | | |
+| S3d | | | |
 | Altı görev yardımsız | | | |
 
 İki puan ayrılırsa kayda **kaldı** geçer.
@@ -162,5 +167,5 @@ Tür: **T** takılma · **Ş** şaşırma · **G** gülme veya sevinme · **S** 
 **Rapor satırı.** `docs/playtests/insan-<dalga>.md` tablosuna eklenir. Bu rapor herkese açıktır; satıra yaş, meslek, şehir ya da kişiyi ele verecek bir söz yazılmaz:
 
 ```text
-| kod | dil | deste deneyimi | görev (6'da) | S1 | S1 tam | S2 | S3a | S3b | S3c | S5 kodu | S6 evet/hayır | süre dk |
+| kod | dil | deste deneyimi | görev (6'da) | S1 | S1 tam | S2 | S3a | S3b | S3c | S3d | S5 kodu | S6 evet/hayır | süre dk |
 ```

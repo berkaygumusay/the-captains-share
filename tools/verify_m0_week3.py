@@ -383,6 +383,15 @@ LATER_REPOSITORY_ARTIFACTS = [
     "prototypes/foundation/economy.json",
 ]
 
+# The two records that close the gate, and the five roles that sign it.
+GATE_AUDIT = "docs/playtests/m0-week-3-articles-audit.md"
+GATE_SCORECARD = "docs/production/m0-week-3-scorecard.md"
+GATE_ROLES = ["Game Director", "Systems/Combat Designer", "Technical Director", "QA", "Producer"]
+GATE_PLACEHOLDER = re.compile(r"@[A-Za-z0-9_]+@|\b(?:TBD|TODO)\b")
+GATE_OPEN_BOX = re.compile(r"\s*(?:[-*+]|[0-9]+[.)])\s+\[\s*\](?!\()")
+# The verdict is the whole word: it ends the line or a stop or a dash follows. "APPROVE WITH CONDITIONS" is not one.
+GATE_APPROVED = re.compile(r"APPROVE\s*(?:$|[.\u2014\u2013-])")
+
 LOCKED_DEFINITION_IDS = [
     "article.prize.equal_hands.v1",
     "article.prize.deep_chest.v1",
@@ -682,7 +691,7 @@ def load_json(path: Path) -> Tuple[Optional[Any], List[str]]:
     try:
         with path.open("r", encoding="utf-8") as handle:
             return json.load(handle), []
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         return None, [_diagnostic("JSON_INVALID", f"path={path} {exc}")]
 
 
@@ -701,6 +710,11 @@ def _closed_keys(
     for key in sorted(set(value) - required):
         errors.append(_diagnostic(code, f"path={path}.{key} unknown"))
     return set(value) == required
+
+
+def _items(value: Any) -> List[Any]:
+    """The items of a JSON array, or nothing when the value is of another type."""
+    return value if isinstance(value, list) else []
 
 
 def _nonempty_string(value: Any) -> bool:
@@ -947,6 +961,31 @@ def _validate_schemas(rules: Dict[str, Any], errors: List[str]) -> None:
             errors.append(_diagnostic("ARTICLE_SCHEMA_INVALID", f"path=$.{key} closed schema differs"))
 
 
+def _officer_rule_valid(officers: Any) -> bool:
+    listed = officers.get("eligible_officers") if isinstance(officers, dict) else None
+    return (
+        isinstance(officers, dict)
+        and set(officers)
+        == {
+            "rule_class",
+            "eligible_officers",
+            "excluded_status",
+            "agrees_when_trust_at_least",
+            "immediate_danger",
+            "no_eligible_officer",
+            "quartermaster_punishment_consent",
+        }
+        and isinstance(listed, list)
+        and all(isinstance(value, str) for value in listed)
+        and sorted(listed) == NAMED_CREW
+        and officers.get("excluded_status") == ["dead", "missing", "departed", "incapacitated"]
+        and _integer(officers.get("agrees_when_trust_at_least"), -5, 5)
+        and officers.get("no_eligible_officer") == "captain_decides"
+        and _nonempty_string(officers.get("immediate_danger"))
+        and _nonempty_string(officers.get("quartermaster_punishment_consent"))
+    )
+
+
 def _validate_vote_tuning(rules: Dict[str, Any], errors: List[str]) -> None:
     """Type and bound the tunable numbers that turn opinions into ballots."""
     derivation = rules.get("ballot_derivation")
@@ -1037,29 +1076,7 @@ def _validate_vote_tuning(rules: Dict[str, Any], errors: List[str]) -> None:
     ):
         errors.append(_diagnostic("ARTICLE_SCHEMA_INVALID", "path=$.position_effects typed rule differs"))
 
-    officers = rules.get("officer_concurrence")
-    listed = officers.get("eligible_officers") if isinstance(officers, dict) else None
-    if (
-        not isinstance(officers, dict)
-        or set(officers)
-        != {
-            "rule_class",
-            "eligible_officers",
-            "excluded_status",
-            "agrees_when_trust_at_least",
-            "immediate_danger",
-            "no_eligible_officer",
-            "quartermaster_punishment_consent",
-        }
-        or not isinstance(listed, list)
-        or any(not isinstance(value, str) for value in listed)
-        or sorted(listed) != NAMED_CREW
-        or officers.get("excluded_status") != ["dead", "missing", "departed", "incapacitated"]
-        or not _integer(officers.get("agrees_when_trust_at_least"), -5, 5)
-        or officers.get("no_eligible_officer") != "captain_decides"
-        or not _nonempty_string(officers.get("immediate_danger"))
-        or not _nonempty_string(officers.get("quartermaster_punishment_consent"))
-    ):
+    if not _officer_rule_valid(rules.get("officer_concurrence")):
         errors.append(_diagnostic("ARTICLE_SCHEMA_INVALID", "path=$.officer_concurrence typed rule differs"))
 
 
@@ -1502,15 +1519,19 @@ def verify_article_catalog(path: Path, rules: Dict[str, Any]) -> List[str]:
         diagnostics.append(_artifact_diagnostic("ARTICLE_ID_DUPLICATE", fixture_id, transaction_id, f"definition_id={duplicate}"))
     known_actions = {
         action.get("action_id")
-        for action in rules.get("article_actions", [])
+        for action in _items(rules.get("article_actions"))
         if isinstance(action, dict)
         and action.get("hook_kind") == "conduct.discipline_rule"
         and isinstance(action.get("action_id"), str)
     }
     lineage_categories: Dict[str, Set[str]] = {}
     category_counts = {category: 0 for category in CATEGORIES}
-    hook_owners = {hook.get("id"): hook.get("owner_category") for hook in rules.get("hooks", []) if isinstance(hook, dict)}
-    known_capability_set = set(known_capabilities) if isinstance(known_capabilities, list) else set()
+    hook_owners = {
+        hook["id"]: hook.get("owner_category")
+        for hook in _items(rules.get("hooks"))
+        if isinstance(hook, dict) and _nonempty_string(hook.get("id"))
+    }
+    known_capability_set = {value for value in _items(known_capabilities) if isinstance(value, str)}
     for index, definition in enumerate(definitions):
         path_detail = f"definitions[{index}]"
         if not isinstance(definition, dict) or set(definition) != ARTICLE_DEFINITION_KEYS:
@@ -2032,7 +2053,8 @@ def _validate_article_snapshot(snapshot: Any) -> List[str]:
         source_id = source.get("term_source_id")
         semantic_id = source.get("semantic_term_id")
         hook_index = source.get("hook_index")
-        hook = hook_lookup.get((source.get("article_instance_id"), hook_index)) if type(hook_index) is int else None
+        instance_id = source.get("article_instance_id")
+        hook = hook_lookup.get((instance_id, hook_index)) if type(hook_index) is int and _nonempty_string(instance_id) else None
         if (
             not _nonempty_string(source_id)
             or source_id in forbidden_term_source_ids
@@ -2057,7 +2079,7 @@ def _validate_article_snapshot(snapshot: Any) -> List[str]:
 def _snapshot_hook(snapshot: Dict[str, Any], hook_kind: str) -> Optional[Dict[str, Any]]:
     matches = [
         hook
-        for hook in snapshot.get("resolved_hooks", [])
+        for hook in _items(snapshot.get("resolved_hooks"))
         if isinstance(hook, dict) and hook.get("hook_kind") == hook_kind
     ]
     return matches[0] if len(matches) == 1 else None
@@ -2066,7 +2088,7 @@ def _snapshot_hook(snapshot: Dict[str, Any], hook_kind: str) -> Optional[Dict[st
 def _snapshot_has_sources(snapshot: Dict[str, Any], semantic_terms: Set[str], hook: Dict[str, Any]) -> bool:
     sources = [
         item
-        for item in snapshot.get("term_sources", [])
+        for item in _items(snapshot.get("term_sources"))
         if isinstance(item, dict)
         and isinstance(item.get("semantic_term_id"), str)
         and item.get("semantic_term_id") in semantic_terms
@@ -2441,7 +2463,7 @@ def crew_proposal_due(rules: Dict[str, Any], state: Dict[str, Any]) -> bool:
         and basis["fairness"] <= rule["fairness_at_most"]
         and basis["crew_proposals_so_far"] < rule["maximum_per_run"]
         and state["article_proposal"] is None
-        and state["challenge_stage"] not in rules["blocker_stages"]
+        and state["challenge_stage"] not in _items(rules.get("blocker_stages"))
         and state["article_set"]["last_resolved_port_call_id"] != state["port_call_id"]
     )
 
@@ -2469,11 +2491,13 @@ def choose_crew_proposal(
     majority_rule = governance["hooks"][0]["payload"]["adoption_majority_rule"]
     legal: List[Tuple[Dict[str, Any], Dict[str, int]]] = []
     for definition_id, definition in definitions.items():
-        current = in_force[definition["category"]]
+        current = in_force.get(definition["category"]) if _nonempty_string(definition.get("category")) else None
+        if current is None:
+            continue
         current_id = current["article_definition_id"]
         if definition_id == current_id or definition_id not in open_ids:
             continue
-        same_lineage = definitions[current_id]["lineage_id"] == definition["lineage_id"]
+        same_lineage = definitions[current_id]["lineage_id"] == definition.get("lineage_id")
         change = {
             "change_kind": "amendment" if same_lineage else "replacement",
             "proposed_definition_id": definition_id,
@@ -3484,9 +3508,9 @@ def _check_article_moment(
         return None, ("ARTICLE_ADOPTION_SET_INVALID", "current complete set invalid")
     current_set = resolved["article_set"]
     challenge_stage = before.get("challenge_stage")
-    if challenge_stage is not None and not isinstance(challenge_stage, str):
-        return None, ("ARTICLE_ADOPTION_INPUT_INVALID", "challenge stage invalid")
-    if challenge_stage in rules.get("blocker_stages", []):
+    if challenge_stage is not None and not isinstance(challenge_stage, str) or not {"challenge_stage", "article_proposal"} <= set(before):
+        return None, ("ARTICLE_ADOPTION_INPUT_INVALID", "challenge stage or open proposal missing or invalid")
+    if challenge_stage in _items(rules.get("blocker_stages")):
         return None, ("ARTICLE_ADOPTION_BLOCKED", "captaincy challenge blocks Article change")
     port_call_id = payload.get("port_call_id")
     if payload["surface"] == "origin":
@@ -4212,7 +4236,7 @@ def _snapshot_matches_article_set(
         definition_id = instance.get("article_definition_id") if isinstance(instance, dict) else None
         definition = definitions.get(definition_id) if _nonempty_string(definition_id) else None
         hooks = definition.get("hooks") if isinstance(definition, dict) else None
-        if not isinstance(instance, dict) or not isinstance(hooks, list) or len(hooks) != 1:
+        if not isinstance(instance, dict) or not isinstance(hooks, list) or len(hooks) != 1 or not isinstance(hooks[0], dict):
             errors.append(_artifact_diagnostic("ARTICLE_SNAPSHOT_INVALID", fixture_id, transaction_id, "Article-set definition hook missing"))
             continue
         expected_hooks.append(
@@ -4419,6 +4443,8 @@ def _resolve_integration_transaction(
             or any(not _integer(value, -5, 5) for value in trust.values())
         ):
             return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_ACTION_INVALID", "crew status or trust must list the five named crew")
+        if not _officer_rule_valid(rules.get("officer_concurrence")):
+            return _integration_failure(before, fixture_id, transaction_id, "ARTICLE_ACTION_INVALID", "officer_concurrence rule invalid")
         action_id, valid = detect_article_action(payload["request"])
         able, agreeing = agreeing_officers(rules, status, trust)
         if not valid or action_id != payload["expected_action_id"] or agreeing != payload["expected_agreeing_officers"]:
@@ -4891,8 +4917,7 @@ def _verify_article_fixture_with_registries(
                     not isinstance(declaration, dict)
                     or set(declaration)
                     != {"namespace", "projection_id", "article_snapshot_id"}
-                    or declaration.get("namespace")
-                    not in {"economy", "injury", "politics", "politics_fact_v2"}
+                    or not _closed_string(declaration.get("namespace"), {"economy", "injury", "politics", "politics_fact_v2"})
                     or not _nonempty_string(declaration.get("projection_id"))
                     or not _nonempty_string(declaration.get("article_snapshot_id"))
                 ):
@@ -5119,7 +5144,7 @@ def verify_contact_orders(voyage: Any) -> List[str]:
                 errors.append(fail(f"order={order.get('id')} stance={stance} has no result"))
                 continue
             starts = re.search(r"chase starts|short chase|full combat", text, flags=re.IGNORECASE) is not None
-            if starts != ((order.get("id"), stance) in CONTACT_ORDER_ACTIONS):
+            if starts != ((str(order.get("id")), stance) in CONTACT_ORDER_ACTIONS):
                 errors.append(fail(f"order={order.get('id')} stance={stance} starts a chase or a fight without an Article action, or names one without starting it"))
     return errors
 
@@ -5305,6 +5330,52 @@ def verify_neighbour_files(root: Path) -> List[str]:
     return _sort_diagnostics(gaps)
 
 
+def _gate_approval_rows(text: str) -> List[List[str]]:
+    """The rows of the table under "Gate approvals", without its two heading lines."""
+    section = re.split(r"^#+[ \t]+Gate approvals[ \t]*$", text, maxsplit=1, flags=re.MULTILINE)
+    lines = re.split(r"^#", section[1], maxsplit=1, flags=re.MULTILINE)[0].splitlines() if len(section) == 2 else []
+    rows = [line.strip() for line in lines if line.strip().startswith("|")]
+    return [[cell.strip() for cell in row[1:].rstrip("|").split("|")] for row in rows[2:]]
+
+
+def verify_gate_record(root: Path) -> List[str]:
+    """Read the scorecard and the audit: an unfilled, open or refused gate record may not pass as an approval.
+
+    main reports these beside the package's own diagnostics. verify_repository leaves them out,
+    because the package is complete before its reviewers have signed. An absent file is reported there.
+    """
+    gaps: List[str] = []
+
+    def gap(name: str, detail: str) -> None:
+        gaps.append(_artifact_diagnostic("ARTICLE_REPOSITORY_ARTIFACT_MISSING", Path(name).name, "gate", detail))
+
+    path = Path(root) / GATE_SCORECARD
+    if path.is_file():
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for number, line in enumerate(text.splitlines(), start=1):
+            for marker in GATE_PLACEHOLDER.findall(line):
+                gap(GATE_SCORECARD, f"line={number} placeholder {marker} was never filled in")
+            if GATE_OPEN_BOX.match(line):
+                gap(GATE_SCORECARD, f"line={number} box is still open")
+        results = re.findall(r"^\*\*Gate result:\*\*[ \t]*(.*)$", text, flags=re.MULTILINE)
+        if len(results) != 1 or not GATE_APPROVED.match(results[0]):
+            gap(GATE_SCORECARD, "exactly one line must state: **Gate result:** APPROVE")
+        else:
+            rows = _gate_approval_rows(text)
+            if sorted(row[:2] for row in rows) != sorted([role, "APPROVE"] for role in GATE_ROLES):
+                gap(GATE_SCORECARD, f"the header says APPROVE, but the approvals are not one APPROVE each from: {', '.join(GATE_ROLES)}")
+            elif any(len(row) < 4 or not all(row) for row in rows):
+                gap(GATE_SCORECARD, "an approval does not name its reviewer or its basis")
+    path = Path(root) / GATE_AUDIT
+    if path.is_file():
+        text = path.read_text(encoding="utf-8", errors="replace")
+        verdicts = re.findall(r"^\*\*([0-9]+)\. tur kararı:[ \t]*([^*\n]*)", text, flags=re.MULTILINE)
+        latest = max((int(number) for number, _verdict in verdicts), default=None)
+        if latest is None or not all(GATE_APPROVED.match(verdict) for number, verdict in verdicts if int(number) == latest):
+            gap(GATE_AUDIT, f"the verdict line of the last round must state APPROVE, round={latest}")
+    return _sort_diagnostics(gaps)
+
+
 def verify_repository(root: Path) -> List[str]:
     """Verify available Week 3 artifacts while diagnosing absent inputs safely."""
     root = Path(root)
@@ -5454,7 +5525,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args(argv)
-    diagnostics = verify_repository(args.root) + verify_neighbour_files(args.root)
+    diagnostics = verify_repository(args.root) + verify_neighbour_files(args.root) + verify_gate_record(args.root)
     if diagnostics:
         for diagnostic in diagnostics:
             print(diagnostic, file=sys.stderr)

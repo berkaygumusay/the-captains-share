@@ -369,6 +369,14 @@ class ArticleRulesValidationTests(unittest.TestCase):
         self.assert_has_prefix(errors, "[JSON_INVALID]")
         self.assertIn("fixture=article-rules transaction=rules", errors[0])
 
+    def test_load_json_rejects_endless_nesting_without_raising(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "article-rules.json"
+            path.write_text("[" * 200000, encoding="utf-8")
+            value, errors = load_json(path)
+        self.assertIsNone(value)
+        self.assert_has_prefix(errors, "[JSON_INVALID]")
+
     def test_load_json_rejects_invalid_utf8_without_raising(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "article-rules.json"
@@ -478,6 +486,18 @@ class ArticleRulesValidationTests(unittest.TestCase):
         key_errors = [error for error in errors if error.startswith("[ARTICLE_KEY_INVALID]")]
         self.assertEqual(sorted(key_errors), key_errors)
         self.assertEqual(errors, self.verify(rules))
+
+    def test_a_malformed_catalog_vocabulary_is_a_diagnostic_and_not_a_traceback(self):
+        for label, mutate in (
+            ("hooks are no array", lambda rules: rules.update({"hooks": None})),
+            ("hook identity is no string", lambda rules: rules["hooks"][1].update({"id": [{}]})),
+            ("actions are no array", lambda rules: rules.update({"article_actions": 5})),
+        ):
+            with self.subTest(label=label):
+                rules = minimal_rules()
+                mutate(rules)
+                self.assertTrue(self.verify(rules))
+                self.assertTrue(verify_article_catalog(CATALOG_PATH, rules))
 
     def test_validation_does_not_mutate_loaded_rules(self):
         rules = minimal_rules()
@@ -684,6 +704,21 @@ class ArticleCatalogValidationTests(unittest.TestCase):
                 mutate(catalog["definitions"][index]["display"])
                 self.assert_code(self.verify_catalog_value(catalog), "ARTICLE_TEXT_INVALID")
 
+    def test_effect_lines_state_the_fairness_and_the_trust_of_other_rules(self):
+        effects = {item["id"]: item["display"]["effect"] for item in self.load_catalog()["definitions"]}
+        politics = json.loads(POLITICS_PATH.read_text(encoding="utf-8"))
+        loss = -next(item for item in politics["facts"] if item["id"] == "fact.article_breached_light")["pillars"]["fairness"]
+        bribe = effects["article.discipline.chest_buys_no_favour.v1"]
+        self.assertIn(f"Adalet {loss} daha düşer", bribe["tr"])
+        self.assertIn(f"{loss} more Fairness lost", bribe["en"])
+        trust = self.rules["officer_concurrence"]["agrees_when_trust_at_least"]
+        for definition_id, words in (
+            ("article.command.council_before_action.v1", f"güveni {trust} veya üstü"),
+            ("article.discipline.measured_punishment.v1", f"güveni {trust}'ın altındaysa"),
+        ):
+            self.assertIn(words, effects[definition_id]["tr"])
+            self.assertIn(f"trust in you is {trust} or higher", effects[definition_id]["en"])
+
     def test_voter_leanings_cover_the_whole_electorate_within_bounds(self):
         for definition in self.load_catalog()["definitions"]:
             self.assertEqual(VOTERS, list(definition["voter_leanings"]))
@@ -792,6 +827,7 @@ class ArticleCatalogValidationTests(unittest.TestCase):
             ("capability object", lambda catalog: catalog["definitions"][0].update({"capabilities_required": [{}]})),
             ("hook object", lambda catalog: catalog["definitions"][0]["hooks"][0].update({"kind": {}})),
             ("category object", lambda catalog: catalog["definitions"][0].update({"category": {}})),
+            ("capability vocabulary object", lambda catalog: catalog.update({"known_capabilities": [{}]})),
         ):
             with self.subTest(label=label):
                 catalog = self.load_catalog()
@@ -4486,6 +4522,46 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
                 errors = verify_repository(root)
                 self.assertTrue(any("ballots cannot be derived" in item for item in errors), errors)
 
+    def test_malformed_input_returns_diagnostics_from_every_place_that_reads_it(self):
+        """Contract 11: a wrong type, a missing field or an unknown category is an error and never a crash."""
+
+        def snapshot(fixture):
+            return next(iter(fixture["cases"][0]["before"]["article_snapshots"].values()))
+
+        def crew_case(fixture, mutate):
+            for state in (fixture["cases"][1]["before"], fixture["cases"][1]["expected_after"]):
+                mutate(state)
+
+        economy, politics = "fixtures/009_economy_terms_projection.json", "fixtures/010_politics_terms_projection.json"
+        crew = "fixtures/014_crew_proposal_against_the_captain.json"
+        for label, name, mutate in (
+            ("catalog vocabulary", "article-rules.json", lambda item: item.update({"hooks": None})),
+            ("term source instance is a list", economy, lambda item: snapshot(item)["term_sources"][9].update({"article_instance_id": [[]]})),
+            ("term sources are no array", economy, lambda item: snapshot(item).update({"term_sources": 5})),
+            ("projection namespace is a list", economy, lambda item: item["cases"][0]["expected_projections"][1].update({"namespace": []})),
+            ("resolved hooks are null", politics, lambda item: snapshot(item).update({"resolved_hooks": None})),
+            ("no challenge stage", crew, lambda item: crew_case(item, lambda state: state.pop("challenge_stage"))),
+            ("no proposal field", crew, lambda item: item["cases"][1]["before"].pop("article_proposal")),
+            ("no blocker stages", "article-rules.json", lambda item: item.pop("blocker_stages")),
+            ("blocker stages are null", "article-rules.json", lambda item: item.update({"blocker_stages": None})),
+            ("unknown category", "article-definitions.json", lambda item: item["definitions"][1].update({"category": "prize_and_common_stocks"})),
+            ("category is a list", "article-definitions.json", lambda item: item["definitions"][10].update({"category": [{}]})),
+            ("no lineage", "article-definitions.json", lambda item: item["definitions"][1].pop("lineage_id")),
+            ("hook of a set is no object", "article-definitions.json", lambda item: item["definitions"][5].update({"hooks": [5]})),
+            ("no trust threshold", "article-rules.json", lambda item: item["officer_concurrence"].pop("agrees_when_trust_at_least")),
+            ("officer is a list", "article-rules.json", lambda item: item["officer_concurrence"]["eligible_officers"].__setitem__(2, [{}])),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                self.populate_articles(root)
+                path = root / "prototypes" / "articles" / name
+                data = json.loads(path.read_text(encoding="utf-8"))
+                mutate(data)
+                path.write_text(json.dumps(data), encoding="utf-8")
+                errors = [item for item in verify_repository(root) if not item.startswith("[ARTICLE_REPOSITORY_ARTIFACT_MISSING]")]
+                self.assertTrue(errors)
+                self.assertTrue(all(re.match(r"\[[A-Z_]+\] fixture=", item) for item in errors), errors)
+
     def test_repository_checks_every_tagged_content_option(self):
         plain = {"id": "leave_him", "requires": [], "effects": []}
         tagged = {"id": "maroon_him", "requires": [], "effects": [], "article_action": week3.PUNISHMENT_ACTION}
@@ -4522,6 +4598,7 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
             ("a new stance", lambda flow: flow["stances"].append({"id": "asleep"})),
             ("an order without a result", lambda flow: flow["orders"][0].pop("wary")),
             ("no orders", lambda flow: flow.pop("orders")),
+            ("order identity is a list", lambda flow: flow["orders"][5].update({"id": []})),
         ):
             with self.subTest(label=label):
                 broken = copy.deepcopy(voyage)
@@ -4742,6 +4819,110 @@ class ArticleRepositoryValidationTests(unittest.TestCase):
         self.assertIn("M0 Week 3 verification failed: 21 diagnostics", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
         self.assertEqual("", result.stdout)
+
+
+class ArticleGateRecordTests(unittest.TestCase):
+    """The scorecard and the audit as the verifier reads them. Every mutation runs on a temporary copy."""
+
+    ROWS = [
+        "| Game Director | APPROVE | reviewer A | contract |",
+        "| Systems/Combat Designer | APPROVE | reviewer B | fixtures |",
+        "| Technical Director | APPROVE | reviewer C | data shapes |",
+        "| QA | APPROVE | reviewer D | checks |",
+        "| Producer | APPROVE | reviewer E | records |",
+    ]
+    SCORECARD = (
+        "# Scorecard\n\n**Gate result:** APPROVE \u2014 the contract is complete.\n\n"
+        "## Closure\n\n- [x] First item.\n- [x] Second item.\n\n"
+        "## Gate approvals\n\nAll reviewers are AI agents.\n\n"
+        "| Role | Verdict | Reviewer identity | Review basis |\n|---|---|---|---|\n" + "\n".join(ROWS) + "\n\n"
+        "## Evidence\n\n- [Audit](../playtests/audit.md)\n"
+    )
+    AUDIT = "# Audit\n\n**10. tur kararı: APPROVE.**\n\n**9. tur kararı: REJECT.**\n\nEarlier rounds ended in **REJECT**.\n"
+
+    def check(self, scorecard=SCORECARD, audit=AUDIT):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, text in ((week3.GATE_SCORECARD, scorecard), (week3.GATE_AUDIT, audit)):
+                if text is not None:
+                    (root / name).parent.mkdir(parents=True)
+                    (root / name).write_text(text, encoding="utf-8")
+            errors = week3.verify_gate_record(root)
+        self.assertTrue(all(item.startswith("[ARTICLE_REPOSITORY_ARTIFACT_MISSING]") and " transaction=gate " in item for item in errors))
+        return errors
+
+    def test_a_filled_record_passes_and_an_absent_one_is_reported_elsewhere(self):
+        self.assertEqual([], self.check())
+        self.assertEqual([], self.check(scorecard=self.SCORECARD.replace("- [x]", "* [X]")))
+        self.assertEqual([], self.check(scorecard=None, audit=None))
+
+    def test_an_unfilled_or_refused_scorecard_fails(self):
+        rows = "\n".join(self.ROWS)
+        self.assertEqual(sorted(week3.GATE_ROLES), sorted(row.split(" | ")[0][2:] for row in self.ROWS))
+        for label, old, new, words in (
+            ("placeholder instead of the rows", rows, "@ROWS@", ("placeholder @ROWS@", "approvals are not")),
+            ("placeholder in a sentence", "First item.", "First item @DATE@.", ("placeholder @DATE@",)),
+            ("work left to do", "First item.", "TODO.", ("placeholder TODO",)),
+            ("open box", "- [x] Second", "- [ ] Second", ("box is still open",)),
+            ("open box in a deeper list", "- [x] Second", "  * [] Second", ("box is still open",)),
+            ("no header", "**Gate result:** APPROVE", "APPROVE", ("Gate result",)),
+            ("two headers", "## Closure", "**Gate result:** REJECT\n\n## Closure", ("Gate result",)),
+            ("refused header", "**Gate result:** APPROVE", "**Gate result:** REJECT", ("Gate result",)),
+            ("conditional header", "**Gate result:** APPROVE", "**Gate result:** APPROVE WITH CONDITIONS", ("Gate result",)),
+            ("missing role", self.ROWS[3] + "\n", "", ("approvals are not",)),
+            ("role signed twice", self.ROWS[3], self.ROWS[4], ("approvals are not",)),
+            ("sixth role", self.ROWS[4], self.ROWS[4] + "\n| UX Lead | APPROVE | reviewer F | screens |", ("approvals are not",)),
+            ("misnamed role", "| QA |", "| Quality |", ("approvals are not",)),
+            ("one refusal", "| QA | APPROVE |", "| QA | REJECT |", ("approvals are not",)),
+            ("conditional approval", "| QA | APPROVE |", "| QA | APPROVE with conditions |", ("approvals are not",)),
+            ("approvals under another heading", "## Gate approvals", "## Signatures", ("approvals are not",)),
+            ("nobody named", "| reviewer D |", "| |", ("does not name its reviewer",)),
+        ):
+            with self.subTest(label=label):
+                self.assertEqual(1, self.SCORECARD.count(old))
+                errors = self.check(scorecard=self.SCORECARD.replace(old, new))
+                self.assertEqual(len(words), len(errors), errors)
+                for word in words:
+                    self.assertTrue(any(word in item and "fixture=m0-week-3-scorecard.md" in item for item in errors), errors)
+        for text in ("", "x"):
+            self.assertEqual(1, len(self.check(scorecard=text)))
+
+    def test_the_last_round_of_the_audit_must_approve(self):
+        for label, text in (
+            ("refused", self.AUDIT.replace("10. tur kararı: APPROVE", "10. tur kararı: REJECT")),
+            ("conditional", self.AUDIT.replace("10. tur kararı: APPROVE", "10. tur kararı: APPROVE, koşullu")),
+            ("a later round refuses", self.AUDIT + "\n**11. tur kararı: REJECT.**\n"),
+            ("one round with two verdicts", self.AUDIT + "\n**10. tur kararı: REJECT.**\n"),
+            ("no verdict line", self.AUDIT.replace("tur kararı", "tur")),
+            ("empty", ""),
+        ):
+            with self.subTest(label=label):
+                errors = self.check(audit=text)
+                self.assertEqual(1, len(errors), errors)
+                self.assertIn("fixture=m0-week-3-articles-audit.md", errors[0])
+
+    def test_the_real_record_passes_unless_it_is_still_a_marked_draft(self):
+        """A draft carries its placeholders and the verifier refuses it. Without them it must pass whole."""
+        errors = week3.verify_gate_record(ROOT)
+        path = ROOT / week3.GATE_SCORECARD
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        if week3.GATE_PLACEHOLDER.search(text):
+            self.assertTrue(any("placeholder" in item for item in errors), errors)
+        else:
+            self.assertEqual([], errors)
+
+    def test_the_command_line_fails_on_an_open_record(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / week3.GATE_SCORECARD
+            path.parent.mkdir(parents=True)
+            path.write_text(self.SCORECARD.replace("- [x] Second", "- [ ] Second"), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "tools" / "verify_m0_week3.py"), str(root)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+        self.assertEqual(1, result.returncode)
+        self.assertIn("fixture=m0-week-3-scorecard.md transaction=gate detail=line=8 box is still open", result.stderr)
 
 
 class ArticleContractTextTests(unittest.TestCase):

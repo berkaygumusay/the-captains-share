@@ -455,8 +455,8 @@
           "en": "No punishment that cannot be undone is carried out without the quartermaster's consent."
         },
         "effect": {
-          "tr": "Serdümen onaylamadıkça geri dönüşü olmayan ceza seçenekleri kapalı kalır.",
-          "en": "Punishments that cannot be undone stay closed to you unless the quartermaster consents."
+          "tr": "Serdümen görevde değilse ya da sana güveni 0'ın altındaysa geri dönüşü olmayan ceza seçenekleri kapalı kalır.",
+          "en": "Punishments that cannot be undone stay closed unless the quartermaster is on duty and his trust in you is 0 or higher."
         }
       },
       "voter_leanings": {
@@ -500,8 +500,8 @@
           "en": "The chest with three locks belongs to everyone, and not one piece of eight from it goes into an official's palm."
         },
         "effect": {
-          "tr": "Kasadan ödenen rüşvet 2 şiddetinde ihlaldir, sözün 6 vardiya Madde oylarında sayılmaz. Kendi payından ödemek serbesttir.",
-          "en": "A bribe from the chest is a breach, severity 2: your word won't count in Article votes for 6 Watches. Your own share is allowed."
+          "tr": "Kasadan ödenen rüşvet 2 şiddetinde ihlaldir: Adalet 1 daha düşer, sözün 6 vardiya Madde oylarında sayılmaz. Kendi payın serbest.",
+          "en": "A chest bribe is a severity 2 breach: 1 more Fairness lost, your word void in Article votes for 6 Watches. Your own share is fine."
         }
       },
       "voter_leanings": {

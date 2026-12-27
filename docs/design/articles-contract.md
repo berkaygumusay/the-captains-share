@@ -142,6 +142,8 @@ Her Madde olayı yedi ortak alan taşır: `event_id`, `sequence`, `watch`, `revi
 | `ArticleViolationRecorded` | `fact_instance_id` |
 | `ArticleSetFounded`, `ArticleInstanceAdopted`, `ArticleSetChanged` | yok |
 
+Oyundaki kayıt iki olayda bir alan daha taşır: `ArticleBallotResolved` içinde `ballots`, `ArticleViolationRecorded` içinde `violation` ([07](../foundation/07-teknik-temel.md) TK-04). Kanıt dosyalarında bu iki alan yoktur.
+
 `reason` üç değerden biridir:
 
 | `reason` | Ne zaman |
@@ -179,7 +181,7 @@ Geri çekilen ya da düşen teklif revizyonu ilerletmez, bekleme süresi başlat
 - `[T]` Bir liman uğrağında en çok bir Madde oylanır (`maximum_ballots_per_port_call`). Sayılan şey teklif değil, sonuçlanan oylamadır.
 - `[T]` Oylanan bölüm, geçse de kalsa da üç vardiya kapanır. 6. vardiyada oylanan bölüm 8'de kapalı, 9'da açıktır.
 - `[P]` Kaptanlık için meydan okuma sürerken (`challenge_pending`, `active`, `deferred_for_combat`, `electorate_locked`) Madde teklif edilemez ve oylanamaz.
-- Rakip uyarısını verdiği anda (`ChallengeWarned`) aşama `challenge_pending` olur ve oylama etkinleşene kadar öyle kalır; uyarı vardiyalarında da Madde oylanmaz. Eski siyaset sözleşmesinin `warning` ve `organizing` adımları aynı işlemde geçilir, oyun onlarda beklemez. Rakip geri çekilirse engel kalkar.
+- Rakip uyarısını verdiği anda (`ChallengeWarned`) aşama `challenge_pending` olur ve oylama etkinleşene kadar öyle kalır; uyarı vardiyalarında da Madde oylanmaz. Tek istisna son seferin onayında (`CommitFinalVoyage`) yazılan uyarıdır: kayıt açmaz, aşama yazmaz, Maddeleri kapatmaz (`run.json` `final_voyage.confidence_test.closing_warning`). Eski siyaset sözleşmesinin `warning` ve `organizing` adımları aynı işlemde geçilir, oyun onlarda beklemez. Rakip geri çekilirse engel kalkar.
 
 ### 5.3 Mürettebatın teklifi `[T]`
 
@@ -210,7 +212,7 @@ Satış, bölüşme ya da sahne yoksa o adım atlanır, teklife yine bakılır. 
 
 1. O an kaptanın da önerebileceği (bölüm 3'e göre açık, bekleme süresi dolmuş, çatışmayan) ve kaptan konuşmadan oylansa geçecek değişiklikler bulunur.
 2. Sırayla Mercer, Baptiste, Cole, Shaw, Rooke'a bakılır. Eğilim farkı en az 1 olan ilk kişi teklif eder. Görevde olmayan kişi (bölüm 6.1) atlanır.
-3. En büyük farkı yaratan değişikliği seçer. Eşitse dosyada önce gelen seçilir.
+3. En büyük farkı yaratan değişikliği seçer. Eşitse `article-definitions.json` içindeki `definitions` listesinde önce gelen seçilir; kimlik sırasına bakılmaz.
 4. Böyle bir değişiklik yoksa teklif gelmez ve sayaç artmaz.
 
 Bu teklif o uğrağın oy hakkını kullanır. Kaptan destekler ya da karşı çıkar, geri çekemez. Cevap verilmeden kaptan işleri açılmaz. Zar yoktur.
@@ -496,7 +498,7 @@ Aynı kural `economy.json` `share_blocks.account_rule` içindedir. Hangi hesabı
 Biçim: `[KOD] fixture=<kimlik> transaction=<kimlik> detail=<açıklama>`.
 
 - `[P]` Reddedilen girdi hiçbir şeyi değiştirmez ve hiçbir kimliği tüketmez.
-- Oyun sırasında denetim aşağıdaki sırayla yürür ve ilk kalan adımda durur. O adımın bütün hataları birlikte döner.
+- Oyun sırasında denetim aşağıdaki sırayla yürür ve ilk kalan adımda durur. O adımın bütün hataları birlikte döner. Oyundaki `Rejected` tek kod taşır: birden çok hata varsa metne göre ilk olanı.
 - Dosya denetimi bütün hataları birden döner. Sıralama `diagnostic_precedence` listesine, eşitlikte metne göredir. Koddaki her hata kodu bu listededir.
 
 | Sıra | Denetim | Kod |
@@ -539,7 +541,7 @@ Her tanımın `display` alanında Türkçe ve İngilizce üç metin vardır. İk
 | `text` | Kumpanyanın ağzından tek cümle | 140 karakter |
 | `effect` | Oyundaki sonucu, düz sözle | 130 karakter |
 
-Doğrulayıcı etki satırındaki yüzdeyi, kaptanın payını, tutarı, şiddeti ve kaptanın sözünün sayılmadığı süreyi kural değerleriyle karşılaştırır. Sayı değişip metin değişmezse hata verir. Bölüm adları `category_names` içindedir. Ekrandaki sözler [dünya belgesinin sözlüğüne](../foundation/01-dunya-ve-hikaye.md) uyar: kumpanya, ihtiyat, tazminat, zabit.
+Doğrulayıcı etki satırındaki yüzdeyi, kaptanın payını, tutarı, şiddeti ve kaptanın sözünün sayılmadığı süreyi kural değerleriyle karşılaştırır. Sayı değişip metin değişmezse hata verir. Rüşvet Maddesindeki Adalet kaybını ve iki Maddedeki güven eşiğini testler aynı yolla sınar. Bölüm adları `category_names` içindedir. Ekrandaki sözler [dünya belgesinin sözlüğüne](../foundation/01-dunya-ve-hikaye.md) uyar: kumpanya, ihtiyat, tazminat, zabit.
 
 ## 13. Kanıt dosyaları
 
@@ -591,7 +593,7 @@ Destek ya da karşı çıkma, dosyalarda iki girdi ve iki `transaction_id`dir. O
 | 014 | Mercer “Önce danışılır”ı getirir, kaptan karşı çıkar ve geri çekemez. Sözü sayılırken teklif 14–17 kalır, aynı limanda ikinci oylama açılmaz. Kaptan üç vardiya önce Madde çiğnemişse aynı kişilerle 23–8 geçer. Grupları unutan oy listesi reddedilir ama teklifi düşürmez. Eski bir kayıtta çatışan teklif kalmışsa oylama onu reddeder, sistem düşürür (`ballot_refused`) ve kaptan aynı limanda kendi teklifini verebilir |
 | 015 | Razı zabit yokken saldırı, kovalamaca ve av gemisine `signal` kapalıdır; `avoid`, tetikteki gemiyle konuşmak ve avcıyla savaş açıktır. Güveni 0 olan tek zabit yeter. Geri dönüşü olmayan cezayı yalnızca Mercer açar. Kapalı iş hiçbir şeyi değiştirmez |
 
-`python3 tools/verify_m0_week3.py` üç dosyayı, bu kanıtları, ekonomiyle uyumu, `voyage.json` temas emirlerini ve içerikteki `article_action` alanlarını denetler. Örnek uygulamalar aynı dosyadadır:
+`python3 tools/verify_m0_week3.py` üç dosyayı, bu kanıtları, ekonomiyle uyumu, `voyage.json` temas emirlerini ve içerikteki `article_action` alanlarını denetler. 3. haftanın onay kartını ve denetim raporunu da okur: doldurulmamış yer, açık kutu, eksik onay ya da APPROVE dışında bir karar varsa geçmez. Örnek uygulamalar aynı dosyadadır:
 
 | Bölüm | İşlev |
 |---|---|

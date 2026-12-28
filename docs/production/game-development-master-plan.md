@@ -39,7 +39,7 @@ Three parallel specialist reviews informed this plan:
 Their shared conclusions:
 
 - A successful run should target **75–110 minutes**, resumable across sessions.
-- A vertical slice should be a **35–50 minute mini full run**, not a combat-only demo.
+- A vertical slice must show the **whole loop** under the real rules, not a combat-only demo. No shortened run is built for it (DEC-VALIDATION-008).
 - Version 1.0 should use **one active flagship**; permanent fleets are out of scope.
 - Five core political crew characters are sufficient.
 - Authored/template narration must cover the whole game; live LLM is not a launch dependency.
@@ -614,7 +614,7 @@ Gate:
 
 Deliverables:
 
-- 35–50 minute integrated mini-run in Godot
+- The integrated loop in Godot under the real rules, with two prepared saves for the petition and the closing (DEC-VALIDATION-008)
 - One route area, Nassau + one port state
 - Five core crew portraits
 - One full prize and political consequence cycle
@@ -628,7 +628,7 @@ Gate:
 - New players complete origin → voyage → combat → prize → division → petition → final voyage.
 - At least 80% explain why crew support changed.
 - At least 70% explain Captain's Share vs common stock.
-- Combat intent/range/position comprehension reaches 80% in task testing.
+- Combat intent, range, position and enemy-escape comprehension each reach 80% in task testing (DEC-VALIDATION-010).
 - No critical UX blocker; Steam-quality screenshots and capture are possible.
 
 ### M4 — Internal Alpha / Production Ready

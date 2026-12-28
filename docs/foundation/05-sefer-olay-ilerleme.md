@@ -445,7 +445,7 @@ Yeni bir profilde bu, turda 6 yay adımı, 3 ilk adım ve 1 çarpışma eder: 10
 | 1 | teklif, avcı, sınav | teklif, olay, avcı, sınav | teklif, olay, hafif, avcı, sınav |
 | 2 | teklif, avcı, avcı, sınav (4 olur) | teklif, avcı, avcı, sınav | teklif, olay, avcı, avcı, sınav |
 
-Bekleyen dilekçe bir sonraki olay ya da hafif vardiyayı alır; teklifin, avcının ve sınavın vardiyasını alamaz. Harrow hâlâ dönmediyse onun olayı dilekçeden önce gelir (Bölüm 11.4). Çöküş aynı vardiyanın sonunda sorulur, ne vardiya ne sıra harcar. Onay ile sınav arasında, ikinci teslimin zorunlu uyarısı dışında, yeni oylama uyarısı yazılmaz. Sefer, listedeki her şey oynanınca biter; vardiya sayısı onu bitirmez.
+Bekleyen dilekçe bir sonraki olay ya da hafif vardiyayı alır; teklifin, avcının ve sınavın vardiyasını alamaz. Harrow hâlâ dönmediyse onun olayı dilekçeden önce gelir (Bölüm 11.4). Çöküş aynı vardiyanın sonunda sorulur, ne vardiya ne sıra harcar (öneri, sahibin onayını bekler: DEC-PACING-014). Onay ile sınav arasında, ikinci teslimin zorunlu uyarısı dışında, yeni oylama uyarısı yazılmaz. Sefer, listedeki her şey oynanınca biter; vardiya sayısı onu bitirmez.
 
 Son seferde kısa kovalamaca yoktur. Son av teklifinde bu yüzden yalnız "Uzak dur", "İzle" ve "Doğrudan saldır" açıktır; tetikte bir gemide "İşaret ver" de açıktır, konuşup geçmek teklifi geri çevirmek sayılır. Hafif vardiyada "Yelken bas", "Rotayı değiştir", "Yelken ara" ve "Ticaret yolunu izle" nedeniyle kapalıdır, çünkü süreyi ve temasları yukarıdaki sıra belirler. "Birini kamarana çağır" ile "Bir derde cevap ver" de kapalıdır, çünkü ardından yalnız avcı ve sınav gelir; çağrılan sahneye vardiya kalmaz.
 

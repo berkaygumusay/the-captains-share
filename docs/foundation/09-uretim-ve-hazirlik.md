@@ -276,6 +276,7 @@ Hedefler değişmedi. Bu sıra ancak bir kapıda, karar kaydıyla uygulanır. Ta
 | 9 | Mürettebat sahnesi | 40 → 30 | 1,3–3 | Oyunun kalbi; en son |
 | | **Hepsi** | | **23–60** | |
 
+- Gözlem, toparlanma sahnesi ve son yazısı bu sıraya girmez, kazandıracağı gün hesaplanmadı. Tabanları 20, 7 ve 9'dur (DEC-SCOPE-004).
 - Bölge kesilirse **Rüzgârüstü Geçidi**, Port Royal ve Petit-Goâve ile birlikte gider. Sebep: dört çıkışın hepsi kalan limanlarla çalışır. Karolina kesilirse "Haritada Olmayan Kıyı" çıkışı limansız kalır.
 - Beş ana karakter, bölüşme ekranı, oylama ekranı ve iki kayıp hiçbir koşulda kesilmez.
 - Hepsini tabana indirmek toplamın yalnızca %5–6'sını kurtarır. Takvim bununla kurtulmaz. Takvimi çizer tutmak, öncelik 2 çizimleri bırakmak ve kapıda durabilmek kurtarır.

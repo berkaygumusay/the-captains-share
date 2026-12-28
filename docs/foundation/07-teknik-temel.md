@@ -290,7 +290,7 @@ Mürettebatın teklifi, kaydı bozuk ya da eski olduğu için oylanamıyorsa (s�
 
 Gözlem vardiyası (`SystemicObservation`) karar istemez; `BeginWatch` içinde çözülür ve oyun yeniden `BeginWatchPending` durumuna gelir. Arayüz gözlemi olaylardan gösterir.
 
-**Seferi bitiren çıkış** (`recovery.json` `ends_voyage_rule`). Denizde `ends_voyage` taşıyan toparlanma çıkışı seçilirse kalan vardiyalar oynanmaz ve gemi seferin kendi varış limanına girer. Son seferde çıkışın etkileri işler, sefer bitmez. Son seferin çöküşü bir vardiya sonucu değildir: aynı vardiyanın sonunda sorulur, ne vardiya ne de `final_slots` sırası harcar. Son seferi yalnızca boşalan `final_slots` listesi bitirir, vardiya sayısı bitirmez. Son seferde teslim olan gemi son limanına döner; olağan varış işlenir.
+**Seferi bitiren çıkış** (`recovery.json` `ends_voyage_rule`). Denizde `ends_voyage` taşıyan toparlanma çıkışı seçilirse kalan vardiyalar oynanmaz ve gemi seferin kendi varış limanına girer. Son seferde çıkışın etkileri işler, sefer bitmez. Son seferin çöküşü bir vardiya sonucu değildir (öneri, sahibin onayını bekler: DEC-PACING-014): aynı vardiyanın sonunda sorulur, ne vardiya ne de `final_slots` sırası harcar. Son seferi yalnızca boşalan `final_slots` listesi bitirir, vardiya sayısı bitirmez. Son seferde teslim olan gemi son limanına döner; olağan varış işlenir.
 
 **Kendiliğinden işleyen adımların iç sırası.** Aynı kabulde birçok kural çalışır. Olay sırası ve zar sayısı iki bilgisayarda aynı çıksın diye sıra burada sabittir. Kuralların kendisi `voyage.json`, `politics.json`, `pressure.json` ve `recovery.json` içindedir.
 

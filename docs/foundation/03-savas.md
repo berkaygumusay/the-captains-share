@@ -480,7 +480,7 @@ Her ölçüm iki kez yapıldı. **Kart açılışı**, savaşı düşman kartın
 | Ölçüt | İstenen | Kart açılışı | Temas açılışı | Sonuç |
 |---|---|---|---|---|
 | C1 | Hiçbir şey yapmamak kâr ettirmez | 160 savaşta ganimet 0 | 160 savaşta ganimet 0 | Geçti |
-| C2 | Rastgele oyuncu normalde %5–25, zorda %25–60 batar | Normal %11,4, zor %55,7 | Normal %10,3, zor %52,6 | Geçti |
+| C2 | Rastgele oyuncu normalde %5–25, zorda %25–60 batar veya teslim olur | Normal %11,4, zor %55,7 | Normal %10,3, zor %52,6 | Geçti |
 | C3 | Yetkin oyuncu normalde en çok %12, zorda %12–40 batar veya teslim olur | Normal %0,4, zor %15,2 | Normal %0,2, zor %14,6 | Geçti |
 | C4 | Ortanca 6–9 tur, %95 en çok 12 tur | Ortanca 7 (kolay 6, normal 8, zor 7); %95 en çok 10; en uzun 11 | Ortanca 7 (kolay 6, normal 7, zor 7); %95 en çok 9; en uzun 11 | Geçti |
 | C5 | Üç tarz normal düşmana karşı 20 puandan yakın | Rampa %88, top %90, gözdağı %94 (başlangıç %81) | Rampa %86, top %85, gözdağı %91 (başlangıç %80) | Geçti |

@@ -91,7 +91,7 @@ Havuzu toplam payın altına düşüren donatım yüzdesi kapalıdır ve nedenin
 | Satış | 640 | 640 |
 | Deftere girmeyen kese (%12, en çok 35) | 0 | −35 |
 | Liman kesintisi %8 ve demirleme 4 | −55 | −55 |
-| Ganimet mürettebatı | −10 | −10 |
+| Çekme gideri | −10 | −10 |
 | Yaralı alacakları | −20 | −20 |
 | İhtiyat %10 | −55 | −52 |
 | Donatım payı (fatura 63; ihtiyattan 57 ve 56 karşılanır) | −6 | −7 |
@@ -131,7 +131,7 @@ Kese en çok 35 sekizlik alır; %12 burada 76 ederdi. Saklayan kaptan aynı gemi
 
 ### 2.4 Ganimetin değeri
 
-| Hedef | Değer | Ambar yeri | Ganimet mürettebatı |
+| Hedef | Değer | Ambar yeri | Çekme gideri |
 |---|---:|---:|---:|
 | Yumuşak | 335–435 | 4 | 4 |
 | Olağan | 610–805 | 7 | 10 |
@@ -579,7 +579,7 @@ Kaptan aşağıdakilerden en çok ikisini, her birini bir kez kullanır.
 | Memura rüşvet | −2 | Aşamanın rüşvet bedeli; kendi payından veya kasadan | Liman başına bir. Kasadan ödenirse Adalet −1; "Sandıktan rüşvet çıkmaz" yürürlükteyse −2 |
 | Gözden kaybol | −3 | Bir ek vardiya ve o vardiyanın erzağı | Seferde bir, av ve iz sürme dışında. Abluka hariç temas olmaz |
 | Tanığı sustur | −1 | 6 sekizlik | Kaçan her tanık için bir kez, ilk limanda |
-| Af iste | −6 | Kendi payından 40 | Turda bir, 4. seferden sonra, en çok Devriye aşamasında. Cesaret −2, Adalet +1; `flag.pardon_held` açılır |
+| Af iste | −6 | Kendi payından 40 | Turda bir, 4. seferden itibaren, en çok Devriye aşamasında. Cesaret −2, Adalet +1; `flag.pardon_held` açılır |
 | Gemiyi dokunmadan bırak | −1 | Ganimetin bütün değeri | Alınan her gemi için bir kez. Adalet +1 |
 
 **Fazladan seferin bedeli.** İki ayrı durum vardır.
@@ -593,7 +593,7 @@ Kaptan aşağıdakilerden en çok ikisini, her birini bir kez kullanır.
 
 Çöküş kayıp değildir. Oyun durur, bütün yasal çıkışları gösterir, biri seçilir. Birden çok çöküş varsa sıra şudur: tutuklanma, sakat gemi, açlık, tayfa kıtlığı, barutsuzluk, borç, parasızlık.
 
-**Limanda ne zaman açılır.** Tutuklanma varışta, satıştan önce açılır. Öbürleri mürettebatın Madde teklifinden sonra, kaptan kalkmak istediğinde durum hâlâ sürüyorsa açılır. O ana kadar kaptan onarıp, alıp, adam tutup, borçlanıp kurtulabilir. Hangi çıkış seçilirse seçilsin tutukluluk o anda biter. Denizde çöküş kendi vardiyasını alır; son seferde almaz, aynı vardiyanın sonunda sorulur.
+**Limanda ne zaman açılır.** Tutuklanma varışta, satıştan önce açılır. Öbürleri mürettebatın Madde teklifinden sonra, kaptan kalkmak istediğinde durum hâlâ sürüyorsa açılır. O ana kadar kaptan onarıp, alıp, adam tutup, borçlanıp kurtulabilir. Hangi çıkış seçilirse seçilsin tutukluluk o anda biter. Denizde çöküş kendi vardiyasını alır; son seferde almaz, aynı vardiyanın sonunda sorulur (öneri, sahibin onayını bekler: DEC-PACING-014).
 
 - **Eksik parça satın alınamıyorsa çöküştür.** Kalkış şartının bir parçası eksikse ve bu limanda para yetmediği, hizmet kapandığı ya da sınırı dolduğu için alınamıyorsa Gövde ve Arma eksiği sakat gemi, bir vardiyaya yetmeyen erzak açlık sayılır.
 - **Beş parasızın temel ihtiyacı** üç vardiyalık erzak, %60'a kadar onarım ve başlangıç Tayfasıdır (46). Bunlardan biri bile eksikse ve para yetmediği için tamamlanamıyorsa çöküş açılır.

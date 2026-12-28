@@ -32,6 +32,9 @@ SCOPE-P-016,keep,27 target and 20 floor Articles,1.0,Article scope supports poli
 SCOPE-P-017,keep,32 target and 24 floor equipment items,1.0,Equipment scope supports horizontal build options without raw-stat grind,yes,Systems/Combat Designer,Game Director,DEC-SCOPE-001
 SCOPE-P-018,keep,exactly 5 core crew,1.0,The target and release floor both require all five political crew,yes,Game Director,Producer,DEC-SCOPE-001
 SCOPE-P-019,keep,40 target and 30 floor crew scenes,1.0,Written crew scenes carry the political heart of a run and need a counted ceiling like the other content,yes,Game Director,Producer,DEC-SCOPE-002
+SCOPE-P-020,keep,30 target and 20 floor observations,1.0,Short sea observations are written content and need a counted ceiling,yes,Game Director,Producer,DEC-SCOPE-004
+SCOPE-P-021,keep,14 target and 7 floor recovery scenes,1.0,Every collapse needs a written way out with a counted ceiling,yes,Game Director,Producer,DEC-SCOPE-004
+SCOPE-P-022,keep,24 target and 9 floor epilogues,1.0,Every ending needs written closing text with a counted ceiling,yes,Game Director,Producer,DEC-SCOPE-004
 SCOPE-DEFER-009,defer_post_1_0,data mods and mod loader,post_1.0,A loader for foreign content needs its own compatibility and support work,yes,Game Director,Producer,DEC-SCOPE-003
 SCOPE-DEFER-010,defer_post_1_0,memory of flags and factions per port,post_1.0,Crown Pressure and the shown flag of a contact carry this in version 1.0,yes,Game Director,Producer,DEC-SCOPE-003
 SCOPE-DEFER-011,defer_post_1_0,appointing or replacing officers,post_1.0,The five hold their posts and a cohort speaks when one of them is gone,yes,Game Director,Producer,DEC-SCOPE-003

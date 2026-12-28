@@ -174,7 +174,7 @@ Bunlar hata değildir. Oyun bunları seçti ve sebebi var. Mağaza sayfasında "
 
 | Serbestlik | Gerçek | Neden kalıyor |
 |---|---|---|
-| Kaptan paranın %11–16'sını alır | 2 pay, bu gemide yaklaşık %4 | Oyunun adı ve kazanma ölçüsü budur |
+| Kaptan dağıtılan paranın %8–15'ini alır, kurucu Maddelerle yaklaşık %11'ini | 2 pay, bu gemide yaklaşık %4 | Oyunun adı ve kazanma ölçüsü budur |
 | Para küçültülmüş bir ölçektir | 100 sekizlik bir denizcinin bir buçuk yıllık maaşıdır, servet değil | Küçük sayı okunur. **Kural: hiçbir metin sterlin ile sekizliği birbirine çevirmez.** Sterlin yalnız ilandaki ödülde geçer |
 | Donanma limanları kapatır | Bütün Karayip'te birkaç gemi vardı | Baskının son basamağı gerekir. Metin "abluka"yı iki üç gemi olarak anlatır, filo olarak değil |
 | Kiralık donanma şalopası ilk seferlerde görülür | Bilinen örnek Kasım 1718 | Küçük ve hızlı bir avcı gerekir |

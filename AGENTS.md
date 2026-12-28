@@ -14,7 +14,7 @@ Bir şey değiştirdiysen bitirmeden önce ilgili beyin sayfasını düzelt ve �
 
     python3 tools/beyin.py isle "ne yapıldı ve neden, tek cümle"
 
-- Kullanıcı yeni bir şeye karar verdiyse: `docs/production/decision-log.csv` dosyasına satır, `beyin/kararlar.md` sayfasına sade Türkçesi.
+- Kullanıcı yeni bir şeye karar verdiyse: `docs/production/decision-log.csv` dosyasına satır, `beyin/kararlar.md` sayfasına sade Türkçesi, `docs/foundation/okuma/kararlar.json` dosyasına metni; sonra `python3 tools/foundation/karar_sayfasi.py --damga`.
 - Kullanıcı bir şeyi istemediğini söylediyse: `beyin/istenmeyenler.md`.
 - Kendi aldığın kararı kullanıcının kararı gibi yazma. Kayıtta `By delegated authority on <tarih>` diye başlat; kullanıcınınkini `By explicit user decision on <tarih>` diye.
 - `beyin/durum.json` elle düzenlenmez.
@@ -49,5 +49,6 @@ Birbirinden bağımsızdır, aynı anda çalıştır:
     python3 -m unittest tests.test_beyin
     python3 -m unittest discover -s tests/project_audit -t .
     python3 -m unittest tests.test_okuma
+    python3 -m unittest tests.test_karar_sayfasi
 
 Kart, düşman veya savaş kuralı değiştiyse `tools/foundation/combat_sim.py --lint` ve `--measure`; para, siyaset veya sefer kuralı değiştiyse `tools/foundation/run_sim.py`.

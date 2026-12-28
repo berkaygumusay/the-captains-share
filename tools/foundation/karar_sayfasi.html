@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oyunun bütün kararları</title>
+<!-- tools/foundation/karar_sayfasi.py üretir. Bu sayfayı elle düzeltme; metinler kararlar.json dosyasındadır. Dış istek yok. -->
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#EFF3EE,#0F1A21);--ink:light-dark(#14222B,#E6ECE6);--mut:light-dark(#4A5B63,#A8BCC0);--line:light-dark(#C2CDC3,#2A4654);
+--soft:light-dark(#DEE6DD,#182A34);--sen:light-dark(#6B4300,#E8B04A);--bekler:light-dark(#8E241C,#F4968A);--link:light-dark(#164B63,#9CD2E2);
+--sea:#13222B;--salt:#EAF0EA;--fog:#A8BCC0;--foam:#9CD2E2;--brass:#E8B04A;--madder:#F4968A;
+--serif:'Libre Caslon Text','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+--sans:'Atkinson Hyperlegible Next','Atkinson Hyperlegible','Avenir Next','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;text-wrap:balance}
+a{color:inherit}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.top{background:var(--sea);color:var(--salt);padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.top>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,4.4vw,50px)}
+.lead{margin-top:14px!important;font-size:18px;color:#CBD8D8}.lead span{display:block;max-width:70ch}
+.map{margin-top:26px!important}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-family:var(--sans);fill:var(--salt);text-anchor:middle}
+.map .t{font:600 19px var(--serif)}.map .s{font-size:14.5px;fill:#CBD8D8}
+.map a{cursor:pointer}.map a:hover .n,.map a:focus-visible .n{stroke:var(--salt);stroke-width:3}
+.map ol{display:none}
+.cols{display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;max-width:1240px;margin:auto;padding:0 max(4vw,16px) 90px}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0}
+nav h2{font-size:20px;margin-bottom:10px}
+nav a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;text-decoration:none;line-height:1.3}
+nav a:hover{background:var(--soft)}nav a[aria-current]{background:var(--ink);color:var(--bg)}
+nav span{opacity:.75;font-variant-numeric:tabular-nums}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.bar input{flex:1 1 100%;min-height:44px;padding:0 14px;font:16px var(--sans);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px}
+.bar button,#resume{min-height:44px;padding:0 10px;font:14.5px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.bar button span{color:var(--mut)}.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.bar button[aria-pressed=true] span{color:inherit}
+#resume{margin-top:18px;background:var(--soft)}#none{padding:40px 0}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;padding:26px 0 0}.key b{display:block}.key p{color:var(--mut);font-size:16px;line-height:1.5}
+.chapter{padding-top:56px}
+.chapter>header{padding-bottom:20px;border-bottom:3px solid var(--ink)}
+.chapter h2{font-size:clamp(29px,3.4vw,40px)}.chapter>header p{margin-top:8px;color:var(--mut);max-width:66ch;font-size:18px}
+.topic{padding-top:34px}h3{font-size:24px;margin-bottom:6px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:32px;padding:20px 0;border-bottom:1px solid var(--line)}
+article:target{background:var(--soft);box-shadow:0 0 0 12px var(--soft)}
+h4{font-size:19px;line-height:1.35;margin-bottom:5px}
+article p,.topic>p{max-width:66ch}.why,.now{margin-top:9px;color:var(--mut)}.why b,.now b{color:var(--ink)}
+.now{background:var(--soft);padding:9px 13px;border-radius:6px}
+.meta{font-size:14px;line-height:1.5;color:var(--mut);padding-top:3px}.who{font-weight:700;color:var(--ink)}.who.sen{color:var(--sen)}.who.bekler{color:var(--bekler)}
+.code{font-size:13px}
+.no li{padding:12px 0;border-bottom:1px solid var(--line);max-width:72ch}.no b{display:block}
+[hidden]{display:none!important}
+@media(max-width:960px){.cols{display:block}nav{position:static;max-height:none;padding-bottom:6px}nav ol{columns:2;column-gap:18px}nav li{break-inside:avoid}}
+@media(max-width:700px){html{scroll-padding-top:16px}.map svg{display:none}.map ol{display:grid;gap:2px}.map ol a{display:block;padding:11px 0;border-bottom:1px solid #2A4654;text-decoration:none}.map ol b{display:block;font-family:var(--serif);font-size:19px}.map ol span{color:#CBD8D8;font-size:15px}
+nav ol{columns:1}.bar{position:static}.key{grid-template-columns:1fr}article{display:block}.meta{display:flex;flex-wrap:wrap;gap:0 14px;padding-top:9px}}
+@media print{nav,.bar,#resume{display:none!important}.cols{display:block}.top{background:none;color:#000}.map{display:none}article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>The Captain’s Share: bütün kararlar</h1>
+<p class="lead"><span>{{DATE}} tarihine kadar alınmış {{TOTAL}} karar, oyunun akış sırasıyla. Baştan sona okuyabilir ya da haritadan bir yere atlayabilirsin. {{WAIT}} karar hâlâ senin onayını bekliyor.</span></p>
+<div class="map">
+<svg viewBox="0 0 1200 400" role="group" aria-label="Bir oyun turunun akışı; her durak kendi bölümüne götürür">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#9CD2E2"/></marker></defs>
+<path d="M0 330q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V400H0z" fill="#1C323E"/>
+<path d="M0 362q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V400H0z" fill="#2A4654"/>
+<g fill="none" stroke="#9CD2E2" stroke-width="3" marker-end="url(#ok)"><path d="M218 105H262"/><path d="M468 105H512"/><path d="M718 105H762"/><path d="M865 158V196"/><path d="M760 250H722"/><path d="M510 250H115V162"/></g>
+<text class="s" x="312" y="238">5–7 sefer boyunca tekrar eder</text>
+<g fill="none" stroke="#E8B04A" stroke-width="3"><path d="M970 250H1008"/></g><path d="M1006 243l13 7-13 7z" fill="#E8B04A"/>
+<a href="#sefer"><rect class="n" x="14" y="54" width="202" height="102" rx="8" fill="#2A4654" stroke="#5F8291"/><text class="t" x="115" y="98">Limandan çık</text><text class="s" x="115" y="124">üç sefer önerisinden biri</text></a>
+<a href="#sefer"><rect class="n" x="264" y="54" width="202" height="102" rx="8" fill="#2A4654" stroke="#5F8291"/><text class="t" x="365" y="98">Denizde vardiyalar</text><text class="s" x="365" y="124">her birinde tek sonuç</text></a>
+<a href="#savas"><rect class="n" x="514" y="54" width="202" height="102" rx="8" fill="#2A4654" stroke="#5F8291"/><text class="t" x="615" y="98">Bir gemi görünür</text><text class="s" x="615" y="124">savaş, kovalamaca, uzak dur</text></a>
+<a href="#para"><rect class="n" x="764" y="54" width="202" height="102" rx="8" fill="#2A4654" stroke="#5F8291"/><text class="t" x="865" y="98">Ganimet</text><text class="s" x="865" y="124">götür, boşalt, yak, bırak</text></a>
+<a href="#para"><rect class="n" x="764" y="199" width="202" height="102" rx="8" fill="#2A4654" stroke="#5F8291"/><text class="t" x="865" y="243">Satış ve bölüşme</text><text class="s" x="865" y="269">herkes payını görür</text></a>
+<a href="#siyaset"><rect class="n" x="514" y="199" width="202" height="102" rx="8" fill="#2A4654" stroke="#5F8291"/><text class="t" x="615" y="243">Mürettebat konuşur</text><text class="s" x="615" y="269">dertler, sözler, oylar</text></a>
+<a href="#sefer"><rect class="n" x="1022" y="199" width="164" height="102" rx="8" fill="#E8B04A" stroke="#E8B04A"/><text class="t" x="1104" y="243" style="fill:#13222B">Hesabı kapat</text><text class="s" x="1104" y="269" style="fill:#13222B">son sefer ve son oy</text></a>
+<a href="#oz"><text class="t" x="1100" y="82" style="fill:#F4968A">Kaybetmenin iki yolu</text><text class="s" x="1100" y="110">gemi savaşta batar</text><text class="s" x="1100" y="132">mürettebat seni oyla indirir</text></a>
+</svg>
+<ol><li><a href="#sefer"><b>Limandan çık</b><span>üç sefer önerisinden biri</span></a></li><li><a href="#sefer"><b>Denizde vardiyalar</b><span>her birinde tek sonuç</span></a></li><li><a href="#savas"><b>Bir gemi görünür</b><span>savaş, kovalamaca, uzak dur</span></a></li><li><a href="#para"><b>Ganimet, satış ve bölüşme</b><span>herkes payını görür</span></a></li><li><a href="#siyaset"><b>Mürettebat konuşur</b><span>dertler, sözler, oylar; sonra yeni sefer (5–7 kere)</span></a></li><li><a href="#sefer"><b>Hesabı kapat</b><span>son sefer ve son oy</span></a></li><li><a href="#oz"><b>Kaybetmenin iki yolu</b><span>gemi savaşta batar ya da mürettebat seni oyla indirir</span></a></li></ol>
+</div>
+</header>
+<div class="cols">
+<nav aria-label="Bölümler"><h2>Bölümler</h2><ol>{{NAV}}</ol></nav>
+<main>
+<div class="bar"><input id="q" type="search" placeholder="Kararlarda ara" aria-label="Kararlarda ara">{{CHIPS}}</div>
+<button id="resume" type="button" hidden></button>
+<div class="key" id="key">
+<div><b>Senin kararın ({{SEN}})</b><p>Kendin söylediğin ya da tek tek onayladığın kararlar. Yalnızca sen değiştirirsin.</p></div>
+<div><b>Onayını bekliyor ({{WAIT}})</b><p>Yalnızca öneri. Kabul ya da ret senin.</p></div>
+<div><b>Temmuz’da kabul edildi ({{TEMMUZ}})</b><p>Projenin ilk iki haftasında kabul edilen temel kurallar.</p></div>
+<div><b>Verdiğin yetkiyle alındı ({{YETKI}})</b><p>Aralık’ta temelleri bitirme işini devrettiğinde alındı. Tek tek onaylamadın; beğenmediğin değişir.</p></div>
+</div>
+<p id="none" hidden>Bu aramaya uyan karar yok. Başka bir kelime dene ya da “Hepsi”ne dön.</p>
+{{BODY}}
+</main>
+</div>
+<script>
+{
+const $=(s,r=document)=>[...r.querySelectorAll(s)],q=document.getElementById('q'),none=document.getElementById('none'),key=document.getElementById('key'),resume=document.getElementById('resume');
+const low=s=>s.toLocaleLowerCase('tr'),arts=$('article').map(e=>({e,t:low(e.textContent),w:e.dataset.who})),yok=document.getElementById('yok');
+let f='';
+const run=()=>{const s=low(q.value.trim()),on=!!(s||f);let n=0;
+for(const a of arts){const ok=(!f||a.w===f)&&(!s||a.t.includes(s));a.e.hidden=!ok;n+=ok}
+for(const x of $('.topic,.chapter'))if(!yok.contains(x))x.hidden=!x.querySelector('article:not([hidden])');
+const y=!f&&(!s||low(yok.textContent).includes(s));yok.hidden=!y;none.hidden=!!(n||y);key.hidden=on};
+q.addEventListener('input',run);
+const chips=$('.bar button');
+for(const b of chips)b.addEventListener('click',()=>{f=b.dataset.f;for(const c of chips)c.setAttribute('aria-pressed',c===b);run()});
+const reset=()=>{q.value='';chips[0].click()};
+for(const a of $('a[href^="#"]'))a.addEventListener('click',()=>{if(q.value||f)reset()});
+const links=$('nav a'),chs=$('.chapter');let t=0,store=null;try{store=localStorage}catch(e){}
+const last=store&&store.getItem('karar-yeri'),el=last&&document.getElementById(last);
+if(el&&!location.hash){resume.textContent='Kaldığın yerden devam et: '+el.querySelector('h4').textContent;resume.hidden=false;resume.onclick=()=>{reset();el.scrollIntoView();resume.hidden=true}}
+const seen=()=>{t=0;let c=null;for(const x of chs)if(!x.hidden&&x.getBoundingClientRect().top<160)c=x;
+for(const l of links)c&&l.hash==='#'+c.id?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current');
+if(store&&!f&&!q.value&&scrollY>900){const a=arts.find(x=>x.e.getBoundingClientRect().bottom>120);if(a)try{store.setItem('karar-yeri',a.e.id)}catch(e){}}};
+addEventListener('scroll',()=>{if(!t)t=setTimeout(seen,150)},{passive:true});seen();
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Kararlar
 
-Tam ve resmî kayıt: [karar kaydı](../docs/production/decision-log.csv). Burası onun sade Türkçesidir. Bir karar değişirse önce kayda yeni satır eklenir, sonra burası düzeltilir. `[P]` değişmez kuraldır, `[T]` denemeyle ayarlanır, `[E]` kanıt bekler.
+Tam ve resmî kayıt: [karar kaydı](../docs/production/decision-log.csv). Burası onun kısa Türkçesidir; her kararı ayrı ayrı, akış sırasıyla okumak için [karar sayfası](../docs/foundation/okuma/kararlar.html) var. Bir karar değişirse önce kayda yeni satır eklenir, sonra burası düzeltilir. `[P]` değişmez kuraldır, `[T]` denemeyle ayarlanır, `[E]` kanıt bekler.
 
 ## Senin kararların
 
